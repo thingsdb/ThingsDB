@@ -9,5 +9,6 @@
 
 int ti_parseres_syntax_err(cleri_parse_t *pr, ex_t *e);
 int ti_parseres_syntax_err_tpl(cleri_parse_t *pr, ex_t *e);
+int ti_parseres_syntax_err_closure(cleri_parse_t *pr, ex_t *e);
 
 #endif /* TI_PARSERES_H_ */

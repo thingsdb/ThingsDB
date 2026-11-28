@@ -87,7 +87,7 @@ static cleri_node_t *closure__node_from_strn(
             if (!res->is_valid)
             {
                 /* TODO: improve error message? */
-                (void) ti_parseres_syntax_err(res, e);
+                (void) ti_parseres_syntax_err_closure(res, e);
                 goto fail1;
             }
             log_warning("closure with missing semicolons: %s", query);

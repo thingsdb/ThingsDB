@@ -36,8 +36,7 @@ int ti_parseres_syntax_err(cleri_parse_t *pr, ex_t *e)
 
     e->msg[EX_MAX_SZ] = '\0';
 
-    log_warning(
-            "invalid syntax: `%s` (%s)", pr->str, e->msg);
+    log_warning("invalid syntax: `%s` (%s)", pr->str, e->msg);
 
     /* we will certainly will not hit the max size, but just to be safe */
     e->n = i < EX_MAX_SZ ? i : EX_MAX_SZ - 1;
@@ -53,10 +52,24 @@ int ti_parseres_syntax_err_tpl(cleri_parse_t *pr, ex_t *e)
         cleri_parse_expect_start(pr);
         cleri_parse_line_pos(pr, &line, &pos);
         ex_set(e, EX_SYNTAX_ERROR,
-            "error at line %zu, position %zu, unexpeced end of template",
+            "invalid template syntax: error at line %zu, position %zu, "
+            "unexpeced end of template",
             line, pos);
         return e->nr;
     }
-    return ti_parseres_syntax_err(pr, e);
+    else
+    {
+        ex_t e_ = {0};
+        (void) ti_parseres_syntax_err(pr, &e_);
+        ex_set(e, EX_SYNTAX_ERROR, "invalid template syntax: %s", e_.msg);
+        return e->nr;
+    }
 }
 
+int ti_parseres_syntax_err_closure(cleri_parse_t *pr, ex_t *e)
+{
+    ex_t e_ = {0};
+    (void) ti_parseres_syntax_err(pr, &e_);
+    ex_set(e, EX_SYNTAX_ERROR, "invalid closure syntax: %s", e_.msg);
+    return e->nr;
+}

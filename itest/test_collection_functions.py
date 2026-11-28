@@ -1909,12 +1909,12 @@ class TestCollectionFunctions(TestBase):
 
         with self.assertRaisesRegex(
                 SyntaxError,
-                'invalid syntax in closure'):
+                'invalid closure syntax: error at line 1, position 3'):
             await client.query('closure("||(");')
 
         with self.assertRaisesRegex(
                 SyntaxError,
-                'invalid syntax in closure'):
+                'invalid closure syntax: error at line 1, position 2'):
             await client.query("""//ti
                 closure("||");
             """)

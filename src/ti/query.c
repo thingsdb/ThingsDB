@@ -1055,7 +1055,7 @@ void query__task_finish(ti_query_t *query, const ex_t *e, _Bool set_err)
 
 void ti_query_run_task_finish(ti_query_t *query)
 {
-    ex_t e;
+    ex_t e = {0};
     ti_vtask_t *vtask = query->with.vtask;
     ex_setn(&e, vtask->verr->code, vtask->verr->msg, vtask->verr->msg_n);
     query__task_finish(query, &e, false /* do not set the task error */);

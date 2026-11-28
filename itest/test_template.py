@@ -106,7 +106,7 @@ class TestTemplate(TestBase):
 
         with self.assertRaisesRegex(
                     SyntaxError,
-                    r"error at line 1, position 16, "
+                    r"invalid template syntax: error at line 1, position 16, "
                     r"unexpeced end of template"):
             await q("""//ti
                 template('Hello {unclosed');
@@ -114,7 +114,7 @@ class TestTemplate(TestBase):
 
         with self.assertRaisesRegex(
                     SyntaxError,
-                    r"error at line 1, position 12, "
+                    r"invalid template syntax: error at line 1, position 12, "
                     r"unexpected character `}`"):
             await q("""//ti
                 template('Hello {1 + }');
@@ -284,7 +284,7 @@ class TestTemplate(TestBase):
 
         with self.assertRaisesRegex(
                     SyntaxError,
-                    r"error at line 1, position 12, "
+                    r"invalid template syntax: error at line 1, position 12, "
                     r"unexpeced end of template"):
             await q("""//ti
                 TplHolder({tpl: 'bad {syntax'});

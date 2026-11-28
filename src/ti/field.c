@@ -2715,7 +2715,7 @@ int ti_field_auto_convert(
             field->nested_spec,
             e))
     {
-        ex_t e_ = {0};
+        ex_t e_;
         ex_setn(&e_, e->nr, e->msg, e->n);
         ex_set(e, e_.nr,
             "mismatch in type `%s`; "

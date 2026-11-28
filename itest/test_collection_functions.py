@@ -6315,6 +6315,77 @@ class TestCollectionFunctions(TestBase):
         ''')
         self.assertTrue(r)
 
+    async def test_has_var(self, client):
+        # Basic undefined, defined, nil-valued, and deleted variables
+        await client.query("""//ti
+            assert(!has_var('x'));
+            assert(!has_var(''));
+            assert(!has_var('not-a-valid-var-name'));
+
+            x = 123;
+            assert(has_var('x'));
+
+            y = nil;
+            assert(has_var('y'));
+        """)
+
+        # Closures (local scope isolation, parameters, and parent/outer scope)
+        await client.query("""//ti
+            outer = 10;
+            fn = |param| {
+                assert(has_var('param'));
+                assert(has_var('outer'));
+                assert(!has_var('inner'));
+
+                inner = 20;
+                assert(has_var('inner'));
+            };
+            fn(1);
+            assert(!has_var('param'));
+            assert(!has_var('inner'));
+        """)
+
+        # Loop variables & template.render() scope
+        await client.query("""//ti
+            for (item in [1, 2]) {
+                assert(has_var('item'));
+            };
+
+            tpl = template("{has_var('a')}-{has_var('b')}");
+            assert(tpl.render({a: 1}) == 'true-false');
+        """)
+
+        # Argument validation errors
+        with self.assertRaisesRegex(
+                    NumArgumentsError,
+                    r"function `has_var` takes 1 argument but 0 were given;"):
+            await client.query("""//ti
+                has_var();
+            """)
+
+        with self.assertRaisesRegex(
+                    NumArgumentsError,
+                    r"function `has_var` takes 1 argument but 2 were given;"):
+            await client.query("""//ti
+                has_var('a', 'b');
+            """)
+
+        with self.assertRaisesRegex(
+                    TypeError,
+                    r"function `has_var` expects argument 1 to be of "
+                    r"type `str` but got type `int` instead;"):
+            await client.query("""//ti
+                has_var(123);
+            """)
+
+        with self.assertRaisesRegex(
+                    TypeError,
+                    r"function `has_var` expects argument 1 to be of "
+                    r"type `str` but got type `nil` instead;"):
+            await client.query("""//ti
+                has_var(nil);
+            """)
+
 
 if __name__ == '__main__':
     run_test(TestCollectionFunctions())

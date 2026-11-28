@@ -1,4 +1,4 @@
-# v1.13.0-alpha2
+# v1.13.0-alpha3
 
 * Standardized C pointer formatting across the codebase, pr #484.
 * Added authenticated encryption and decryption support for `bytes`, pr #485.
@@ -10,6 +10,8 @@
   - `is_template()`: https://docs.thingsdb.io/v1/collection-api/is/is_template/
   - `template.len()`: https://docs.thingsdb.io/v1/data-types/template/len/
   - `template.render()`: https://docs.thingsdb.io/v1/data-types/template/render/
+* Added `has_var()` function to check whether a variable is defined, pr #488.
+  - `has_var()`: https://docs.thingsdb.io/v1/collection-api/has_var/
 
 # v1.12.0
 

@@ -21,6 +21,6 @@ static int do__f_del_expired(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     else
         ti_users_del_expired(after_ts);
 
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
     return e->nr;
 }

@@ -10,7 +10,7 @@ static int do__f_raise(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (nargs == 0)
     {
         assert(query->rval == NULL);
-        query->rval = (ti_val_t *) ti_verror_from_code(TI_VERROR_DEF_CODE);
+        query->rval = (ti_val_t *)ti_verror_from_code(TI_VERROR_DEF_CODE);
         goto done;
     }
 
@@ -20,9 +20,9 @@ static int do__f_raise(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (ti_val_is_raw(query->rval))
     {
         ti_raw_t *msg;
-        msg = (ti_raw_t *) query->rval;
+        msg = (ti_raw_t *)query->rval;
 
-        if (ti_verror_check_msg((const char *) msg->data, msg->n, e))
+        if (ti_verror_check_msg((const char *)msg->data, msg->n, e))
             return e->nr;
 
         ti_raw_set_e(e, msg, TI_VERROR_DEF_CODE);
@@ -40,6 +40,6 @@ static int do__f_raise(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
 done:
-    ti_verror_to_e((ti_verror_t *) query->rval, e);
+    ti_verror_to_e((ti_verror_t *)query->rval, e);
     return e->nr;
 }

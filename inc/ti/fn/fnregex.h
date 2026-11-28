@@ -10,7 +10,7 @@ static int do__f_regex(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("regex", DOC_REGEX, 1, query->rval, e))
         return e->nr;
 
-    pattern = (ti_raw_t *) query->rval;
+    pattern = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (nargs == 2)
@@ -18,17 +18,17 @@ static int do__f_regex(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (ti_do_statement(query, nd->children->next->next, e) ||
             fn_arg_str("regex", DOC_REGEX, 2, query->rval, e))
             goto fail0;
-        flags = (ti_raw_t *) query->rval;
+        flags = (ti_raw_t *)query->rval;
         query->rval = NULL;
 
     }
     else
-        flags = (ti_raw_t *) ti_val_empty_str();
+        flags = (ti_raw_t *)ti_val_empty_str();
 
-    query->rval = (ti_val_t *) ti_regex_create(pattern, flags, e);
+    query->rval = (ti_val_t *)ti_regex_create(pattern, flags, e);
 
-    ti_val_unsafe_drop((ti_val_t *) flags);
+    ti_val_unsafe_drop((ti_val_t *)flags);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) pattern);
+    ti_val_unsafe_drop((ti_val_t *)pattern);
     return e->nr;
 }

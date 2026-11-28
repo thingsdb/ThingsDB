@@ -11,7 +11,7 @@ static int do__f_max(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("max", DOC_LIST_MAX, 0, nargs, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     if (VARR(varr)->n == 0)
     {
         ex_set(e, EX_LOOKUP_ERROR, "max() on empty list"DOC_LIST_MAX);
@@ -26,6 +26,6 @@ static int do__f_max(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     ti_incref(query->rval);
 
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }

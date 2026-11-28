@@ -21,8 +21,8 @@ ti_wano_t *ti_wano_create(ti_thing_t *thing, ti_ano_t *ano)
 
 void ti_wano_destroy(ti_wano_t *wano)
 {
-    ti_val_unsafe_drop((ti_val_t *) wano->ano);
-    ti_val_unsafe_gc_drop((ti_val_t *) wano->thing);
+    ti_val_unsafe_drop((ti_val_t *)wano->ano);
+    ti_val_unsafe_gc_drop((ti_val_t *)wano->thing);
     free(wano);
 }
 
@@ -35,10 +35,10 @@ int ti_wano_copy(ti_wano_t **wano, uint8_t deep)
 
     if (ti_thing_copy(&_wano->thing, deep))
     {
-        ti_val_unsafe_drop((ti_val_t *) _wano);
+        ti_val_unsafe_drop((ti_val_t *)_wano);
         return -1;
     }
-    ti_val_unsafe_drop((ti_val_t *) *wano);
+    ti_val_unsafe_drop((ti_val_t *)*wano);
     *wano = _wano;
     return 0;
 }
@@ -56,7 +56,7 @@ int ti_wano_dup(ti_wano_t **wano, uint8_t deep)
         return -1;
     }
 
-    ti_val_unsafe_drop((ti_val_t *) *wano);
+    ti_val_unsafe_drop((ti_val_t *)*wano);
     *wano = _wano;
     return 0;
 }

@@ -68,14 +68,14 @@ static inline void ti_closure_vars_prop(
         ti_closure_t *closure,
         ti_prop_t *prop)
 {
-    ti_closure_vars_nameval(closure, (ti_val_t *) prop->name, prop->val);
+    ti_closure_vars_nameval(closure, (ti_val_t *)prop->name, prop->val);
 }
 
 static inline void ti_closure_vars_item(
         ti_closure_t *closure,
         ti_item_t *item)
 {
-    ti_closure_vars_nameval(closure, (ti_val_t *) item->key, item->val);
+    ti_closure_vars_nameval(closure, (ti_val_t *)item->key, item->val);
 }
 
 static inline cleri_node_t *ti_closure_statement(ti_closure_t *closure)

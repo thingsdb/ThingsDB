@@ -117,7 +117,7 @@ static void web__data_cb(
     else if (parsed != (size_t) n)
     {
         char addr[INET6_ADDRSTRLEN];
-        if (ti_tcp_addr(addr, (uv_tcp_t *) uvstream) == 0)
+        if (ti_tcp_addr(addr, (uv_tcp_t *)uvstream) == 0)
         {
             log_warning("error parsing HTTP status request from %s", addr);
         }
@@ -225,7 +225,7 @@ static void web__write_cb(uv_write_t *req, int status)
                 "error writing HTTP status response: `%s`",
                 uv_strerror(status));
 
-    ti_web_close((ti_web_request_t *) req->handle->data);
+    ti_web_close((ti_web_request_t *)req->handle->data);
 }
 
 static int web__message_complete_cb(http_parser * parser)
@@ -264,7 +264,7 @@ static void web__connection_cb(uv_stream_t *server, int status)
         return;
     }
 
-    (void) uv_tcp_init(ti.loop, (uv_tcp_t *) &web_request->uvstream);
+    (void) uv_tcp_init(ti.loop, (uv_tcp_t *)&web_request->uvstream);
 
     web_request->id = TI_WEB_IDENTIFIER;
     web_request->is_closed = false;
@@ -298,9 +298,9 @@ int ti_web_init(void)
     uint16_t port = ti.cfg->http_status_port;
 
     if (ti.cfg->ip_support == AF_INET)
-        (void) uv_ip4_addr("0.0.0.0", (int) port, (struct sockaddr_in *) &addr);
+        (void) uv_ip4_addr("0.0.0.0", (int) port, (struct sockaddr_in *)&addr);
     else
-        (void) uv_ip6_addr("::", (int) port, (struct sockaddr_in6 *) &addr);
+        (void) uv_ip6_addr("::", (int) port, (struct sockaddr_in6 *)&addr);
 
     web__uv_ok_buf =
             uv_buf_init(OK_RESPONSE, strlen(OK_RESPONSE));
@@ -323,10 +323,10 @@ int ti_web_init(void)
     if ((rc = uv_tcp_init(ti.loop, &web__uv_server)) ||
         (rc = uv_tcp_bind(
                 &web__uv_server,
-                (const struct sockaddr *) &addr,
+                (const struct sockaddr *)&addr,
                 ti.cfg->ip_support == AF_INET6 ? UV_TCP_IPV6ONLY : 0)) ||
         (rc = uv_listen(
-                (uv_stream_t *) &web__uv_server,
+                (uv_stream_t *)&web__uv_server,
                 128,
                 web__connection_cb)))
     {
@@ -345,5 +345,5 @@ void ti_web_close(ti_web_request_t *web_request)
     if (!web_request || web_request->is_closed)
         return;
     web_request->is_closed = true;
-    uv_close((uv_handle_t *) &web_request->uvstream, web__close_cb);
+    uv_close((uv_handle_t *)&web_request->uvstream, web__close_cb);
 }

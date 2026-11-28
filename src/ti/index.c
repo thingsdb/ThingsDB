@@ -143,7 +143,7 @@ static int index__read_slice_indices(
 
 static int index__slice_str(ti_query_t *query, cleri_node_t *slice, ex_t *e)
 {
-    ti_raw_t *source = (ti_raw_t *) query->rval;
+    ti_raw_t *source = (ti_raw_t *)query->rval;
     ssize_t start = 0, stop = (ssize_t) source->n, step = 1;
 
     query->rval = NULL;
@@ -151,18 +151,18 @@ static int index__slice_str(ti_query_t *query, cleri_node_t *slice, ex_t *e)
     if (index__read_slice_indices(query, slice, &start, &stop, &step, e))
         goto done;
 
-    query->rval = (ti_val_t *) ti_str_from_slice(source, start, stop, step);
+    query->rval = (ti_val_t *)ti_str_from_slice(source, start, stop, step);
     if (!query->rval)
         ex_set_mem(e);
 
 done:
-    ti_val_unsafe_drop((ti_val_t *) source);
+    ti_val_unsafe_drop((ti_val_t *)source);
     return e->nr;
 }
 
 static int index__slice_bin(ti_query_t *query, cleri_node_t *slice, ex_t *e)
 {
-    ti_raw_t *source = (ti_raw_t *) query->rval;
+    ti_raw_t *source = (ti_raw_t *)query->rval;
     ssize_t start = 0, stop = (ssize_t) source->n, step = 1;
 
     query->rval = NULL;
@@ -170,18 +170,18 @@ static int index__slice_bin(ti_query_t *query, cleri_node_t *slice, ex_t *e)
     if (index__read_slice_indices(query, slice, &start, &stop, &step, e))
         goto done;
 
-    query->rval = (ti_val_t *) ti_bytes_from_slice(source, start, stop, step);
+    query->rval = (ti_val_t *)ti_bytes_from_slice(source, start, stop, step);
     if (!query->rval)
         ex_set_mem(e);
 
 done:
-    ti_val_unsafe_drop((ti_val_t *) source);
+    ti_val_unsafe_drop((ti_val_t *)source);
     return e->nr;
 }
 
 static int index__slice_arr(ti_query_t *query, cleri_node_t *slice, ex_t *e)
 {
-    ti_varr_t *source = (ti_varr_t *) query->rval;
+    ti_varr_t *source = (ti_varr_t *)query->rval;
     ssize_t start = 0, stop = (ssize_t) source->vec->n, step = 1;
 
     query->rval = NULL;
@@ -189,12 +189,12 @@ static int index__slice_arr(ti_query_t *query, cleri_node_t *slice, ex_t *e)
     if (index__read_slice_indices(query, slice, &start, &stop, &step, e))
         goto done;
 
-    query->rval = (ti_val_t *) ti_varr_from_slice(source, start, stop, step);
+    query->rval = (ti_val_t *)ti_varr_from_slice(source, start, stop, step);
     if (!query->rval)
         ex_set_mem(e);
 
 done:
-    ti_val_unsafe_drop((ti_val_t *) source);
+    ti_val_unsafe_drop((ti_val_t *)source);
     return e->nr;
 }
 
@@ -203,7 +203,7 @@ static int index__slice_ass(ti_query_t *query, cleri_node_t *inode, ex_t *e)
     cleri_node_t *slice = inode->children->next;
     cleri_node_t *ass_statem = inode->children->next->next->next;
     cleri_node_t *ass_tokens = ass_statem->children;
-    ti_varr_t *evarr, *varr = (ti_varr_t *) query->rval;
+    ti_varr_t *evarr, *varr = (ti_varr_t *)query->rval;
     ssize_t c, n;
     ssize_t start = 0, stop = (ssize_t) varr->vec->n, step = 1;
     uint32_t current_n, new_n;
@@ -247,7 +247,7 @@ static int index__slice_ass(ti_query_t *query, cleri_node_t *inode, ex_t *e)
     }
 
     current_n = varr->vec->n;
-    evarr = (ti_varr_t *) query->rval;
+    evarr = (ti_varr_t *)query->rval;
 
     c = stop > start ? stop - start : 0;
     n = evarr->vec->n;
@@ -274,7 +274,7 @@ static int index__slice_ass(ti_query_t *query, cleri_node_t *inode, ex_t *e)
         ti_incref(v);
 
     ti_val_unsafe_drop(query->rval);  /* evarr cannot be used anymore */
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     varr->vec->n = new_n;
 
@@ -292,8 +292,8 @@ static int index__slice_ass(ti_query_t *query, cleri_node_t *inode, ex_t *e)
     }
 
 fail1:
-    ti_val_unlock((ti_val_t *) varr, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unlock((ti_val_t *)varr, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 
 }
@@ -340,7 +340,7 @@ static int index__index_str(
         cleri_node_t *statement,
         ex_t *e)
 {
-    ti_str_t *source = (ti_str_t *) query->rval;
+    ti_str_t *source = (ti_str_t *)query->rval;
     size_t idx = 0;  /* only set to prevent warning */
 
     query->rval = NULL;
@@ -348,12 +348,12 @@ static int index__index_str(
     if (index__numeric(query, statement, &idx, source->n, e))
         goto done;
 
-    query->rval = (ti_val_t *) ti_str_create(source->str+idx, 1);
+    query->rval = (ti_val_t *)ti_str_create(source->str+idx, 1);
     if (!query->rval)
         ex_set_mem(e);
 
 done:
-    ti_val_unsafe_drop((ti_val_t *) source);
+    ti_val_unsafe_drop((ti_val_t *)source);
     return e->nr;
 }
 
@@ -362,7 +362,7 @@ static int index__index_bin(
         cleri_node_t *statement,
         ex_t *e)
 {
-    ti_raw_t *source = (ti_raw_t *) query->rval;
+    ti_raw_t *source = (ti_raw_t *)query->rval;
     size_t idx = 0;  /* only set to prevent warning */
 
     query->rval = NULL;
@@ -370,12 +370,12 @@ static int index__index_bin(
     if (index__numeric(query, statement, &idx, source->n, e))
         goto done;
 
-    query->rval = (ti_val_t *) ti_bin_create(source->data+idx, 1);
+    query->rval = (ti_val_t *)ti_bin_create(source->data+idx, 1);
     if (!query->rval)
         ex_set_mem(e);
 
 done:
-    ti_val_unsafe_drop((ti_val_t *) source);
+    ti_val_unsafe_drop((ti_val_t *)source);
     return e->nr;
 }
 
@@ -384,7 +384,7 @@ static int index__index_arr(
         cleri_node_t *statement,
         ex_t *e)
 {
-    ti_varr_t *source = (ti_varr_t *) query->rval;
+    ti_varr_t *source = (ti_varr_t *)query->rval;
     size_t idx = 0;  /* only set to prevent warning */
 
     query->rval = NULL;
@@ -396,7 +396,7 @@ static int index__index_arr(
     ti_incref(query->rval);
 
 done:
-    ti_val_unsafe_drop((ti_val_t *) source);
+    ti_val_unsafe_drop((ti_val_t *)source);
     return e->nr;
 }
 
@@ -412,7 +412,7 @@ static int index__array_ass(ti_query_t *query, cleri_node_t *inode, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     query->rval = NULL;
 
     if (index__numeric(query, idx_statem, &idx, varr->vec->n, e) ||
@@ -447,8 +447,8 @@ static int index__array_ass(ti_query_t *query, cleri_node_t *inode, ex_t *e)
     }
 
 fail1:
-    ti_val_unlock((ti_val_t *) varr, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unlock((ti_val_t *)varr, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }
 
@@ -458,7 +458,7 @@ static int index__get_thing(
         ex_t *e)
 {
     ti_witem_t witem;
-    ti_thing_t *thing = (ti_thing_t *) query->rval;
+    ti_thing_t *thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, statement, e))
@@ -473,7 +473,7 @@ static int index__get_thing(
         goto fail0;
     }
 
-    if (ti_thing_get_by_raw_e(&witem, thing, (ti_raw_t *) query->rval, e))
+    if (ti_thing_get_by_raw_e(&witem, thing, (ti_raw_t *)query->rval, e))
         goto fail0;
 
     ti_val_unsafe_drop(query->rval);
@@ -481,7 +481,7 @@ static int index__get_thing(
     ti_incref(query->rval);
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }
 
@@ -490,7 +490,7 @@ static int index__get_dict(
         cleri_node_t *statement,
         ex_t *e)
 {
-    ti_dict_t *dict = (ti_dict_t *) query->rval;
+    ti_dict_t *dict = (ti_dict_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, statement, e))
@@ -508,7 +508,7 @@ static int index__get_dict(
     query->rval = val;
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) dict);
+    ti_val_unsafe_drop((ti_val_t *)dict);
     return e->nr;
 }
 
@@ -559,7 +559,7 @@ static inline int index__upd_prop(
     if (ti_thing_is_object(thing)
             ? index__o_upd_prop(witem, query, thing, rname, tokens_nd, e)
             : index__t_upd_prop(
-                    (ti_wprop_t *) witem,
+                    (ti_wprop_t *)witem,
                     query, thing, rname, tokens_nd, e))
         return e->nr;
 
@@ -583,7 +583,7 @@ static int index__set_thing(ti_query_t *query, cleri_node_t *inode, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, idx_statem, e))
@@ -598,7 +598,7 @@ static int index__set_thing(ti_query_t *query, cleri_node_t *inode, ex_t *e)
         goto fail0;
     }
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, ass_statem->children->next, e))
@@ -609,7 +609,7 @@ static int index__set_thing(ti_query_t *query, cleri_node_t *inode, ex_t *e)
             : ti_thing_set_val_from_strn(
                     &witem,
                     thing,
-                    (const char *) rname->data,
+                    (const char *)rname->data,
                     rname->n,
                     &query->rval,
                     e))
@@ -623,10 +623,10 @@ static int index__set_thing(ti_query_t *query, cleri_node_t *inode, ex_t *e)
     }
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) rname);
+    ti_val_unsafe_drop((ti_val_t *)rname);
 fail0:
-    ti_val_unlock((ti_val_t *) thing, true /* lock_was_set */);
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unlock((ti_val_t *)thing, true /* lock_was_set */);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }
 
@@ -642,7 +642,7 @@ static int index__set_dict(ti_query_t *query, cleri_node_t *inode, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    dict = (ti_dict_t *) query->rval;
+    dict = (ti_dict_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, idx_statem, e))
@@ -682,8 +682,8 @@ static int index__set_dict(ti_query_t *query, cleri_node_t *inode, ex_t *e)
 fail1:
     ti_val_unsafe_drop(key);
 fail0:
-    ti_val_unlock((ti_val_t *) dict, true /* lock_was_set */);
-    ti_val_unsafe_drop((ti_val_t *) dict);
+    ti_val_unlock((ti_val_t *)dict, true /* lock_was_set */);
+    ti_val_unsafe_drop((ti_val_t *)dict);
     return e->nr;
 }
 
@@ -723,7 +723,7 @@ int ti_index(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 : index__index_bin(query, slice->children, e);
 
     case TI_VAL_ARR:
-        if (do_assign && ti_varr_is_tuple((ti_varr_t *) val))
+        if (do_assign && ti_varr_is_tuple((ti_varr_t *)val))
             goto assign_error;
 
         return do_assign

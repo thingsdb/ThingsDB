@@ -15,14 +15,14 @@ static int do__f_find_index(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     lock_was_set = ti_val_ensure_lock(query->rval);
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_closure("find_index", DOC_LIST_FIND_INDEX, 1, query->rval, e))
         goto fail0;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (    ti_closure_try_wse(closure, query, e) ||
@@ -48,7 +48,7 @@ static int do__f_find_index(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
         if (found)
         {
-            query->rval = (ti_val_t *) ti_vint_create(idx);
+            query->rval = (ti_val_t *)ti_vint_create(idx);
             if (!query->rval)
                 ex_set_mem(e);
 
@@ -58,17 +58,17 @@ static int do__f_find_index(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         query->rval = NULL;
     }
 
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 done:
 fail2:
     ti_closure_dec(closure, query);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
 fail0:
-    ti_val_unlock((ti_val_t *) varr, lock_was_set);
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unlock((ti_val_t *)varr, lock_was_set);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }

@@ -8,13 +8,13 @@ static int do__f_closure_task(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!ti_val_is_task(query->rval))
         return fn_call_try("closure", query, nd, e);
 
-    vtask = (ti_vtask_t *) query->rval;
+    vtask = (ti_vtask_t *)query->rval;
 
     if (ti_vtask_is_nil(vtask, e) ||
         fn_nargs("closure", DOC_TASK_CLOSURE, 0, nargs, e))
         return e->nr;
 
-    query->rval = (ti_val_t *) vtask->closure;
+    query->rval = (ti_val_t *)vtask->closure;
     ti_incref(query->rval);
 
     ti_vtask_unsafe_drop(vtask);
@@ -37,7 +37,7 @@ static int do__f_closure_new(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (nargs == 0)
     {
-        query->rval = (ti_val_t *) ti_val_default_closure();
+        query->rval = (ti_val_t *)ti_val_default_closure();
         return e->nr;
     }
 
@@ -77,13 +77,13 @@ static int do__f_closure_new(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         break;
     case TI_VAL_STR:
     case TI_VAL_NAME:
-        str = (ti_str_t *) query->rval;
-        query->rval = (ti_val_t *) ti_closure_from_strn(
+        str = (ti_str_t *)query->rval;
+        query->rval = (ti_val_t *)ti_closure_from_strn(
                 &syntax,
                 str->str,
                 str->n,
                 e);
-        ti_val_unsafe_drop((ti_val_t *) str);
+        ti_val_unsafe_drop((ti_val_t *)str);
         break;
     }
 

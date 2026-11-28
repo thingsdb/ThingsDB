@@ -23,11 +23,11 @@ static int do__f_of_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     type = query->collection
-        ? ti_types_by_raw(query->collection->types, (ti_raw_t *) query->rval)
+        ? ti_types_by_raw(query->collection->types, (ti_raw_t *)query->rval)
         : NULL;
     if (!type)
     {
-        (void) ti_raw_err_not_found((ti_raw_t *) query->rval, "type", e);
+        (void) ti_raw_err_not_found((ti_raw_t *)query->rval, "type", e);
         return e->nr;
     }
 
@@ -38,12 +38,12 @@ static int do__f_of_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         ex_set(e, EX_TYPE_ERROR,
                 TI_THING_ID" is of type `%s`, not `%s`",
-                thing->id, ti_val_str((ti_val_t *) thing), type->name);
+                thing->id, ti_val_str((ti_val_t *)thing), type->name);
         ti_decref(thing);
         return e->nr;
     }
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) thing;
+    query->rval = (ti_val_t *)thing;
     return e->nr;
 }

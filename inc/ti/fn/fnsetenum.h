@@ -17,16 +17,16 @@ static int do__f_set_enum(ti_query_t * query, cleri_node_t * nd, ex_t * e)
         fn_arg_str("set_enum", DOC_SET_ENUM, 1, query->rval, e))
         return e->nr;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
 
-    if (ti_spec_check_name((const char *) rname->data, rname->n, e))
+    if (ti_spec_check_name((const char *)rname->data, rname->n, e))
         return e->nr;
 
     if (ti_enums_by_raw(query->collection->enums, rname))
     {
         ex_set(e, EX_LOOKUP_ERROR,
                 "enum `%.*s` already exists",
-                rname->n, (const char *) rname->data);
+                rname->n, (const char *)rname->data);
         return e->nr;
     }
 
@@ -34,7 +34,7 @@ static int do__f_set_enum(ti_query_t * query, cleri_node_t * nd, ex_t * e)
     {
         ex_set(e, EX_LOOKUP_ERROR,
                 "type `%.*s` already exists",
-                rname->n, (const char *) rname->data);
+                rname->n, (const char *)rname->data);
         return e->nr;
     }
 
@@ -44,7 +44,7 @@ static int do__f_set_enum(ti_query_t * query, cleri_node_t * nd, ex_t * e)
 
     enum_ = ti_enum_create(
             enum_id,
-            (const char *) rname->data,
+            (const char *)rname->data,
             rname->n,
             ts_now,
             0);
@@ -71,7 +71,7 @@ static int do__f_set_enum(ti_query_t * query, cleri_node_t * nd, ex_t * e)
         fn_arg_thing("set_enum", DOC_SET_ENUM, 2, query->rval, e))
         goto fail2;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_enum_init_from_thing(enum_, thing, e))
@@ -84,10 +84,10 @@ static int do__f_set_enum(ti_query_t * query, cleri_node_t * nd, ex_t * e)
         goto fail3;
     }
 
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 fail3:
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unsafe_drop((ti_val_t *)thing);
 fail2:
     ti_enum_unlock(enum_, true /* lock is set for sure */);
 fail1:

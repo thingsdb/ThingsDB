@@ -56,7 +56,7 @@ static inline _Bool ti_spec_enum_eq_to_val(uint16_t spec, ti_val_t *val)
 {
     return (
         ti_val_is_member(val) &&
-        ti_member_enum_id((ti_member_t *) val) == (spec & TI_ENUM_ID_MASK)
+        ti_member_enum_id((ti_member_t *)val) == (spec & TI_ENUM_ID_MASK)
     );
 }
 

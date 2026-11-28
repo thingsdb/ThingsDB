@@ -12,7 +12,7 @@ static int do__f_count(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("count", DOC_LIST_COUNT, 1, nargs, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e))
@@ -21,8 +21,8 @@ static int do__f_count(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (ti_val_is_closure(query->rval))
     {
         int64_t idx = 0;
-        ti_closure_t *closure = (ti_closure_t *) query->rval;
-        int lock_was_set = ti_val_ensure_lock((ti_val_t *) varr);
+        ti_closure_t *closure = (ti_closure_t *)query->rval;
+        int lock_was_set = ti_val_ensure_lock((ti_val_t *)varr);
         query->rval = NULL;
 
         if (ti_closure_try_wse(closure, query, e) ||
@@ -45,14 +45,14 @@ static int do__f_count(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             query->rval = NULL;
         }
 
-        query->rval = (ti_val_t *) ti_vint_create(count);
+        query->rval = (ti_val_t *)ti_vint_create(count);
         if (!query->rval)
             ex_set_mem(e);
 fail2:
         ti_closure_dec(closure, query);
 fail1:
-        ti_val_unsafe_drop((ti_val_t *) closure);
-        ti_val_unlock((ti_val_t *) varr, lock_was_set);
+        ti_val_unsafe_drop((ti_val_t *)closure);
+        ti_val_unlock((ti_val_t *)varr, lock_was_set);
     }
     else
     {
@@ -60,12 +60,12 @@ fail1:
             count += ti_opr_eq(v, query->rval);
 
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) ti_vint_create(count);
+        query->rval = (ti_val_t *)ti_vint_create(count);
         if (!query->rval)
             ex_set_mem(e);
     }
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }

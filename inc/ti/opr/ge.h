@@ -61,10 +61,10 @@ static int opr__ge(ti_val_t *a, ti_val_t **b, ex_t *e)
     case OPR_BYTES_NAME:
     case OPR_BYTES_STR:
     case OPR_BYTES_BYTES:
-        bool_ = ti_raw_cmp((ti_raw_t *) a, (ti_raw_t *) *b) >= 0;
+        bool_ = ti_raw_cmp((ti_raw_t *)a, (ti_raw_t *)*b) >= 0;
         break;
     case OPR_SET_SET:
-        bool_ = ti_vset_ge((ti_vset_t*) a, (ti_vset_t *) *b);
+        bool_ = ti_vset_ge((ti_vset_t*) a, (ti_vset_t *)*b);
         break;
     case OPR_UUID_UUID:
         bool_ = memcmp(VUUID(a), VUUID(*b), sizeof(uuid_t)) >= 0;
@@ -72,6 +72,6 @@ static int opr__ge(ti_val_t *a, ti_val_t **b, ex_t *e)
     }
 
     ti_val_unsafe_drop(*b);
-    *b = (ti_val_t *) ti_vbool_get(bool_);
+    *b = (ti_val_t *)ti_vbool_get(bool_);
     return e->nr;
 }

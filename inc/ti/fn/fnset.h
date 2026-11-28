@@ -37,12 +37,12 @@ static int do__f_set_new(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
         while (child->next && (child = child->next->next));
 
-        query->rval = (ti_val_t *) vset;
+        query->rval = (ti_val_t *)vset;
         return e->nr;
     }
 
     assert(query->rval == NULL);
-    query->rval = (ti_val_t *) ti_vset_create();
+    query->rval = (ti_val_t *)ti_vset_create();
     if (!query->rval)
         ex_set_mem(e);
 
@@ -61,14 +61,14 @@ static int do__f_set_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_str("set", DOC_THING_SET, 1, query->rval, e))
         goto fail0;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children->next->next, e))
@@ -77,7 +77,7 @@ static int do__f_set_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (ti_thing_set_val_from_strn(
             &witem,
             thing,
-            (const char *) rname->data,
+            (const char *)rname->data,
             rname->n,
             &query->rval, e))
         goto fail1;
@@ -93,10 +93,10 @@ static int do__f_set_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) rname);
+    ti_val_unsafe_drop((ti_val_t *)rname);
 fail0:
-    ti_val_unlock((ti_val_t *) thing, true /* lock_was_set */);
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unlock((ti_val_t *)thing, true /* lock_was_set */);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }
 
@@ -111,7 +111,7 @@ static int do__f_set_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    dict = (ti_dict_t *) query->rval;
+    dict = (ti_dict_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e))
@@ -140,8 +140,8 @@ static int do__f_set_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 fail1:
     ti_val_unsafe_drop(key);
 fail0:
-    ti_val_unlock((ti_val_t *) dict, true /* lock_was_set */);
-    ti_val_unsafe_drop((ti_val_t *) dict);
+    ti_val_unlock((ti_val_t *)dict, true /* lock_was_set */);
+    ti_val_unsafe_drop((ti_val_t *)dict);
     return e->nr;
 }
 

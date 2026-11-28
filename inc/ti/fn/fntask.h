@@ -13,7 +13,7 @@ static int do__f_task(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (nargs == 0)
     {
-        query->rval = (ti_val_t *) ti_vtask_nil();
+        query->rval = (ti_val_t *)ti_vtask_nil();
         return e->nr;
     }
 
@@ -41,7 +41,7 @@ static int do__f_task(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
         ti_incref(vtask);
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) vtask;
+        query->rval = (ti_val_t *)vtask;
         return e->nr;
     }
     else
@@ -86,7 +86,7 @@ static int do__f_task(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             fn_arg_closure("task", DOC_TASK, 2, query->rval, e))
             return e->nr;
 
-        closure = (ti_closure_t *) query->rval;
+        closure = (ti_closure_t *)query->rval;
         query->rval = NULL;
 
         if (ti_closure_unbound(closure, e))
@@ -146,7 +146,7 @@ static int do__f_task(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (!task || ti_task_add_vtask_new(task, vtask))
             goto undo;
 
-        query->rval = (ti_val_t *) vtask;
+        query->rval = (ti_val_t *)vtask;
         ti_incref(vtask);
 
         goto done;
@@ -160,7 +160,7 @@ static int do__f_task(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         vec_destroy(args, (vec_destroy_cb) ti_val_drop);
     done:
     fail1:
-        ti_val_unsafe_drop((ti_val_t *) closure);
+        ti_val_unsafe_drop((ti_val_t *)closure);
     }
     return e->nr;
 }

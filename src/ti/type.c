@@ -110,7 +110,7 @@ ti_type_t *ti_type_create_anonymous(
     type->selfref = 0;  /* increment on self references */
     type->type_id = TI_SPEC_TYPE;
     type->flags = TI_TYPE_FLAG_WRAP_ONLY|flags;
-    type->name = strndup((const char *) name->data, name->n);
+    type->name = strndup((const char *)name->data, name->n);
     type->rname = ti_grab(name);  /* for nested structure, name must be equal
                                      to the master type;
                                      in fields.c, this is compared for
@@ -288,7 +288,7 @@ void ti_type_drop(ti_type_t *type)
     for (vec_each(type->dependencies, ti_type_t, dep))
         --dep->refcount;
 
-    (void) smap_add(type->types->removed, type->name, (void *) type_id);
+    (void) smap_add(type->types->removed, type->name, (void *)type_id);
 
     ti_type_map_cleanup(type);
     ti_types_del(type->types, type);
@@ -340,9 +340,9 @@ void ti_type_destroy(ti_type_t *type)
     vec_destroy(type->methods, (vec_destroy_cb) ti_method_destroy);
     imap_destroy(type->t_mappings, (imap_destroy_cb) ti_map_destroy);
     imap_destroy(type->t_cache, NULL);
-    ti_val_drop((ti_val_t *) type->rname);
-    ti_val_drop((ti_val_t *) type->rwname);
-    ti_val_drop((ti_val_t *) type->idname);
+    ti_val_drop((ti_val_t *)type->rname);
+    ti_val_drop((ti_val_t *)type->rwname);
+    ti_val_drop((ti_val_t *)type->idname);
     ti_row_destroy(type->row);
     free(type->dependencies);
     free(type->name);
@@ -369,7 +369,7 @@ int ti_type_rename(ti_type_t *type, ti_raw_t *nname)
 
     ptype = smap_popn(
             type->types->removed,
-            (const char *) nname->data,
+            (const char *)nname->data,
             nname->n);
     if (ptype)
     {
@@ -377,8 +377,8 @@ int ti_type_rename(ti_type_t *type, ti_raw_t *nname)
         (void) smap_add(type->types->removed, type->name, ptype);
     }
 
-    type_name = strndup((const char *) nname->data, nname->n);
-    wtype_name = type__wrap_name((const char *) nname->data, nname->n);
+    type_name = strndup((const char *)nname->data, nname->n);
+    wtype_name = type__wrap_name((const char *)nname->data, nname->n);
     rwtype_name = wtype_name ? ti_str_from_str(wtype_name) : NULL;
 
     if (!type_name ||
@@ -386,13 +386,13 @@ int ti_type_rename(ti_type_t *type, ti_raw_t *nname)
         !rwtype_name ||
         smap_addn(
                 type->types->smap,
-                (const char *) nname->data,
+                (const char *)nname->data,
                 nname->n,
                 type))
     {
         free(type_name);
         free(wtype_name);
-        ti_val_drop((ti_val_t *) rwtype_name);
+        ti_val_drop((ti_val_t *)rwtype_name);
         return -1;
     }
 
@@ -406,8 +406,8 @@ int ti_type_rename(ti_type_t *type, ti_raw_t *nname)
 
     free(type->name);
     free(type->wname);
-    ti_val_unsafe_drop((ti_val_t *) type->rname);
-    ti_val_unsafe_drop((ti_val_t *) type->rwname);
+    ti_val_unsafe_drop((ti_val_t *)type->rname);
+    ti_val_unsafe_drop((ti_val_t *)type->rwname);
 
     type->name = type_name;
     type->wname = wtype_name;
@@ -545,7 +545,7 @@ ti_raw_t *ti_type_spec_raw_from_thing(
         goto fail0;
     }
 
-    spec_raw = ti_mp_create((const unsigned char *) buffer.data, buffer.size);
+    spec_raw = ti_mp_create((const unsigned char *)buffer.data, buffer.size);
     if (!spec_raw)
         ex_set_mem(e);
 
@@ -560,7 +560,7 @@ ti_raw_t *ti__type_nested_from_val(ti_type_t *type, ti_val_t *val, ex_t *e)
 
     if (ti_val_is_array(val))
     {
-        ti_varr_t *varr = (ti_varr_t *) val;
+        ti_varr_t *varr = (ti_varr_t *)val;
         if (varr->vec->n != 1)
         {
             ex_set(e, EX_VALUE_ERROR,
@@ -584,7 +584,7 @@ ti_raw_t *ti__type_nested_from_val(ti_type_t *type, ti_val_t *val, ex_t *e)
         thing = VEC_first(varr->vec);
     }
     else
-        thing = (ti_thing_t *) val;
+        thing = (ti_thing_t *)val;
 
     if (~type->flags & TI_TYPE_FLAG_WRAP_ONLY)
     {
@@ -618,7 +618,7 @@ static inline int type__assign(
     if (spec_raw)
     {
         (void) ti_field_create(name, spec_raw, type, e);
-        ti_val_unsafe_drop((ti_val_t *) spec_raw);
+        ti_val_unsafe_drop((ti_val_t *)spec_raw);
         return e->nr;
     }
 
@@ -627,7 +627,7 @@ static inline int type__assign(
 
     if (ti_val_is_str(val))
     {
-        spec_raw = (ti_raw_t *) val;
+        spec_raw = (ti_raw_t *)val;
         if (spec_raw->n == 1 && spec_raw->data[0] == '#')
         {
             if (type->idname)
@@ -648,7 +648,7 @@ static inline int type__assign(
     }
 
     if (ti_val_is_closure(val))
-        return ti_type_add_method(type, name, (ti_closure_t *) val, e);
+        return ti_type_add_method(type, name, (ti_closure_t *)val, e);
 
     if (ti_type_is_wrap_only(type))
         ex_set(e, EX_TYPE_ERROR,
@@ -682,7 +682,7 @@ static int type__init_cb(ti_item_t *item, type__init_t *w)
     else
         (void) type__assign(
                 w->type,
-                (ti_name_t *) item->key,
+                (ti_name_t *)item->key,
                 item->val,
                 w->e);
     return w->e->nr;
@@ -807,7 +807,7 @@ failed:
         ex_set_mem(e);
 
     ti_name_drop(name);
-    ti_val_drop((ti_val_t *) spec_raw);
+    ti_val_drop((ti_val_t *)spec_raw);
 
     return e->nr;
 }
@@ -948,7 +948,7 @@ static int type__deprecated_init_arr(
             goto failed;
         }
 
-        if (ti_type_add_method(type, name, (ti_closure_t *) val, e))
+        if (ti_type_add_method(type, name, (ti_closure_t *)val, e))
             goto failed;
 
         ti_decref(name);
@@ -969,7 +969,7 @@ failed:
 
     ti_name_drop(name);
     ti_val_drop(val);
-    ti_val_drop((ti_val_t *) spec_raw);
+    ti_val_drop((ti_val_t *)spec_raw);
 
     return e->nr;
 }
@@ -1156,7 +1156,7 @@ int ti_type_init_from_unp(
             goto failed;
         }
 
-        if (ti_type_add_method(type, name, (ti_closure_t *) val, e))
+        if (ti_type_add_method(type, name, (ti_closure_t *)val, e))
             goto failed;
 
         ti_decref(name);
@@ -1171,7 +1171,7 @@ failed:
 
     ti_name_drop(name);
     ti_val_drop(val);
-    ti_val_drop((ti_val_t *) spec_raw);
+    ti_val_drop((ti_val_t *)spec_raw);
 
     return e->nr;
 }
@@ -1378,10 +1378,10 @@ ti_val_t *ti_type_as_mpval(ti_type_t *type, _Bool with_definition)
         return NULL;
     }
 
-    raw = (ti_raw_t *) buffer.data;
+    raw = (ti_raw_t *)buffer.data;
     ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
 
-    return (ti_val_t *) raw;
+    return (ti_val_t *)raw;
 }
 
 /*
@@ -1454,7 +1454,7 @@ ti_val_t *ti_type_dval(ti_type_t *type)
         VEC_push(thing->items.vec, val);
     }
 
-    return (ti_val_t *) thing;
+    return (ti_val_t *)thing;
 }
 
 typedef struct
@@ -1575,7 +1575,7 @@ int ti_type_convert(
                 ti_task_t *task = ti_task_get_task(change, thing);
                 if (!task || ti_task_add_set(
                         task,
-                        (ti_raw_t *) field->name,
+                        (ti_raw_t *)field->name,
                         *val))
                 {
                     ex_set_mem(e);

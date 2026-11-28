@@ -12,7 +12,7 @@ static int do__f_ano(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     spec_raw = ti_type_spec_raw_from_thing(
-            (ti_thing_t *) query->rval,
+            (ti_thing_t *)query->rval,
             query->rval,
             e);
     if (!spec_raw)
@@ -23,18 +23,18 @@ static int do__f_ano(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     /* first try cache for equal ano */
     query->rval = smap_getn(
         query->collection->ano_types,
-        (const char *) spec_raw->data,
+        (const char *)spec_raw->data,
         spec_raw->n);
 
     /* if no success, try new one */
     if (query->rval)
         ti_incref(query->rval);
     else
-        query->rval = (ti_val_t *) ti_ano_from_raw(
+        query->rval = (ti_val_t *)ti_ano_from_raw(
             query->collection,
             spec_raw,
             e);
 
-    ti_val_unsafe_drop((ti_val_t *) spec_raw);
+    ti_val_unsafe_drop((ti_val_t *)spec_raw);
     return e->nr;
 }

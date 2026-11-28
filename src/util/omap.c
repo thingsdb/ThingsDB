@@ -24,7 +24,7 @@ void omap_destroy(omap_t *omap, omap_destroy_cb cb)
 {
     if (!omap)
         return;
-    omap__t *cur = (omap__t *) omap;
+    omap__t *cur = (omap__t *)omap;
 
     for (omap__t *tmp; (tmp = cur->next_); cur = tmp)
     {
@@ -64,7 +64,7 @@ int omap_add(omap_t *omap, uint64_t id, void *data)
     assert(data);
     omap__t *cur, *tmp;
 
-    for (   cur = (omap__t *) omap;
+    for (   cur = (omap__t *)omap;
             cur->next_ && cur->next_->id_ < id;
             cur = cur->next_);
 
@@ -92,7 +92,7 @@ void *omap_set(omap_t *omap, uint64_t id, void *data)
     assert(data);
     omap__t *cur, *tmp;
 
-    for (   cur = (omap__t *) omap;
+    for (   cur = (omap__t *)omap;
             cur->next_ && cur->next_->id_ < id;
             cur = cur->next_);
 
@@ -115,7 +115,7 @@ void *omap_set(omap_t *omap, uint64_t id, void *data)
 
 void *omap_get(omap_t *omap, uint64_t id)
 {
-    omap__t *cur = (omap__t *) omap;
+    omap__t *cur = (omap__t *)omap;
     while ((cur = cur->next_) && cur->id_ < id);
 
     return cur && cur->id_ == id ? cur->data_ : NULL;
@@ -123,7 +123,7 @@ void *omap_get(omap_t *omap, uint64_t id)
 
 void *omap_rm(omap_t *omap, uint64_t id)
 {
-    omap__t *cur, *prev = (omap__t *) omap;
+    omap__t *cur, *prev = (omap__t *)omap;
     while ((cur = prev->next_) && cur->id_ < id)
         prev = cur;
 

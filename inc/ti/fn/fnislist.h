@@ -12,7 +12,7 @@ static int do__f_is_list(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     is_list = ti_val_is_list(query->rval);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(is_list);
+    query->rval = (ti_val_t *)ti_vbool_get(is_list);
 
     return 0;
 }

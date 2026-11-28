@@ -37,7 +37,7 @@ static inline ti_procedure_t *ti_procedures_by_name(
         smap_t *procedures,
         ti_raw_t *name)
 {
-    return smap_getn(procedures, (const char *) name->data, name->n);
+    return smap_getn(procedures, (const char *)name->data, name->n);
 }
 
 static inline  ti_procedure_t *ti_procedures_by_strn(

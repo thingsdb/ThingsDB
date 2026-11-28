@@ -23,7 +23,7 @@ static int do__f_has_node(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(
+    query->rval = (ti_val_t *)ti_vbool_get(
             !!ti_nodes_node_by_id((uint32_t) node_id));
 
     return e->nr;

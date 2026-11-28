@@ -39,8 +39,8 @@ static int do__f_user_info(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             fn_arg_str("user_info", DOC_USER_INFO, 1, query->rval, e))
             return e->nr;
 
-        ruser = (ti_raw_t *) query->rval;
-        user = ti_users_get_by_namestrn((const char *) ruser->data, ruser->n);
+        ruser = (ti_raw_t *)query->rval;
+        user = ti_users_get_by_namestrn((const char *)ruser->data, ruser->n);
         if (!user)
             return ti_raw_printable_not_found(ruser, "user", e);
 

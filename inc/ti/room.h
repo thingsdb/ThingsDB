@@ -60,7 +60,7 @@ static inline int ti_room_emit_raw(
         NULL,
         query,
         args,
-        (const char *) event->data,
+        (const char *)event->data,
         event->n,
         deep,
         flags);

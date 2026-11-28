@@ -68,7 +68,7 @@ typedef struct
 
 static int dict__umap_item(const uuid_t uuid, ti_val_t *val, dict__item_t *w)
 {
-    ti_val_t *key = (ti_val_t *) ti_uuid_from_bytes(uuid);
+    ti_val_t *key = (ti_val_t *)ti_uuid_from_bytes(uuid);
     if (!key)
         return -1;
     int rc = w->cb(key, val, w->arg);
@@ -78,7 +78,7 @@ static int dict__umap_item(const uuid_t uuid, ti_val_t *val, dict__item_t *w)
 
 static int dict__imap_item(uint64_t id, ti_val_t *val, dict__item_t *w)
 {
-    ti_val_t *key = (ti_val_t *) ti_vint_create((int64_t) id);
+    ti_val_t *key = (ti_val_t *)ti_vint_create((int64_t) id);
     if (!key)
         return -1;
     int rc = w->cb(key, val, w->arg);
@@ -92,7 +92,7 @@ static int dict__smap_item(
         ti_val_t *val,
         dict__item_t *w)
 {
-    ti_val_t *key = (ti_val_t *) ti_str_create(str, n);
+    ti_val_t *key = (ti_val_t *)ti_str_create(str, n);
     if (!key)
         return -1;
     int rc = w->cb(key, val, w->arg);
@@ -167,7 +167,7 @@ int ti_dict_items(ti_dict_t *dict, ti_dict_item_cb cb, void *arg)
 
         if (max_key_size > DICT__MAX_STACK_SIZE)
         {
-            buf = (char *) malloc(max_key_size);
+            buf = (char *)malloc(max_key_size);
             if (!buf)
                 return -1;
         }
@@ -222,7 +222,7 @@ int ti_dict_pairs(ti_dict_t *dict, ti_dict_pair_cb cb, void *arg)
 
         if (max_key_size > DICT__MAX_STACK_SIZE)
         {
-            buf = (char *) malloc(max_key_size);
+            buf = (char *)malloc(max_key_size);
             if (!buf)
                 return -1;
         }
@@ -370,7 +370,7 @@ static vec_t *dict__as_vec(ti_dict_t *dict)
 
 int ti_dict_to_list(ti_dict_t **dictaddr)
 {
-    ti_dict_t *dict = (ti_dict_t *) (*dictaddr);
+    ti_dict_t *dict = (ti_dict_t *)(*dictaddr);
     ti_varr_t *list = malloc(sizeof(ti_varr_t));
     if (!list)
         goto failed;
@@ -384,8 +384,8 @@ int ti_dict_to_list(ti_dict_t **dictaddr)
     list->flags = ti_val_may_flags(dict);
     list->parent = NULL;
 
-    ti_val_unsafe_drop((ti_val_t *) *dictaddr);
-    *dictaddr = (ti_dict_t *) list;
+    ti_val_unsafe_drop((ti_val_t *)*dictaddr);
+    *dictaddr = (ti_dict_t *)list;
 
     return 0;
 
@@ -396,7 +396,7 @@ failed:
 
 int ti_dict_to_tuple(ti_dict_t **dictaddr)
 {
-    ti_dict_t *dict = (ti_dict_t *) (*dictaddr);
+    ti_dict_t *dict = (ti_dict_t *)(*dictaddr);
     ti_tuple_t *tuple = malloc(sizeof(ti_tuple_t));
     if (!tuple)
         goto failed;
@@ -409,8 +409,8 @@ int ti_dict_to_tuple(ti_dict_t **dictaddr)
     tuple->tp = TI_VAL_ARR;
     tuple->flags = TI_VARR_FLAG_TUPLE | ti_val_may_flags(dict);
 
-    ti_val_unsafe_drop((ti_val_t *) *dictaddr);
-    *dictaddr = (ti_dict_t *) tuple;
+    ti_val_unsafe_drop((ti_val_t *)*dictaddr);
+    *dictaddr = (ti_dict_t *)tuple;
 
     return 0;
 
@@ -454,8 +454,8 @@ ti_val_t *ti_dict_del(ti_dict_t *dict, ti_val_t *key)
         case TI_VAL_NAME:
             return dict->smap_
                 ? smap_popn(dict->smap_,
-                            ((ti_str_t *) key)->str,
-                            ((ti_str_t *) key)->n)
+                            ((ti_str_t *)key)->str,
+                            ((ti_str_t *)key)->n)
                 : NULL;
     }
     return NULL;
@@ -524,7 +524,7 @@ int ti_dict_copy(ti_dict_t **dictaddr, uint8_t deep)
     /* set default flags */
     ndict->flags = ti_val_may_flags(odict);
 
-    ti_val_unsafe_drop((ti_val_t *) odict);
+    ti_val_unsafe_drop((ti_val_t *)odict);
     *dictaddr = ndict;
 
     return 0;
@@ -567,7 +567,7 @@ int ti_dict_dup(ti_dict_t **dictaddr, uint8_t deep)
     /* set default flags */
     ndict->flags = ti_val_may_flags(odict);
 
-    ti_val_unsafe_drop((ti_val_t *) odict);
+    ti_val_unsafe_drop((ti_val_t *)odict);
     *dictaddr = ndict;
 
     return 0;
@@ -625,11 +625,11 @@ int ti_dict_set(ti_dict_t *dict, ti_val_t *key, ti_val_t **val, ex_t *e)
                 assert(dict->parent);
                 assert(ti_thing_is_instance(dict->parent));
                 assert(dict->key_);
-                ti_field_t *field = (ti_field_t *) dict->key_;
+                ti_field_t *field = (ti_field_t *)dict->key_;
                 ex_set(e, EX_TYPE_ERROR,
                     "dict requires values to match definition `%.*s`, "
                     "got type `%s`",
-                    field->spec_raw->n, (const char *) field->spec_raw->data,
+                    field->spec_raw->n, (const char *)field->spec_raw->data,
                     ti_val_str(*val));
             }
             return e->nr;
@@ -663,7 +663,7 @@ int ti_dict_set(ti_dict_t *dict, ti_val_t *key, ti_val_t **val, ex_t *e)
             return e->nr;
     }
 
-    if (ti_val(*val)->to_nested(val, (ti_parent_t *) dict, e))
+    if (ti_val(*val)->to_nested(val, (ti_parent_t *)dict, e))
         return e->nr;
 
     switch((ti_val_enum) key->tp)
@@ -679,7 +679,7 @@ int ti_dict_set(ti_dict_t *dict, ti_val_t *key, ti_val_t **val, ex_t *e)
         case TI_VAL_NAME:
         case TI_VAL_STR:
         {
-            ti_str_t *str = (ti_str_t *) key;
+            ti_str_t *str = (ti_str_t *)key;
             if (ti_dict_set_strn(dict, str->str, str->n, *val))
                 goto memerr;
             break;

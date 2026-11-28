@@ -12,7 +12,7 @@ static int do__f_is_future(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     is_future = ti_val_is_future(query->rval);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(is_future);
+    query->rval = (ti_val_t *)ti_vbool_get(is_future);
 
     return 0;
 }

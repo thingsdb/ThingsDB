@@ -13,14 +13,14 @@ static int do__f_encrypt(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("encrypt", DOC_BYTES_ENCRYPT, 1, nargs, e))
         return e->nr;
 
-    raw = (ti_raw_t *) query->rval;
+    raw = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_str_bytes("encrypt", DOC_BYTES_ENCRYPT, 1, query->rval, e))
         goto fail0;
 
-    key = (ti_raw_t *) query->rval;
+    key = (ti_raw_t *)query->rval;
 
     if (key->n == 0)
     {
@@ -43,13 +43,13 @@ static int do__f_encrypt(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto fail0;
     }
 
-    query->rval = (ti_val_t *) ti_bin_create(enc, enc_n);
+    query->rval = (ti_val_t *)ti_bin_create(enc, enc_n);
     if (!query->rval)
         ex_set_mem(e);
 
     free(enc);
-    ti_val_unsafe_drop((ti_val_t *) key);
+    ti_val_unsafe_drop((ti_val_t *)key);
 fail0:
-    ti_val_drop((ti_val_t *) raw);
+    ti_val_drop((ti_val_t *)raw);
     return e->nr;
 }

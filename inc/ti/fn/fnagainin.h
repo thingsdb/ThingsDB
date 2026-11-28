@@ -13,7 +13,7 @@ static int do__f_again_in(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!ti_val_is_task(query->rval))
         return fn_call_try("again_in", query, nd, e);
 
-    vtask = (ti_vtask_t *) query->rval;
+    vtask = (ti_vtask_t *)query->rval;
     if (ti_vtask_lock(vtask, e))
         return e->nr;
 
@@ -29,7 +29,7 @@ static int do__f_again_in(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!dt)
         goto fail0;
 
-    unit = ti_datetime_get_unit((ti_raw_t *) query->rval, e);
+    unit = ti_datetime_get_unit((ti_raw_t *)query->rval, e);
     if (e->nr)
         goto fail1;
 
@@ -43,7 +43,7 @@ static int do__f_again_in(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     num = VINT(query->rval);
 
     ti_val_unsafe_drop(query->rval);  /* this destroys `integer value` */
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     if (ti_datetime_move(dt, unit, num, e))
         goto fail1;
@@ -79,7 +79,7 @@ static int do__f_again_in(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_vtask_again_at(vtask, (uint64_t) run_at);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) dt);
+    ti_val_unsafe_drop((ti_val_t *)dt);
 fail0:
     ti_vtask_unlock(vtask);
     ti_vtask_unsafe_drop(vtask);

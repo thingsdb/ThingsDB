@@ -112,7 +112,7 @@ void ti_change_missing(uint64_t change_id)
 
     msgpack_pack_uint64(&pk, change_id);
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, 0, TI_PROTO_NODE_MISSING_CHANGE, buffer.size);
 
     if (ti_stream_write_pkg(node->stream, pkg))
@@ -192,7 +192,7 @@ static int change__run_deprecated_v0(ti_change_t *change)
                     "skip "TI_CHANGE_ID,
                     mp_id.via.u64,
                     (int) change->collection->name->n,
-                    (const char *) change->collection->name->data,
+                    (const char *)change->collection->name->data,
                     change->id);
             goto fail;
         }
@@ -208,7 +208,7 @@ static int change__run_deprecated_v0(ti_change_t *change)
                         "task for collection `%.*s` "
                         "("TI_CHANGE_ID") failed",
                         (int) change->collection->name->n,
-                        (const char *) change->collection->name->data,
+                        (const char *)change->collection->name->data,
                         change->id);
                 goto fail;
             }
@@ -295,7 +295,7 @@ int ti_change_run(ti_change_t *change)
                     "skip "TI_CHANGE_ID,
                     mp_id.via.u64,
                     (int) change->collection->name->n,
-                    (const char *) change->collection->name->data,
+                    (const char *)change->collection->name->data,
                     change->id);
             goto fail;
         }
@@ -309,7 +309,7 @@ int ti_change_run(ti_change_t *change)
                         "("TI_CHANGE_ID") failed",
                         thing->id,
                         (int) change->collection->name->n,
-                        (const char *) change->collection->name->data,
+                        (const char *)change->collection->name->data,
                         change->id);
                 goto fail;
             }

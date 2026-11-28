@@ -14,15 +14,15 @@ static int do__f_rename_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("rename_enum", DOC_RENAME_ENUM, 1, query->rval, e))
         return e->nr;
 
-    oname = (ti_raw_t *) query->rval;
+    oname = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children->next->next, e) ||
         fn_arg_str("rename_enum", DOC_RENAME_ENUM, 2, query->rval, e))
         goto fail0;
 
-    nname = (ti_raw_t *) query->rval;
-    query->rval = (ti_val_t *) ti_nil_get();
+    nname = (ti_raw_t *)query->rval;
+    query->rval = (ti_val_t *)ti_nil_get();
 
     enum_ = ti_enums_by_raw(query->collection->enums, oname);
     if (!enum_)
@@ -34,14 +34,14 @@ static int do__f_rename_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (ti_enum_try_lock(enum_, e))
         goto fail1;
 
-    if (ti_spec_check_name((const char *) nname->data, nname->n, e))
+    if (ti_spec_check_name((const char *)nname->data, nname->n, e))
         goto fail2;
 
     if (ti_types_by_raw(query->collection->types, nname))
     {
         ex_set(e, EX_LOOKUP_ERROR,
                 "type `%.*s` already exists",
-                nname->n, (const char *) nname->data);
+                nname->n, (const char *)nname->data);
         goto fail2;
     }
 
@@ -49,7 +49,7 @@ static int do__f_rename_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         ex_set(e, EX_LOOKUP_ERROR,
                 "enum `%.*s` already exists",
-                nname->n, (const char *) nname->data);
+                nname->n, (const char *)nname->data);
         goto fail2;
     }
 
@@ -62,8 +62,8 @@ static int do__f_rename_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 fail2:
     ti_enum_unlock(enum_, true /* lock is set for sure */);
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) nname);
+    ti_val_unsafe_drop((ti_val_t *)nname);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) oname);
+    ti_val_unsafe_drop((ti_val_t *)oname);
     return e->nr;
 }

@@ -15,7 +15,7 @@ static int do__f_extract(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs_max("extract", DOC_DATETIME_EXTRACT, 1, nargs, e))
         return e->nr;
 
-    dt = (ti_datetime_t *) query->rval;
+    dt = (ti_datetime_t *)query->rval;
 
     if (ti_datetime_time(dt, &tm))
     {
@@ -34,7 +34,7 @@ static int do__f_extract(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             fn_arg_str_slow("extract", DOC_DATETIME_EXTRACT, 1, query->rval, e))
             return e->nr;
 
-        key = (ti_raw_t *) query->rval;
+        key = (ti_raw_t *)query->rval;
         switch(key->n)
         {
         case 3:
@@ -66,7 +66,7 @@ static int do__f_extract(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             goto invalid_key;  /* it could be an allocation error */
 
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) vint;
+        query->rval = (ti_val_t *)vint;
         return e->nr;
     }
 
@@ -78,57 +78,57 @@ static int do__f_extract(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     /* year */
-    name = (ti_name_t *) ti_val_year_name();
+    name = (ti_name_t *)ti_val_year_name();
     vint = ti_vint_create(tm.tm_year + 1900);
-    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *) vint))
+    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *)vint))
         goto mem_error;
 
     /* month */
-    name = (ti_name_t *) ti_val_month_name();
+    name = (ti_name_t *)ti_val_month_name();
     vint = ti_vint_create(tm.tm_mon + 1);
-    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *) vint))
+    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *)vint))
         goto mem_error;
 
     /* day */
-    name = (ti_name_t *) ti_val_day_name();
+    name = (ti_name_t *)ti_val_day_name();
     vint = ti_vint_create(tm.tm_mday);
-    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *) vint))
+    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *)vint))
         goto mem_error;
 
     /* hour */
-    name = (ti_name_t *) ti_val_hour_name();
+    name = (ti_name_t *)ti_val_hour_name();
     vint = ti_vint_create(tm.tm_hour);
-    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *) vint))
+    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *)vint))
         goto mem_error;
 
     /* minute */
-    name = (ti_name_t *) ti_val_minute_name();
+    name = (ti_name_t *)ti_val_minute_name();
     vint = ti_vint_create(tm.tm_min);
-    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *) vint))
+    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *)vint))
         goto mem_error;
 
     /* second */
-    name = (ti_name_t *) ti_val_second_name();
+    name = (ti_name_t *)ti_val_second_name();
     vint = ti_vint_create(tm.tm_sec);
-    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *) vint))
+    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *)vint))
         goto mem_error;
 
     /* gmt_offset */
-    name = (ti_name_t *) ti_val_gmt_offset_name();
+    name = (ti_name_t *)ti_val_gmt_offset_name();
     vint = ti_vint_create(tm.tm_gmtoff);
-    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *) vint))
+    if (!vint || !ti_thing_p_prop_add(as_thing, name, (ti_val_t *)vint))
         goto mem_error;
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) as_thing;
+    query->rval = (ti_val_t *)as_thing;
 
     return e->nr;
 
 mem_error:
     ex_set_mem(e);
     ti_decref(name);
-    ti_val_drop((ti_val_t *) vint);
-    ti_val_unsafe_drop((ti_val_t *) as_thing);
+    ti_val_drop((ti_val_t *)vint);
+    ti_val_unsafe_drop((ti_val_t *)as_thing);
     return e->nr;
 
 invalid_key:

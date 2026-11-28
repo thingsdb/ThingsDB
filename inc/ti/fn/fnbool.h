@@ -11,7 +11,7 @@ static int do__f_bool(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (nargs == 0)
     {
         assert(query->rval == NULL);
-        query->rval = (ti_val_t *) ti_vbool_get(false);
+        query->rval = (ti_val_t *)ti_vbool_get(false);
         return 0;
     }
 
@@ -20,7 +20,7 @@ static int do__f_bool(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     tobool = ti_val_as_bool(query->rval);
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(tobool);
+    query->rval = (ti_val_t *)ti_vbool_get(tobool);
 
     return 0;
 }

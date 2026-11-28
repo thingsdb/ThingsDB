@@ -27,7 +27,7 @@ static int do__f_assign(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     name_nd = nd->children;
@@ -38,8 +38,8 @@ static int do__f_assign(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto fail0;
     }
 
-    tsrc = (ti_thing_t *) query->rval;
-    query->rval = (ti_val_t *) thing;
+    tsrc = (ti_thing_t *)query->rval;
+    query->rval = (ti_val_t *)thing;
     ti_incref(thing);
 
     if (thing->id && !(task = ti_task_get_task(query->change, thing)))
@@ -51,9 +51,9 @@ static int do__f_assign(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     (void) ti_thing_assign(thing, tsrc, task, e);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) tsrc);
+    ti_val_unsafe_drop((ti_val_t *)tsrc);
 fail0:
-    ti_val_unlock((ti_val_t *) thing, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unlock((ti_val_t *)thing, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }

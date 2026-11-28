@@ -30,7 +30,7 @@ int ti_write(ti_stream_t *stream, ti_pkg_t *pkg, void *data, ti_write_cb cb)
     }
     else
     {
-        wrbuf = uv_buf_init((char *) pkg, sizeof(ti_pkg_t) + pkg->n);
+        wrbuf = uv_buf_init((char *)pkg, sizeof(ti_pkg_t) + pkg->n);
         uv_write(&req->req_, stream->with.uvstream, &wrbuf, 1, &ti__write_cb);
     }
     return 0;

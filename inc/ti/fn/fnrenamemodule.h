@@ -13,9 +13,9 @@ static int do__f_rename_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("rename_module", DOC_RENAME_MODULE, 1, query->rval, e))
         return e->nr;
 
-    module = ti_modules_by_raw((ti_raw_t *) query->rval);
+    module = ti_modules_by_raw((ti_raw_t *)query->rval);
     if (!module)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "module", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "module", e);
 
     ti_val_unsafe_drop(query->rval);
     query->rval = NULL;
@@ -24,10 +24,10 @@ static int do__f_rename_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("rename_module", DOC_RENAME_MODULE, 2, query->rval, e))
         return e->nr;
 
-    nname = (ti_raw_t *) query->rval;
-    query->rval = (ti_val_t *) ti_nil_get();
+    nname = (ti_raw_t *)query->rval;
+    query->rval = (ti_val_t *)ti_nil_get();
 
-    if (!ti_name_is_valid_strn((const char *) nname->data, nname->n))
+    if (!ti_name_is_valid_strn((const char *)nname->data, nname->n))
     {
         ex_set(e, EX_VALUE_ERROR,
                 "module name must follow the naming rules"DOC_NAMES);
@@ -38,18 +38,18 @@ static int do__f_rename_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         ex_set(e, EX_LOOKUP_ERROR,
                 "module `%.*s` already exists",
-                nname->n, (const char *) nname->data);
+                nname->n, (const char *)nname->data);
         goto fail0;
     }
 
     task = ti_task_get_task(query->change, ti.thing0);
     if (!task ||
         ti_task_add_rename_module(task, module, nname) ||
-        ti_modules_rename(module, (const char *) nname->data, nname->n))
+        ti_modules_rename(module, (const char *)nname->data, nname->n))
         ex_set_mem(e);  /* task cleanup is not required */
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) nname);
+    ti_val_unsafe_drop((ti_val_t *)nname);
     return e->nr;
 
 }

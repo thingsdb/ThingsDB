@@ -34,7 +34,7 @@ int ti_warn(
     (void) mp_pack_str(&pk, "warn_msg");
     (void) mp_pack_strn(&pk, data, n);
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, pid, proto, buffer.size);
 
     if (ti_stream_write_pkg(stream, pkg))

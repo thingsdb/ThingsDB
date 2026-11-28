@@ -663,7 +663,7 @@ ensure:
 
 			if (ftsp->flags & LWSFTS_F_QUERY_QUOTE_LINE)
 				/* pointer to quote string */
-				footprint += (int)(sizeof(void *) * tot);
+				footprint += (int)(sizeof(void *)* tot);
 		}
 
 		fp = lwsac_use(&ftsp->results_head, (unsigned int)footprint, 0);
@@ -741,7 +741,7 @@ ensure:
 				p[m] = '\0';
 				v = (const char **)u;
 				*v = (const char *)p;
-				u += sizeof(const char *) / sizeof(uint32_t);
+				u += sizeof(const char *)/ sizeof(uint32_t);
 			}
 		}
 

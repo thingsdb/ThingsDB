@@ -4,7 +4,7 @@
 #ifndef TI_VARR_T_H_
 #define TI_VARR_T_H_
 
-#define VARR(__x)  ((ti_varr_t *) (__x))->vec
+#define VARR(__x)  ((ti_varr_t *)(__x))->vec
 
 typedef struct ti_varr_s ti_varr_t;
 typedef struct ti_tuple_s ti_tuple_t;

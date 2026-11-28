@@ -104,8 +104,8 @@ int ti_vset_to_list(ti_vset_t **vsetaddr)
     list->flags = list->vec->n ? TI_VFLAG_MHT : 0;
     list->parent = NULL;
 
-    ti_val_unsafe_drop((ti_val_t *) *vsetaddr);
-    *vsetaddr = (ti_vset_t *) list;
+    ti_val_unsafe_drop((ti_val_t *)*vsetaddr);
+    *vsetaddr = (ti_vset_t *)list;
 
     return 0;
 
@@ -128,8 +128,8 @@ int ti_vset_to_tuple(ti_vset_t **vsetaddr)
     tuple->tp = TI_VAL_ARR;
     tuple->flags = TI_VARR_FLAG_TUPLE | (tuple->vec->n ? TI_VFLAG_MHT : 0);
 
-    ti_val_unsafe_drop((ti_val_t *) *vsetaddr);
-    *vsetaddr = (ti_vset_t *) tuple;
+    ti_val_unsafe_drop((ti_val_t *)*vsetaddr);
+    *vsetaddr = (ti_vset_t *)tuple;
 
     return 0;
 
@@ -188,7 +188,7 @@ static int vset__walk_copy(ti_thing_t *t, ti_vset_t *vset)
     /* deep is stored as flag */
     if (ti_thing_copy(tarr, vset->flags) || ti_vset_add(vset, *tarr))
     {
-        ti_val_drop((ti_val_t *) *tarr);
+        ti_val_drop((ti_val_t *)*tarr);
         ti_vset_destroy(vset);
         return -1;
     }
@@ -205,7 +205,7 @@ static int vset__walk_dup(ti_thing_t *t, ti_vset_t *vset)
     /* deep is stored as flag */
     if (ti_thing_dup(tarr, vset->flags) || ti_vset_add(vset, *tarr))
     {
-        ti_val_drop((ti_val_t *) *tarr);
+        ti_val_drop((ti_val_t *)*tarr);
         ti_vset_destroy(vset);
         return -1;
     }
@@ -231,7 +231,7 @@ int ti_vset_copy(ti_vset_t **vsetaddr, uint8_t deep)
     /* set default flags */
     nvset->flags = 0;
 
-    ti_val_unsafe_drop((ti_val_t *) ovset);
+    ti_val_unsafe_drop((ti_val_t *)ovset);
     *vsetaddr = nvset;
 
     return 0;
@@ -255,7 +255,7 @@ int ti_vset_dup(ti_vset_t **vsetaddr, uint8_t deep)
     /* set default flags */
     nvset->flags = 0;
 
-    ti_val_unsafe_drop((ti_val_t *) ovset);
+    ti_val_unsafe_drop((ti_val_t *)ovset);
     *vsetaddr = nvset;
 
     return 0;
@@ -281,7 +281,7 @@ int ti_vset_add_val(ti_vset_t *vset, ti_val_t *val, ex_t *e)
 
     if (spec != TI_SPEC_ANY)
     {
-        ti_thing_t *thing = (ti_thing_t *) val;
+        ti_thing_t *thing = (ti_thing_t *)val;
         ti_field_t *field = vset->key_;
 
         if (spec != thing->type_id)
@@ -322,7 +322,7 @@ int ti_vset_add_val(ti_vset_t *vset, ti_val_t *val, ex_t *e)
         }
     }
 
-    switch((imap_err_t) ti_vset_add(vset, (ti_thing_t *) val))
+    switch((imap_err_t) ti_vset_add(vset, (ti_thing_t *)val))
     {
     case IMAP_ERR_EXIST:
         return 0;

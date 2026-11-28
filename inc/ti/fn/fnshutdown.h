@@ -12,11 +12,11 @@ static int do__f_shutdown(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     log_warning(
             "user `%.*s` triggered a shutdown();",
             query->user->name->n,
-            (const char *) query->user->name->data);
+            (const char *)query->user->name->data);
 
     ti_term(SIGINT);
 
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     return e->nr;
 }

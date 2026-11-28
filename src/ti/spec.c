@@ -36,7 +36,7 @@ int ti_spec_from_raw(
         ti_collection_t *collection,
         ex_t *e)
 {
-    const char *str = (const char *) raw->data;
+    const char *str = (const char *)raw->data;
     size_t n = raw->n;
     ti_field_map_t *fmap;
 
@@ -135,7 +135,7 @@ ti_raw_t *ti_spec_raw(uint16_t spec, ti_collection_t *collection)
     ti_field_map_t *fmap;
 
     if (spec == TI_SPEC_ANY)
-        return (ti_raw_t *) ti_val_any_str();
+        return (ti_raw_t *)ti_val_any_str();
 
     nillable = (spec & TI_SPEC_NILLABLE) ? "?" : "";
     spec &= TI_SPEC_MASK_NILLABLE;
@@ -162,7 +162,7 @@ ti_spec_rval_enum ti__spec_check_nested_val(uint16_t spec, ti_val_t *val)
         * Just compare the definition with the type since the nillable mask is
         * removed the definition
         */
-        return ti_val_is_thing(val) && ((ti_thing_t *) val)->type_id == spec
+        return ti_val_is_thing(val) && ((ti_thing_t *)val)->type_id == spec
             ? 0
             : TI_SPEC_RVAL_TYPE_ERROR;
 
@@ -181,8 +181,8 @@ ti_spec_rval_enum ti__spec_check_nested_val(uint16_t spec, ti_val_t *val)
         return !ti_val_is_str(val)
             ? TI_SPEC_RVAL_TYPE_ERROR
             : strx_is_utf8n(
-                (const char *) ((ti_raw_t *) val)->data,
-                ((ti_raw_t *) val)->n) ? 0 : TI_SPEC_RVAL_UTF8_ERROR;
+                (const char *)((ti_raw_t *)val)->data,
+                ((ti_raw_t *)val)->n) ? 0 : TI_SPEC_RVAL_UTF8_ERROR;
     case TI_SPEC_BYTES:
         return ti_val_is_bytes(val) ? 0 : TI_SPEC_RVAL_TYPE_ERROR;
     case TI_SPEC_INT:
@@ -233,20 +233,20 @@ ti_spec_rval_enum ti__spec_check_nested_val(uint16_t spec, ti_val_t *val)
         return !ti_val_is_str(val)
             ? TI_SPEC_RVAL_TYPE_ERROR
             : ti_regex_test_or_empty(
-                (ti_regex_t *) ti_val_borrow_re_email(),
-                (ti_raw_t *) val) ? 0 : TI_SPEC_RVAL_EMAIL_ERROR;
+                (ti_regex_t *)ti_val_borrow_re_email(),
+                (ti_raw_t *)val) ? 0 : TI_SPEC_RVAL_EMAIL_ERROR;
     case TI_SPEC_URL:
         return !ti_val_is_str(val)
             ? TI_SPEC_RVAL_TYPE_ERROR
             : ti_regex_test_or_empty(
-                (ti_regex_t *) ti_val_borrow_re_url(),
-                (ti_raw_t *) val) ? 0 : TI_SPEC_RVAL_URL_ERROR;
+                (ti_regex_t *)ti_val_borrow_re_url(),
+                (ti_raw_t *)val) ? 0 : TI_SPEC_RVAL_URL_ERROR;
     case TI_SPEC_TEL:
         return !ti_val_is_str(val)
             ? TI_SPEC_RVAL_TYPE_ERROR
             : ti_regex_test_or_empty(
-                (ti_regex_t *) ti_val_borrow_re_tel(),
-                (ti_raw_t *) val) ? 0 : TI_SPEC_RVAL_TEL_ERROR;
+                (ti_regex_t *)ti_val_borrow_re_tel(),
+                (ti_raw_t *)val) ? 0 : TI_SPEC_RVAL_TEL_ERROR;
     case TI_SPEC_ENUM:
         return (ti_val_is_member(val) || ti_val_is_nil(val))
                 ? 0
@@ -278,7 +278,7 @@ _Bool ti__spec_maps_to_nested_val(ti_field_t *field, ti_val_t *val)
         if (spec == TI_SPEC_ENUM)
             return true;
         val = (field->flags & TI_FIELD_FLAG_ENAME)
-            ? (ti_val_t *) ((ti_member_t *) val)->name
+            ? (ti_val_t *)((ti_member_t *)val)->name
             : VMEMBER(val);
     }
 
@@ -295,8 +295,8 @@ _Bool ti__spec_maps_to_nested_val(ti_field_t *field, ti_val_t *val)
         return ti_val_is_str(val);
     case TI_SPEC_UTF8:
         return ti_val_is_str(val) && strx_is_utf8n(
-                (const char *) ((ti_raw_t *) val)->data,
-                ((ti_raw_t *) val)->n);
+                (const char *)((ti_raw_t *)val)->data,
+                ((ti_raw_t *)val)->n);
     case TI_SPEC_BYTES:
         return ti_val_is_bytes(val);
     case TI_SPEC_INT:
@@ -339,16 +339,16 @@ _Bool ti__spec_maps_to_nested_val(ti_field_t *field, ti_val_t *val)
         return ti_val_is_task(val);
     case TI_SPEC_EMAIL:
         return ti_val_is_str(val) && ti_regex_test_or_empty(
-                (ti_regex_t *) ti_val_borrow_re_email(),
-                (ti_raw_t *) val);
+                (ti_regex_t *)ti_val_borrow_re_email(),
+                (ti_raw_t *)val);
     case TI_SPEC_URL:
         return ti_val_is_str(val) && ti_regex_test_or_empty(
-                (ti_regex_t *) ti_val_borrow_re_url(),
-                (ti_raw_t *) val);
+                (ti_regex_t *)ti_val_borrow_re_url(),
+                (ti_raw_t *)val);
     case TI_SPEC_TEL:
         return ti_val_is_str(val) && ti_regex_test_or_empty(
-                (ti_regex_t *) ti_val_borrow_re_tel(),
-                (ti_raw_t *) val);
+                (ti_regex_t *)ti_val_borrow_re_tel(),
+                (ti_raw_t *)val);
     case TI_SPEC_ENUM:
         return (ti_val_is_member(val) || ti_val_is_nil(val));
     case TI_SPEC_REMATCH:

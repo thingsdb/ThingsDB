@@ -9,7 +9,7 @@ static int do__f_to_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!ti_val_is_instance(query->rval))
         return fn_call_try("to_thing", query, nd, e);
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
 
     if (fn_nargs("to_thing", DOC_TYPED_TO_THING, 0, nargs, e) ||
         ti_type_use(thing->via.type, e) ||
@@ -17,7 +17,7 @@ static int do__f_to_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     if (thing->via.type->selfref || thing->via.type->refcount)
     {
@@ -39,7 +39,7 @@ static int do__f_to_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
 fail0:
-    ti_val_unlock((ti_val_t *) thing, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unlock((ti_val_t *)thing, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }

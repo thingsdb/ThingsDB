@@ -74,11 +74,11 @@ static int do__array(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             break;
     }
 
-    query->rval = (ti_val_t *) varr;
+    query->rval = (ti_val_t *)varr;
     return 0;
 
 failed:
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }
 
@@ -262,7 +262,7 @@ static int do__name_assign(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, tokens_nd->next, e))
@@ -283,13 +283,13 @@ static int do__name_assign(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         assert(query->collection);  /* only in a collection scope */
         task = ti_task_get_task(query->change, thing);
-        if (!task || ti_task_add_set(task, (ti_raw_t *) wprop.name, *wprop.val))
+        if (!task || ti_task_add_set(task, (ti_raw_t *)wprop.name, *wprop.val))
             ex_set_mem(e);
     }
 
 done:
-    ti_val_unlock((ti_val_t *) thing, true /* lock_was_set */);
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unlock((ti_val_t *)thing, true /* lock_was_set */);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }
 
@@ -370,13 +370,13 @@ static int do__get_type_instance(
             }
 
             /* issue #315, return the instance on matching type */
-            if (((ti_thing_t *) query->rval)->type_id == type->type_id)
+            if (((ti_thing_t *)query->rval)->type_id == type->type_id)
                 return e->nr;
 
-            thing = ti_type_from_thing(type, (ti_thing_t *) query->rval, e);
+            thing = ti_type_from_thing(type, (ti_thing_t *)query->rval, e);
 
             ti_val_unsafe_drop(query->rval);  /* from_thing */
-            query->rval = (ti_val_t *) thing;
+            query->rval = (ti_val_t *)thing;
 
             return e->nr;
         }
@@ -389,7 +389,7 @@ static int do__get_type_instance(
             ex_set(e, EX_LOOKUP_ERROR,
                     "collection `%.*s` has no `thing` with id %"PRId64,
                     query->collection->name->n,
-                    (char *) query->collection->name->data,
+                    (char *)query->collection->name->data,
                     id);
             return e->nr;
         }
@@ -398,13 +398,13 @@ static int do__get_type_instance(
         {
             ex_set(e, EX_TYPE_ERROR,
                     TI_THING_ID" is of type `%s`, not `%s`",
-                    thing->id, ti_val_str((ti_val_t *) thing), type->name);
+                    thing->id, ti_val_str((ti_val_t *)thing), type->name);
             return e->nr;
         }
 
         ti_incref(thing);
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) thing;
+        query->rval = (ti_val_t *)thing;
 
         return 0;
     }
@@ -452,7 +452,7 @@ static int do__get_enum_member(
         ti_incref(member);
 
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) member;
+        query->rval = (ti_val_t *)member;
 
         return e->nr;
     }
@@ -528,7 +528,7 @@ static int do__function_call(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_procedure_t *procedure = do__get_procedure(query, fname);
         if (procedure)
         {
-            query->rval = (ti_val_t *) procedure->closure;
+            query->rval = (ti_val_t *)procedure->closure;
             ti_incref(query->rval);
 
             return fn_call(query, args, e);
@@ -656,7 +656,7 @@ static int do__chain(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
         }
 
-        thing = (ti_thing_t *) query->rval;
+        thing = (ti_thing_t *)query->rval;
 
         if (do__get_wprop(&wprop, query, thing, node->children, e))
             return e->nr;
@@ -671,7 +671,7 @@ static int do__chain(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (do__index(query, index_node, e) == 0 && child)
             (void) do__chain(query, child, e);
 
-        ti_val_unsafe_drop((ti_val_t *) thing);
+        ti_val_unsafe_drop((ti_val_t *)thing);
         return e->nr;
     }
 
@@ -935,7 +935,7 @@ int ti_do_if_statement(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
 int ti_do_return_nil(ti_query_t *query, cleri_node_t *UNUSED(nd), ex_t *e)
 {
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
     ex_set_return(e);
     return e->nr;
 }
@@ -1019,7 +1019,7 @@ int ti_do_closure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         intptr_t closure_wse = (intptr_t) nd->children->next->data;
 
-        *data = (ti_val_t *) ti_closure_from_node(
+        *data = (ti_val_t *)ti_closure_from_node(
                 nd,
                 ((query->qbind.flags & TI_QBIND_FLAG_THINGSDB)
                     ? TI_CLOSURE_FLAG_BTSCOPE
@@ -1182,9 +1182,9 @@ int ti_do_init(void)
 
         fixed->n = strlen(fixed->name);
         if (fixed->tp == TI_VAL_INT)
-            fixed->val = (ti_val_t *) ti_vint_create(fixed->via.i);
+            fixed->val = (ti_val_t *)ti_vint_create(fixed->via.i);
         else
-            fixed->val = (ti_val_t *) ti_vfloat_create(fixed->via.d);
+            fixed->val = (ti_val_t *)ti_vfloat_create(fixed->via.d);
         if (!fixed->val)
         {
             ti_do_drop();
@@ -1304,14 +1304,14 @@ static int do__thing(
             break;
     }
 
-    query->rval = (ti_val_t *) thing;
+    query->rval = (ti_val_t *)thing;
     return 0;
 
 failed_save:
     if (!e->nr)
         ex_set_mem(e);
 failed:
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }
 
@@ -1348,7 +1348,7 @@ static int do__ano(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
 
         ano->spec_raw = ti_type_spec_raw_from_thing(
-                (ti_thing_t *) query->rval,
+                (ti_thing_t *)query->rval,
                 query->rval,
                 e);
         if (!ano->spec_raw)
@@ -1361,14 +1361,14 @@ static int do__ano(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     /* first try cache for equal ano */
     query->rval = smap_getn(
         query->collection->ano_types,
-        (const char *) ano->spec_raw->data,
+        (const char *)ano->spec_raw->data,
         ano->spec_raw->n);
 
     /* if no success, try new one */
     if (query->rval)
         ti_incref(query->rval);
     else
-        query->rval = (ti_val_t *) ti_ano_from_raw(
+        query->rval = (ti_val_t *)ti_ano_from_raw(
             query->collection,
             ano->spec_raw,
             e);
@@ -1497,7 +1497,7 @@ static int do__instance(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
     }
 
-    query->rval = (ti_val_t *) thing;
+    query->rval = (ti_val_t *)thing;
     goto done;
 
 fail:
@@ -1540,7 +1540,7 @@ static int do__enum_get(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     switch(nd->cl_obj->gid)
     {
     case CLERI_GID_NAME:
-        query->rval = (ti_val_t *) ti_enum_member_by_strn(
+        query->rval = (ti_val_t *)ti_enum_member_by_strn(
                 enum_,
                 nd->str,
                 nd->len);
@@ -1561,7 +1561,7 @@ static int do__enum_get(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (ti_do_closure(query, nd, e))
             return e->nr;
 
-        closure = (ti_closure_t *) query->rval;
+        closure = (ti_closure_t *)query->rval;
 
         if (closure->vars->n)
         {
@@ -1581,7 +1581,7 @@ static int do__enum_get(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         (void) ti_closure_call(closure, query, args, e);
 
         /* cleanup closure and arguments */
-        ti_val_unsafe_drop((ti_val_t *) closure);
+        ti_val_unsafe_drop((ti_val_t *)closure);
         vec_destroy(args, (vec_destroy_cb) ti_val_unsafe_drop);
 
         if (e->nr)
@@ -1596,17 +1596,17 @@ static int do__enum_get(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
         }
 
-        rname = (ti_raw_t *) query->rval;
-        query->rval = (ti_val_t *) ti_enum_member_by_raw(enum_, rname);
+        rname = (ti_raw_t *)query->rval;
+        query->rval = (ti_val_t *)ti_enum_member_by_raw(enum_, rname);
 
         if (query->rval)
             ti_incref(query->rval);
         else
             ex_set(e, EX_LOOKUP_ERROR, "enum `%s` has no member `%.*s`",
                     enum_->name,
-                    rname->n, (const char *) rname->data);
+                    rname->n, (const char *)rname->data);
 
-        ti_val_unsafe_drop((ti_val_t *) rname);
+        ti_val_unsafe_drop((ti_val_t *)rname);
         break;
     }
     }
@@ -1634,7 +1634,7 @@ static inline int do__var(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 ti_procedure_t *procedure = do__get_procedure(query, nd);
                 if (procedure)
                 {
-                    query->rval = (ti_val_t *) procedure->closure;
+                    query->rval = (ti_val_t *)procedure->closure;
                     ti_incref(query->rval);
                     return 0;
                 }
@@ -1651,7 +1651,7 @@ static inline int do__var(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
         }
 
-        query->rval = (ti_val_t *) module;
+        query->rval = (ti_val_t *)module;
         ti_incref(module);
 
         return e->nr;
@@ -1729,7 +1729,7 @@ static int do__var_assign(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
         if (ti_val_is_set(prop->val))
         {
-            ti_thing_t *thing = ((ti_vset_t *) prop->val)->parent;
+            ti_thing_t *thing = ((ti_vset_t *)prop->val)->parent;
             if (thing)
             {
 
@@ -1748,7 +1748,7 @@ static int do__var_assign(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 if (!--prop->val->ref)
                     ti_val(prop->val)->destroy(prop->val);
                 else
-                    ti_thing_may_push_gc((ti_thing_t *) prop->val);
+                    ti_thing_may_push_gc((ti_thing_t *)prop->val);
 
                 prop->val = query->rval;
                 ti_incref(query->rval);
@@ -1758,7 +1758,7 @@ static int do__var_assign(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                     ti_task_t *task = ti_task_get_task(query->change, thing);
                     if (!task || ti_task_add_set(
                         task,
-                        ti_vset_key((ti_vset_t *) prop->val),
+                        ti_vset_key((ti_vset_t *)prop->val),
                         prop->val))
                     {
                         ex_set_mem(e);
@@ -1854,11 +1854,11 @@ int ti_do_prepare_for_loop(ti_query_t *query, cleri_node_t *vars_nd)
         if (prop)
         {
             ti_val_unsafe_gc_drop(prop->val);
-            prop->val = (ti_val_t *) nil;
+            prop->val = (ti_val_t *)nil;
         }
         else
         {
-            prop = ti_prop_create(name, (ti_val_t *) nil);
+            prop = ti_prop_create(name, (ti_val_t *)nil);
             if (!prop || vec_push(&query->vars, prop))
             {
                 free(prop);
@@ -2003,19 +2003,19 @@ int ti_do_ano(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
 int ti_do_false(ti_query_t *query, cleri_node_t *UNUSED(nd), ex_t *e)
 {
-    query->rval = (ti_val_t *) ti_vbool_get(false);
+    query->rval = (ti_val_t *)ti_vbool_get(false);
     return e->nr;
 }
 
 int ti_do_true(ti_query_t *query, cleri_node_t *UNUSED(nd), ex_t *e)
 {
-    query->rval = (ti_val_t *) ti_vbool_get(true);
+    query->rval = (ti_val_t *)ti_vbool_get(true);
     return e->nr;
 }
 
 int ti_do_nil(ti_query_t *query, cleri_node_t *UNUSED(nd), ex_t *e)
 {
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
     return e->nr;
 }
 
@@ -2089,7 +2089,7 @@ int ti_do_root_chain(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     /* Set the collection at the current value */
-    query->rval = (ti_val_t *) query->collection->root;
+    query->rval = (ti_val_t *)query->collection->root;
     ti_incref(query->rval);
 
     return do__chain(query, nd->children->next, e);
@@ -2117,7 +2117,7 @@ int ti_do_expression(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
 
         /* Set the collection at the current value */
-        query->rval = (ti_val_t *) query->collection->root;
+        query->rval = (ti_val_t *)query->collection->root;
         ti_incref(query->rval);
 
         if (do__chain(query, nd, e))
@@ -2130,7 +2130,7 @@ int ti_do_expression(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
         break;
     case CLERI_GID_T_FALSE:
-        query->rval = (ti_val_t *) ti_vbool_get(false);
+        query->rval = (ti_val_t *)ti_vbool_get(false);
         break;
     case CLERI_GID_T_FLOAT:
         if (do__float(query, nd, e))
@@ -2141,7 +2141,7 @@ int ti_do_expression(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
         break;
     case CLERI_GID_T_NIL:
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
         break;
     case CLERI_GID_T_REGEX:
         if (do__regex(query, nd, e))
@@ -2152,7 +2152,7 @@ int ti_do_expression(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
         break;
     case CLERI_GID_T_TRUE:
-        query->rval = (ti_val_t *) ti_vbool_get(true);
+        query->rval = (ti_val_t *)ti_vbool_get(true);
         break;
     case CLERI_GID_TEMPLATE:
         if (do__template(query, nd, e))

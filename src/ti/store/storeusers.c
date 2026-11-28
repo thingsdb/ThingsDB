@@ -163,7 +163,7 @@ int ti_store_users_restore(const char *fn)
                 goto fail;
 
             token = ti_token_create(
-                    (ti_token_key_t *) mp_key.via.str.data,
+                    (ti_token_key_t *)mp_key.via.str.data,
                     mp_expire.via.u64,
                     mp_created.via.u64,
                     mp_desc.via.str.data,

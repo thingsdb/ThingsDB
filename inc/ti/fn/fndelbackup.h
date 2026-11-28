@@ -13,7 +13,7 @@ static int do__f_del_backup(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_int_slow("del_backup", DOC_DEL_BACKUP, 1, query->rval, e))
         return e->nr;
 
-    backup_id = ((ti_vint_t *) query->rval)->int_;
+    backup_id = ((ti_vint_t *)query->rval)->int_;
     if (backup_id < 0)
     {
         ex_set(e, EX_VALUE_ERROR,
@@ -37,7 +37,7 @@ static int do__f_del_backup(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_backups_del_backup((uint64_t) backup_id, delete_files, e);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     return e->nr;
 }

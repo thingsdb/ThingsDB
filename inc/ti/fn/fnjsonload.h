@@ -45,22 +45,22 @@ static int jload__map_cb(ti_thing_t *parent, ti_val_t *val, ex_t *e)
 
 static int jload__null(void *ctx)
 {
-    jload__convert_t *c = (jload__convert_t *) ctx;
-    ti_val_t *val = (ti_val_t *) ti_nil_get();
+    jload__convert_t *c = (jload__convert_t *)ctx;
+    ti_val_t *val = (ti_val_t *)ti_nil_get();
     return 0 == c->callbacks[c->deep](c->parents[c->deep], val, c->e);
 }
 
 static int jload__boolean(void *ctx, int boolean)
 {
-    jload__convert_t *c = (jload__convert_t *) ctx;
-    ti_val_t *val = (ti_val_t *) ti_vbool_get(boolean);
+    jload__convert_t *c = (jload__convert_t *)ctx;
+    ti_val_t *val = (ti_val_t *)ti_vbool_get(boolean);
     return 0 == c->callbacks[c->deep](c->parents[c->deep], val, c->e);
 }
 
 static int jload__integer(void *ctx, long long i)
 {
-    jload__convert_t *c = (jload__convert_t *) ctx;
-    ti_val_t *val = (ti_val_t *) ti_vint_create(i);
+    jload__convert_t *c = (jload__convert_t *)ctx;
+    ti_val_t *val = (ti_val_t *)ti_vint_create(i);
     if (!val)
     {
         ex_set_mem(c->e);
@@ -71,8 +71,8 @@ static int jload__integer(void *ctx, long long i)
 
 static int jload__double(void *ctx, double d)
 {
-    jload__convert_t *c = (jload__convert_t *) ctx;
-    ti_val_t *val = (ti_val_t *) ti_vfloat_create(d);
+    jload__convert_t *c = (jload__convert_t *)ctx;
+    ti_val_t *val = (ti_val_t *)ti_vfloat_create(d);
     if (!val)
     {
         ex_set_mem(c->e);
@@ -83,8 +83,8 @@ static int jload__double(void *ctx, double d)
 
 static int jload__string(void *ctx, const unsigned char *s, size_t n)
 {
-    jload__convert_t *c = (jload__convert_t *) ctx;
-    ti_val_t *val = (ti_val_t *) ti_str_create((const char *) s, n);
+    jload__convert_t *c = (jload__convert_t *)ctx;
+    ti_val_t *val = (ti_val_t *)ti_str_create((const char *)s, n);
     if (!val)
     {
         ex_set_mem(c->e);
@@ -95,9 +95,9 @@ static int jload__string(void *ctx, const unsigned char *s, size_t n)
 
 static int jload__start_map(void *ctx)
 {
-    jload__convert_t *c = (jload__convert_t *) ctx;
+    jload__convert_t *c = (jload__convert_t *)ctx;
 
-    ti_val_t *val = (ti_val_t *) ti_thing_o_create(0, 7, c->collection);
+    ti_val_t *val = (ti_val_t *)ti_thing_o_create(0, 7, c->collection);
     if (!val)
     {
         ex_set_mem(c->e);
@@ -120,16 +120,16 @@ static int jload__start_map(void *ctx)
 
 static int jload__map_key(void *ctx, const unsigned char *s, size_t n)
 {
-    jload__convert_t *c = (jload__convert_t *) ctx;
+    jload__convert_t *c = (jload__convert_t *)ctx;
 
-    if (!strx_is_utf8n((const char *) s, n))
+    if (!strx_is_utf8n((const char *)s, n))
     {
         ex_set(c->e, EX_VALUE_ERROR,
                 "properties must have valid UTF-8 encoding");
         return 0;  /* failed */
     }
 
-    if (ti_is_reserved_key_strn((const char *) s, n))
+    if (ti_is_reserved_key_strn((const char *)s, n))
     {
         ex_set(c->e, EX_VALUE_ERROR,
                 "property `%c` is reserved"DOC_PROPERTIES,
@@ -137,7 +137,7 @@ static int jload__map_key(void *ctx, const unsigned char *s, size_t n)
         return 0;  /* failed */
     }
 
-    jload__key = ti_str_create((const char *) s, n);
+    jload__key = ti_str_create((const char *)s, n);
     if (!jload__key)
     {
         ex_set_mem(c->e);
@@ -148,17 +148,17 @@ static int jload__map_key(void *ctx, const unsigned char *s, size_t n)
 
 static int jload__end_map(void *ctx)
 {
-    jload__convert_t *c = (jload__convert_t *) ctx;
+    jload__convert_t *c = (jload__convert_t *)ctx;
     --c->deep;
     return 1;  /* success */
 }
 
 static int jload__start_array(void *ctx)
 {
-    jload__convert_t *c = (jload__convert_t *) ctx;
+    jload__convert_t *c = (jload__convert_t *)ctx;
     ti_val_t *val;
 
-    val = (ti_val_t *) ti_varr_create(7);
+    val = (ti_val_t *)ti_varr_create(7);
     if (!val)
     {
         ex_set_mem(c->e);
@@ -181,7 +181,7 @@ static int jload__start_array(void *ctx)
 
 static int jload__end_array(void *ctx)
 {
-    jload__convert_t *c = (jload__convert_t *) ctx;
+    jload__convert_t *c = (jload__convert_t *)ctx;
     --c->deep;
     return 1;  /* success */
 }
@@ -226,13 +226,13 @@ static int do__f_json_load(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
     }
 
-    raw = (ti_raw_t *) query->rval;
+    raw = (ti_raw_t *)query->rval;
     stat = yajl_parse(hand, raw->data, raw->n);
 
     if (stat == yajl_status_ok)
     {
         ti_val_unsafe_drop(query->rval);
-        query->rval = ctx.out ? ctx.out : (ti_val_t *) ti_nil_get();
+        query->rval = ctx.out ? ctx.out : (ti_val_t *)ti_nil_get();
     }
     else
     {
@@ -246,7 +246,7 @@ static int do__f_json_load(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                     raw->n);
             if (yerr)
             {
-                ex_sets(e, EX_VALUE_ERROR, (const char *) yerr);
+                ex_sets(e, EX_VALUE_ERROR, (const char *)yerr);
                 yajl_free_error(hand, yerr);
             }
             else

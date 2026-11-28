@@ -14,7 +14,7 @@ int main()
     while ((id = imap_unused_id(imap, t)) != t)
     {
         _assert (id < t);
-        _assert (imap_add(imap, id, (void *) (uintptr_t) &id) == IMAP_SUCCESS);
+        _assert (imap_add(imap, id, (void *)(uintptr_t) &id) == IMAP_SUCCESS);
     }
     _assert (imap->n == t);
 

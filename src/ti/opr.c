@@ -96,32 +96,32 @@ _Bool ti__opr_eq_(ti_val_t *a, ti_val_t *b)
     case OPR_BYTES_NAME:
     case OPR_BYTES_STR:
     case OPR_BYTES_BYTES:
-        return ti_raw_eq((ti_raw_t *) a, (ti_raw_t *) b);
+        return ti_raw_eq((ti_raw_t *)a, (ti_raw_t *)b);
     case OPR_REGEX_REGEX:
-        return ti_regex_eq((ti_regex_t *) a, (ti_regex_t *) b);
+        return ti_regex_eq((ti_regex_t *)a, (ti_regex_t *)b);
     case OPR_WRAP_WRAP:
-        return  ((ti_wrap_t *) a)->type_id == ((ti_wrap_t *) b)->type_id &&
-                ((ti_wrap_t *) a)->thing == ((ti_wrap_t *) b)->thing;
+        return  ((ti_wrap_t *)a)->type_id == ((ti_wrap_t *)b)->type_id &&
+                ((ti_wrap_t *)a)->thing == ((ti_wrap_t *)b)->thing;
     case OPR_ARR_ARR:
-        return ti_varr_eq((ti_varr_t *) a, (ti_varr_t *) b);
+        return ti_varr_eq((ti_varr_t *)a, (ti_varr_t *)b);
     case OPR_SET_SET:
-        return ti_vset_eq((ti_vset_t *) a, (ti_vset_t *) b);
+        return ti_vset_eq((ti_vset_t *)a, (ti_vset_t *)b);
     case OPR_ERROR_ERROR:
-        return ((ti_verror_t *) a)->code == ((ti_verror_t *) b)->code;
+        return ((ti_verror_t *)a)->code == ((ti_verror_t *)b)->code;
     case OPR_ANO_ANO:
         return ti_raw_eq(
-            ((ti_ano_t *) a)->spec_raw,
-            ((ti_ano_t *) b)->spec_raw);
+            ((ti_ano_t *)a)->spec_raw,
+            ((ti_ano_t *)b)->spec_raw);
     case OPR_WANO_WANO:
         return
-            ((ti_wano_t *) a)->thing == ((ti_wano_t *) b)->thing &&
+            ((ti_wano_t *)a)->thing == ((ti_wano_t *)b)->thing &&
             ti_raw_eq(
-                ((ti_wano_t *) a)->ano->spec_raw,
-                ((ti_wano_t *) b)->ano->spec_raw);
+                ((ti_wano_t *)a)->ano->spec_raw,
+                ((ti_wano_t *)b)->ano->spec_raw);
     case OPR_UUID_UUID:
         return memcmp(VUUID(a), VUUID(b), sizeof(uuid_t)) == 0;
     case OPR_TEMPLATE_TEMPLATE:
-        return ti_template_eq((ti_template_t *) a, (ti_template_t *) b);
+        return ti_template_eq((ti_template_t *)a, (ti_template_t *)b);
     }
     return false;
 }
@@ -164,7 +164,7 @@ int ti_opr_compare(ti_val_t *a, ti_val_t *b, ex_t *e)
     case OPR_BYTES_NAME:
     case OPR_BYTES_STR:
     case OPR_BYTES_BYTES:
-        return ti_raw_cmp((ti_raw_t *) a, (ti_raw_t *) b);
+        return ti_raw_cmp((ti_raw_t *)a, (ti_raw_t *)b);
     case OPR_MEMBER_INT:
     case OPR_MEMBER_FLOAT:
     case OPR_MEMBER_NAME:

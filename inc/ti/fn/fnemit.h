@@ -18,7 +18,7 @@ static int do__f_emit(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs_min("emit", DOC_ROOM_EMIT, 1, nargs, e))
         return e->nr;
 
-    room = (ti_room_t *) query->rval;
+    room = (ti_room_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, child, e))
@@ -90,7 +90,7 @@ static int do__f_emit(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto fail0;
     }
 
-    revent = (ti_raw_t *) query->rval;
+    revent = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (revent->n < TI_ROOM_ENAME_MIN || revent->n > TI_ROOM_ENAME_MAX)
@@ -127,13 +127,13 @@ static int do__f_emit(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (room->id && ti_room_emit_raw(room, query, revent, vec, deep, flags))
         ex_set_mem(e);
 
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 fail2:
     vec_destroy(vec, (vec_destroy_cb) ti_val_unsafe_drop);
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) revent);
+    ti_val_unsafe_drop((ti_val_t *)revent);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) room);
+    ti_val_unsafe_drop((ti_val_t *)room);
     return e->nr;
 }

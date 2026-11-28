@@ -95,7 +95,7 @@ ti_pkg_t *ti_syncevents_on_part(ti_pkg_t *pkg, ex_t *e)
 
     msgpack_pack_uint64(&pk, next_change_id);
 
-    resp = (ti_pkg_t *) buffer.data;
+    resp = (ti_pkg_t *)buffer.data;
     pkg_init(resp, pkg->id, TI_PROTO_NODE_RES_SYNCEPART, buffer.size);
 
     return resp;

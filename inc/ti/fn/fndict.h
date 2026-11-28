@@ -41,7 +41,7 @@ static int do__f_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_unsafe_drop(query->rval);
     }
 
-    query->rval = (ti_val_t *) dict;
+    query->rval = (ti_val_t *)dict;
     return e->nr;
 fail0:
     ti_dict_destroy(dict);

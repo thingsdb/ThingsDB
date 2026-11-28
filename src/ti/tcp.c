@@ -60,7 +60,7 @@ char *ti_tcp_name(const char *prefix, uv_tcp_t *client)
     struct sockaddr_storage name;
     int len = sizeof(name);     /* len is used both for input and output */
 
-    if (!buffer || uv_tcp_getpeername(client, (struct sockaddr *) &name, &len))
+    if (!buffer || uv_tcp_getpeername(client, (struct sockaddr *)&name, &len))
         goto failed;
 
     memcpy(buffer, prefix, n);
@@ -73,14 +73,14 @@ char *ti_tcp_name(const char *prefix, uv_tcp_t *client)
             memset(addr, 0, INET_ADDRSTRLEN);
             uv_inet_ntop(
                     AF_INET,
-                    &((struct sockaddr_in *) &name)->sin_addr,
+                    &((struct sockaddr_in *)&name)->sin_addr,
                     addr,
                     sizeof(addr));
             (void) sprintf(
                     buffer + n,
                     "%s:%d",
                     addr,
-                    ntohs(((struct sockaddr_in *) &name)->sin_port));
+                    ntohs(((struct sockaddr_in *)&name)->sin_port));
         }
         break;
 
@@ -90,14 +90,14 @@ char *ti_tcp_name(const char *prefix, uv_tcp_t *client)
             memset(addr, 0, INET6_ADDRSTRLEN);
             uv_inet_ntop(
                     AF_INET6,
-                    &((struct sockaddr_in6 *) &name)->sin6_addr,
+                    &((struct sockaddr_in6 *)&name)->sin6_addr,
                     addr,
                     sizeof(addr));
             (void) sprintf(
                     buffer + n,
                     "[%s]:%d",
                     addr,
-                    ntohs(((struct sockaddr_in6 *) &name)->sin6_port));
+                    ntohs(((struct sockaddr_in6 *)&name)->sin6_port));
         }
         break;
 
@@ -117,11 +117,11 @@ int ti_tcp_addrstr(char *addr, struct addrinfo * source)
     switch (source->ai_family)
     {
     case AF_INET:
-        uv_ip4_name((struct sockaddr_in *) source->ai_addr, addr, 16);
+        uv_ip4_name((struct sockaddr_in *)source->ai_addr, addr, 16);
         return 0;
 
     case AF_INET6:
-        uv_ip6_name((struct sockaddr_in6 *) source->ai_addr, addr, 46);
+        uv_ip6_name((struct sockaddr_in6 *)source->ai_addr, addr, 46);
         return 0;
     }
     return -1;
@@ -132,7 +132,7 @@ int ti_tcp_addr(char *addr, uv_tcp_t *client)
     struct sockaddr_storage name;
     int len = sizeof(name);     /* len is used both for input and output */
 
-    if (uv_tcp_getpeername(client, (struct sockaddr *) &name, &len))
+    if (uv_tcp_getpeername(client, (struct sockaddr *)&name, &len))
         return -1;
 
     switch (name.ss_family)
@@ -141,7 +141,7 @@ int ti_tcp_addr(char *addr, uv_tcp_t *client)
         memset(addr, 0, INET_ADDRSTRLEN);
         uv_inet_ntop(
                 AF_INET,
-                &((struct sockaddr_in *) &name)->sin_addr,
+                &((struct sockaddr_in *)&name)->sin_addr,
                 addr,
                 INET_ADDRSTRLEN);
         return 0;
@@ -149,7 +149,7 @@ int ti_tcp_addr(char *addr, uv_tcp_t *client)
         memset(addr, 0, INET6_ADDRSTRLEN);
         uv_inet_ntop(
                 AF_INET6,
-                &((struct sockaddr_in6 *) &name)->sin6_addr,
+                &((struct sockaddr_in6 *)&name)->sin6_addr,
                 addr,
                 INET6_ADDRSTRLEN);
         return 0;

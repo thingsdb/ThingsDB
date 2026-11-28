@@ -17,9 +17,9 @@ static int do__f_module_info(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (ti_access_check(ti.access_thingsdb, query->user, TI_AUTH_CHANGE))
         flags |= TI_MODULE_FLAG_WITH_CONF;
 
-    module = ti_modules_by_raw((ti_raw_t *) query->rval);
+    module = ti_modules_by_raw((ti_raw_t *)query->rval);
     if (!module)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "module", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "module", e);
 
     ti_val_unsafe_drop(query->rval);
     query->rval = ti_module_as_mpval(module, flags);

@@ -29,7 +29,7 @@ static int do__f_room(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
         else if (ti_val_is_str(query->rval))
         {
-            ti_str_t *str = (ti_str_t *) query->rval;
+            ti_str_t *str = (ti_str_t *)query->rval;
             room = ti_query_room_from_strn(query, str->str, str->n, e);
         }
         else
@@ -44,12 +44,12 @@ static int do__f_room(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
 
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) room;
+        query->rval = (ti_val_t *)room;
 
         return e->nr;
     }
 
-    query->rval = (ti_val_t *) ti_room_create(0, query->collection);
+    query->rval = (ti_val_t *)ti_room_create(0, query->collection);
 
     if (!query->rval)
         ex_set_mem(e);

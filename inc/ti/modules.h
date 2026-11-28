@@ -23,7 +23,7 @@ int ti_modules_rename(ti_module_t *module, const char *s, size_t n);
 
 static inline ti_module_t *ti_modules_by_raw(ti_raw_t *raw)
 {
-    return smap_getn(ti.modules, (const char *) raw->data, raw->n);
+    return smap_getn(ti.modules, (const char *)raw->data, raw->n);
 }
 
 static inline ti_module_t *ti_modules_by_strn(const char *s, size_t n)

@@ -160,7 +160,7 @@ static void restore__cb(void)
 {
     queue_t *queue;
 
-    uv_close((uv_handle_t *) &restore__timer, NULL);
+    uv_close((uv_handle_t *)&restore__timer, NULL);
 
     /* make sure the change queue is empty */
     queue = ti.changes->queue;
@@ -297,7 +297,7 @@ static void restore__after_changes(void)
         msgpack_pack_true(&pk);  /* clear tasks */
 
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, 0, TI_PROTO_NODE_CHANGE, buffer.size);
 
     cpkg = ti_cpkg_create(pkg, change_id);

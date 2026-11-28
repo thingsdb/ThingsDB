@@ -226,7 +226,7 @@ static vec_t *closure__create_vars(ti_closure_t *closure)
 
     for (child = first; child; child = child->next->next)
     {
-        ti_val_t *val = (ti_val_t *) ti_nil_get();
+        ti_val_t *val = (ti_val_t *)ti_nil_get();
         ti_name_t *name = ti_names_get(child->str, child->len);
         ti_prop_t *prop;
         if (!name)
@@ -317,7 +317,7 @@ void ti_closure_destroy(ti_closure_t *closure)
 
     if (closure__is_unbound(closure) && closure->node)
     {
-        ti_ncache_destroy((ti_ncache_t *) closure->node->data);
+        ti_ncache_destroy((ti_ncache_t *)closure->node->data);
         cleri__node_free(closure->node);
     }
 
@@ -484,7 +484,7 @@ void ti_closure_dec(ti_closure_t *closure, ti_query_t *query)
         for (vec_each(closure->vars, ti_prop_t, p))
         {
             ti_val_unsafe_gc_drop(p->val);
-            p->val = (ti_val_t *) ti_nil_get();
+            p->val = (ti_val_t *)ti_nil_get();
         }
     }
 }
@@ -541,7 +541,7 @@ int ti_closure_vars_val_idx(ti_closure_t *closure, ti_val_t *v, int64_t i)
     case 2:
         prop = VEC_get(closure->vars, 1);
         ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *) ti_vint_create(i);
+        prop->val = (ti_val_t *)ti_vint_create(i);
         if (!prop->val)
             return -1;
         /* fall through */
@@ -570,20 +570,20 @@ int ti_closure_vars_replace_str(
     case 3:
         prop = VEC_get(closure->vars, 2);
         ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *) vstr;
+        prop->val = (ti_val_t *)vstr;
         ti_incref(vstr);
         /* fall through */
     case 2:
         prop = VEC_get(closure->vars, 1);
         ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *) ti_vint_create(pos + n);
+        prop->val = (ti_val_t *)ti_vint_create(pos + n);
         if (!prop->val)
             return -1;
         /* fall through */
     case 1:
         prop = VEC_get(closure->vars, 0);
         ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *) ti_vint_create(pos);
+        prop->val = (ti_val_t *)ti_vint_create(pos);
         if (!prop->val)
             return -1;
         /* fall through */
@@ -613,7 +613,7 @@ int ti_closure_vars_replace_regex(
 
         prop = VEC_get(closure->vars, j);
         ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *) ti_str_create((const char *) pt, n);
+        prop->val = (ti_val_t *)ti_str_create((const char *)pt, n);
         if (!prop->val)
             return -1;
     }
@@ -625,20 +625,20 @@ int ti_closure_vars_replace_regex(
     case 4:
         prop = VEC_get(closure->vars, j+3);
         ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *) vstr;
+        prop->val = (ti_val_t *)vstr;
         ti_incref(vstr);
         /* fall through */
     case 3:
         prop = VEC_get(closure->vars, j+2);
         ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *) ti_vint_create(ovector[1]);
+        prop->val = (ti_val_t *)ti_vint_create(ovector[1]);
         if (!prop->val)
             return -1;
         /* fall through */
     case 2:
         prop = VEC_get(closure->vars, j+1);
         ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *) ti_vint_create(ovector[0]);
+        prop->val = (ti_val_t *)ti_vint_create(ovector[0]);
         if (!prop->val)
             return -1;
         /* fall through */
@@ -652,7 +652,7 @@ int ti_closure_vars_replace_regex(
 
             prop = VEC_get(closure->vars, j);
             ti_val_unsafe_drop(prop->val);
-            prop->val = (ti_val_t *) ti_str_create((const char *) pt, n);
+            prop->val = (ti_val_t *)ti_str_create((const char *)pt, n);
             if (!prop->val)
                 return -1;
         }
@@ -674,8 +674,8 @@ int ti_closure_vars_vset(ti_closure_t *closure, ti_thing_t *t)
         prop = VEC_get(closure->vars, 1);
         ti_val_unsafe_drop(prop->val);
         prop->val = t->id
-                ? (ti_val_t *) ti_vint_create((int64_t) t->id)
-                : (ti_val_t *) ti_nil_get();
+                ? (ti_val_t *)ti_vint_create((int64_t) t->id)
+                : (ti_val_t *)ti_nil_get();
         if (!prop->val)
             return -1;
         /* fall through */
@@ -683,7 +683,7 @@ int ti_closure_vars_vset(ti_closure_t *closure, ti_thing_t *t)
         prop = VEC_get(closure->vars, 0);
         ti_incref(t);
         ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *) t;
+        prop->val = (ti_val_t *)t;
         /* fall through */
     case 0:
         break;
@@ -804,7 +804,7 @@ ti_raw_t *ti_closure_doc(ti_closure_t *closure)
         doc = ti_str_from_ti_string(node->str, node->len);
 
 done:
-    return doc ? doc : (ti_raw_t *) ti_val_empty_str();
+    return doc ? doc : (ti_raw_t *)ti_val_empty_str();
 }
 
 ti_raw_t *ti_closure_def(ti_closure_t *closure)

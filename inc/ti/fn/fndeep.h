@@ -15,6 +15,6 @@ static int do__f_deep(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     /* always success since 0..127 is loaded from the stack */
-    query->rval = (ti_val_t *) ti_vint_create((int64_t) query->qbind.deep);
+    query->rval = (ti_val_t *)ti_vint_create((int64_t) query->qbind.deep);
     return e->nr;
 }

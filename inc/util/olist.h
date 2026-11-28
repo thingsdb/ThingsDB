@@ -28,7 +28,7 @@ static inline uint64_t olist_iter_id(olist_iter_t iter);
 #define olist_each(iter__, dt__, var__) \
         dt__ * var__; \
         iter__ && \
-        (var__ = (dt__ *) iter__->data_); \
+        (var__ = (dt__ *)iter__->data_); \
         iter__ = iter__->next_
 
 struct olist_s

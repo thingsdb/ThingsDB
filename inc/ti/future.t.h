@@ -13,7 +13,7 @@ typedef struct ti_future_s ti_future_t;
     "use the `then(..)` callback to assign the resolved value" \
     DOC_FUTURE_THEN
 
-#define VFUT(__v) ((ti_future_t *) (__v))->rval
+#define VFUT(__v) ((ti_future_t *)(__v))->rval
 
 #include <inttypes.h>
 #include <ti/query.t.h>

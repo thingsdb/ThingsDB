@@ -14,7 +14,7 @@ static int do__f_set_owner(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!ti_val_is_task(query->rval))
         return fn_call_try("set_owner", query, nd, e);
 
-    vtask = (ti_vtask_t *) query->rval;
+    vtask = (ti_vtask_t *)query->rval;
     if (ti_vtask_lock(vtask, e))
         return e->nr;
 
@@ -26,8 +26,8 @@ static int do__f_set_owner(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("set_owner", DOC_TASK_SET_OWNER, 1, query->rval, e))
         goto fail0;
 
-    ruser = (ti_raw_t *) query->rval;
-    user = ti_users_get_by_namestrn((const char *) ruser->data, ruser->n);
+    ruser = (ti_raw_t *)query->rval;
+    user = ti_users_get_by_namestrn((const char *)ruser->data, ruser->n);
     if (!user)
     {
         (void) ti_raw_printable_not_found(ruser, "user", e);
@@ -39,7 +39,7 @@ static int do__f_set_owner(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto fail0;
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     if (user != vtask->user)
     {

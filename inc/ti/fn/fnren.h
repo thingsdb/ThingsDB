@@ -15,31 +15,31 @@ static int do__f_ren(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_str("ren", DOC_THING_REN, 1, query->rval, e))
         goto fail0;
-    oname = (ti_raw_t *) query->rval;
+    oname = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children->next->next, e) ||
         fn_arg_str("ren", DOC_THING_REN, 2, query->rval, e))
         goto fail1;
-    nname = (ti_raw_t *) query->rval;
+    nname = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_thing_o_ren(
             thing,
-            (const char *) oname->data,
+            (const char *)oname->data,
             oname->n,
-            (const char *) nname->data,
+            (const char *)nname->data,
             nname->n,
             e))
         goto fail2;
 
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     if (thing->id)
     {
@@ -49,11 +49,11 @@ static int do__f_ren(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
 fail2:
-    ti_val_unsafe_drop((ti_val_t *) nname);
+    ti_val_unsafe_drop((ti_val_t *)nname);
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) oname);
+    ti_val_unsafe_drop((ti_val_t *)oname);
 fail0:
-    ti_val_unlock((ti_val_t *) thing, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unlock((ti_val_t *)thing, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }

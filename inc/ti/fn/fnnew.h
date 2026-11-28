@@ -21,9 +21,9 @@ static int do__f_new(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
     }
 
-    type = ti_types_by_raw(query->collection->types, (ti_raw_t *) query->rval);
+    type = ti_types_by_raw(query->collection->types, (ti_raw_t *)query->rval);
     if (!type)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "type", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "type", e);
 
     if (ti_type_wrap_only_e(type, e))
         return e->nr;
@@ -57,12 +57,12 @@ static int do__f_new(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
     }
 
-    from_thing = (ti_thing_t *) query->rval;
+    from_thing = (ti_thing_t *)query->rval;
 
     new_thing = ti_type_from_thing(type, from_thing, e);
 
     ti_val_unsafe_drop(query->rval);  /* from_thing */
-    query->rval = (ti_val_t *) new_thing;
+    query->rval = (ti_val_t *)new_thing;
 
     return e->nr;
 }

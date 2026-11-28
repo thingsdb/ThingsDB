@@ -15,7 +15,7 @@ static int do__f_set_module_scope(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 "set_module_scope", DOC_SET_MODULE_SCOPE, 1, query->rval, e))
         return e->nr;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children->next->next, e))
@@ -36,10 +36,10 @@ static int do__f_set_module_scope(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     else if (ti_val_is_str(query->rval))
     {
         ti_scope_t scope;
-        ti_raw_t *rscope = (ti_raw_t *) query->rval;
+        ti_raw_t *rscope = (ti_raw_t *)query->rval;
         scope_id = malloc(sizeof(uint64_t));
         if (!scope_id ||
-            ti_scope_init(&scope, (const char *) rscope->data, rscope->n, e) ||
+            ti_scope_init(&scope, (const char *)rscope->data, rscope->n, e) ||
             ti_scope_id(&scope, scope_id, e))
             goto fail1;
     }
@@ -62,11 +62,11 @@ static int do__f_set_module_scope(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ex_set_mem(e);  /* task cleanup is not required */
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 fail1:
     free(scope_id);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) rname);
+    ti_val_unsafe_drop((ti_val_t *)rname);
     return e->nr;
 }

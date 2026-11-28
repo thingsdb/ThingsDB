@@ -60,7 +60,7 @@ static int user__pack_tokens(ti_user_t *user, msgpack_packer *pk)
         if (token->expire_ts)
         {
             status = token->expire_ts > now ? "OK" : "EXPIRED";
-            isotimestr = ti_datetime_ts_str((const time_t *) &token->expire_ts);
+            isotimestr = ti_datetime_ts_str((const time_t *)&token->expire_ts);
         }
         else
         {
@@ -88,7 +88,7 @@ static int user__pack_tokens(ti_user_t *user, msgpack_packer *pk)
         /* the iso8601_time_str() return a pointer to an internal buffer so
          * we cannot have both the created and expire time together
          */
-        isotimestr = ti_datetime_ts_str((const time_t *) &token->created_at);
+        isotimestr = ti_datetime_ts_str((const time_t *)&token->created_at);
 
         if (mp_pack_str(pk, "created_on") || mp_pack_str(pk, isotimestr))
             return -1;
@@ -106,12 +106,12 @@ static int user__pack_whitelist(vec_t *whitelist, msgpack_packer *pk)
     {
         if (ti_val_is_regex(v))
         {
-            if (ti_regex_to_client_pk((ti_regex_t *) v, pk))
+            if (ti_regex_to_client_pk((ti_regex_t *)v, pk))
                 return -1;
         }
         else
         {
-            if (ti_raw_str_to_pk((ti_raw_t *) v, pk))
+            if (ti_raw_str_to_pk((ti_raw_t *)v, pk))
                 return -1;
         }
     }
@@ -152,7 +152,7 @@ void ti_user_drop(ti_user_t *user)
     if (user && !--user->ref)
     {
         free(user->encpass);
-        ti_val_drop((ti_val_t *) user->name);
+        ti_val_drop((ti_val_t *)user->name);
         vec_destroy(user->tokens, (vec_destroy_cb) ti_token_destroy);
         vec_destroy(
                 user->whitelists[TI_WHITELIST_ROOMS],
@@ -239,10 +239,10 @@ int ti_user_rename(ti_user_t *user, ti_raw_t *name, ex_t *e)
 {
     assert(e->nr == 0);
 
-    if (!ti_user_name_check((const char *) name->data, name->n, e))
+    if (!ti_user_name_check((const char *)name->data, name->n, e))
         return e->nr;
 
-    ti_val_unsafe_drop((ti_val_t *) user->name);
+    ti_val_unsafe_drop((ti_val_t *)user->name);
     user->name = ti_grab(name);
 
     return e->nr;
@@ -343,11 +343,11 @@ int ti_user_info_to_pk(ti_user_t *user, msgpack_packer *pk)
     ) return -1;
 
     if (user__pack_access(
-            user, pk, ti.access_node, (uchar *) "@node", 5))
+            user, pk, ti.access_node, (uchar *)"@node", 5))
         return -1;
 
     if (user__pack_access(
-            user, pk, ti.access_thingsdb, (uchar *) "@thingsdb", 9))
+            user, pk, ti.access_thingsdb, (uchar *)"@thingsdb", 9))
         return -1;
 
     for (vec_each(ti.collections->vec, ti_collection_t, collection))
@@ -395,10 +395,10 @@ ti_val_t *ti_user_as_mpval(ti_user_t *user)
         return NULL;
     }
 
-    raw = (ti_raw_t *) buffer.data;
+    raw = (ti_raw_t *)buffer.data;
     ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
 
-    return (ti_val_t *) raw;
+    return (ti_val_t *)raw;
 }
 
 ti_token_t *ti_user_pop_token_by_key(ti_user_t *user, ti_token_key_t *key)

@@ -128,16 +128,16 @@ int ti_store_tasks_restore(
             goto fail1;
 
         user = ti_users_get_by_id(mp_user_id.via.u64);
-        closure = (ti_closure_t *) ti_val_from_vup(&vup);
+        closure = (ti_closure_t *)ti_val_from_vup(&vup);
         verr = mp_skip_nil(&up)
                 ? NULL
-                : (ti_verror_t *) ti_val_from_vup(&vup);
+                : (ti_verror_t *)ti_val_from_vup(&vup);
 
         mp_skip(&up);  /* varr */
 
         if (!user ||
-            (!closure || !ti_val_is_closure((ti_val_t *) closure)) ||
-            (verr && !ti_val_is_error((ti_val_t *) verr)))
+            (!closure || !ti_val_is_closure((ti_val_t *)closure)) ||
+            (verr && !ti_val_is_error((ti_val_t *)verr)))
             goto fail2;
 
         vtask = ti_vtask_create(
@@ -177,9 +177,9 @@ int ti_store_tasks_restore(
         mp_skip(&up);  /* closure */
         mp_skip(&up);  /* verr */
 
-        varr = (ti_varr_t *) ti_val_from_vup(&vup);
+        varr = (ti_varr_t *)ti_val_from_vup(&vup);
 
-        if (!varr || !ti_val_is_array((ti_val_t *) varr))
+        if (!varr || !ti_val_is_array((ti_val_t *)varr))
             goto fail2;
 
         vtask = ti_vtask_by_id(*vtasks, mp_id.via.u64);
@@ -194,9 +194,9 @@ int ti_store_tasks_restore(
     goto done;
 
 fail2:
-    ti_val_drop((ti_val_t *) closure);
-    ti_val_drop((ti_val_t *) verr);
-    ti_val_drop((ti_val_t *) varr);
+    ti_val_drop((ti_val_t *)closure);
+    ti_val_drop((ti_val_t *)verr);
+    ti_val_drop((ti_val_t *)varr);
 
 done:
 fail1:

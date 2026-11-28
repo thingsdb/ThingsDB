@@ -236,7 +236,7 @@ int ti_store_types_restore(ti_types_t *types, imap_t *names, const char *fn)
         memcpy(namebuf, mp_name.via.str.data, mp_name.via.str.n);
         namebuf[mp_name.via.str.n] = '\0';
 
-        (void) smap_add(types->removed, namebuf, (void *) utype_id);
+        (void) smap_add(types->removed, namebuf, (void *)utype_id);
     }
 
     if (mp_skip(&up) != MP_STR ||     /* types key */
@@ -474,7 +474,7 @@ int ti_store_types_restore(ti_types_t *types, imap_t *names, const char *fn)
             if (!val || !ti_val_is_closure(val))
                 goto fail1;
 
-            if (ti_type_add_method(type, name, (ti_closure_t *) val, &e))
+            if (ti_type_add_method(type, name, (ti_closure_t *)val, &e))
             {
                 log_critical("%s", e.msg);
                 goto fail1;

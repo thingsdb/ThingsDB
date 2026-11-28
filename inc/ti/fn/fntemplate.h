@@ -16,8 +16,8 @@ static int do__f_template(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("template", DOC_TEMPLATE, 1, query->rval, e))
         return e->nr;
 
-    str = (ti_str_t *) query->rval;
-    query->rval = (ti_val_t *) ti_template_create(&syntax, str->str, str->n, e);
-    ti_val_unsafe_drop((ti_val_t *) str);
+    str = (ti_str_t *)query->rval;
+    query->rval = (ti_val_t *)ti_template_create(&syntax, str->str, str->n, e);
+    ti_val_unsafe_drop((ti_val_t *)str);
     return e->nr;
 }

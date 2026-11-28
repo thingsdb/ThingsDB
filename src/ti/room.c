@@ -132,7 +132,7 @@ static void room__emit_delete(ti_room_t *room)
         mp_pack_str(&pk, "id");
         msgpack_pack_uint64(&pk, room->id);
 
-        pkg = (ti_pkg_t *) buffer.data;
+        pkg = (ti_pkg_t *)buffer.data;
         pkg_init(pkg, TI_PROTO_EV_ID, TI_PROTO_CLIENT_ROOM_DELETE, buffer.size);
 
         room__write_pkg(room, pkg);  /* destroys `pkg` */
@@ -158,7 +158,7 @@ void ti_room_emit_data(ti_room_t *room, const void *data, size_t sz)
 
         mp_pack_append(&pk, data, sz);
 
-        pkg = (ti_pkg_t *) buffer.data;
+        pkg = (ti_pkg_t *)buffer.data;
         pkg_init(pkg, TI_PROTO_EV_ID, TI_PROTO_CLIENT_ROOM_EMIT, buffer.size);
 
         room__write_pkg(room, pkg);  /* destroys `pkg` */
@@ -216,7 +216,7 @@ int ti_room_emit(
             if (ti_val_to_client_pk(val, &vp, deep, flags))
                 goto fail_pack;
 
-    node_pkg = (ti_pkg_t *) buffer.data;
+    node_pkg = (ti_pkg_t *)buffer.data;
     node_rpkg = ti_rpkg_create(node_pkg);
     pkg_init(node_pkg, TI_PROTO_EV_ID, TI_PROTO_NODE_ROOM_EMIT, buffer.size);
 
@@ -332,7 +332,7 @@ int ti_room_emit_from_pkg(
                 ex_set(e, EX_LOOKUP_ERROR,
                         "collection `%.*s` has no `room` with name `%.*s`",
                         collection->name->n,
-                        (char *) collection->name->data,
+                        (char *)collection->name->data,
                         mp_id.via.str.n,
                         mp_id.via.str.data);
             }
@@ -347,7 +347,7 @@ int ti_room_emit_from_pkg(
             ex_set(e, EX_LOOKUP_ERROR,
                     "collection `%.*s` has no `room` with id %"PRIu64,
                     collection->name->n,
-                    (char *) collection->name->data,
+                    (char *)collection->name->data,
                     mp_id.via.u64);
         }
         else
@@ -404,7 +404,7 @@ void ti_room_emit_node_status(ti_room_t *room, const char *status)
         mp_pack_str(&pk, "status");
         mp_pack_str(&pk, status);
 
-        pkg = (ti_pkg_t *) buffer.data;
+        pkg = (ti_pkg_t *)buffer.data;
         pkg_init(pkg, TI_PROTO_EV_ID, TI_PROTO_CLIENT_NODE_STATUS, buffer.size);
 
         room__write_pkg(room, pkg);  /* destroys `pkg` */
@@ -447,7 +447,7 @@ static void room__async_emit_join_cb(uv_async_t *task)
     mp_pack_str(&pk, "id");
     msgpack_pack_uint64(&pk, w->room_id);
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, TI_PROTO_EV_ID, TI_PROTO_CLIENT_ROOM_JOIN, buffer.size);
 
     if (ti_stream_write_pkg(w->stream, pkg))
@@ -456,7 +456,7 @@ static void room__async_emit_join_cb(uv_async_t *task)
 done:
     ti_stream_drop(w->stream);
     free(w);
-    uv_close((uv_handle_t *) task, (uv_close_cb) free);
+    uv_close((uv_handle_t *)task, (uv_close_cb) free);
 }
 
 static void room__async_emit_join(ti_room_t *room, ti_stream_t *stream)
@@ -519,7 +519,7 @@ static void room__emit_leave(ti_room_t *room, ti_stream_t *stream)
     mp_pack_str(&pk, "id");
     msgpack_pack_uint64(&pk, room->id);
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, TI_PROTO_EV_ID, TI_PROTO_CLIENT_ROOM_LEAVE, buffer.size);
 
     if (ti_stream_write_pkg(stream, pkg))
@@ -614,7 +614,7 @@ int ti_room_copy(ti_room_t **roomaddr)
     if (!room)
         return -1;
 
-    ti_val_unsafe_drop((ti_val_t *) *roomaddr);
+    ti_val_unsafe_drop((ti_val_t *)*roomaddr);
     *roomaddr = room;
     return 0;
 }

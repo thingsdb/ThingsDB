@@ -29,7 +29,7 @@ static int do__f_try(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (nargs == 1)
     {
-        query->rval = (ti_val_t *) verror;
+        query->rval = (ti_val_t *)verror;
         assert(e->nr == 0);
         return e->nr;
     }
@@ -51,10 +51,10 @@ static int do__f_try(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             goto failed;
         }
 
-        if ((ex_enum) ((ti_verror_t *) query->rval)->code == errnr)
+        if ((ex_enum) ((ti_verror_t *)query->rval)->code == errnr)
         {
             ti_val_unsafe_drop(query->rval);
-            query->rval = (ti_val_t *) verror;
+            query->rval = (ti_val_t *)verror;
             assert(e->nr == 0);
             return e->nr;
         }
@@ -67,6 +67,6 @@ static int do__f_try(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_verror_to_e(verror, e);
 
 failed:
-    ti_val_unsafe_drop((ti_val_t *) verror);
+    ti_val_unsafe_drop((ti_val_t *)verror);
     return e->nr;
 }

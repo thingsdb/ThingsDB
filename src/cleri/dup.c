@@ -23,11 +23,11 @@ cleri_t *cleri_dup(uint32_t gid, cleri_t *cl_obj)
         cleri_incref(cl_obj);
         dup->dup = cl_obj;
     }
-    return (cleri_t *) dup;
+    return (cleri_t *)dup;
 }
 
 static void dup__free(cleri_t *cl_object)
 {
-    cleri_dup_t *dup = (cleri_dup_t *) cl_object;
+    cleri_dup_t *dup = (cleri_dup_t *)cl_object;
     cleri_free(dup->dup);
 }

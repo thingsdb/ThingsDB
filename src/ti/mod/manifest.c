@@ -157,8 +157,8 @@ static int manifest__set_main(
 {
     if (!ctx->manifest->main)
     {
-        ctx->manifest->main = strndup((const char *) s, n);
-        ctx->manifest->is_py = ti_module_file_is_py((const char *) s, n);
+        ctx->manifest->main = strndup((const char *)s, n);
+        ctx->manifest->is_py = ti_module_file_is_py((const char *)s, n);
     }
     return manifest__set_mode(ctx, mode);
 }
@@ -196,7 +196,7 @@ static int manifest__end_pack(manifest__ctx_t *ctx, manifest__pcb cb)
         take_buffer(up->ctx.pk.data, (char **) &raw, &dst_n);
         ti_raw_init(raw, TI_VAL_MPDATA, dst_n);
 
-        item->val = (ti_val_t *) raw;
+        item->val = (ti_val_t *)raw;
         ctx->data = item;
         free(up);
         return manifest__set_mode(ctx, MF__DEFAULTS_MAP);
@@ -218,7 +218,7 @@ static int manifest__x_end_pack(manifest__ctx_t *ctx, manifest__pcb cb)
         take_buffer(up->ctx.pk.data, (char **) &raw, &dst_n);
         ti_raw_init(raw, TI_VAL_MPDATA, dst_n);
 
-        item->val = (ti_val_t *) raw;
+        item->val = (ti_val_t *)raw;
         ctx->data = expose;
         free(up);
         return manifest__set_mode(ctx, MF__X_DEFAULTS_MAP);
@@ -255,12 +255,12 @@ static ti_item_t *manifest__make_item(
 
     item->val = NULL;
     item->key = ti_name_is_valid_strn(str, n)
-           ? (ti_raw_t *) ti_names_get(str, n)
+           ? (ti_raw_t *)ti_names_get(str, n)
            : ti_str_create(str, n);
 
     if (!item->key || vec_push_create(defaults, item))
     {
-        ti_val_drop((ti_val_t *) item->key);
+        ti_val_drop((ti_val_t *)item->key);
         free(item);
         return manifest__set_err(ctx, manifest__err_alloc), NULL;
     }
@@ -360,7 +360,7 @@ static int manifest__json_null(void *data)
     case MF__DEFAULTS_ITEM:
         return manifest__default_item(ctx, ti_nil_get());
     case MF__DEFAULTS_PACK:
-        return reformat_null(&((manifest__up_t *) ctx->data)->ctx);
+        return reformat_null(&((manifest__up_t *)ctx->data)->ctx);
     case MF__INCLUDES:          return manifest__err_includes(ctx, TI_NNULL);
     case MF__INCLUDES_ARR:      return manifest__err_incl_arr(ctx, TI_NNULL);
     case MF__INCLUDES_OSARCH:
@@ -375,7 +375,7 @@ static int manifest__json_null(void *data)
     case MF__X_DEFAULTS_ITEM:
         return manifest__x_default_item(ctx, ti_nil_get());
     case MF__X_DEFAULTS_PACK:
-        return reformat_null(&((manifest__up_t *) ctx->data)->ctx);
+        return reformat_null(&((manifest__up_t *)ctx->data)->ctx);
     case MF__X_ARGMAP:          return manifest__set_mode(ctx, MF__X_MAP);
     case MF__X_ARGMAP_ARR:      return manifest__err_am_arr(ctx, TI_NNULL);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NNULL);
@@ -411,7 +411,7 @@ static int manifest__json_boolean(void *data, int boolean)
     case MF__DEFAULTS_ITEM:
         return manifest__default_item(ctx, ti_vbool_get(boolean));
     case MF__DEFAULTS_PACK:
-        return reformat_boolean(&((manifest__up_t *) ctx->data)->ctx, boolean);
+        return reformat_boolean(&((manifest__up_t *)ctx->data)->ctx, boolean);
     case MF__INCLUDES:          return manifest__err_includes(ctx, TI_NBOOL);
     case MF__INCLUDES_ARR:      return manifest__err_incl_arr(ctx, TI_NBOOL);
     case MF__INCLUDES_OSARCH:
@@ -436,7 +436,7 @@ static int manifest__json_boolean(void *data, int boolean)
     case MF__X_DEFAULTS_ITEM:
         return manifest__x_default_item(ctx, ti_vbool_get(boolean));
     case MF__X_DEFAULTS_PACK:
-        return reformat_boolean(&((manifest__up_t *) ctx->data)->ctx, boolean);
+        return reformat_boolean(&((manifest__up_t *)ctx->data)->ctx, boolean);
     case MF__X_ARGMAP:          return manifest__err_argmap(ctx, TI_NBOOL);
     case MF__X_ARGMAP_ARR:      return manifest__err_am_arr(ctx, TI_NBOOL);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NBOOL);
@@ -491,7 +491,7 @@ static int manifest__json_integer(void *data, long long i)
     case MF__DEFAULTS_ITEM:
         return manifest__default_item(ctx, ti_vint_create(i));
     case MF__DEFAULTS_PACK:
-        return reformat_integer(&((manifest__up_t *) ctx->data)->ctx, i);
+        return reformat_integer(&((manifest__up_t *)ctx->data)->ctx, i);
     case MF__INCLUDES:          return manifest__err_includes(ctx, TI_NNUM);
     case MF__INCLUDES_ARR:      return manifest__err_incl_arr(ctx, TI_NNUM);
     case MF__INCLUDES_OSARCH:
@@ -522,7 +522,7 @@ static int manifest__json_integer(void *data, long long i)
     case MF__X_DEFAULTS_ITEM:
         return manifest__x_default_item(ctx, ti_vint_create(i));
     case MF__X_DEFAULTS_PACK:
-        return reformat_integer(&((manifest__up_t *) ctx->data)->ctx, i);
+        return reformat_integer(&((manifest__up_t *)ctx->data)->ctx, i);
     case MF__X_ARGMAP:          return manifest__err_argmap(ctx, TI_NNUM);
     case MF__X_ARGMAP_ARR:      return manifest__err_am_arr(ctx, TI_NNUM);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NNUM);
@@ -576,7 +576,7 @@ static int manifest__json_double(void *data, double d)
     case MF__DEFAULTS_ITEM:
         return manifest__default_item(ctx, ti_vfloat_create(d));
     case MF__DEFAULTS_PACK:
-        return reformat_double(&((manifest__up_t *) ctx->data)->ctx, d);
+        return reformat_double(&((manifest__up_t *)ctx->data)->ctx, d);
     case MF__INCLUDES:          return manifest__err_includes(ctx, TI_NNUM);
     case MF__INCLUDES_ARR:      return manifest__err_incl_arr(ctx, TI_NNUM);
     case MF__INCLUDES_OSARCH:
@@ -607,7 +607,7 @@ static int manifest__json_double(void *data, double d)
     case MF__X_DEFAULTS_ITEM:
         return manifest__x_default_item(ctx, ti_vfloat_create(d));
     case MF__X_DEFAULTS_PACK:
-        return reformat_double(&((manifest__up_t *) ctx->data)->ctx, d);
+        return reformat_double(&((manifest__up_t *)ctx->data)->ctx, d);
     case MF__X_ARGMAP:          return manifest__err_argmap(ctx, TI_NNUM);
     case MF__X_ARGMAP_ARR:      return manifest__err_am_arr(ctx, TI_NNUM);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NNUM);
@@ -635,29 +635,29 @@ static int manifest__json_string(
         return manifest__set_mode(ctx, MF__MAIN_MAP);
     case MF__VERSION:
         if (!ctx->manifest->version)
-            ctx->manifest->version = strndup((const char *) s, n);
+            ctx->manifest->version = strndup((const char *)s, n);
         return manifest__set_mode(ctx, MF__ROOT_MAP);
     case MF__SCHEMA:            return manifest__err_schema(ctx, TI_NSTR);
     case MF__DOC:
         if (!ctx->manifest->doc)
-            ctx->manifest->doc = strndup((const char *) s, n);
+            ctx->manifest->doc = strndup((const char *)s, n);
         return manifest__set_mode(ctx, MF__ROOT_MAP);
     case MF__DEFAULTS:          return manifest__err_defaults(ctx, TI_NSTR);
     case MF__DEFAULTS_DEEP:     return manifest__err_deep(ctx, TI_NSTR);
     case MF__DEFAULTS_LOAD:     return manifest__err_load(ctx, TI_NSTR);
     case MF__DEFAULTS_ITEM:
-        return manifest__default_item(ctx, ti_str_create((const char *) s, n));
+        return manifest__default_item(ctx, ti_str_create((const char *)s, n));
     case MF__DEFAULTS_PACK:
-        return reformat_string(&((manifest__up_t *) ctx->data)->ctx, s, n);
+        return reformat_string(&((manifest__up_t *)ctx->data)->ctx, s, n);
     case MF__INCLUDES:          return manifest__err_includes(ctx, TI_NSTR);
     case MF__INCLUDES_ARR:
     {
-        char *str = strndup((const char *) s, n);
+        char *str = strndup((const char *)s, n);
         return str && vec_push_create(&ctx->manifest->includes, str) == 0;
     }
     case MF__INCLUDES_OSARCH:
     {
-        char *str = strndup((const char *) s, n);
+        char *str = strndup((const char *)s, n);
         return str && vec_push_create(&ctx->manifest->includes, str) == 0;
     }
     /* fall through */
@@ -676,7 +676,7 @@ static int manifest__json_string(
 
         expose->closure = ti_closure_from_strn(
                 &syntax,
-                (const char *) s,
+                (const char *)s,
                 n,
                 &e);
         if (!expose->closure)
@@ -689,8 +689,8 @@ static int manifest__json_string(
         doc = ti_closure_doc(expose->closure);
         if (doc)
         {
-            expose->doc = strndup((const char *) doc->data, doc->n);
-            ti_val_unsafe_drop((ti_val_t *) doc);
+            expose->doc = strndup((const char *)doc->data, doc->n);
+            ti_val_unsafe_drop((ti_val_t *)doc);
         }
         return manifest__set_mode(ctx, MF__EXPOSES_MAP);
     }
@@ -698,7 +698,7 @@ static int manifest__json_string(
     {
         ti_mod_expose_t *expose = ctx->data;
         if (!expose->doc)
-            expose->doc = strndup((const char *) s, n);
+            expose->doc = strndup((const char *)s, n);
         return manifest__set_mode(ctx, MF__X_MAP);
     }
     case MF__X_DEFAULTS:        return manifest__err_defaults(ctx, TI_NSTR);
@@ -707,13 +707,13 @@ static int manifest__json_string(
     case MF__X_DEFAULTS_ITEM:
         return manifest__x_default_item(
                 ctx,
-                ti_str_create((const char *) s, n));
+                ti_str_create((const char *)s, n));
     case MF__X_DEFAULTS_PACK:
-        return reformat_string(&((manifest__up_t *) ctx->data)->ctx, s, n);
+        return reformat_string(&((manifest__up_t *)ctx->data)->ctx, s, n);
     case MF__X_ARGMAP:          return manifest__err_argmap(ctx, TI_NSTR);
     case MF__X_ARGMAP_ARR:
     {
-        const char *str = (const char *) s;
+        const char *str = (const char *)s;
         ti_mod_expose_t *expose = ctx->data;
         ti_item_t *item;
 
@@ -749,7 +749,7 @@ static int manifest__json_string(
 
         item->val = NULL;
         item->key = ti_name_is_valid_strn(str, n)
-                ? (ti_raw_t *) ti_names_get(str, n)
+                ? (ti_raw_t *)ti_names_get(str, n)
                 : ti_str_create(str, n);
 
         return item->key && 0 == vec_push(&expose->argmap, item);
@@ -757,7 +757,7 @@ static int manifest__json_string(
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NNUM);
     case MF__REQUIREMENTS_ARR:
     {
-        const char *str = (const char *) s;
+        const char *str = (const char *)s;
         char *reqm;
 
         if (!manifest__check_reqm(str, n))
@@ -796,7 +796,7 @@ static int manifest__json_start_map(void *data)
             return manifest__set_err(ctx, manifest__err_alloc);
         /*fall through */
     case MF__DEFAULTS_PACK:
-        return reformat_start_map(&((manifest__up_t *) ctx->data)->ctx);
+        return reformat_start_map(&((manifest__up_t *)ctx->data)->ctx);
     case MF__INCLUDES:          return manifest__err_includes(ctx, TI_NOMAP);
     case MF__INCLUDES_ARR:      return manifest__set_mode(ctx, MF__INCLUDES_MAP);
     case MF__INCLUDES_OSARCH:
@@ -816,7 +816,7 @@ static int manifest__json_start_map(void *data)
             return manifest__set_err(ctx, manifest__err_alloc);
         /*fall through */
     case MF__X_DEFAULTS_PACK:
-        return reformat_start_map(&((manifest__up_t *) ctx->data)->ctx);
+        return reformat_start_map(&((manifest__up_t *)ctx->data)->ctx);
     case MF__X_ARGMAP:          return manifest__err_argmap(ctx, TI_NOMAP);
     case MF__X_ARGMAP_ARR:      return manifest__err_am_arr(ctx, TI_NOMAP);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NOMAP);
@@ -870,7 +870,7 @@ static int manifest__json_map_key(
         {
             ti_item_t *item = manifest__make_item(
                     ctx,
-                    (const char *) s,
+                    (const char *)s,
                     n,
                     &ctx->manifest->defaults);
             if (item)
@@ -881,7 +881,7 @@ static int manifest__json_map_key(
             return 0;  /* failed, error has been set */
         }
     case MF__DEFAULTS_PACK:
-        return reformat_map_key(&((manifest__up_t *) ctx->data)->ctx, s, n);
+        return reformat_map_key(&((manifest__up_t *)ctx->data)->ctx, s, n);
     case MF__INCLUDES_MAP:
     {
         const char *osarch = osarch_get();
@@ -894,13 +894,13 @@ static int manifest__json_map_key(
     {
         ti_mod_expose_t *expose = ti_mod_expose_create();
 
-        if (!ti_name_is_valid_strn((const char *) s, n))
+        if (!ti_name_is_valid_strn((const char *)s, n))
             return manifest__set_err(
                     ctx,
                     "invalid expose function name in "TI_MANIFEST);
 
         if (!expose ||
-            smap_addn(ctx->manifest->exposes, (const char *) s, n, expose))
+            smap_addn(ctx->manifest->exposes, (const char *)s, n, expose))
             return manifest__set_err(
                     ctx,
                     "double expose function in "TI_MANIFEST);
@@ -928,13 +928,13 @@ static int manifest__json_map_key(
             ti_mod_expose_t *expose = ctx->data;
             ti_item_t *item = manifest__make_item(
                     ctx,
-                    (const char *) s,
+                    (const char *)s,
                     n,
                     &expose->defaults);
             return item ? manifest__set_mode(ctx, MF__X_DEFAULTS_ITEM) : 0;
         }
     case MF__X_DEFAULTS_PACK:
-        return reformat_map_key(&((manifest__up_t *) ctx->data)->ctx, s, n);
+        return reformat_map_key(&((manifest__up_t *)ctx->data)->ctx, s, n);
     default:
         return manifest__err_unexpected(ctx);
     }
@@ -982,7 +982,7 @@ static int manifest__json_start_array(void *data)
             return manifest__set_err(ctx, manifest__err_alloc);
         /*fall through */
     case MF__DEFAULTS_PACK:
-        return reformat_start_array(&((manifest__up_t *) ctx->data)->ctx);
+        return reformat_start_array(&((manifest__up_t *)ctx->data)->ctx);
     case MF__INCLUDES:          return manifest__set_mode(ctx, MF__INCLUDES_ARR);
     case MF__INCLUDES_ARR:      return manifest__err_incl_arr(ctx, NOARRAY);
     case MF__INCLUDES_OSARCH:
@@ -999,7 +999,7 @@ static int manifest__json_start_array(void *data)
             return manifest__set_err(ctx, manifest__err_alloc);
         /*fall through */
     case MF__X_DEFAULTS_PACK:
-        return reformat_start_array(&((manifest__up_t *) ctx->data)->ctx);
+        return reformat_start_array(&((manifest__up_t *)ctx->data)->ctx);
     case MF__X_ARGMAP:
     {
         ti_mod_expose_t *expose = ctx->data;
@@ -1221,7 +1221,7 @@ static int manifest__exposes_cb(
         }
 
         if (!item_map->val)
-            item_map->val = (ti_val_t *) ti_nil_get();
+            item_map->val = (ti_val_t *)ti_nil_get();
     }
 
     return 0;
@@ -1331,7 +1331,7 @@ int ti_mod_manifest_read(
              * In this context mode the unpack context and buffer needs to
              * be cleared
              */
-            msgpack_sbuffer_destroy(&((manifest__up_t *) ctx.data)->buffer);
+            msgpack_sbuffer_destroy(&((manifest__up_t *)ctx.data)->buffer);
             free(ctx.data);
         }
 
@@ -1408,7 +1408,7 @@ int ti_mod_manifest_store(const char *module_path, void *data, size_t n)
 
 static void maifest__item_destroy(ti_item_t *item)
 {
-    ti_val_drop((ti_val_t *) item->key);
+    ti_val_drop((ti_val_t *)item->key);
     ti_val_drop(item->val);
     free(item);
 }

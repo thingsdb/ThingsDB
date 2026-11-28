@@ -17,10 +17,10 @@ static int do__f_new_procedure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("new_procedure", DOC_NEW_PROCEDURE, 1, query->rval, e))
         return e->nr;
 
-    raw = (ti_raw_t *) query->rval;
+    raw = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
-    if (!ti_name_is_valid_strn((const char *) raw->data, raw->n))
+    if (!ti_name_is_valid_strn((const char *)raw->data, raw->n))
     {
         ex_set(e, EX_VALUE_ERROR,
                 "procedure name must follow the naming rules"DOC_NAMES);
@@ -31,14 +31,14 @@ static int do__f_new_procedure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_closure("new_procedure", DOC_NEW_PROCEDURE, 2, query->rval, e))
         goto fail0;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (ti_closure_unbound(closure, e))
         goto fail1;
 
     procedure = ti_procedure_create(
-            (const char *) raw->data,
+            (const char *)raw->data,
             raw->n,
             closure,
             util_now_usec());
@@ -62,7 +62,7 @@ static int do__f_new_procedure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!task || ti_task_add_new_procedure(task, procedure))
         goto undo;
 
-    query->rval = (ti_val_t *) raw;
+    query->rval = (ti_val_t *)raw;
     ti_incref(query->rval);
 
     goto done;
@@ -79,9 +79,9 @@ fail2:
 
 done:
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) raw);
+    ti_val_unsafe_drop((ti_val_t *)raw);
     return e->nr;
 }

@@ -23,7 +23,7 @@ static int do__f_alt_raise(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_int_slow("alt_raise", DOC_ALT_RAISE, 2, query->rval, &ex))
         goto exerr;
 
-    vcode = (ti_vint_t *) query->rval;
+    vcode = (ti_vint_t *)query->rval;
     if (vcode->int_ < EX_MIN_ERR || vcode->int_ > EX_MAX_BUILD_IN_ERR)
     {
         ex_set(&ex, EX_VALUE_ERROR,
@@ -47,8 +47,8 @@ static int do__f_alt_raise(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             fn_arg_str("alt_raise", DOC_ALT_RAISE, 3, query->rval, &ex))
             goto exerr;
 
-        msg = (ti_raw_t *) query->rval;
-        if (ti_verror_check_msg((const char *) msg->data, msg->n, &ex))
+        msg = (ti_raw_t *)query->rval;
+        if (ti_verror_check_msg((const char *)msg->data, msg->n, &ex))
             goto exerr;
 
         ti_raw_set_e(e, msg, errnr);

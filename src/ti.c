@@ -165,8 +165,8 @@ void ti_destroy(void)
     ti_collections_destroy();
     ti_users_destroy();
     ti_store_destroy();
-    ti_val_drop((ti_val_t *) ti.thing0);
-    ti_val_drop((ti_val_t *) ti.room0);
+    ti_val_drop((ti_val_t *)ti.thing0);
+    ti_val_drop((ti_val_t *)ti.room0);
 
     vec_destroy(ti.access_node, (vec_destroy_cb) ti_auth_destroy);
     vec_destroy(ti.access_thingsdb, (vec_destroy_cb) ti_auth_destroy);
@@ -535,7 +535,7 @@ static void ti__delayed_start_stop(void)
 {
     ti_flag_rm(TI_FLAG_STARTING);
     (void) uv_timer_stop(delayed_start_timer);
-    uv_close((uv_handle_t *) delayed_start_timer, ti__delayed_start_free);
+    uv_close((uv_handle_t *)delayed_start_timer, ti__delayed_start_free);
 }
 
 
@@ -637,7 +637,7 @@ int ti_delayed_start(void)
     return 0;
 
 fail1:
-    uv_close((uv_handle_t *) delayed_start_timer, (uv_close_cb) free);
+    uv_close((uv_handle_t *)delayed_start_timer, (uv_close_cb) free);
 fail0:
     free(delayed_start_timer);
     delayed_start_timer = NULL;
@@ -728,7 +728,7 @@ void ti_shutdown(void)
     return;
 
 fail1:
-    uv_close((uv_handle_t *) shutdown_timer, (uv_close_cb) free);
+    uv_close((uv_handle_t *)shutdown_timer, (uv_close_cb) free);
 fail0:
     free(shutdown_timer);
     shutdown_timer = NULL;
@@ -900,7 +900,7 @@ ti_rpkg_t *ti_node_status_rpkg(void)
 
     assert_log(buffer.size < TI_NODE_INFO_PK_SZ, "node info size too small");
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, 0, TI_PROTO_NODE_INFO, buffer.size);
 
     rpkg = ti_rpkg_create(pkg);
@@ -1119,10 +1119,10 @@ ti_val_t *ti_this_node_as_mpval(void)
         return NULL;
     }
 
-    raw = (ti_raw_t *) buffer.data;
+    raw = (ti_raw_t *)buffer.data;
     ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
 
-    return (ti_val_t *) raw;
+    return (ti_val_t *)raw;
 }
 
 static void ti__shutdown_free(uv_handle_t *UNUSED(timer))
@@ -1134,19 +1134,19 @@ static void ti__shutdown_free(uv_handle_t *UNUSED(timer))
 static void ti__shutdown_stop(void)
 {
     (void) uv_timer_stop(shutdown_timer);
-    uv_close((uv_handle_t *) shutdown_timer, ti__shutdown_free);
+    uv_close((uv_handle_t *)shutdown_timer, ti__shutdown_free);
 }
 
 static void ti__num_proc_cb(uv_handle_t *handle, void *arg)
 {
     if (handle->type == UV_PROCESS)
-        (*((intptr_t *) arg))++;
+        (*((intptr_t *)arg))++;
 }
 
 static int ti__num_proc(void)
 {
     intptr_t count = 0;
-    uv_walk(ti.loop, ti__num_proc_cb, (void *) &count);
+    uv_walk(ti.loop, ti__num_proc_cb, (void *)&count);
     return count;
 }
 
@@ -1212,15 +1212,15 @@ static void ti__close_handles(uv_handle_t *handle, void *UNUSED(arg))
     case UV_NAMED_PIPE:
         if (ti_web_is_handle(handle))
         {
-            ti_web_close((ti_web_request_t *) handle->data);
+            ti_web_close((ti_web_request_t *)handle->data);
         }
         else if (ti_api_is_handle(handle))
         {
-            ti_api_close((ti_api_request_t *) handle->data);
+            ti_api_close((ti_api_request_t *)handle->data);
         }
         else if (handle->data)
         {
-            ti_stream_close((ti_stream_t *) handle->data);
+            ti_stream_close((ti_stream_t *)handle->data);
         }
         else
         {
@@ -1228,14 +1228,14 @@ static void ti__close_handles(uv_handle_t *handle, void *UNUSED(arg))
         }
         break;
     case UV_TIMER:
-        if (handle == (uv_handle_t *) shutdown_timer)
+        if (handle == (uv_handle_t *)shutdown_timer)
             ti__shutdown_stop();
-        else if (handle == (uv_handle_t *) delayed_start_timer)
+        else if (handle == (uv_handle_t *)delayed_start_timer)
             ti__delayed_start_stop();
         else
         {
             log_error("non closing timer found; this may leak a few bytes");
-            uv_timer_stop((uv_timer_t *) handle);
+            uv_timer_stop((uv_timer_t *)handle);
             uv_close(handle, NULL);
         }
         break;

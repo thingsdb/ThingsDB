@@ -9,11 +9,11 @@ static int do__f_cancel(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!ti_val_is_task(query->rval))
         return fn_call_try("cancel", query, nd, e);
 
-    vtask = (ti_vtask_t *) query->rval;
+    vtask = (ti_vtask_t *)query->rval;
     if (ti_vtask_is_locked(vtask, e))
         return e->nr;
 
-    query->rval = (ti_val_t *) ti_nil_get();;
+    query->rval = (ti_val_t *)ti_nil_get();;
 
     if (fn_nargs("cancel", DOC_TASK_CANCEL, 0, nargs, e))
         goto fail0;

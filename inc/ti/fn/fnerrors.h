@@ -17,7 +17,7 @@ static int do__make_err(
 
     if (nargs == 0)
     {
-        query->rval = (ti_val_t *) ti_verror_from_code(code);
+        query->rval = (ti_val_t *)ti_verror_from_code(code);
         return e->nr;
     }
 
@@ -27,9 +27,9 @@ static int do__make_err(
         fn_arg_str(fn_name, fn_doc, 1, query->rval, e))
         return e->nr;
 
-    msg = (ti_raw_t *) query->rval;
+    msg = (ti_raw_t *)query->rval;
 
-    if (ti_verror_check_msg((const char *) msg->data, msg->n, e))
+    if (ti_verror_check_msg((const char *)msg->data, msg->n, e))
         return e->nr;
 
     verror = ti_verror_from_raw(code, msg);
@@ -40,7 +40,7 @@ static int do__make_err(
     }
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) verror;
+    query->rval = (ti_val_t *)verror;
 
     return e->nr;
 }

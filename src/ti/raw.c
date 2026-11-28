@@ -60,7 +60,7 @@ ti_raw_t *ti_bytes_from_base64(const void *data, size_t n)
     if (!r)
         return NULL;
 
-    out = (char *) r->data;
+    out = (char *)r->data;
 
     for (i = 0, j = 0; i < L; i += 4)
     {
@@ -203,7 +203,7 @@ ti_raw_t *ti_str_from_fmt(const char *fmt, ...)
     r->tp = TI_VAL_STR;
     r->n = (uint32_t) sz;
 
-    (void) vsnprintf((char *) r->data, r->n + 1, fmt, args1);
+    (void) vsnprintf((char *)r->data, r->n + 1, fmt, args1);
 
 done:
     va_end(args1);
@@ -224,7 +224,7 @@ ti_raw_t *ti_str_from_slice(
     n = n / step + !!(n % step);
 
     if (n <= 0)
-        return (ti_raw_t *) ti_val_empty_str();
+        return (ti_raw_t *)ti_val_empty_str();
 
     raw = malloc(sizeof(ti_raw_t) + n);
     if (!raw)
@@ -259,7 +259,7 @@ ti_raw_t *ti_bytes_from_slice(
     n = n / step + !!(n % step);
 
     if (n <= 0)
-        return (ti_raw_t *) ti_val_empty_bin();
+        return (ti_raw_t *)ti_val_empty_bin();
 
     raw = malloc(sizeof(ti_raw_t) + n);
     if (!raw)
@@ -286,7 +286,7 @@ ti_raw_t *ti_str_from_vec(vec_t *vec)
     size_t n = sizeof(ti_raw_t);
 
     for (vec_each(vec, ti_val_t, val))
-        n += ((ti_raw_t *) val)->n;
+        n += ((ti_raw_t *)val)->n;
 
     buffer = malloc(n);
     if (!buffer)
@@ -301,20 +301,20 @@ ti_raw_t *ti_str_from_vec(vec_t *vec)
         buffer += raw->n;
     }
 
-    return (ti_raw_t *) buffer;
+    return (ti_raw_t *)buffer;
 }
 
 ti_raw_t *ti_str_trim(ti_raw_t *raw)
 {
     uint32_t i = 0, n = raw->n;
-    char *start = (char *) raw->data;
-    char *end = (char *) (raw->data + n);
+    char *start = (char *)raw->data;
+    char *end = (char *)(raw->data + n);
 
     for (; i < n && isspace(*start); ++i, ++start);
     for (; n && isspace(*(--end)); --n);
 
     if (i >= n)
-        return (ti_raw_t *) ti_val_empty_str();
+        return (ti_raw_t *)ti_val_empty_str();
 
     if ((n -= i) != raw->n)
     {
@@ -335,12 +335,12 @@ ti_raw_t *ti_str_trim(ti_raw_t *raw)
 ti_raw_t *ti_str_trim_left(ti_raw_t *raw)
 {
     uint32_t i = 0, n = raw->n;
-    char *start = (char *) raw->data;
+    char *start = (char *)raw->data;
 
     for (; i < n && isspace(*start); ++i, ++start);
 
     if (i >= n)
-        return (ti_raw_t *) ti_val_empty_str();
+        return (ti_raw_t *)ti_val_empty_str();
 
     if ((n -= i) != raw->n)
     {
@@ -361,12 +361,12 @@ ti_raw_t *ti_str_trim_left(ti_raw_t *raw)
 ti_raw_t *ti_str_trim_right(ti_raw_t *raw)
 {
     uint32_t n = raw->n;
-    char *end = (char *) raw->data + n;
+    char *end = (char *)raw->data + n;
 
     for (; n && isspace(*(--end)); --n);
 
     if (!n)
-        return (ti_raw_t *) ti_val_empty_str();
+        return (ti_raw_t *)ti_val_empty_str();
 
     if (n != raw->n)
     {
@@ -386,7 +386,7 @@ ti_raw_t *ti_str_trim_right(ti_raw_t *raw)
 
 ti_raw_t *ti_str_upper(ti_raw_t *raw)
 {
-    char *to, *from = (char *) raw->data;
+    char *to, *from = (char *)raw->data;
     uint32_t i = 0, n = raw->n;
     ti_raw_t *r = malloc(sizeof(ti_raw_t) + n);
     if (!r)
@@ -395,7 +395,7 @@ ti_raw_t *ti_str_upper(ti_raw_t *raw)
     r->ref = 1;
     r->tp = TI_VAL_STR;
     r->n = n;
-    to = (char *) r->data;
+    to = (char *)r->data;
 
     for (; i < n; ++i, ++from, ++to)
         *to = (char) toupper(*from);
@@ -405,7 +405,7 @@ ti_raw_t *ti_str_upper(ti_raw_t *raw)
 
 ti_raw_t *ti_str_lower(ti_raw_t *raw)
 {
-    char *to, *from = (char *) raw->data;
+    char *to, *from = (char *)raw->data;
     uint32_t i = 0, n = raw->n;
     ti_raw_t *r = malloc(sizeof(ti_raw_t) + n);
     if (!r)
@@ -414,7 +414,7 @@ ti_raw_t *ti_str_lower(ti_raw_t *raw)
     r->ref = 1;
     r->tp = TI_VAL_STR;
     r->n = n;
-    to = (char *) r->data;
+    to = (char *)r->data;
 
     for (; i < n; ++i, ++from, ++to)
         *to = (char) tolower(*from);
@@ -548,7 +548,7 @@ _Bool ti_raw_contains(ti_raw_t *a, ti_raw_t *b)
 
 int ti_raw_check_valid_name(ti_raw_t *raw, const char *s, ex_t *e)
 {
-    if (!ti_name_is_valid_strn((const char *) raw->data, raw->n))
+    if (!ti_name_is_valid_strn((const char *)raw->data, raw->n))
         ex_set(e, EX_VALUE_ERROR,
                 "%s name must follow the naming rules"DOC_NAMES,
                 s);
@@ -560,7 +560,7 @@ int ti_raw_err_not_found(ti_raw_t *raw, const char *s, ex_t *e)
     if (!ti_raw_check_valid_name(raw, s, e))
         ex_set(e, EX_LOOKUP_ERROR,
                 "%s `%.*s` not found",
-                s, raw->n, (const char *) raw->data);
+                s, raw->n, (const char *)raw->data);
     return e->nr;
 }
 
@@ -569,10 +569,10 @@ int ti_raw_printable_not_found(ti_raw_t *raw, const char *s, ex_t *e)
     /* The length of 99 is just arbitrary for which we decided its fine to
      * include the name in the error message.
      */
-    if (raw->n <= 99 && strx_is_printablen((const char *) raw->data, raw->n))
+    if (raw->n <= 99 && strx_is_printablen((const char *)raw->data, raw->n))
         ex_set(e, EX_LOOKUP_ERROR,
                 "%s `%.*s` not found",
-                s, raw->n, (const char *) raw->data);
+                s, raw->n, (const char *)raw->data);
     else
         ex_set(e, EX_LOOKUP_ERROR, "%s not found", s);
     return e->nr;
@@ -584,7 +584,7 @@ const char *ti_raw_as_printable_str(ti_raw_t *raw)
     size_t n = raw->n <= m ? raw->n : m;
     char *pt = raw__as_printable_buf;
 
-    if (!strx_is_printablen((const char *) raw->data, n))
+    if (!strx_is_printablen((const char *)raw->data, n))
     {
         strcpy(pt, "<non-printable sting>");
         return pt;

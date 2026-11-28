@@ -267,7 +267,7 @@ lws_plat_set_socket_options_ip(lws_sockfd_type fd, uint8_t pri, int lws_flags)
 	if (lws_flags & LCCSCF_ALLOW_REUSE_ADDR) {
 		optval = 1;
 		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR,
-					(const void *)&optval, optlen) < 0) { 
+					(const void *)&optval, optlen) < 0) {
 #if (_LWS_ENABLED_LOGS & LLL_WARN)
 			en = errno;
 			lwsl_warn("%s: unable to reuse local addresses: errno %d\n",
@@ -636,7 +636,7 @@ lws_plat_vhost_tls_client_ctx_init(struct lws_vhost *vhost)
 int
 lws_plat_mbedtls_net_send(void *ctx, const uint8_t *buf, size_t len)
 {
-	int fd = ((mbedtls_net_context *) ctx)->MBEDTLS_PRIVATE_V30_ONLY(fd);
+	int fd = ((mbedtls_net_context *)ctx)->MBEDTLS_PRIVATE_V30_ONLY(fd);
 	int ret;
 
 	if (fd < 0)
@@ -661,7 +661,7 @@ lws_plat_mbedtls_net_send(void *ctx, const uint8_t *buf, size_t len)
 int
 lws_plat_mbedtls_net_recv(void *ctx, unsigned char *buf, size_t len)
 {
-	int fd = ((mbedtls_net_context *) ctx)->MBEDTLS_PRIVATE_V30_ONLY(fd);
+	int fd = ((mbedtls_net_context *)ctx)->MBEDTLS_PRIVATE_V30_ONLY(fd);
 	int ret;
 
 	if (fd < 0)

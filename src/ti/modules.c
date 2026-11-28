@@ -83,12 +83,12 @@ int ti_modules_rename(ti_module_t *module, const char *s, size_t n)
 
     if (!tmp || smap_add(ti.modules, tmp->str, module))
     {
-        ti_val_drop((ti_val_t *) tmp);
+        ti_val_drop((ti_val_t *)tmp);
         return -1;
     }
     (void) smap_pop(ti.modules, module->name->str);
 
-    ti_val_unsafe_drop((ti_val_t *) module->name);
+    ti_val_unsafe_drop((ti_val_t *)module->name);
     module->name = tmp;
     return 0;
 }
@@ -114,7 +114,7 @@ ti_varr_t *ti_modules_info(uint8_t flags)
 
     if (smap_values(ti.modules, (smap_val_cb) modues__info_cb, varr))
     {
-        ti_val_unsafe_drop((ti_val_t *) varr);
+        ti_val_unsafe_drop((ti_val_t *)varr);
         return NULL;
     }
 

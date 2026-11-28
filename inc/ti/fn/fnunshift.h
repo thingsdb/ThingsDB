@@ -15,7 +15,7 @@ static int do__f_unshift(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     query->rval = NULL;
 
     current_n = varr->vec->n;
@@ -59,7 +59,7 @@ static int do__f_unshift(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     assert(e->nr == 0);
-    query->rval = (ti_val_t *) ti_vint_create((int64_t) varr->vec->n);
+    query->rval = (ti_val_t *)ti_vint_create((int64_t) varr->vec->n);
     if (query->rval)
         goto done;
 
@@ -73,7 +73,7 @@ fail1:
     (void) vec_may_shrink(&varr->vec);
 
 done:
-    ti_val_unlock((ti_val_t *) varr, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unlock((ti_val_t *)varr, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }

@@ -105,8 +105,8 @@ rops_handle_POLLIN_listen(struct lws_context_per_thread *pt, struct lws *wsi,
 #if defined(LWS_WITH_IPV6)
 		lwsl_debug("accepted new conn port %u on fd=%d\n",
 			((filt.cli_addr.ss_family == AF_INET6) ?
-			ntohs(((struct sockaddr_in6 *) &filt.cli_addr)->sin6_port) :
-			ntohs(((struct sockaddr_in *) &filt.cli_addr)->sin_port)),
+			ntohs(((struct sockaddr_in6 *)&filt.cli_addr)->sin6_port) :
+			ntohs(((struct sockaddr_in *)&filt.cli_addr)->sin_port)),
 			filt.accept_fd);
 #else
 		{

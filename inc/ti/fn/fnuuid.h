@@ -9,7 +9,7 @@ static int do__f_uuid(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (nargs == 0)
     {
-        query->rval = (ti_val_t *) ti_uuid_new();
+        query->rval = (ti_val_t *)ti_uuid_new();
         if (!query->rval)
             ex_set_mem(e);
         return e->nr;

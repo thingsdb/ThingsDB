@@ -24,7 +24,7 @@ void olist_destroy(olist_t *olist)
 {
     if (!olist)
         return;
-    olist__t *cur = (olist__t *) olist;
+    olist__t *cur = (olist__t *)olist;
 
     for (olist__t *tmp; (tmp = cur->next_); cur = tmp)
         free(cur);
@@ -40,7 +40,7 @@ int olist_set(olist_t *olist, uint64_t id)
     assert(olist);
     olist__t *cur, *tmp;
 
-    for (   cur = (olist__t *) olist;
+    for (   cur = (olist__t *)olist;
             cur->next_ && cur->next_->id_ < id;
             cur = cur->next_);
 
@@ -59,7 +59,7 @@ int olist_set(olist_t *olist, uint64_t id)
 
 _Bool olist_is_set(olist_t *olist, uint64_t id)
 {
-    olist__t *cur = (olist__t *) olist;
+    olist__t *cur = (olist__t *)olist;
     while ((cur = cur->next_) && cur->id_ < id);
 
     return cur && cur->id_ == id;
@@ -67,7 +67,7 @@ _Bool olist_is_set(olist_t *olist, uint64_t id)
 
 void olist_rm(olist_t *olist, uint64_t id)
 {
-    olist__t *cur, *prev = (olist__t *) olist;
+    olist__t *cur, *prev = (olist__t *)olist;
     while ((cur = prev->next_) && cur->id_ < id)
         prev = cur;
 

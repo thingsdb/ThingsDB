@@ -15,13 +15,13 @@ static int do__f_has_user(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("has_user", DOC_HAS_USER, 1, query->rval, e))
         return e->nr;
 
-    uname = (ti_raw_t *) query->rval;
+    uname = (ti_raw_t *)query->rval;
     has_user = !!ti_users_get_by_namestrn(
-            (const char *) uname->data,
+            (const char *)uname->data,
             uname->n);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(has_user);
+    query->rval = (ti_val_t *)ti_vbool_get(has_user);
 
     return e->nr;
 }

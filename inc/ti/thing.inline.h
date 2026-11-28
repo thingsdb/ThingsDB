@@ -45,7 +45,7 @@ static inline int ti_thing_set_val_from_strn(
     return ti_thing_is_object(thing)
             ? ti_thing_o_set_val_from_strn(witem, thing, str, n, val, e)
             : ti_thing_t_set_val_from_strn(
-                    (ti_wprop_t *) witem,
+                    (ti_wprop_t *)witem,
                     thing, str, n, val, e);
 }
 
@@ -68,7 +68,7 @@ static inline void ti_thing_o_set_not_found(
         ti_raw_t *key,
         ex_t *e)
 {
-    if (!strx_is_utf8n((const char *) key->data, key->n))
+    if (!strx_is_utf8n((const char *)key->data, key->n))
     {
         ex_set(e, EX_VALUE_ERROR, "properties must have valid UTF-8 encoding");
     }
@@ -87,12 +87,12 @@ static inline void ti_thing_t_set_not_found(
         ti_raw_t *rname,
         ex_t *e)
 {
-    if (name || ti_name_is_valid_strn((const char *) rname->data, rname->n))
+    if (name || ti_name_is_valid_strn((const char *)rname->data, rname->n))
     {
         ex_set(e, EX_LOOKUP_ERROR,
                 "type `%s` has no property or method `%.*s`",
                 thing->via.type->name,
-                rname->n, (const char *) rname->data);
+                rname->n, (const char *)rname->data);
     }
     else
     {
@@ -197,7 +197,7 @@ static inline int ti_thing_o_set(
         return -!ti_thing_i_item_set(thing, key, val);
 
     if (ti_raw_is_name(key))
-        return -!ti_thing_p_prop_set(thing, (ti_name_t *) key, val);
+        return -!ti_thing_p_prop_set(thing, (ti_name_t *)key, val);
 
     return -(ti_thing_to_dict(thing) || !ti_thing_i_item_set(thing, key, val));
 }
@@ -215,7 +215,7 @@ static inline int ti_thing_o_add(
         return -!ti_thing_i_item_add(thing, key, val);
 
     if (ti_raw_is_name(key))
-        return -!ti_thing_p_prop_add(thing, (ti_name_t *) key, val);
+        return -!ti_thing_p_prop_add(thing, (ti_name_t *)key, val);
 
     return -(ti_thing_to_dict(thing) || !ti_thing_i_item_add(thing, key, val));
 }
@@ -227,7 +227,7 @@ static inline _Bool ti_thing_has_key(ti_thing_t *thing, ti_raw_t *key)
         ti_name_t *name = ti_names_weak_from_raw(key);
         return name && ti_thing_val_weak_by_name(thing, name);
     }
-    return !!smap_getn(thing->items.smap, (const char *) key->data, key->n);
+    return !!smap_getn(thing->items.smap, (const char *)key->data, key->n);
 }
 
 static inline ti_raw_t *ti_thing_str(ti_thing_t *thing)

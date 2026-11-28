@@ -35,7 +35,7 @@ static int vmap__pair(ti_dict_key_t *key, ti_val_t *val, vmap__pair_t *w)
     if (ti_closure_do_statement(w->closure, w->query, w->e) ||
         ti_val(w->query->rval)->to_nested(
             &w->query->rval,
-            (ti_parent_t *) w->dict,
+            (ti_parent_t *)w->dict,
             w->e) ||
         ti_dict_setr(w->dict, key, w->query->rval))
         return -1;
@@ -56,14 +56,14 @@ static int do__f_vmap_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     lock_was_set = ti_val_ensure_lock(query->rval);
-    othing = (ti_thing_t *) query->rval;
+    othing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_closure("vmap", DOC_THING_VMAP, 1, query->rval, e))
         goto fail0;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (    ti_closure_try_wse(closure, query, e) ||
@@ -127,23 +127,23 @@ static int do__f_vmap_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
     }
 
-    query->rval = (ti_val_t *) nthing;
+    query->rval = (ti_val_t *)nthing;
     goto done;
 
 fail2:
     if (!e->nr)
         ex_set_mem(e);
-    ti_val_drop((ti_val_t *) nthing);
+    ti_val_drop((ti_val_t *)nthing);
 
 done:
     ti_closure_dec(closure, query);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
 fail0:
-    ti_val_unlock((ti_val_t *) othing, lock_was_set);
-    ti_val_unsafe_drop((ti_val_t *) othing);
+    ti_val_unlock((ti_val_t *)othing, lock_was_set);
+    ti_val_unsafe_drop((ti_val_t *)othing);
     return e->nr;
 }
 
@@ -158,14 +158,14 @@ static int do__f_vmap_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     lock_was_set = ti_val_ensure_lock(query->rval);
-    odict = (ti_dict_t *) query->rval;
+    odict = (ti_dict_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_closure("vmap", DOC_DICT_VMAP, 1, query->rval, e))
         goto fail0;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (    ti_closure_try_wse(closure, query, e) ||
@@ -185,23 +185,23 @@ static int do__f_vmap_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             &w))
         goto fail2;
 
-    query->rval = (ti_val_t *) w.dict;
+    query->rval = (ti_val_t *)w.dict;
     goto done;
 
 fail2:
     if (!e->nr)
         ex_set_mem(e);
-    ti_val_drop((ti_val_t *) w.dict);
+    ti_val_drop((ti_val_t *)w.dict);
 
 done:
     ti_closure_dec(closure, query);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
 fail0:
-    ti_val_unlock((ti_val_t *) odict, lock_was_set);
-    ti_val_unsafe_drop((ti_val_t *) odict);
+    ti_val_unlock((ti_val_t *)odict, lock_was_set);
+    ti_val_unsafe_drop((ti_val_t *)odict);
     return e->nr;
 }
 

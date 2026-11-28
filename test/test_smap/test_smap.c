@@ -36,7 +36,7 @@ static int test_item_cb(
     _assert (strncmp(key, data, n) == 0);
 
     /* increment counter */
-    unsigned int *i = (unsigned int *) arg;
+    unsigned int *i = (unsigned int *)arg;
     (*i)++;
 
     return 0;
@@ -48,7 +48,7 @@ static int test_item_stop_cb(
         void *data,
         void *arg)
 {
-    int *i = (int *) arg;
+    int *i = (int *)arg;
     return (data == entries[*i]) ? *i : 0;
 }
 
@@ -63,7 +63,7 @@ static int test_val_cb(
     }
 
     /* increment counter */
-    unsigned int *i = (unsigned int *) arg;
+    unsigned int *i = (unsigned int *)arg;
     (*i) += n;
 
     return 0;
@@ -73,7 +73,7 @@ static int test_val_stop_cb(
         void *data,
         void *arg)
 {
-    int *i = (int *) arg;
+    int *i = (int *)arg;
     return (data == entries[*i]) ? *i : 0;
 }
 

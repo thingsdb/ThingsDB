@@ -16,8 +16,8 @@ static int do__f_rename_user(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("rename_user", DOC_RENAME_USER, 1, query->rval, e))
         return e->nr;
 
-    rname = (ti_raw_t *) query->rval;
-    user = ti_users_get_by_namestrn((const char *) rname->data, rname->n);
+    rname = (ti_raw_t *)query->rval;
+    user = ti_users_get_by_namestrn((const char *)rname->data, rname->n);
     if (!user)
         return ti_raw_printable_not_found(rname, "user", e);
 
@@ -28,7 +28,7 @@ static int do__f_rename_user(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("rename_user", DOC_RENAME_USER, 2, query->rval, e))
         return e->nr;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
     if (!rname)
     {
         ex_set_mem(e);
@@ -39,7 +39,7 @@ static int do__f_rename_user(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     task = ti_task_get_task(query->change, ti.thing0);
     if (!task || ti_task_add_rename_user(task, user))

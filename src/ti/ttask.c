@@ -186,7 +186,7 @@ static int ttask__del_token(mp_unp_t *up)
         return -1;
     }
 
-    token = ti_users_pop_token_by_key((ti_token_key_t *) mp_key.via.str.data);
+    token = ti_users_pop_token_by_key((ti_token_key_t *)mp_key.via.str.data);
 
     if (!token)
     {
@@ -522,10 +522,10 @@ static int ttask__new_procedure(mp_unp_t *up)
         return -1;
     }
 
-    closure = (ti_closure_t *) ti_val_from_vup(&vup);
+    closure = (ti_closure_t *)ti_val_from_vup(&vup);
     procedure = NULL;
 
-    if (!closure || !ti_val_is_closure((ti_val_t *) closure) ||
+    if (!closure || !ti_val_is_closure((ti_val_t *)closure) ||
         !(procedure = ti_procedure_create(
                 mp_name.via.str.data,
                 mp_name.via.str.n,
@@ -552,7 +552,7 @@ static int ttask__new_procedure(mp_unp_t *up)
 
 failed:
     ti_procedure_destroy(procedure);
-    ti_val_drop((ti_val_t *) closure);
+    ti_val_drop((ti_val_t *)closure);
     return -1;
 }
 
@@ -596,12 +596,12 @@ static int ttask__mod_procedure(mp_unp_t *up)
         return -1;
     }
 
-    closure = (ti_closure_t *) ti_val_from_vup(&vup);
-    if (!closure || !ti_val_is_closure((ti_val_t *) closure))
+    closure = (ti_closure_t *)ti_val_from_vup(&vup);
+    if (!closure || !ti_val_is_closure((ti_val_t *)closure))
     {
         log_critical(
                 "task `mod_procedure` invalid closure in `.thingsdb`");
-        ti_val_drop((ti_val_t *) closure);
+        ti_val_drop((ti_val_t *)closure);
         return -1;
     }
 
@@ -642,7 +642,7 @@ static int ttask__whitelist_add(mp_unp_t *up)
 
     if (obj.via.sz == 3)
     {
-        val = (ti_val_t *) ti_val_from_vup(&vup);
+        val = (ti_val_t *)ti_val_from_vup(&vup);
         if (!val)
         {
             ti_panic("failed to set whitelist value");
@@ -690,7 +690,7 @@ static int ttask__whitelist_del(mp_unp_t *up)
 
     if (obj.via.sz == 3)
     {
-        val = (ti_val_t *) ti_val_from_vup(&vup);
+        val = (ti_val_t *)ti_val_from_vup(&vup);
         if (!val)
         {
             ti_panic("failed to delete whitelist value");
@@ -879,7 +879,7 @@ static int ttask__new_token(mp_unp_t *up)
     }
 
     token = ti_token_create(
-            (ti_token_key_t *) mp_key.via.str.data,
+            (ti_token_key_t *)mp_key.via.str.data,
             mp_expire.via.u64,
             mp_created.via.u64,
             mp_desc.via.str.data,
@@ -1101,15 +1101,15 @@ static int ttask__vtask_new(mp_unp_t *up)
     }
 
     user = ti_users_get_by_id(mp_user_id.via.u64);
-    closure = (ti_closure_t *) ti_val_from_vup(&vup);
+    closure = (ti_closure_t *)ti_val_from_vup(&vup);
 
-    if (!closure || !ti_val_is_closure((ti_val_t *) closure) ||
+    if (!closure || !ti_val_is_closure((ti_val_t *)closure) ||
         mp_skip(up) != MP_STR ||
         vec_reserve(&ti.tasks->vtasks, 1))
         goto fail0;
 
-    varr = (ti_varr_t *) ti_val_from_vup(&vup);
-    if (!varr || !ti_val_is_array((ti_val_t *) varr))
+    varr = (ti_varr_t *)ti_val_from_vup(&vup);
+    if (!varr || !ti_val_is_array((ti_val_t *)varr))
         goto fail0;
 
     vtask = ti_vtask_create(
@@ -1130,8 +1130,8 @@ static int ttask__vtask_new(mp_unp_t *up)
 
 fail0:
     log_critical("task `vtask_new` for for the `@thingsdb` scope has failed");
-    ti_val_drop((ti_val_t *) varr);
-    ti_val_drop((ti_val_t *) closure);
+    ti_val_drop((ti_val_t *)varr);
+    ti_val_drop((ti_val_t *)closure);
     return -1;
 }
 
@@ -1210,7 +1210,7 @@ static int ttask__vtask_finish(mp_unp_t *up)
     if (ti_val_is_nil(val))
     {
         ti_decref(val);
-        val = (ti_val_t *) ti_verror_from_code(EX_SUCCESS);
+        val = (ti_val_t *)ti_verror_from_code(EX_SUCCESS);
     }
     else if (!ti_val_is_error(val))
         goto fail0;
@@ -1222,8 +1222,8 @@ static int ttask__vtask_finish(mp_unp_t *up)
     vtask->run_at = mp_run_at.via.u64;
     ti_tasks_vtask_finish(vtask);
 
-    ti_val_drop((ti_val_t *) vtask->verr);
-    vtask->verr = (ti_verror_t *) val;
+    ti_val_drop((ti_val_t *)vtask->verr);
+    vtask->verr = (ti_verror_t *)val;
     return 0;
 
 fail0:
@@ -1254,8 +1254,8 @@ static int ttask__vtask_set_args(mp_unp_t *up)
         return -1;
     }
 
-    varr = (ti_varr_t *) ti_val_from_vup(&vup);
-    if (!varr || !ti_val_is_array((ti_val_t *) varr))
+    varr = (ti_varr_t *)ti_val_from_vup(&vup);
+    if (!varr || !ti_val_is_array((ti_val_t *)varr))
         goto fail0;
 
     vtask = ti_vtask_by_id(ti.tasks->vtasks, mp_id.via.u64);
@@ -1266,13 +1266,13 @@ static int ttask__vtask_set_args(mp_unp_t *up)
         varr->vec = tmp;
     }
 
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return 0;
 
 fail0:
     log_critical(
             "task `vtask_set_args` for the `@thingsdb` scope has failed");
-    ti_val_drop((ti_val_t *) varr);
+    ti_val_drop((ti_val_t *)varr);
     return -1;
 }
 
@@ -1326,15 +1326,15 @@ static int ttask__vtask_set_closure(mp_unp_t *up)
         return -1;
     }
 
-    closure = (ti_closure_t *) ti_val_from_vup(&vup);
-    if (!closure || !ti_val_is_closure((ti_val_t *) closure))
+    closure = (ti_closure_t *)ti_val_from_vup(&vup);
+    if (!closure || !ti_val_is_closure((ti_val_t *)closure))
         goto fail0;
 
     vtask = ti_vtask_by_id(ti.tasks->vtasks, mp_id.via.u64);
     if (vtask && ti_vtask_set_closure(vtask, closure) == 0)
         return 0;
 
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
     if (!vtask)
         return 0;
@@ -1343,7 +1343,7 @@ static int ttask__vtask_set_closure(mp_unp_t *up)
 fail0:
     log_critical(
             "task `vtask_set_closure` for the `@thingsdb` scope has failed");
-    ti_val_drop((ti_val_t *) closure);
+    ti_val_drop((ti_val_t *)closure);
     return -1;
 }
 
@@ -1455,7 +1455,7 @@ static int ttask__rename_collection(mp_unp_t *up)
     }
 
     (void) ti_collection_rename(collection, rname, &e);
-    ti_val_drop((ti_val_t *) rname);
+    ti_val_drop((ti_val_t *)rname);
 
     return e.nr;
 }
@@ -1636,7 +1636,7 @@ static int ttask__rename_user(mp_unp_t *up)
     }
 
     (void) ti_user_rename(user, rname, &e);
-    ti_val_drop((ti_val_t *) rname);
+    ti_val_drop((ti_val_t *)rname);
 
     return e.nr;
 }

@@ -21,7 +21,7 @@ static int do__f_fill(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto done;
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) varr;
+    query->rval = (ti_val_t *)varr;
     ti_incref(varr);
 
     if (varr->vec->n && varr->parent && varr->parent->id)
@@ -38,7 +38,7 @@ static int do__f_fill(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
 done:
-    ti_val_unlock((ti_val_t *) varr, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unlock((ti_val_t *)varr, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }

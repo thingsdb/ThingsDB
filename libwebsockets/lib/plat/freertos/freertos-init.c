@@ -91,7 +91,7 @@ lws_plat_init(struct lws_context *context,
 #endif
 
 	/* context has the global fd lookup array */
-	context->lws_lookup = lws_zalloc(sizeof(struct lws *) *
+	context->lws_lookup = lws_zalloc(sizeof(struct lws *)*
 					 context->max_fds, "esp32 lws_lookup");
 	if (context->lws_lookup == NULL) {
 		lwsl_err("OOM on lws_lookup array for %d connections\n",
@@ -100,7 +100,7 @@ lws_plat_init(struct lws_context *context,
 	}
 
 	lwsl_notice(" mem: platform fd map: %5lu bytes\n",
-		    (unsigned long)(sizeof(struct lws *) * context->max_fds));
+		    (unsigned long)(sizeof(struct lws *)* context->max_fds));
 
 #ifdef LWS_WITH_PLUGINS
 	if (info->plugin_dirs)

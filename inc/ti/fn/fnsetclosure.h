@@ -10,7 +10,7 @@ static int do__f_set_closure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!ti_val_is_task(query->rval))
         return fn_call_try("set_closure", query, nd, e);
 
-    vtask = (ti_vtask_t *) query->rval;
+    vtask = (ti_vtask_t *)query->rval;
     if (ti_vtask_lock(vtask, e))
         return e->nr;
 
@@ -22,7 +22,7 @@ static int do__f_set_closure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_closure("set_closure", DOC_TASK_SET_CLOSURE, 1, query->rval, e))
         goto fail0;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     if (ti_closure_unbound(closure, e))
         goto fail0;
 
@@ -45,7 +45,7 @@ static int do__f_set_closure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 fail0:
     ti_vtask_unlock(vtask);

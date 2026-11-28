@@ -141,8 +141,8 @@ static void node__connect(ti_node_t *node, struct sockaddr_storage * sockaddr)
 
     rc = uv_tcp_connect(
             req,
-            (uv_tcp_t *) node->stream->with.uvstream,
-            (const struct sockaddr *) sockaddr,
+            (uv_tcp_t *)node->stream->with.uvstream,
+            (const struct sockaddr *)sockaddr,
             node__on_connect);
 
     if (rc)
@@ -179,7 +179,7 @@ static int node__addr(
         if (uv_ip4_addr(
                 addr,
                 node->port,
-                (struct sockaddr_in *) sockaddr))
+                (struct sockaddr_in *)sockaddr))
         {
             log_error(
                     "cannot create IPv4 address from `%s:%d` for "TI_NODE_ID,
@@ -194,7 +194,7 @@ static int node__addr(
         if (uv_ip6_addr(
                 addr,
                 node->port,
-                (struct sockaddr_in6 *) sockaddr))
+                (struct sockaddr_in6 *)sockaddr))
         {
             log_error(
                     "cannot create IPv6 address from `[%s]:%d` for "TI_NODE_ID,
@@ -351,10 +351,10 @@ ti_val_t *ti_node_as_mpval(ti_node_t *node)
         return NULL;
     }
 
-    raw = (ti_raw_t *) buffer.data;
+    raw = (ti_raw_t *)buffer.data;
     ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
 
-    return (ti_val_t *) raw;
+    return (ti_val_t *)raw;
 }
 
 int ti_node_status_from_unp(ti_node_t *node, mp_unp_t *up)
@@ -437,7 +437,7 @@ static void node__on_connect(uv_connect_t *req, int status)
         goto failed;
     }
 
-    if (node->stream != (ti_stream_t *) req->handle->data)
+    if (node->stream != (ti_stream_t *)req->handle->data)
     {
         log_warning(
                 "cancel connect; connection to "TI_NODE_ID" (%s:%u) already  "
@@ -477,7 +477,7 @@ static void node__on_connect(uv_connect_t *req, int status)
     mp_pack_str(&pk, TI_MINIMAL_VERSION);
     ti_node_status_to_pk(ti_node, &pk);
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, 0, TI_PROTO_NODE_REQ_CONNECT, buffer.size);
 
     if (ti_req_create(
@@ -495,10 +495,10 @@ static void node__on_connect(uv_connect_t *req, int status)
     goto done;
 
 failed:
-    if (!uv_is_closing((uv_handle_t *) req->handle))
+    if (!uv_is_closing((uv_handle_t *)req->handle))
     {
         /* close the connection stream */
-        ti_stream_close((ti_stream_t *) req->handle->data);
+        ti_stream_close((ti_stream_t *)req->handle->data);
     }
 
     ti_node_drop(node);

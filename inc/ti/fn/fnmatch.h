@@ -28,7 +28,7 @@ static int do__f_match_all(
         PCRE2_SIZE * ovector = pcre2_get_ovector_pointer(regex->match_data);
         PCRE2_SPTR pt = vstr->data + ovector[0];
         PCRE2_SIZE n =  ovector[1] - ovector[0];
-        substr = ti_str_create((const char *) pt, n);
+        substr = ti_str_create((const char *)pt, n);
         if (!substr || vec_push(&arr->vec, substr))
         {
             ex_set_mem(e);
@@ -40,11 +40,11 @@ static int do__f_match_all(
         pos = ovector[1];
     }
 
-    query->rval = (ti_val_t *) arr;
+    query->rval = (ti_val_t *)arr;
     return 0;
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) arr);
+    ti_val_unsafe_drop((ti_val_t *)arr);
     return e->nr;
 }
 
@@ -63,7 +63,7 @@ static int do__f_match(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("match", DOC_REGEX_MATCH, 1, nargs, e))
         return e->nr;
 
-    regex = (ti_regex_t *) query->rval;
+    regex = (ti_regex_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e))
@@ -78,7 +78,7 @@ static int do__f_match(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto fail0;
     }
 
-    vstr = (ti_raw_t *) query->rval;
+    vstr = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_regex_is_global(regex))
@@ -97,7 +97,7 @@ static int do__f_match(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (rc < 0)
     {
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
         goto done;  /* success, but no match */
     }
     ovector = pcre2_get_ovector_pointer(regex->match_data);
@@ -108,7 +108,7 @@ static int do__f_match(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ex_set_mem(e);
         goto fail1;
     }
-    query->rval = (ti_val_t *) arr;
+    query->rval = (ti_val_t *)arr;
 
     for (i = 0; i < rc; i++)
     {
@@ -116,7 +116,7 @@ static int do__f_match(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         PCRE2_SPTR pt = vstr->data + ovector[2*i];
         PCRE2_SIZE n =  ovector[2*i+1] - ovector[2*i];
 
-        substr = ti_str_create((const char *) pt, n);
+        substr = ti_str_create((const char *)pt, n);
         if (!substr)
         {
             ex_set_mem(e);
@@ -129,11 +129,11 @@ static int do__f_match(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     goto done;
 
 fail2:
-    ti_val_unsafe_drop((ti_val_t *) arr);
+    ti_val_unsafe_drop((ti_val_t *)arr);
 done:
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) vstr);
+    ti_val_unsafe_drop((ti_val_t *)vstr);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) regex);
+    ti_val_unsafe_drop((ti_val_t *)regex);
     return e->nr;
 }

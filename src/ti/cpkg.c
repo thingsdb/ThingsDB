@@ -131,7 +131,7 @@ ti_cpkg_t *ti_cpkg_initial(void)
     mp_pack_str(&pk, "created_at");
     msgpack_pack_uint64(&pk, util_now_usec());
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, 0, TI_PROTO_NODE_CHANGE, buffer.size);
 
     cpkg = ti_cpkg_create(pkg, change_id);

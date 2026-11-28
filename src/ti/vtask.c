@@ -107,7 +107,7 @@ static int vtask__fwd(ti_vtask_t *vtask, ti_collection_t *collection)
     msgpack_pack_uint64(&pk, scope_id);
     msgpack_pack_uint64(&pk, vtask->id);
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, 0, TI_PROTO_NODE_FWD_TASK, buffer.size);
 
     if (ti_stream_write_pkg(node->stream, pkg))
@@ -123,7 +123,7 @@ static int vtask__fwd(ti_vtask_t *vtask, ti_collection_t *collection)
 void vtask__run_async_cb(uv_async_t *handle)
 {
     ti_query_t *query = handle->data;
-    uv_close((uv_handle_t *) handle, (uv_close_cb) free);
+    uv_close((uv_handle_t *)handle, (uv_close_cb) free);
     ti_query_run_task(query);
 }
 
@@ -241,7 +241,7 @@ int ti_vtask_to_client_pk(ti_vtask_t *vtask, msgpack_packer *pk)
     {
         const char *status, *run_at;
         run_at = vtask->run_at
-                ? ti_datetime_ts_str((const time_t *) &vtask->run_at)
+                ? ti_datetime_ts_str((const time_t *)&vtask->run_at)
                 : "nil";
         status = vtask->verr
                 ? vtask->verr->code
@@ -307,7 +307,7 @@ int ti_vtask_set_closure(ti_vtask_t *vtask, ti_closure_t *closure)
         (void) vec_shrink(&vtask->args);
     }
 
-    ti_val_unsafe_drop((ti_val_t *) vtask->closure);
+    ti_val_unsafe_drop((ti_val_t *)vtask->closure);
     vtask->closure = closure;
 
     return 0;

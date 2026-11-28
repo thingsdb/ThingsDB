@@ -4,7 +4,7 @@
 #ifndef TI_MEMBER_T_H_
 #define TI_MEMBER_T_H_
 
-#define VMEMBER(__x) ((ti_member_t *) (__x))->val
+#define VMEMBER(__x) ((ti_member_t *)(__x))->val
 
 typedef struct ti_member_s ti_member_t;
 

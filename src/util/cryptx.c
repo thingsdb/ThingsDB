@@ -70,16 +70,16 @@ void cryptx(const char *password, const char *salt, char *encrypted)
         encrypted[i] = salt[i];
     }
 
-    for (   w = (unsigned char *) password, i = CRYPTX_SALT_SZ;
+    for (   w = (unsigned char *)password, i = CRYPTX_SALT_SZ;
             i < END;
             i++, w++)
     {
         if (!*w)
         {
-            w = (unsigned char *) password;
+            w = (unsigned char *)password;
         }
 
-        for (k = 0, p = (unsigned char *) password; *p; p++)
+        for (k = 0, p = (unsigned char *)password; *p; p++)
         {
             for (c = 0; c < CRYPTX_SALT_SZ; c++)
             {
@@ -206,7 +206,7 @@ int cryptx_decrypt(
         EVP_DecryptUpdate(ctx, pt, &len, ct, (int) ct_len) == 1)
     {
         pt_len = len;
-        if (EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_SET_TAG, CRYPTX_TAG_LEN, (void *) tag) == 1 &&
+        if (EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_SET_TAG, CRYPTX_TAG_LEN, (void *)tag) == 1 &&
             EVP_DecryptFinal_ex(ctx, pt + len, &len) == 1)
         {
             pt_len += len;

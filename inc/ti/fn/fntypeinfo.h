@@ -11,9 +11,9 @@ static int do__f_type_info(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("type_info", DOC_TYPE_INFO, 1, query->rval, e))
         return e->nr;
 
-    type = ti_types_by_raw(query->collection->types, (ti_raw_t *) query->rval);
+    type = ti_types_by_raw(query->collection->types, (ti_raw_t *)query->rval);
     if (!type)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "type", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "type", e);
 
     ti_val_unsafe_drop(query->rval);
     query->rval = ti_type_as_mpval(type, ti_access_check(

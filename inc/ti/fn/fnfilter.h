@@ -77,7 +77,7 @@ static int filter__walk_pair(ti_dict_key_t *k,
                              ti_val_t *v,
                              filter__walk_dict_t *w)
 {
-    ti_closure_vars_dict(w->closure, (ti_val_t *) ti_nil_weak_get(), v);
+    ti_closure_vars_dict(w->closure, (ti_val_t *)ti_nil_weak_get(), v);
     if (ti_closure_do_statement(w->closure, w->query, w->e))
         return -1;
 
@@ -113,7 +113,7 @@ static int do__f_filter(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_closure("filter", doc, 1, query->rval, e))
         goto fail0;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (    ti_closure_try_wse(closure, query, e) ||
@@ -124,7 +124,7 @@ static int do__f_filter(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
     case TI_VAL_THING:
     {
-        ti_thing_t *thing, *t = (ti_thing_t *) iterval;
+        ti_thing_t *thing, *t = (ti_thing_t *)iterval;
 
         if (ti_thing_is_dict(t))
         {
@@ -132,7 +132,7 @@ static int do__f_filter(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             if (!thing)
                 goto fail2;
 
-            retval = (ti_val_t *) thing;
+            retval = (ti_val_t *)thing;
 
             filter__walk_i_t w = {
                     .closure = closure,
@@ -150,7 +150,7 @@ static int do__f_filter(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (!thing)
             goto fail2;
 
-        retval = (ti_val_t *) thing;
+        retval = (ti_val_t *)thing;
 
         if (ti_thing_is_object(t))
         {
@@ -174,7 +174,7 @@ static int do__f_filter(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_val_t *val;
             for (thing_t_each(t, name, val))
             {
-                ti_closure_vars_nameval(closure, (ti_val_t *) name, val);
+                ti_closure_vars_nameval(closure, (ti_val_t *)name, val);
                 if (ti_closure_do_statement(closure, query, e))
                     goto fail2;
 
@@ -195,7 +195,7 @@ static int do__f_filter(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (!varr)
             goto fail2;
 
-        retval = (ti_val_t *) varr;
+        retval = (ti_val_t *)varr;
 
         for (vec_each(VARR(iterval), ti_val_t, v), ++idx)
         {
@@ -229,10 +229,10 @@ static int do__f_filter(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (!w.vset)
             goto fail2;
 
-        retval = (ti_val_t *) w.vset;
+        retval = (ti_val_t *)w.vset;
 
         if (ti_vset_walk(
-                (ti_vset_t *) iterval,
+                (ti_vset_t *)iterval,
                 query,
                 closure,
                 (imap_cb) filter__walk_set,
@@ -252,15 +252,15 @@ static int do__f_filter(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (!w.dict)
             goto fail2;
 
-        retval = (ti_val_t *) w.dict;
+        retval = (ti_val_t *)w.dict;
 
         if (ti_closure_arg_used(closure, 0)
             ? ti_dict_items(
-                (ti_dict_t *) iterval,
+                (ti_dict_t *)iterval,
                 (ti_dict_item_cb) filter__walk_dict_items,
                 &w)
             : ti_dict_pairs(
-                (ti_dict_t *) iterval,
+                (ti_dict_t *)iterval,
                 (ti_dict_pair_cb) filter__walk_pair,
                 &w))
             goto fail2;
@@ -282,7 +282,7 @@ done:
     ti_closure_dec(closure, query);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
 fail0:
     ti_val_unlock(iterval, lock_was_set);

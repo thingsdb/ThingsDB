@@ -12,9 +12,9 @@ static int do__f_del_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("del_module", DOC_DEL_MODULE, 1, query->rval, e))
         return e->nr;
 
-    module = ti_modules_by_raw((ti_raw_t *) query->rval);
+    module = ti_modules_by_raw((ti_raw_t *)query->rval);
     if (!module)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "module", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "module", e);
 
     task = ti_task_get_task(query->change, ti.thing0);
     if (!task || ti_task_add_del_module(task, module))
@@ -24,7 +24,7 @@ static int do__f_del_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_module_del(module, true);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     return e->nr;
 }

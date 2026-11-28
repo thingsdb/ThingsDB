@@ -11,7 +11,7 @@ static int do__f_first(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs_max("first", DOC_LIST_FIRST, 1, nargs, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     if (varr->vec->n)
     {
         query->rval = VEC_get(varr->vec, 0);
@@ -29,6 +29,6 @@ static int do__f_first(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     (void) ti_do_statement(query, nd->children, e);
 
 done:
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }

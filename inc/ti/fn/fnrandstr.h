@@ -35,7 +35,7 @@ static int do__f_randstr(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             fn_arg_str("randstr", DOC_RANDSTR, 2, query->rval, e))
             return e->nr;
 
-        charset = (ti_raw_t *) query->rval;
+        charset = (ti_raw_t *)query->rval;
 
         if (!charset->n)
         {
@@ -45,7 +45,7 @@ static int do__f_randstr(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
         }
 
-        if (!strx_is_asciin((const char *) charset->data, charset->n))
+        if (!strx_is_asciin((const char *)charset->data, charset->n))
         {
             ex_set(e, EX_VALUE_ERROR,
                     "function `randstr` requires a character set with ASCII "
@@ -57,7 +57,7 @@ static int do__f_randstr(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     else
     {
-        charset = (ti_raw_t *) ti_val_charset_str();
+        charset = (ti_raw_t *)ti_val_charset_str();
     }
 
     n += sizeof(ti_raw_t);
@@ -74,8 +74,8 @@ static int do__f_randstr(ti_query_t *query, cleri_node_t *nd, ex_t *e)
      * This allows the code to change the buffer and actually fill the buffer
      * with the correct data.
      */
-    ti_raw_init((ti_raw_t *) buffer, TI_VAL_STR, n);
-    query->rval = (ti_val_t *) buffer;
+    ti_raw_init((ti_raw_t *)buffer, TI_VAL_STR, n);
+    query->rval = (ti_val_t *)buffer;
 
     buffer += sizeof(ti_raw_t);
     n -= sizeof(ti_raw_t);
@@ -110,6 +110,6 @@ static int do__f_randstr(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) charset);
+    ti_val_unsafe_drop((ti_val_t *)charset);
     return e->nr;
 }

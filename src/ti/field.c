@@ -64,7 +64,7 @@ static void field__remove_dep(ti_field_t *field)
 
 decref_enum:
     spec &= TI_ENUM_ID_MASK;
-    type = (ti_type_t *) ti_enums_by_id(
+    type = (ti_type_t *)ti_enums_by_id(
             field->type->types->collection->enums,
             spec);
     goto decref;
@@ -136,7 +136,7 @@ static int field__add_dep(ti_field_t *field)
 
 incref_enum:
     spec &= TI_ENUM_ID_MASK;
-    type = (ti_type_t *) ti_enums_by_id(
+    type = (ti_type_t *)ti_enums_by_id(
             field->type->types->collection->enums,
             spec);
     goto incref;
@@ -178,27 +178,27 @@ static _Bool field__spec_is_ascii(
 
 static ti_val_t *field__dval_nil(ti_field_t *UNUSED(field))
 {
-    return (ti_val_t *) ti_nil_get();
+    return (ti_val_t *)ti_nil_get();
 }
 
 static ti_val_t *field__dval_arr(ti_field_t *UNUSED(field))
 {
-     return (ti_val_t *) ti_varr_create(0);
+     return (ti_val_t *)ti_varr_create(0);
 }
 
 static ti_val_t *field__dval_dict(ti_field_t *UNUSED(field))
 {
-     return (ti_val_t *) ti_dict_create();
+     return (ti_val_t *)ti_dict_create();
 }
 
 static ti_val_t *field__dval_set(ti_field_t *UNUSED(field))
 {
-    return (ti_val_t *) ti_vset_create();;
+    return (ti_val_t *)ti_vset_create();;
 }
 
 static ti_val_t *field__dval_thing(ti_field_t *field)
 {
-    return (ti_val_t *) ti_thing_o_create(
+    return (ti_val_t *)ti_thing_o_create(
             0,      /* id */
             0,      /* initial size */
             field->type->types->collection);
@@ -212,7 +212,7 @@ static ti_val_t *field__dval_restricted(ti_field_t *field)
             field->type->types->collection);
      if (thing)
          thing->via.spec = field->nested_spec;
-     return (ti_val_t *) thing;
+     return (ti_val_t *)thing;
 }
 
 static ti_val_t *field__dval_str(ti_field_t *UNUSED(field))
@@ -227,32 +227,32 @@ static ti_val_t *field__dval_bin(ti_field_t *UNUSED(field))
 
 static ti_val_t *field__dval_int(ti_field_t *UNUSED(field))
 {
-    return (ti_val_t *) ti_vint_create(0);
+    return (ti_val_t *)ti_vint_create(0);
 }
 
 static ti_val_t *field__dval_pint(ti_field_t *UNUSED(field))
 {
-    return (ti_val_t *) ti_vint_create(1);
+    return (ti_val_t *)ti_vint_create(1);
 }
 
 static ti_val_t *field__dval_nint(ti_field_t *UNUSED(field))
 {
-    return (ti_val_t *) ti_vint_create(-1);
+    return (ti_val_t *)ti_vint_create(-1);
 }
 
 static ti_val_t *field__dval_float(ti_field_t *UNUSED(field))
 {
-    return (ti_val_t *) ti_vfloat_create(0.0);
+    return (ti_val_t *)ti_vfloat_create(0.0);
 }
 
 static ti_val_t *field__dval_bool(ti_field_t *UNUSED(field))
 {
-    return (ti_val_t *) ti_vbool_get(false);
+    return (ti_val_t *)ti_vbool_get(false);
 }
 
 static ti_val_t *field__dval_uuid(ti_field_t *UNUSED(field))
 {
-    return (ti_val_t *) ti_uuid_new();
+    return (ti_val_t *)ti_uuid_new();
 }
 
 static ti_val_t *field__dval_template(ti_field_t *UNUSED(field))
@@ -272,29 +272,29 @@ static ti_val_t *field__dval_closure(ti_field_t *UNUSED(field))
 
 static ti_val_t *field__dval_error(ti_field_t *UNUSED(field))
 {
-    return (ti_val_t *) ti_verror_from_code(TI_VERROR_DEF_CODE);
+    return (ti_val_t *)ti_verror_from_code(TI_VERROR_DEF_CODE);
 }
 
 static ti_val_t *field__dval_room(ti_field_t *field)
 {
-    return (ti_val_t *) ti_room_create(0, field->type->types->collection);
+    return (ti_val_t *)ti_room_create(0, field->type->types->collection);
 }
 
 static ti_val_t *field__dval_task(ti_field_t *UNUSED(field))
 {
-    return (ti_val_t *) ti_vtask_nil();
+    return (ti_val_t *)ti_vtask_nil();
 }
 
 static ti_val_t *field__dval_datetime(ti_field_t *field)
 {
-    return (ti_val_t *) ti_datetime_from_u64(
+    return (ti_val_t *)ti_datetime_from_u64(
             util_now_usec(),
             field->type->types->collection->tz);
 }
 
 static ti_val_t *field__dval_timeval(ti_field_t *field)
 {
-    return (ti_val_t *) ti_timeval_from_u64(
+    return (ti_val_t *)ti_timeval_from_u64(
             util_now_usec(),
             field->type->types->collection->tz);
 }
@@ -473,7 +473,7 @@ ti_field_map_t *ti_field_map_by_spec(const uint16_t spec)
 
 static int field__init(ti_field_t *field, ex_t *e)
 {
-    const char *str = (const char *) field->spec_raw->data;
+    const char *str = (const char *)field->spec_raw->data;
     size_t n = field->spec_raw->n;
     uint16_t *spec = &field->spec;
     ti_field_map_t *fmap;
@@ -884,7 +884,7 @@ skip_nesting:
             }
 
             /* assign the enum as dependency */
-            dep = (ti_type_t *) enum_;
+            dep = (ti_type_t *)enum_;
 
             if (enum_->flags & TI_ENUM_FLAG_LOCK)
             {
@@ -1001,7 +1001,7 @@ done:
 invalid:
     if (!field__spec_is_ascii(
             field,
-            (const char *) field->spec_raw->data,
+            (const char *)field->spec_raw->data,
             field->spec_raw->n,
             e))
         return e->nr;
@@ -1011,7 +1011,7 @@ invalid:
         "expecting a valid type declaration but got `%.*s` instead"
         DOC_T_TYPE,
         field->name->str, field->type->name,
-        field->spec_raw->n, (const char *) field->spec_raw->data);
+        field->spec_raw->n, (const char *)field->spec_raw->data);
     return e->nr;
 
 circular_dep:
@@ -1021,7 +1021,7 @@ circular_dep:
         "circular dependencies must be nillable "
         "at least at one point in the chain"DOC_T_TYPE,
         field->name->str, field->type->name,
-        field->spec_raw->n, (const char *) field->spec_raw->data);
+        field->spec_raw->n, (const char *)field->spec_raw->data);
     return e->nr;
 
 duplicate_flag:
@@ -1123,7 +1123,7 @@ void ti_field_replace(ti_field_t *field, ti_field_t **with_field)
 
     field__remove_dep(field);
 
-    ti_val_unsafe_drop((ti_val_t *) field->spec_raw);
+    ti_val_unsafe_drop((ti_val_t *)field->spec_raw);
     ti_condition_destroy(field->condition, field->spec);
 
     field->spec = (*with_field)->spec;
@@ -1158,7 +1158,7 @@ int ti_field_mod_force(ti_field_t *field, ti_raw_t *spec_raw, ex_t *e)
         goto undo;
 
     ti_incref(spec_raw);
-    ti_val_unsafe_drop((ti_val_t *) prev_spec_raw);
+    ti_val_unsafe_drop((ti_val_t *)prev_spec_raw);
     ti_condition_destroy(prev_condition, prev_spec);
     return 0;
 
@@ -1226,7 +1226,7 @@ nillable:
         "cannot apply type declaration `%.*s` to `%s` on type `%s` without a "
         "closure to migrate existing instances; the old declaration "
         "was nillable while the new declaration is not"DOC_MOD_TYPE_MOD,
-        spec_raw->n, (const char *) spec_raw->data,
+        spec_raw->n, (const char *)spec_raw->data,
         field->name->str,
         field->type->name);
     goto undo_dep;
@@ -1237,10 +1237,10 @@ incompatible:
         "cannot apply type declaration `%.*s` to `%s` on type `%s` without a "
         "closure to migrate existing instances; the old declaration `%.*s` "
         "is not compatible with the new declaration"DOC_MOD_TYPE_MOD,
-        spec_raw->n, (const char *) spec_raw->data,
+        spec_raw->n, (const char *)spec_raw->data,
         field->name->str,
         field->type->name,
-        prev_spec_raw->n, (const char *) prev_spec_raw->data);
+        prev_spec_raw->n, (const char *)prev_spec_raw->data);
 
 undo_dep:
     field__remove_dep(field);
@@ -1259,7 +1259,7 @@ undo:
 
 done:
     ti_incref(spec_raw);
-    ti_val_unsafe_drop((ti_val_t *) prev_spec_raw);
+    ti_val_unsafe_drop((ti_val_t *)prev_spec_raw);
     ti_condition_destroy(prev_condition, prev_spec);
     return 0;
 }
@@ -1319,7 +1319,7 @@ int ti_field_del(ti_field_t *field)
         if (thing->type_id == type_id)
             ti_val_unsafe_drop(vec_swap_remove(thing->items.vec, field->idx));
 
-        ti_val_unsafe_drop((ti_val_t *) thing);
+        ti_val_unsafe_drop((ti_val_t *)thing);
     }
 
     /*
@@ -1366,7 +1366,7 @@ void ti_field_destroy(ti_field_t *field)
 
     ti_name_drop(field->name);
     if (field->spec_raw)
-        ti_val_unsafe_drop((ti_val_t *) field->spec_raw);
+        ti_val_unsafe_drop((ti_val_t *)field->spec_raw);
     ti_condition_destroy(field->condition, field->spec);
     free(field);
 }
@@ -1456,7 +1456,7 @@ int ti_field_vset_pre_assign(
                 "at least one thing of another type",
                 field->type->name,
                 field->name->str,
-                field->spec_raw->n, (const char *) field->spec_raw->data);
+                field->spec_raw->n, (const char *)field->spec_raw->data);
         return e->nr;
     }
 
@@ -1518,7 +1518,7 @@ static int field__vset_assign(
                 "at least one thing of another type",
                 field->type->name,
                 field->name->str,
-                field->spec_raw->n, (const char *) field->spec_raw->data);
+                field->spec_raw->n, (const char *)field->spec_raw->data);
         return e->nr;
     }
 
@@ -1590,7 +1590,7 @@ static int field__varr_assign(
                 "definition `%.*s`",
                 field->type->name,
                 field->name->str,
-                field->spec_raw->n, (const char *) field->spec_raw->data);
+                field->spec_raw->n, (const char *)field->spec_raw->data);
             return e->nr;
         case TI_SPEC_RVAL_UTF8_ERROR:
             ex_set(e, EX_VALUE_ERROR,
@@ -1719,7 +1719,7 @@ static int field__dict_pair_cb(ti_dict_key_t *key,
                 "definition `%.*s`",
                 w->field->type->name,
                 w->field->name->str,
-                w->field->spec_raw->n, (const char *) w->field->spec_raw->data);
+                w->field->spec_raw->n, (const char *)w->field->spec_raw->data);
             return w->e->nr;
         case TI_SPEC_RVAL_UTF8_ERROR:
             ex_set(w->e, EX_VALUE_ERROR,
@@ -1871,7 +1871,7 @@ static int field__thing_assign(
             "definition `%.*s`",
             field->type->name,
             field->name->str,
-            field->spec_raw->n, (const char *) field->spec_raw->data);
+            field->spec_raw->n, (const char *)field->spec_raw->data);
         return e->nr;
     case TI_SPEC_RVAL_UTF8_ERROR:
         ex_set(e, EX_VALUE_ERROR,
@@ -2255,7 +2255,7 @@ static int field__auto_convert_thing(
 {
     if (ti_val_is_thing(*val))
     {
-        ti_thing_t *tsrc = (ti_thing_t *) (*val);
+        ti_thing_t *tsrc = (ti_thing_t *)(*val);
         if (ti_thing_is_object(tsrc))
         {
             if (spec < TI_SPEC_ANY)
@@ -2267,7 +2267,7 @@ static int field__auto_convert_thing(
                 if (thing)
                 {
                     ti_val_unsafe_gc_drop(*val);
-                    *val = (ti_val_t *) thing;
+                    *val = (ti_val_t *)thing;
                 }
                 return e->nr;
             }
@@ -2279,7 +2279,7 @@ static int field__auto_convert_thing(
                 ti_incref(thing);
                 if (ti_thing_copy(&thing, 1))
                 {
-                    ti_val_unsafe_drop((ti_val_t *) thing);
+                    ti_val_unsafe_drop((ti_val_t *)thing);
                     ex_set_mem(e);
                     return e->nr;
                 }
@@ -2295,7 +2295,7 @@ static int field__auto_convert_thing(
                             (smap_val_cb) field__walk_auto_convert,
                             &w))
                     {
-                        ti_val_unsafe_drop((ti_val_t *) thing);
+                        ti_val_unsafe_drop((ti_val_t *)thing);
                         return e->nr;
                     }
                 }
@@ -2308,12 +2308,12 @@ static int field__auto_convert_thing(
                             TI_SPEC_ANY,
                             e))
                     {
-                        ti_val_unsafe_drop((ti_val_t *) thing);
+                        ti_val_unsafe_drop((ti_val_t *)thing);
                         return e->nr;
                     }
                 }
                 ti_val_unsafe_gc_drop(*val);
-                *val = (ti_val_t *) thing;
+                *val = (ti_val_t *)thing;
             }
         }
         return 0;
@@ -2334,13 +2334,13 @@ static int field__auto_convert_thing(
             ex_set(e, EX_LOOKUP_ERROR,
                     "collection `%.*s` has no `thing` with id %"PRId64,
                     collection->name->n,
-                    (char *) collection->name->data,
+                    (char *)collection->name->data,
                     thing_id);
             return e->nr;
         }
         ti_incref(thing);
         ti_val_unsafe_drop(*val);
-        *val = (ti_val_t *) thing;
+        *val = (ti_val_t *)thing;
     }
     return 0;
 }
@@ -2355,7 +2355,7 @@ static int field__auto_convert_arr(
     {
         /* there is no reason for testing if conversion is required,
          * by creating a new one we prevent duplication later */
-        ti_varr_t *varr = ti_varr_cp((ti_varr_t *) (*val));
+        ti_varr_t *varr = ti_varr_cp((ti_varr_t *)(*val));
         if (!varr)
         {
             ex_set_mem(e);
@@ -2376,7 +2376,7 @@ static int field__auto_convert_arr(
             }
         }
         ti_val_unsafe_drop(*val);
-        *val = (ti_val_t *) varr;
+        *val = (ti_val_t *)varr;
     }
     return 0;
 }
@@ -2397,11 +2397,11 @@ static int field__auto_convert_regex(ti_val_t **val, ex_t *e)
     if (ti_val_is_str(*val))
     {
         ti_incref(*val);
-        ti_regex_t *regex = ti_regex_from_raw((ti_raw_t *) *val, e);
+        ti_regex_t *regex = ti_regex_from_raw((ti_raw_t *)*val, e);
         if (regex)
         {
             ti_val_unsafe_drop(*val);
-            *val = (ti_val_t *) regex;
+            *val = (ti_val_t *)regex;
         }
     }
     return e->nr;
@@ -2424,7 +2424,7 @@ static int field__auto_convert_template(ti_val_t **val, ex_t *e)
             .immutable_n = 0,
             .flags = TI_QBIND_FLAG_COLLECTION
         };
-        ti_str_t *str = (ti_str_t *) (*val);
+        ti_str_t *str = (ti_str_t *)(*val);
         ti_template_t *template = ti_template_create(
                 &syntax,
                 str->str,
@@ -2433,7 +2433,7 @@ static int field__auto_convert_template(ti_val_t **val, ex_t *e)
         if (template)
         {
             ti_val_unsafe_drop(*val);
-            *val = (ti_val_t *) template;
+            *val = (ti_val_t *)template;
         }
     }
     return 0;
@@ -2447,7 +2447,7 @@ static int field__auto_convert_closure(ti_val_t **val, ex_t *e)
             .immutable_n = 0,
             .flags = TI_QBIND_FLAG_COLLECTION
         };
-        ti_str_t *str = (ti_str_t *) (*val);
+        ti_str_t *str = (ti_str_t *)(*val);
         ti_closure_t *closure = ti_closure_from_strn(
                 &syntax,
                 str->str,
@@ -2456,7 +2456,7 @@ static int field__auto_convert_closure(ti_val_t **val, ex_t *e)
         if (closure)
         {
             ti_val_unsafe_drop(*val);
-            *val = (ti_val_t *) closure;
+            *val = (ti_val_t *)closure;
         }
     }
     return e->nr;
@@ -2466,7 +2466,7 @@ static int field__auto_convert_error(ti_val_t **val, ex_t *e)
 {
     if (ti_val_is_str(*val))
     {
-        ti_str_t *msg = (ti_str_t *) (*val);
+        ti_str_t *msg = (ti_str_t *)(*val);
         if (ti_verror_check_msg(msg->str, msg->n, e))
             return e->nr;
 
@@ -2480,7 +2480,7 @@ static int field__auto_convert_error(ti_val_t **val, ex_t *e)
             return e->nr;
         }
         ti_val_unsafe_drop(*val);
-        *val = (ti_val_t *) verror;
+        *val = (ti_val_t *)verror;
     }
     return 0;
 }
@@ -2493,7 +2493,7 @@ static int field__auto_convert_set(
 {
     if (ti_val_is_array(*val))
     {
-        ti_varr_t *varr = (ti_varr_t *) (*val);
+        ti_varr_t *varr = (ti_varr_t *)(*val);
         ti_vset_t *vset = ti_vset_create();
         if (!vset)
         {
@@ -2521,7 +2521,7 @@ static int field__auto_convert_set(
             }
         }
         ti_val_unsafe_drop(*val);
-        *val = (ti_val_t *) vset;
+        *val = (ti_val_t *)vset;
     }
     return 0;
 }
@@ -2534,13 +2534,13 @@ static int field__auto_convert_datetime(
     if (ti_val_is_str(*val))
     {
         ti_datetime_t *dt = ti_datetime_from_str(
-                (ti_raw_t *) (*val),
+                (ti_raw_t *)(*val),
                 collection->tz,
                 e);
         if (dt)
         {
             ti_val_unsafe_drop(*val);
-            *val = (ti_val_t *) dt;
+            *val = (ti_val_t *)dt;
         }
     }
     return e->nr;
@@ -2561,7 +2561,7 @@ static int field__auto_convert_timeval(
         {
             dt->flags |= DT_AS_TIMEVAL;
             ti_val_unsafe_drop(*val);
-            *val = (ti_val_t *) dt;
+            *val = (ti_val_t *)dt;
         }
         else
             ex_set_mem(e);
@@ -2582,7 +2582,7 @@ static int field__auto_convert_timeval(
         {
             dt->flags |= DT_AS_TIMEVAL;
             ti_val_unsafe_drop(*val);
-            *val = (ti_val_t *) dt;
+            *val = (ti_val_t *)dt;
         }
         else
             ex_set_mem(e);
@@ -2605,7 +2605,7 @@ static int field__auto_convert_enum(
     assert(enum_);
 
     member = ti_val_is_str(*val)
-        ? ti_enum_member_by_raw(enum_, (ti_raw_t *) (*val))
+        ? ti_enum_member_by_raw(enum_, (ti_raw_t *)(*val))
         : NULL;
 
     if (!member)
@@ -2616,7 +2616,7 @@ static int field__auto_convert_enum(
     }
     ti_incref(member);
     ti_val_unsafe_drop(*val);  /* this is always safe */
-    *val = (ti_val_t *) member;
+    *val = (ti_val_t *)member;
     return 0;
 }
 
@@ -2755,7 +2755,7 @@ int ti_field_make_assignable(
             ti_field_t *rfield = field->condition.rel->field;
 
             if (!ti_val_is_nil(*val) && (!ti_val_is_thing(*val) ||
-                ((ti_thing_t *) *val)->type_id != spec))
+                ((ti_thing_t *)*val)->type_id != spec))
                 goto type_error;
 
             if (!parent->id && ti_val_is_thing(*val))
@@ -2766,7 +2766,7 @@ int ti_field_make_assignable(
 
             if (ti_val_is_thing(*val))
             {
-                relation = (ti_thing_t *) *val;
+                relation = (ti_thing_t *)*val;
                 if (rfield->spec != TI_SPEC_SET)
                 {
                     ti_thing_t *prev = \
@@ -2782,7 +2782,7 @@ int ti_field_make_assignable(
         }
 
         if (((field->spec & TI_SPEC_NILLABLE) && ti_val_is_nil(*val)) ||
-            (ti_val_is_thing(*val) && ((ti_thing_t *) *val)->type_id == spec))
+            (ti_val_is_thing(*val) && ((ti_thing_t *)*val)->type_id == spec))
             return 0;
 
         goto type_error;
@@ -2821,7 +2821,7 @@ int ti_field_make_assignable(
         case TI_VAL_MPDATA:
             break;
         case TI_VAL_CLOSURE:
-            return ti_closure_unbound((ti_closure_t *) *val, e);
+            return ti_closure_unbound((ti_closure_t *)*val, e);
         case TI_VAL_ANO:
         case TI_VAL_WANO:
         case TI_VAL_UUID:
@@ -2836,7 +2836,7 @@ int ti_field_make_assignable(
         if (ti_val_is_thing(*val))
             return field->nested_spec == TI_SPEC_ANY
                     ? 0
-                    : field__thing_assign(field, (ti_thing_t *) *val, e);
+                    : field__thing_assign(field, (ti_thing_t *)*val, e);
         goto type_error;
     case TI_SPEC_RAW:
         if (ti_val_is_raw(*val))
@@ -2850,8 +2850,8 @@ int ti_field_make_assignable(
         if (!ti_val_is_str(*val))
             goto type_error;
         if (!strx_is_utf8n(
-                (const char *) ((ti_raw_t *) *val)->data,
-                ((ti_raw_t *) *val)->n))
+                (const char *)((ti_raw_t *)*val)->data,
+                ((ti_raw_t *)*val)->n))
             goto utf8_error;
         return 0;
     case TI_SPEC_BYTES:
@@ -2914,7 +2914,7 @@ int ti_field_make_assignable(
         goto type_error;
     case TI_SPEC_CLOSURE:
         if (ti_val_is_closure(*val))
-            return ti_closure_unbound((ti_closure_t *) *val, e);
+            return ti_closure_unbound((ti_closure_t *)*val, e);
         goto type_error;
     case TI_SPEC_ERROR:
         if (ti_val_is_error(*val))
@@ -2932,24 +2932,24 @@ int ti_field_make_assignable(
         if (!ti_val_is_str(*val))
             goto type_error;
         if (!ti_regex_test_or_empty(
-                (ti_regex_t *) ti_val_borrow_re_email(),
-                (ti_raw_t *) *val))
+                (ti_regex_t *)ti_val_borrow_re_email(),
+                (ti_raw_t *)*val))
             goto email_error;
         return 0;
     case TI_SPEC_URL:
         if (!ti_val_is_str(*val))
             goto type_error;
         if (!ti_regex_test_or_empty(
-                (ti_regex_t *) ti_val_borrow_re_url(),
-                (ti_raw_t *) *val))
+                (ti_regex_t *)ti_val_borrow_re_url(),
+                (ti_raw_t *)*val))
             goto url_error;
         return 0;
     case TI_SPEC_TEL:
         if (!ti_val_is_str(*val))
             goto type_error;
         if (!ti_regex_test_or_empty(
-                (ti_regex_t *) ti_val_borrow_re_tel(),
-                (ti_raw_t *) *val))
+                (ti_regex_t *)ti_val_borrow_re_tel(),
+                (ti_raw_t *)*val))
             goto tel_error;
         return 0;
     case TI_SPEC_ENUM:
@@ -2971,7 +2971,7 @@ int ti_field_make_assignable(
     case TI_SPEC_REMATCH:
         if (!ti_val_is_str(*val))
             goto type_error;
-        if (!ti_regex_test(field->condition.re->regex, (ti_raw_t *) *val))
+        if (!ti_regex_test(field->condition.re->regex, (ti_raw_t *)*val))
             goto re_error;
         return 0;
     case TI_SPEC_INT_RANGE:
@@ -2993,19 +2993,19 @@ int ti_field_make_assignable(
     case TI_SPEC_STR_RANGE:
         if (!ti_val_is_str(*val))
             goto type_error;
-        if (((ti_raw_t *) *val)->n < field->condition.srange->mi ||
-            ((ti_raw_t *) *val)->n > field->condition.srange->ma)
+        if (((ti_raw_t *)*val)->n < field->condition.srange->mi ||
+            ((ti_raw_t *)*val)->n > field->condition.srange->ma)
             goto srange_error;
         return 0;
     case TI_SPEC_UTF8_RANGE:
         if (!ti_val_is_str(*val))
             goto type_error;
         if (!strx_is_utf8n(
-                (const char *) ((ti_raw_t *) *val)->data,
-                ((ti_raw_t *) *val)->n))
+                (const char *)((ti_raw_t *)*val)->data,
+                ((ti_raw_t *)*val)->n))
             goto utf8_error;
-        if (((ti_raw_t *) *val)->n < field->condition.srange->mi ||
-            ((ti_raw_t *) *val)->n > field->condition.srange->ma)
+        if (((ti_raw_t *)*val)->n < field->condition.srange->mi ||
+            ((ti_raw_t *)*val)->n > field->condition.srange->ma)
             goto srange_error;
         return 0;
     case TI_SPEC_TYPE:
@@ -3091,11 +3091,11 @@ srange_error:
     return e->nr;
 
 re_error:
-    if (field->condition.re->regex == (ti_regex_t *) ti_val_borrow_re_email())
+    if (field->condition.re->regex == (ti_regex_t *)ti_val_borrow_re_email())
         goto email_error;
-    else if (field->condition.re->regex == (ti_regex_t *) ti_val_borrow_re_url())
+    else if (field->condition.re->regex == (ti_regex_t *)ti_val_borrow_re_url())
         goto url_error;
-    else if (field->condition.re->regex == (ti_regex_t *) ti_val_borrow_re_tel())
+    else if (field->condition.re->regex == (ti_regex_t *)ti_val_borrow_re_tel())
         goto tel_error;
     else
         ex_set(e, EX_VALUE_ERROR,
@@ -3104,7 +3104,7 @@ re_error:
             field->type->name,
             field->name->str,
             field->condition.re->regex->pattern->n,
-            (const char *) field->condition.re->regex->pattern->data);
+            (const char *)field->condition.re->regex->pattern->data);
     return e->nr;
 
 uint_error:
@@ -3171,7 +3171,7 @@ type_error:
             field->type->name,
             ti_val_str(*val),
             field->name->str,
-            field->spec_raw->n, (const char *) field->spec_raw->data);
+            field->spec_raw->n, (const char *)field->spec_raw->data);
     return e->nr;
 
 relation_error:
@@ -3220,7 +3220,7 @@ _Bool ti_field_maps_to_val(ti_field_t *field, ti_val_t *val)
             return true;
 
         val = (field->flags & TI_FIELD_FLAG_ENAME)
-            ? (ti_val_t *) ((ti_member_t *) val)->name
+            ? (ti_val_t *)((ti_member_t *)val)->name
             : VMEMBER(val);
     }
 
@@ -3230,15 +3230,15 @@ _Bool ti_field_maps_to_val(ti_field_t *field, ti_val_t *val)
         return true;
     case TI_SPEC_OBJECT:
         return (ti_val_is_thing(val) &&
-                field__maps_restricted(field, (ti_thing_t *) val));
+                field__maps_restricted(field, (ti_thing_t *)val));
     case TI_SPEC_RAW:
         return ti_val_is_raw(val);
     case TI_SPEC_STR:
         return ti_val_is_str(val);
     case TI_SPEC_UTF8:
         return ti_val_is_str(val) && strx_is_utf8n(
-                (const char *) ((ti_raw_t *) val)->data,
-                ((ti_raw_t *) val)->n);
+                (const char *)((ti_raw_t *)val)->data,
+                ((ti_raw_t *)val)->n);
     case TI_SPEC_BYTES:
         return ti_val_is_bytes(val);
     case TI_SPEC_INT:
@@ -3274,40 +3274,40 @@ _Bool ti_field_maps_to_val(ti_field_t *field, ti_val_t *val)
         return ti_val_is_task(val);
     case TI_SPEC_EMAIL:
         return ti_val_is_str(val) && ti_regex_test_or_empty(
-                (ti_regex_t *) ti_val_borrow_re_email(),
-                (ti_raw_t *) val);
+                (ti_regex_t *)ti_val_borrow_re_email(),
+                (ti_raw_t *)val);
     case TI_SPEC_URL:
         return ti_val_is_str(val) && ti_regex_test_or_empty(
-                (ti_regex_t *) ti_val_borrow_re_url(),
-                (ti_raw_t *) val);
+                (ti_regex_t *)ti_val_borrow_re_url(),
+                (ti_raw_t *)val);
     case TI_SPEC_TEL:
         return ti_val_is_str(val) && ti_regex_test_or_empty(
-                (ti_regex_t *) ti_val_borrow_re_tel(),
-                (ti_raw_t *) val);
+                (ti_regex_t *)ti_val_borrow_re_tel(),
+                (ti_raw_t *)val);
     case TI_SPEC_ENUM:
         return (ti_val_is_member(val) || ti_val_is_nil(val));
     case TI_SPEC_ARR:
         /* we can map a set to an array */
         return ((
             ti_val_is_array(val) &&
-            field__maps_arr_to_arr(field, (ti_varr_t *) val)
+            field__maps_arr_to_arr(field, (ti_varr_t *)val)
         ) || (
             ti_val_is_set(val) &&
             field__maps_set_to_arr(field)
         ) || (
             ti_val_is_dict(val) &&
-            field__maps_dict_to_arr(field, (ti_dict_t *) val)
+            field__maps_dict_to_arr(field, (ti_dict_t *)val)
         ));
     case TI_SPEC_SET:
         return ti_val_is_set(val);
     case TI_SPEC_DICT:
         return (
             ti_val_is_dict(val) &&
-            field__maps_dict_to_dict(field, (ti_dict_t *) val)
+            field__maps_dict_to_dict(field, (ti_dict_t *)val)
         );
     case TI_SPEC_REMATCH:
         return (ti_val_is_str(val) &&
-                ti_regex_test(field->condition.re->regex, (ti_raw_t *) val));
+                ti_regex_test(field->condition.re->regex, (ti_raw_t *)val));
     case TI_SPEC_INT_RANGE:
         return (ti_val_is_int(val) &&
                 VINT(val) >= field->condition.irange->mi &&
@@ -3319,23 +3319,23 @@ _Bool ti_field_maps_to_val(ti_field_t *field, ti_val_t *val)
                 !isnan(VFLOAT(val)));
     case TI_SPEC_STR_RANGE:
         return (ti_val_is_str(val) &&
-                ((ti_raw_t *) val)->n >= field->condition.srange->mi &&
-                ((ti_raw_t *) val)->n <= field->condition.srange->ma);
+                ((ti_raw_t *)val)->n >= field->condition.srange->mi &&
+                ((ti_raw_t *)val)->n <= field->condition.srange->ma);
     case TI_SPEC_UTF8_RANGE:
         return (ti_val_is_str(val) && strx_is_utf8n(
-                (const char *) ((ti_raw_t *) val)->data,
-                ((ti_raw_t *) val)->n) &&
-                ((ti_raw_t *) val)->n >= field->condition.srange->mi &&
-                ((ti_raw_t *) val)->n <= field->condition.srange->ma);
+                (const char *)((ti_raw_t *)val)->data,
+                ((ti_raw_t *)val)->n) &&
+                ((ti_raw_t *)val)->n >= field->condition.srange->mi &&
+                ((ti_raw_t *)val)->n <= field->condition.srange->ma);
     case TI_SPEC_TYPE:
         return ti_val_is_thing(val);
     case TI_SPEC_ARR_TYPE:
         return ((
             ti_val_is_array(val) &&
-            field__maps_arr_to_type((ti_varr_t *) val)
+            field__maps_arr_to_type((ti_varr_t *)val)
         ) || ti_val_is_set(val) || (
             ti_val_is_dict(val) &&
-            field__maps_dict_to_type((ti_dict_t *) val)
+            field__maps_dict_to_type((ti_dict_t *)val)
         ));
     }
 
@@ -3692,7 +3692,7 @@ ti_raw_t *ti_field_nested_to_mpdata(ti_field_t *field)
         return NULL;
     }
 
-    raw = (ti_raw_t *) buffer.data;
+    raw = (ti_raw_t *)buffer.data;
     ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
 
     return raw;

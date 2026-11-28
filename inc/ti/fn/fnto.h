@@ -13,7 +13,7 @@ static int do__f_to(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (query->rval->ref > 1)
     {
-        dt = ti_datetime_copy((ti_datetime_t *) query->rval);
+        dt = ti_datetime_copy((ti_datetime_t *)query->rval);
         if (!dt)
         {
             ex_set_mem(e);
@@ -24,20 +24,20 @@ static int do__f_to(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     else
     {
-        dt = (ti_datetime_t *) query->rval;
+        dt = (ti_datetime_t *)query->rval;
         query->rval = NULL;
     }
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_str("to", DOC_DATETIME_TO, 1, query->rval, e) ||
-        ti_datetime_to_zone(dt, (ti_raw_t *) query->rval, e))
+        ti_datetime_to_zone(dt, (ti_raw_t *)query->rval, e))
         goto fail0;
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) dt;
+    query->rval = (ti_val_t *)dt;
     return e->nr;
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) dt);
+    ti_val_unsafe_drop((ti_val_t *)dt);
     return e->nr;
 }

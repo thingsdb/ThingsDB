@@ -12,7 +12,7 @@ static int do__f_wrap(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs_max("wrap", DOC_THING_WRAP, 1, nargs, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (nargs == 1)
@@ -23,19 +23,19 @@ static int do__f_wrap(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
         if (ti_val_is_ano(query->rval))
         {
-            ti_ano_t *ano = (ti_ano_t *) query->rval;
-            query->rval = (ti_val_t *) ti_wano_create(thing, ano);
-            ti_val_unsafe_drop((ti_val_t *) ano);
+            ti_ano_t *ano = (ti_ano_t *)query->rval;
+            query->rval = (ti_val_t *)ti_wano_create(thing, ano);
+            ti_val_unsafe_drop((ti_val_t *)ano);
             goto done;
         }
 
         type = query->collection
-            ? ti_types_by_raw(query->collection->types, (ti_raw_t *) query->rval)
+            ? ti_types_by_raw(query->collection->types, (ti_raw_t *)query->rval)
             : NULL;
 
         if (!type)
         {
-            (void) ti_raw_err_not_found((ti_raw_t *) query->rval, "type", e);
+            (void) ti_raw_err_not_found((ti_raw_t *)query->rval, "type", e);
             goto fail0;
         }
 
@@ -54,12 +54,12 @@ static int do__f_wrap(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         type = thing->via.type;
     }
 
-    query->rval = (ti_val_t *) ti_wrap_create(thing, type->type_id);
+    query->rval = (ti_val_t *)ti_wrap_create(thing, type->type_id);
 done:
     if (!query->rval)
         ex_set_mem(e);
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }

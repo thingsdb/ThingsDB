@@ -58,7 +58,7 @@ void ti_enum_destroy(ti_enum_t *enum_)
     vec_destroy(enum_->methods, (vec_destroy_cb) ti_method_destroy);
     vec_destroy(enum_->members, (vec_destroy_cb) ti_member_remove);
     if (enum_->rname)
-        ti_val_unsafe_drop((ti_val_t *) enum_->rname);
+        ti_val_unsafe_drop((ti_val_t *)enum_->rname);
     free(enum_->name);
     free(enum_);
 }
@@ -301,13 +301,13 @@ static int enum__init_cb(ti_item_t *item, enum__init_t *w)
     else if (ti_val_is_closure(item->val))
         (void) ti_enum_add_method(
                 w->enum_,
-                (ti_name_t *) item->key,
-                (ti_closure_t *) item->val,
+                (ti_name_t *)item->key,
+                (ti_closure_t *)item->val,
                 w->e);
     else
         (void) ti_member_create(
                 w->enum_,
-                (ti_name_t *) item->key,
+                (ti_name_t *)item->key,
                 item->val,
                 w->e);
     return w->e->nr;
@@ -330,7 +330,7 @@ static int enum__init_thing_o(ti_enum_t *enum_, ti_thing_t *thing, ex_t *e)
             if (ti_enum_add_method(
                     enum_,
                     prop->name,
-                    (ti_closure_t *) prop->val,
+                    (ti_closure_t *)prop->val,
                     e))
                 return e->nr;
         }
@@ -351,7 +351,7 @@ static int enum__init_thing_t(ti_enum_t *enum_, ti_thing_t *thing, ex_t *e)
             if (ti_enum_add_method(
                     enum_,
                     name,
-                    (ti_closure_t *) val,
+                    (ti_closure_t *)val,
                     e))
                 return e->nr;
         }
@@ -621,7 +621,7 @@ int ti_enum_init_methods_from_vup(ti_enum_t *enum_, ti_vup_t *vup, ex_t *e)
             goto failed;
         }
 
-        if (ti_enum_add_method(enum_, name, (ti_closure_t *) val, e))
+        if (ti_enum_add_method(enum_, name, (ti_closure_t *)val, e))
             goto failed;
 
         ti_decref(name);
@@ -686,7 +686,7 @@ int ti_enum_methods_to_store_pk(ti_enum_t *enum_, msgpack_packer *pk)
     {
         if (msgpack_pack_array(pk, 2) ||
             mp_pack_strn(pk, method->name->str, method->name->n) ||
-            ti_val_to_store_pk((ti_val_t *) method->closure, pk))
+            ti_val_to_store_pk((ti_val_t *)method->closure, pk))
             return -1;
     }
 
@@ -758,13 +758,13 @@ ti_member_t *ti_enum_member_by_val_e(
             break;
         else
         {
-            size_t sz = ((ti_raw_t *) val)->n;
+            size_t sz = ((ti_raw_t *)val)->n;
             sz = sz > 20 ? 20 : sz;
             ex_set(e, EX_LOOKUP_ERROR,
                     "enum `%s` has no member with value `%.*s`",
                     enum_->name,
                     (int) sz,
-                    (char *) ((ti_raw_t *) val)->data);
+                    (char *)((ti_raw_t *)val)->data);
             return NULL;
         }
     case TI_VAL_BYTES:
@@ -782,7 +782,7 @@ ti_member_t *ti_enum_member_by_val_e(
         ex_set(e, EX_LOOKUP_ERROR,
                 "enum `%s` has no member with thing "TI_THING_ID" as value",
                 enum_->name,
-                ((ti_thing_t *) val)->id);
+                ((ti_thing_t *)val)->id);
         return NULL;
     }
 
@@ -814,10 +814,10 @@ ti_val_t *ti_enum_as_mpval(ti_enum_t *enum_)
         return NULL;
     }
 
-    raw = (ti_raw_t *) buffer.data;
+    raw = (ti_raw_t *)buffer.data;
     ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
 
-    return (ti_val_t *) raw;
+    return (ti_val_t *)raw;
 }
 
 static int enum__methods_info_to_pk(ti_enum_t *enum_, msgpack_packer *pk)

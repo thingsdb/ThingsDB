@@ -53,7 +53,7 @@ void link_clear(link_t *link, link_destroy_cb cb)
 
 void *link_rm(link_t *link, void *data)
 {
-    struct link__s * cur, *prev = (struct link__s *) link;
+    struct link__s * cur, *prev = (struct link__s *)link;
 
     while ((cur = prev->next_))
     {

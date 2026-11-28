@@ -13,9 +13,9 @@ static int do__f_del_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("del_type", DOC_DEL_TYPE, 1, query->rval, e))
         return e->nr;
 
-    type = ti_types_by_raw(query->collection->types, (ti_raw_t *) query->rval);
+    type = ti_types_by_raw(query->collection->types, (ti_raw_t *)query->rval);
     if (!type)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "type", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "type", e);
 
     if (type->refcount)
     {
@@ -43,7 +43,7 @@ static int do__f_del_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         if (ti_val_is_thing(prop->val))
         {
-            ti_thing_t *thing = (ti_thing_t *) prop->val;
+            ti_thing_t *thing = (ti_thing_t *)prop->val;
 
             if (thing->type_id == type->type_id)
                 ti_thing_t_to_object(thing);
@@ -57,7 +57,7 @@ static int do__f_del_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_type_del(type, query->vars);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     return e->nr;
 }

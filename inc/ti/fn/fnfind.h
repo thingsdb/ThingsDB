@@ -21,7 +21,7 @@ static int find__walk_set(ti_thing_t *t, find__walk_t *w)
 
     if (found)
     {
-        w->query->rval = (ti_val_t *) t;
+        w->query->rval = (ti_val_t *)t;
         ti_incref(t);
         return 1;  /* found */
     }
@@ -53,7 +53,7 @@ static int do__f_find(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_closure("find", doc, 1, query->rval, e))
         goto fail0;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (    ti_closure_try_wse(closure, query, e) ||
@@ -99,7 +99,7 @@ static int do__f_find(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         };
 
         rc = ti_vset_walk(
-                (ti_vset_t *) iterval,
+                (ti_vset_t *)iterval,
                 query,
                 closure,
                 (imap_cb) find__walk_set,
@@ -124,7 +124,7 @@ static int do__f_find(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     else
     {
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
     }
 
 done:
@@ -132,7 +132,7 @@ fail2:
     ti_closure_dec(closure, query);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
 fail0:
     ti_val_unlock(iterval, lock_was_set);

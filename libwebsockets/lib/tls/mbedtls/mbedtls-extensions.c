@@ -101,7 +101,7 @@ static const oid_x509_ext_t oid_x509_ext[] = {
     {                                                                   \
         const TYPE_T *p = (LIST);                                       \
         const mbedtls_oid_descriptor_t *cur =                           \
-            (const mbedtls_oid_descriptor_t *) p;                       \
+            (const mbedtls_oid_descriptor_t *)p;                       \
         if( p == NULL || oid == NULL ) return( NULL );                  \
         while( cur->MBEDTLS_PRIVATE(asn1) != NULL ) {                          \
             if( cur->MBEDTLS_PRIVATE(asn1_len) == oid->MBEDTLS_PRIVATE_V30_ONLY(len) && \
@@ -109,7 +109,7 @@ static const oid_x509_ext_t oid_x509_ext[] = {
                 return( p );                                            \
             }                                                           \
             p++;                                                        \
-            cur = (const mbedtls_oid_descriptor_t *) p;                 \
+            cur = (const mbedtls_oid_descriptor_t *)p;                 \
         }                                                               \
         return( NULL );                                                 \
     }

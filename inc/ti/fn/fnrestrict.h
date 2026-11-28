@@ -26,7 +26,7 @@ static int do__f_restrict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
@@ -34,11 +34,11 @@ static int do__f_restrict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto done;
 
     if (ti_val_is_str(query->rval) &&
-        ti_spec_from_raw(&spec, (ti_raw_t *) query->rval, query->collection, e))
+        ti_spec_from_raw(&spec, (ti_raw_t *)query->rval, query->collection, e))
         goto done;
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) thing;
+    query->rval = (ti_val_t *)thing;
     ti_incref(thing);
 
     if (spec == thing->via.spec)
@@ -89,7 +89,7 @@ static int do__f_restrict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     thing->via.spec = spec;
 
 done:
-    ti_val_unlock((ti_val_t *) thing, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unlock((ti_val_t *)thing, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }

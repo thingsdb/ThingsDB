@@ -65,7 +65,7 @@ static int modtype__add_cb(ti_thing_t *thing, modtype__add_t *w)
         ti_incref(thing);
         prop = VEC_get(w->closure->vars, 0);
         ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *) thing;
+        prop->val = (ti_val_t *)thing;
     }
 
     if (ti_closure_do_statement(w->closure, w->query, &ex) ||
@@ -97,7 +97,7 @@ static int modtype__add_cb(ti_thing_t *thing, modtype__add_t *w)
             task = ti_task_get_task(w->query->change, thing);
             if (!task || ti_task_add_set(
                     task,
-                    (ti_raw_t *) w->field->name,
+                    (ti_raw_t *)w->field->name,
                     w->query->rval))
                 ex_set_mem(w->e);
         }
@@ -130,7 +130,7 @@ static int modtype__mod_cb(ti_thing_t *thing, modtype__mod_t *w)
         ti_incref(thing);
         prop = VEC_get(w->closure->vars, 0);
         ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *) thing;
+        prop->val = (ti_val_t *)thing;
     }
 
     if (ti_closure_do_statement(w->closure, w->query, &ex) ||
@@ -171,7 +171,7 @@ static int modtype__mod_cb(ti_thing_t *thing, modtype__mod_t *w)
                 task = ti_task_get_task(w->query->change, thing);
                 if (!task || ti_task_add_set(
                         task,
-                        (ti_raw_t *) w->field->name,
+                        (ti_raw_t *)w->field->name,
                         w->dval))
                     ex_set_mem(w->e);
             }
@@ -200,7 +200,7 @@ static int modtype__mod_cb(ti_thing_t *thing, modtype__mod_t *w)
             task = ti_task_get_task(w->query->change, thing);
             if (!task || ti_task_add_set(
                     task,
-                    (ti_raw_t *) w->field->name,
+                    (ti_raw_t *)w->field->name,
                     w->query->rval))
                 ex_set_mem(w->e);
         }
@@ -247,7 +247,7 @@ static int modtype__mod_after_cb(ti_thing_t *thing, modtype__mod_t *w)
             task = ti_task_get_task(w->query->change, thing);
             if (!task || ti_task_add_set(
                     task,
-                    (ti_raw_t *) w->field->name,
+                    (ti_raw_t *)w->field->name,
                     w->dval))
                 ex_set_mem(w->e);
         }
@@ -282,7 +282,7 @@ static int modtype__all_cb(ti_thing_t *thing, modtype__all_t *w)
         ti_prop_t *prop = VEC_get(w->closure->vars, 0);
         ti_incref(thing);
         ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *) thing;
+        prop->val = (ti_val_t *)thing;
     }
 
     (void) ti_closure_do_statement(w->closure, w->query, w->e);
@@ -328,7 +328,7 @@ static void type__add(
 
     if (ti_val_is_closure(query->rval))
     {
-        ti_closure_t *closure = (ti_closure_t *) query->rval;
+        ti_closure_t *closure = (ti_closure_t *)query->rval;
 
         if (nargs == 5)
         {
@@ -378,7 +378,7 @@ static void type__add(
                 fnname, ti_val_str(query->rval));
             return;
         }
-        spec_raw = (ti_raw_t *) query->rval;
+        spec_raw = (ti_raw_t *)query->rval;
 
         if (spec_raw->n == 1 && spec_raw->data[0] == '#')
         {
@@ -483,7 +483,7 @@ static void type__add(
         goto fail2;
     }
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
 
     if (closure)
     {
@@ -584,7 +584,7 @@ static void type__add(
         imap_destroy(imap, (imap_destroy_cb) ti_val_unsafe_drop);
 
         ti_closure_dec(closure, query);
-        ti_val_unsafe_drop((ti_val_t *) closure);
+        ti_val_unsafe_drop((ti_val_t *)closure);
     }
 
     return;
@@ -604,7 +604,7 @@ fail1:
     return;  /* failed */
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) spec_raw);
+    ti_val_unsafe_drop((ti_val_t *)spec_raw);
     return;  /* failed */
 }
 
@@ -714,7 +714,7 @@ static int type__mod_using_callback(
         fn_arg_closure(fnname, DOC_MOD_TYPE_MOD, 5, query->rval, e))
         return e->nr;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (ti_closure_try_wse(closure, query, e) ||
@@ -773,7 +773,7 @@ static int type__mod_using_callback(
         goto fail4;
     }
 
-    if (ti_field_mod(field, (ti_raw_t *) ti_val_borrow_any_str(), e))
+    if (ti_field_mod(field, (ti_raw_t *)ti_val_borrow_any_str(), e))
         goto fail4;
 
     /* From now on it is critical and we should panic */
@@ -833,7 +833,7 @@ fail2:
 fail1:
     ti_closure_dec(closure, query);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
     return e->nr;
 panic:
     ti_panic("unrecoverable state after using mod_type(...)");
@@ -890,7 +890,7 @@ static void type__mod(
     if (ti_val_is_closure(query->rval))
     {
         ti_task_t *task;
-        ti_closure_t *closure = (ti_closure_t *) query->rval;
+        ti_closure_t *closure = (ti_closure_t *)query->rval;
 
         if (nargs == 5)
         {
@@ -943,7 +943,7 @@ static void type__mod(
         }
         /* continue modifying a field */
 
-        spec_raw = (ti_raw_t *) query->rval;
+        spec_raw = (ti_raw_t *)query->rval;
         if (spec_raw->n == 1 && spec_raw->data[0] == '#')
         {
             ex_set(e, EX_TYPE_ERROR,
@@ -999,7 +999,7 @@ static void type__mod(
                     e);
         }
 fail:
-        ti_val_unsafe_drop((ti_val_t *) spec_raw);
+        ti_val_unsafe_drop((ti_val_t *)spec_raw);
         return;
     }
 
@@ -1044,7 +1044,7 @@ static void type__ren(
             fn_arg_str_slow(fnname, DOC_MOD_TYPE_REN, 4, query->rval, e))
         return;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
 
     oldname = field
             ? field->name
@@ -1054,14 +1054,14 @@ static void type__ren(
     ti_incref(oldname);
 
     /* method */
-    if (ti_opr_eq((ti_val_t *) oldname, query->rval))
+    if (ti_opr_eq((ti_val_t *)oldname, query->rval))
         goto done;  /* do nothing, name is equal to current name */
 
     if (field)
     {
         if (ti_field_set_name(
                 field,
-                (const char *) rname->data,
+                (const char *)rname->data,
                 rname->n,
                 e))
             goto done;
@@ -1072,7 +1072,7 @@ static void type__ren(
         if (ti_method_set_name_t(
                 method,
                 type,
-                (const char *) rname->data,
+                (const char *)rname->data,
                 rname->n,
                 e))
             goto done;
@@ -1082,7 +1082,7 @@ static void type__ren(
     {
         if (ti_type_ren_idname(
                 type,
-                (const char *) rname->data,
+                (const char *)rname->data,
                 rname->n,
                 e))
             goto done;
@@ -1344,7 +1344,7 @@ static void type__rel(
 
     if (ti_val_is_str(query->rval))
     {
-        name = ti_names_from_raw((ti_raw_t *) query->rval);
+        name = ti_names_from_raw((ti_raw_t *)query->rval);
         if (!name)
         {
             ex_set_mem(e);
@@ -1388,7 +1388,7 @@ static void type__all(
         fn_arg_closure(fnname, DOC_MOD_TYPE_ALL, 3, query->rval, e))
         return;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (ti_closure_try_wse(closure, query, e) ||
@@ -1422,7 +1422,7 @@ fail2:
 fail1:
     ti_closure_dec(closure, query);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
     return;
 }
 
@@ -1448,7 +1448,7 @@ static void type__row(
     if (ti_val_is_array(query->rval))
     {
         ti_name_t *name;
-        arr = (ti_varr_t *) query->rval;
+        arr = (ti_varr_t *)query->rval;
         query->rval = NULL;
 
         if (!arr->vec->n)
@@ -1462,13 +1462,13 @@ static void type__row(
 
         for (vec_each(arr->vec, ti_str_t, namestr))
         {
-            if (!ti_val_is_str((ti_val_t *) namestr))
+            if (!ti_val_is_str((ti_val_t *)namestr))
             {
                 ex_set(e, EX_TYPE_ERROR,
                     "each column in a row must be specified as "
                     "type `"TI_VAL_STR_S"`, found type `%s`"
                     DOC_MOD_TYPE_ROW,
-                    ti_val_str((ti_val_t *) namestr));
+                    ti_val_str((ti_val_t *)namestr));
                 goto fail0;
             }
             if (!ti_name_is_valid_strn(namestr->str, namestr->n))
@@ -1518,7 +1518,7 @@ static void type__row(
         ex_set_mem(e);
 
 fail0:
-    ti_val_drop((ti_val_t *) arr);
+    ti_val_drop((ti_val_t *)arr);
     return;
 }
 
@@ -1684,9 +1684,9 @@ static int do__f_mod_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("mod_type", DOC_MOD_TYPE, 1, query->rval, e))
         return e->nr;
 
-    type = ti_types_by_raw(query->collection->types, (ti_raw_t *) query->rval);
+    type = ti_types_by_raw(query->collection->types, (ti_raw_t *)query->rval);
     if (!type)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "type", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "type", e);
 
     /* Locks may be acquired when reading one of the arguments; This is fine
      * since then they also are guaranteed to be released once the argument
@@ -1703,7 +1703,7 @@ static int do__f_mod_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_name_check("mod_type", DOC_MOD_TYPE, 2, query->rval, e))
         goto fail0;
 
-    rmod = (ti_raw_t *) query->rval;
+    rmod = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_raw_eq_strn(rmod, "wpo", 3))
@@ -1748,7 +1748,7 @@ static int do__f_mod_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_name_check("mod_type", DOC_MOD_TYPE, 3, query->rval, e))
         goto fail1;
 
-    name = ti_names_from_raw_slow((ti_raw_t *) query->rval);
+    name = ti_names_from_raw_slow((ti_raw_t *)query->rval);
     if (!name)
     {
         ex_set_mem(e);
@@ -1795,7 +1795,7 @@ unknown:
             "`rel`, `ren`, `row` or `wpo` "
             "but got `%.*s` instead"
             DOC_MOD_TYPE,
-            rmod->n, (const char *) rmod->data);
+            rmod->n, (const char *)rmod->data);
 
 done:
     if (e->nr == 0)
@@ -1803,12 +1803,12 @@ done:
         ti_type_map_cleanup(type);
 
         ti_val_drop(query->rval);
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
     }
     ti_name_drop(name);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) rmod);
+    ti_val_unsafe_drop((ti_val_t *)rmod);
 fail0:
     ti_type_unlock(type, true /* lock is set for sure */);
     return e->nr;

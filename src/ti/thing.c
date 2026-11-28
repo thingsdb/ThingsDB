@@ -155,7 +155,7 @@ void ti_thing_cancel(ti_thing_t *thing)
                 ti_field_t *ofield = field->condition.rel->field;
                 ti_thing_t *other = vec_get(thing->items.vec, field->idx);
 
-                if (!other || ti_val_is_nil((ti_val_t *) other))
+                if (!other || ti_val_is_nil((ti_val_t *)other))
                     continue;
 
                 ofield->condition.rel->del_cb(ofield, other, thing);
@@ -346,7 +346,7 @@ int ti_thing_props_from_vup(
         }
 
         key = ti_name_is_valid_strn(mp_prop.via.str.data, mp_prop.via.str.n)
-            ? (ti_raw_t *) ti_names_get(mp_prop.via.str.data, mp_prop.via.str.n)
+            ? (ti_raw_t *)ti_names_get(mp_prop.via.str.data, mp_prop.via.str.n)
             : ti_str_create(mp_prop.via.str.data, mp_prop.via.str.n);
 
         val = ti_val_from_vup_e(vup, e);
@@ -357,7 +357,7 @@ int ti_thing_props_from_vup(
             if (!e->nr)
                 ex_set_mem(e);
             ti_val_drop(val);
-            ti_val_drop((ti_val_t *) key);
+            ti_val_drop((ti_val_t *)key);
             return e->nr;
         }
     }
@@ -375,7 +375,7 @@ ti_thing_t *ti_thing_new_from_vup(ti_vup_t *vup, size_t sz, ex_t *e)
 
     if (ti_thing_props_from_vup(thing, vup, sz, e))
     {
-        ti_val_unsafe_drop((ti_val_t *) thing);
+        ti_val_unsafe_drop((ti_val_t *)thing);
         return NULL;  /* error is set */
     }
 
@@ -437,37 +437,37 @@ int ti_thing_p_prop_add_assign(
         ti_incref(val);
         break;
     case TI_VAL_ARR:
-        val = (ti_val_t *) ti_varr_cp((ti_varr_t *) val);
+        val = (ti_val_t *)ti_varr_cp((ti_varr_t *)val);
         if (!val)
         {
             ex_set_mem(e);
             return e->nr;
         }
-        ((ti_varr_t *) val)->parent = thing;
-        ((ti_varr_t *) val)->key_ = name;
+        ((ti_varr_t *)val)->parent = thing;
+        ((ti_varr_t *)val)->key_ = name;
         break;
     case TI_VAL_SET:
-        val = (ti_val_t *) ti_vset_cp((ti_vset_t *) val);
+        val = (ti_val_t *)ti_vset_cp((ti_vset_t *)val);
         if (!val)
         {
             ex_set_mem(e);
             return e->nr;
         }
-        ((ti_vset_t *) val)->parent = thing;
-        ((ti_vset_t *) val)->key_ = name;
+        ((ti_vset_t *)val)->parent = thing;
+        ((ti_vset_t *)val)->key_ = name;
         break;
     case TI_VAL_DICT:
-        val = (ti_val_t *) ti_dict_cp((ti_dict_t *) val);
+        val = (ti_val_t *)ti_dict_cp((ti_dict_t *)val);
         if (!val)
         {
             ex_set_mem(e);
             return e->nr;
         }
-        ((ti_dict_t *) val)->parent = thing;
-        ((ti_dict_t *) val)->key_ = name;
+        ((ti_dict_t *)val)->parent = thing;
+        ((ti_dict_t *)val)->key_ = name;
         break;
     case TI_VAL_CLOSURE:
-        if (ti_closure_unbound((ti_closure_t *) val, e))
+        if (ti_closure_unbound((ti_closure_t *)val, e))
             return e->nr;
         ti_incref(val);
         break;
@@ -504,7 +504,7 @@ ti_item_t *ti_thing_i_item_add(
     ti_item_t *item = ti_item_create(key, val);
     if (!item || smap_addn(
             thing->items.smap,
-            (const char *) key->data,
+            (const char *)key->data,
             key->n,
             item))
     {
@@ -551,37 +551,37 @@ int ti_thing_i_item_add_assign(
         ti_incref(val);
         break;
     case TI_VAL_ARR:
-        val = (ti_val_t *) ti_varr_cp((ti_varr_t *) val);
+        val = (ti_val_t *)ti_varr_cp((ti_varr_t *)val);
         if (!val)
         {
             ex_set_mem(e);
             return e->nr;
         }
-        ((ti_varr_t *) val)->parent = thing;
-        ((ti_varr_t *) val)->key_ = key;
+        ((ti_varr_t *)val)->parent = thing;
+        ((ti_varr_t *)val)->key_ = key;
         break;
     case TI_VAL_SET:
-        val = (ti_val_t *) ti_vset_cp((ti_vset_t *) val);
+        val = (ti_val_t *)ti_vset_cp((ti_vset_t *)val);
         if (!val)
         {
             ex_set_mem(e);
             return e->nr;
         }
-        ((ti_vset_t *) val)->parent = thing;
-        ((ti_vset_t *) val)->key_ = key;
+        ((ti_vset_t *)val)->parent = thing;
+        ((ti_vset_t *)val)->key_ = key;
         break;
     case TI_VAL_DICT:
-        val = (ti_val_t *) ti_dict_cp((ti_dict_t *) val);
+        val = (ti_val_t *)ti_dict_cp((ti_dict_t *)val);
         if (!val)
         {
             ex_set_mem(e);
             return e->nr;
         }
-        ((ti_dict_t *) val)->parent = thing;
-        ((ti_dict_t *) val)->key_ = key;
+        ((ti_dict_t *)val)->parent = thing;
+        ((ti_dict_t *)val)->key_ = key;
         break;
     case TI_VAL_CLOSURE:
-        if (ti_closure_unbound((ti_closure_t *) val, e))
+        if (ti_closure_unbound((ti_closure_t *)val, e))
             return e->nr;
         ti_incref(val);
         break;
@@ -596,7 +596,7 @@ int ti_thing_i_item_add_assign(
     item = ti_item_create(key, val);
     if (!item || smap_addn(
             thing->items.smap,
-            (const char *) key->data,
+            (const char *)key->data,
             key->n,
             item))
     {
@@ -660,10 +660,10 @@ static int thing_i__item_set_e(
             key->data, key->n);
     if (item)
     {
-        if (ti_val_tlocked(item->val, thing, (ti_name_t *) item->key, e))
+        if (ti_val_tlocked(item->val, thing, (ti_name_t *)item->key, e))
             return e->nr;
 
-        ti_val_unsafe_drop((ti_val_t *) item->key);
+        ti_val_unsafe_drop((ti_val_t *)item->key);
         ti_val_replace_drop(item->val, val);
         item->val = val;
         item->key = key;
@@ -671,7 +671,7 @@ static int thing_i__item_set_e(
     }
 
     item = ti_item_create(key, val);
-    if (smap_addn(thing->items.smap, (const char *) key->data, key->n, item))
+    if (smap_addn(thing->items.smap, (const char *)key->data, key->n, item))
     {
         free(item);
         ex_set_mem(e);
@@ -727,7 +727,7 @@ ti_item_t* ti_thing_i_item_set(
          */
 
         /* bug #291 */
-        ti_val_unsafe_drop((ti_val_t *) key);
+        ti_val_unsafe_drop((ti_val_t *)key);
 
         ti_val_replace_drop(item->val, val);
         item->val = val;
@@ -735,7 +735,7 @@ ti_item_t* ti_thing_i_item_set(
     }
 
     item = ti_item_create(key, val);
-    if (smap_addn(thing->items.smap, (const char *) key->data, key->n, item))
+    if (smap_addn(thing->items.smap, (const char *)key->data, key->n, item))
         return free(item), NULL;
 
     return item;
@@ -773,7 +773,7 @@ int ti_thing_i_set_val_from_strn(
 
     if (thing_i__item_set_e(thing, key, *val, e))
     {
-        ti_val_unsafe_drop((ti_val_t *) key);
+        ti_val_unsafe_drop((ti_val_t *)key);
         return e->nr;
     }
 
@@ -799,7 +799,7 @@ int ti_thing_o_set_val_from_strn(
          * that result might decide a property exists or not.
          */
         return ti_thing_o_set_val_from_valid_strn(
-                (ti_wprop_t *) witem,
+                (ti_wprop_t *)witem,
                 thing, str, n, val, e);
 
     if (!ti_val_is_spec(*val, thing->via.spec))
@@ -858,7 +858,7 @@ int ti_thing_o_set_val_from_valid_strn(
     }
 
     if (ti_thing_is_dict(thing)
-            ? thing_i__item_set_e(thing, (ti_raw_t *) name, *val, e)
+            ? thing_i__item_set_e(thing, (ti_raw_t *)name, *val, e)
             : thing_p__prop_set_e(thing, name, *val, e))
     {
         ti_name_unsafe_drop(name);
@@ -943,16 +943,16 @@ ti_item_t *ti_thing_o_del_e(ti_thing_t *thing, ti_raw_t *rname, ex_t *e)
     {
         ti_item_t *item = smap_popn(
                 thing->items.smap,
-                (const char *) rname->data,
+                (const char *)rname->data,
                 rname->n);
         if (!item)
             goto not_found;
 
-        if (ti_val_tlocked(item->val, thing, (ti_name_t *) item->key, e))
+        if (ti_val_tlocked(item->val, thing, (ti_name_t *)item->key, e))
         {
             if (smap_addn(
                     thing->items.smap,
-                    (const char *) rname->data,
+                    (const char *)rname->data,
                     rname->n,
                     item))
                 log_critical("failed to restore item");
@@ -1007,7 +1007,7 @@ int ti_thing_o_ren(
     }
 
     nkey = ti_name_is_valid_strn(nstr, nn)
-        ? (ti_raw_t *) ti_names_get(nstr, nn)
+        ? (ti_raw_t *)ti_names_get(nstr, nn)
         : ti_str_create(nstr, nn);
 
     if (!nkey)
@@ -1076,7 +1076,7 @@ not_found:
                 strx_printable(ostr, on));
     }
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) nkey);
+    ti_val_unsafe_drop((ti_val_t *)nkey);
     return e->nr;
 }
 
@@ -1142,7 +1142,7 @@ static _Bool thing_i__get_by_key(
 {
     ti_item_t *item = smap_getn(
             thing->items.smap,
-            (const char *) key->data,
+            (const char *)key->data,
             key->n);
     if (!item)
         return false;
@@ -1160,11 +1160,11 @@ _Bool ti_thing_get_by_raw(ti_witem_t *witem, ti_thing_t *thing, ti_raw_t *r)
         return thing_i__get_by_key(witem, thing, r);
 
     name = r->tp == TI_VAL_NAME
-            ? (ti_name_t *) r
+            ? (ti_name_t *)r
             : ti_names_weak_from_raw(r);
     return name && (ti_thing_is_object(thing)
-            ? thing_p__get_by_name((ti_wprop_t *) witem, thing, name)
-            : thing_t__get_by_name((ti_wprop_t *) witem, thing, name));
+            ? thing_p__get_by_name((ti_wprop_t *)witem, thing, name)
+            : thing_t__get_by_name((ti_wprop_t *)witem, thing, name));
 }
 
 int ti_thing_get_by_raw_e(
@@ -1186,12 +1186,12 @@ int ti_thing_get_by_raw_e(
 
     if (ti_thing_is_object(thing))
     {
-        if (!name || !thing_p__get_by_name((ti_wprop_t *) witem, thing, name))
+        if (!name || !thing_p__get_by_name((ti_wprop_t *)witem, thing, name))
             ti_thing_o_set_not_found(thing, r, e);
         return e->nr;
     }
 
-    if (!name || !thing_t__get_by_name((ti_wprop_t *) witem, thing, name))
+    if (!name || !thing_t__get_by_name((ti_wprop_t *)witem, thing, name))
         ti_thing_t_set_not_found(thing, name, r, e);
 
     return e->nr;
@@ -1295,10 +1295,10 @@ void ti_thing_t_to_object(ti_thing_t *thing)
             ti_panic("cannot recover from a state between object and instance");
 
         if (ti_val_has_parent(*val))
-            ((ti_varr_t *) *val)->key_ = name;
+            ((ti_varr_t *)*val)->key_ = name;
 
         ti_incref(name);
-        *val = (ti_val_t *) prop;
+        *val = (ti_val_t *)prop;
     }
 
     ti_thing_t_vcache_drop(thing);
@@ -1333,7 +1333,7 @@ int ti_thing__to_client_pk(
      * The correct error is not set here, but instead the size should be
      * checked again to set either a `memory` or `too_much_data` error.
      */
-    if (((msgpack_sbuffer *) vp->pk.data)->size > vp->size_limit)
+    if (((msgpack_sbuffer *)vp->pk.data)->size > vp->size_limit)
         return -1;
 
     --deep;
@@ -1481,7 +1481,7 @@ ti_val_t *ti_thing_val_by_strn(ti_thing_t *thing, const char *str, size_t n)
 static inline _Bool thing__val_equals(ti_val_t *a, ti_val_t *b, uint8_t deep)
 {
     return ti_val_is_thing(a)
-            ? ti_thing_equals((ti_thing_t *) a, b, deep)
+            ? ti_thing_equals((ti_thing_t *)a, b, deep)
             : ti_opr_eq(a, b);
 }
 
@@ -1495,7 +1495,7 @@ static int thing__equals_i_i_cb(ti_item_t *item, thing__equals_t *w)
 {
     ti_item_t *i = smap_getn(
             w->other->items.smap,
-            (const char *) item->key->data,
+            (const char *)item->key->data,
             item->key->n);
     return !i || !thing__val_equals(item->val, i->val, w->deep);
 }
@@ -1506,7 +1506,7 @@ static int thing__equals_i_p_cb(ti_item_t *item, thing__equals_t *w)
     {
         ti_val_t *b = ti_thing_p_val_weak_get(
                 w->other,
-                (ti_name_t *) item->key);
+                (ti_name_t *)item->key);
         return !b || !thing__val_equals(item->val, b, w->deep);
     }
     return 1;
@@ -1518,7 +1518,7 @@ static int thing__equals_i_t_cb(ti_item_t *item, thing__equals_t *w)
     {
         ti_val_t *b = ti_thing_t_val_weak_get(
                 w->other,
-                (ti_name_t *) item->key);
+                (ti_name_t *)item->key);
         return !b || !thing__val_equals(item->val, b, w->deep);
     }
     return 1;
@@ -1526,7 +1526,7 @@ static int thing__equals_i_t_cb(ti_item_t *item, thing__equals_t *w)
 
 _Bool ti_thing_equals(ti_thing_t *thing, ti_val_t *otherv, uint8_t deep)
 {
-    ti_thing_t *other = (ti_thing_t *) otherv;
+    ti_thing_t *other = (ti_thing_t *)otherv;
     if (!ti_val_is_thing(otherv))
         return false;
     if (thing == other || !deep)
@@ -1590,7 +1590,7 @@ static inline void thing__deep_set(ti_thing_t *thing, ti_thing_t *other)
      * After the "walk" has finished, a call to thing__deep_unset must be made
      * to restore the collection.
      */
-    thing->collection = (ti_collection_t *) other;
+    thing->collection = (ti_collection_t *)other;
     thing->flags |= TI_THING_FLAG_DEEP;
 }
 
@@ -1603,9 +1603,9 @@ static inline void thing__deep_unset(ti_thing_t *thing, ti_collection_t *collect
 static inline int thing__deep_use(ti_thing_t **taddr)
 {
     ti_thing_t *thing = *taddr;
-    *taddr = (ti_thing_t *) (*taddr)->collection;
+    *taddr = (ti_thing_t *)(*taddr)->collection;
     ti_incref(*taddr);
-    ti_val_unsafe_gc_drop((ti_val_t *) thing);
+    ti_val_unsafe_gc_drop((ti_val_t *)thing);
     return 0;
 }
 
@@ -1636,13 +1636,13 @@ static int thing__copy_p(ti_thing_t **taddr, uint8_t deep)
     }
 
     thing__deep_unset(thing, collection);
-    ti_val_unsafe_gc_drop((ti_val_t *) thing);
+    ti_val_unsafe_gc_drop((ti_val_t *)thing);
     *taddr = other;
     return 0;
 
 fail:
     thing__deep_unset(thing, collection);
-    ti_val_unsafe_drop((ti_val_t *) other);
+    ti_val_unsafe_drop((ti_val_t *)other);
     return -1;
 }
 
@@ -1675,13 +1675,13 @@ static int thing__dup_p(ti_thing_t **taddr, uint8_t deep)
     }
 
     thing__deep_unset(thing, collection);
-    ti_val_unsafe_gc_drop((ti_val_t *) thing);
+    ti_val_unsafe_gc_drop((ti_val_t *)thing);
     *taddr = other;
     return 0;
 
 fail:
     thing__deep_unset(thing, collection);
-    ti_val_unsafe_drop((ti_val_t *) other);
+    ti_val_unsafe_drop((ti_val_t *)other);
     return -1;
 }
 
@@ -1698,7 +1698,7 @@ static int thing__copy_cb(ti_item_t *item, thing__wcd_t *w)
         ti_val_copy(&i->val, w->other, i->key, w->deep) ||
         smap_addn(
                 w->other->items.smap,
-                (const char *) i->key->data,
+                (const char *)i->key->data,
                 i->key->n,
                 i))
     {
@@ -1716,7 +1716,7 @@ static int thing__dup_cb(ti_item_t *item, thing__wcd_t *w)
         ti_val_dup(&i->val, w->other, i->key, w->deep) ||
         smap_addn(
                 w->other->items.smap,
-                (const char *) i->key->data,
+                (const char *)i->key->data,
                 i->key->n,
                 i))
     {
@@ -1746,13 +1746,13 @@ static int thing__copy_i(ti_thing_t **taddr, uint8_t deep)
         goto fail;
 
     thing__deep_unset(thing, collection);
-    ti_val_unsafe_gc_drop((ti_val_t *) thing);
+    ti_val_unsafe_gc_drop((ti_val_t *)thing);
     *taddr = other;
     return 0;
 
 fail:
     thing__deep_unset(thing, collection);
-    ti_val_unsafe_drop((ti_val_t *) other);
+    ti_val_unsafe_drop((ti_val_t *)other);
     return -1;
 }
 
@@ -1776,13 +1776,13 @@ static int thing__dup_i(ti_thing_t **taddr, uint8_t deep)
         goto fail;
 
     thing__deep_unset(thing, collection);
-    ti_val_unsafe_gc_drop((ti_val_t *) thing);
+    ti_val_unsafe_gc_drop((ti_val_t *)thing);
     *taddr = other;
     return 0;
 
 fail:
     thing__deep_unset(thing, collection);
-    ti_val_unsafe_drop((ti_val_t *) other);
+    ti_val_unsafe_drop((ti_val_t *)other);
     return -1;
 }
 
@@ -1821,13 +1821,13 @@ static int thing__copy_t(ti_thing_t **taddr, uint8_t deep)
         VEC_push(other->items.vec, p);
     }
     thing__deep_unset(thing, collection);
-    ti_val_unsafe_gc_drop((ti_val_t *) thing);
+    ti_val_unsafe_gc_drop((ti_val_t *)thing);
     *taddr = other;
     return 0;
 
 fail:
     thing__deep_unset(thing, collection);
-    ti_val_unsafe_drop((ti_val_t *) other);
+    ti_val_unsafe_drop((ti_val_t *)other);
     return -1;
 }
 
@@ -1855,13 +1855,13 @@ static int thing__dup_t(ti_thing_t **taddr, uint8_t deep)
         VEC_push(other->items.vec, val);
     }
     thing__deep_unset(thing, collection);
-    ti_val_unsafe_gc_drop((ti_val_t *) thing);
+    ti_val_unsafe_gc_drop((ti_val_t *)thing);
     *taddr = other;
     return 0;
 
 fail:
     thing__deep_unset(thing, collection);
-    ti_val_unsafe_drop((ti_val_t *) other);
+    ti_val_unsafe_drop((ti_val_t *)other);
     return -1;
 }
 
@@ -1955,7 +1955,7 @@ void ti_thing_clean_gc(void)
             else
                 ti_thing_clear(thing);
 
-            ti_val_unsafe_drop((ti_val_t *) thing);
+            ti_val_unsafe_drop((ti_val_t *)thing);
         }
         vec_clear(tmp);
     }
@@ -2059,7 +2059,7 @@ int ti_thing_assign(
                 for(vec_each(tsrc->items.vec, ti_prop_t, p))
                     if (thing__assign_set_o(
                             thing,
-                            (ti_raw_t *) p->name,
+                            (ti_raw_t *)p->name,
                             p->val,
                             task,
                             e))
@@ -2079,7 +2079,7 @@ int ti_thing_assign(
             for(thing_t_each(tsrc, name, val))
                 if (thing__assign_set_o(
                         thing,
-                        (ti_raw_t *) name,
+                        (ti_raw_t *)name,
                         val,
                         task,
                         e))
@@ -2160,7 +2160,7 @@ int ti_thing_assign(
                 ti_thing_t_prop_set(thing, field, val);
                 if (task && ti_task_add_set(
                         task,
-                        (ti_raw_t *) field->name,
+                        (ti_raw_t *)field->name,
                         val))
                     ti_panic("failed on object assign task");
             }
@@ -2198,7 +2198,7 @@ int ti_thing_assign(
                 ti_thing_t_prop_set(thing, field, val);
                 if (task && ti_task_add_set(
                         task,
-                        (ti_raw_t *) field->name,
+                        (ti_raw_t *)field->name,
                         val))
                     ti_panic("failed on type assign task");
             }
@@ -2241,7 +2241,7 @@ int ti_thing_walk(ti_thing_t *thing, ti_thing_item_cb cb, void *data)
                     &w);
         }
         for (vec_each(thing->items.vec, ti_prop_t, p))
-            if ((rc = cb((ti_raw_t *) p->name, p->val, data)))
+            if ((rc = cb((ti_raw_t *)p->name, p->val, data)))
                 return rc;
         return 0;
     }
@@ -2250,7 +2250,7 @@ int ti_thing_walk(ti_thing_t *thing, ti_thing_item_cb cb, void *data)
         ti_name_t *name;
         ti_val_t *val;
         for (thing_t_each(thing, name, val))
-            if ((rc = cb((ti_raw_t *) name, val, data)))
+            if ((rc = cb((ti_raw_t *)name, val, data)))
                 return rc;
         return 0;
     }

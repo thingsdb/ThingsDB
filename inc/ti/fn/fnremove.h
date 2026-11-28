@@ -14,14 +14,14 @@ static int do__f_remove_list(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_closure("remove", DOC_LIST_REMOVE, 1, query->rval, e))
         goto fail1;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (nargs == 2)
@@ -64,7 +64,7 @@ static int do__f_remove_list(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             if (ti_closure_do_statement(closure, query, e))
                 goto fail3;
 
-            if (ti_val_as_bool(query->rval) && vec_push(&vec, (void *) idx))
+            if (ti_val_as_bool(query->rval) && vec_push(&vec, (void *)idx))
             {
                 ex_set_mem(e);
                 goto fail3;
@@ -93,7 +93,7 @@ static int do__f_remove_list(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             if (ti_closure_do_statement(closure, query, e))
                 goto fail3;
 
-            if (ti_val_as_bool(query->rval) && vec_push(&vec, (void *) idx))
+            if (ti_val_as_bool(query->rval) && vec_push(&vec, (void *)idx))
             {
                 ex_set_mem(e);
                 goto fail3;
@@ -119,7 +119,7 @@ static int do__f_remove_list(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     for (vec_each_rev(vec, void, pos))
         *v__ = vec_remove(varr->vec, (uintptr_t) pos);
 
-    query->rval = (ti_val_t *) ti_varr_from_vec_unsafe(vec);
+    query->rval = (ti_val_t *)ti_varr_from_vec_unsafe(vec);
     if (query->rval)
         vec = NULL;
     else
@@ -130,11 +130,11 @@ fail3:
     ti_closure_dec(closure, query);
 
 fail2:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
 fail1:
-    ti_val_unlock((ti_val_t *) varr, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unlock((ti_val_t *)varr, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }
 
@@ -178,7 +178,7 @@ static int do__f_remove_set_from_closure(
         ex_t *e)
 {
     const int nargs = fn_get_nargs(nd);
-    ti_closure_t *closure = (ti_closure_t *) query->rval;
+    ti_closure_t *closure = (ti_closure_t *)query->rval;
     int64_t limit;
     query->rval = NULL;
 
@@ -225,7 +225,7 @@ static int do__f_remove_set_from_closure(
     ti_closure_dec(closure, query);
 
 fail:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
     return e->nr;
 }
 
@@ -240,7 +240,7 @@ static int do__f_remove_set(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    vset = (ti_vset_t *) query->rval;
+    vset = (ti_vset_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e))
@@ -294,7 +294,7 @@ static int do__f_remove_set(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 goto fail2;
             }
 
-            if (ti_vset_pop(vset, (ti_thing_t *) query->rval))
+            if (ti_vset_pop(vset, (ti_thing_t *)query->rval))
                 VEC_push(removed, query->rval);
 
             ti_val_unsafe_drop(query->rval);
@@ -336,7 +336,7 @@ static int do__f_remove_set(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     assert(query->rval == NULL);
-    query->rval = (ti_val_t *) ti_varr_from_vec_unsafe(removed);
+    query->rval = (ti_val_t *)ti_varr_from_vec_unsafe(removed);
     if (query->rval)
         goto done;
 
@@ -353,8 +353,8 @@ fail2:
 
 fail1:
 done:
-    ti_val_unlock((ti_val_t *) vset, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) vset);
+    ti_val_unlock((ti_val_t *)vset, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)vset);
     return e->nr;
 }
 
@@ -380,7 +380,7 @@ static int remove__walk_i(ti_item_t *item, remove__walk_i_t *w)
         if (ti_val_tlocked(
                 item->val,
                 w->thing,
-                (ti_name_t *) item->key,
+                (ti_name_t *)item->key,
                 w->e))
             return -1;
 
@@ -412,14 +412,14 @@ static int do__f_remove_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_closure("remove", DOC_THING_REMOVE, 1, query->rval, e))
         goto fail1;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (nargs == 2)
@@ -506,12 +506,12 @@ static int do__f_remove_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     for (vec_each(vec, ti_prop_t, prop))
     {
-        *v__ = (void *) prop->val;
+        *v__ = (void *)prop->val;
         ti_incref(prop->val);
         ti_thing_o_del(thing, prop->name->str, prop->name->n);
     }
 
-    query->rval = (ti_val_t *) ti_varr_from_vec(vec);
+    query->rval = (ti_val_t *)ti_varr_from_vec(vec);
     if (query->rval)
         vec = NULL;
     else
@@ -522,11 +522,11 @@ fail3:
     ti_closure_dec(closure, query);
 
 fail2:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
 fail1:
-    ti_val_unlock((ti_val_t *) thing, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unlock((ti_val_t *)thing, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }
 

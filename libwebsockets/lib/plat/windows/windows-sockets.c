@@ -149,7 +149,7 @@ lws_plat_set_socket_options(struct lws_vhost *vhost, lws_sockfd_type fd,
 
 int
 lws_plat_set_socket_options_ip(lws_sockfd_type fd, uint8_t pri, int lws_flags)
-{	
+{
 	int optval = 1, ret = 0;
 	socklen_t optlen = sizeof(optval);
 #if (_LWS_ENABLED_LOGS & LLL_WARN)
@@ -163,7 +163,7 @@ lws_plat_set_socket_options_ip(lws_sockfd_type fd, uint8_t pri, int lws_flags)
 	 * https://docs.microsoft.com/en-us/previous-versions/windows/desktop/qos/differentiated-services
 	 */
 	lwsl_info("%s: priority and ip sockets options not implemented on windows platform\n", __func__);
-	
+
 
 	/*
 	* only accept that we are the only listener on the port
@@ -174,7 +174,7 @@ lws_plat_set_socket_options_ip(lws_sockfd_type fd, uint8_t pri, int lws_flags)
 	*/
 	if (lws_flags & LCCSCF_ALLOW_REUSE_ADDR) {
 		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR,
-					(const void *)&optval, optlen) < 0) { 
+					(const void *)&optval, optlen) < 0) {
 #if (_LWS_ENABLED_LOGS & LLL_WARN)
 			en = errno;
 			lwsl_warn("%s: unable to reuse local addresses: errno %d\n",
@@ -206,7 +206,7 @@ lws_plat_set_socket_options_ip(lws_sockfd_type fd, uint8_t pri, int lws_flags)
 	}
 #endif
 
-	
+
 
 	return ret;
 }
@@ -537,7 +537,7 @@ lws_plat_inet_pton(int af, const char *src, void *dst)
 		memset(&dstaddr, 0, sizeof(dstaddr));
 		dstaddr.sin_family = AF_INET;
 
-		if (!WSAStringToAddressW(buffer, af, 0, (struct sockaddr *) &dstaddr, &dstaddrlen)) {
+		if (!WSAStringToAddressW(buffer, af, 0, (struct sockaddr *)&dstaddr, &dstaddrlen)) {
 			ok = TRUE;
 			memcpy(dst, &dstaddr.sin_addr, sizeof(dstaddr.sin_addr));
 		}
@@ -549,7 +549,7 @@ lws_plat_inet_pton(int af, const char *src, void *dst)
 		memset(&dstaddr, 0, sizeof(dstaddr));
 		dstaddr.sin6_family = AF_INET6;
 
-		if (!WSAStringToAddressW(buffer, af, 0, (struct sockaddr *) &dstaddr, &dstaddrlen)) {
+		if (!WSAStringToAddressW(buffer, af, 0, (struct sockaddr *)&dstaddr, &dstaddrlen)) {
 			ok = TRUE;
 			memcpy(dst, &dstaddr.sin6_addr, sizeof(dstaddr.sin6_addr));
 		}
@@ -611,7 +611,7 @@ lws_plat_ifconfig(int fd, uint8_t *ip, lws_dhcpc_ifstate_t *is)
 int
 lws_plat_mbedtls_net_send(void *ctx, const uint8_t *buf, size_t len)
 {
-	int fd = ((mbedtls_net_context *) ctx)->fd;
+	int fd = ((mbedtls_net_context *)ctx)->fd;
 	int ret, en;
 
 	if (fd < 0)
@@ -636,7 +636,7 @@ lws_plat_mbedtls_net_send(void *ctx, const uint8_t *buf, size_t len)
 int
 lws_plat_mbedtls_net_recv(void *ctx, unsigned char *buf, size_t len)
 {
-	int fd = ((mbedtls_net_context *) ctx)->fd;
+	int fd = ((mbedtls_net_context *)ctx)->fd;
 	int ret, en;
 
 	if (fd < 0)

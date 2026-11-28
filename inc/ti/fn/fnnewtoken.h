@@ -20,8 +20,8 @@ static int do__f_new_token(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("new_token", DOC_NEW_TOKEN, 1, query->rval, e))
         return e->nr;
 
-    uname = (ti_raw_t *) query->rval;
-    user = ti_users_get_by_namestrn((const char *) uname->data, uname->n);
+    uname = (ti_raw_t *)query->rval;
+    user = ti_users_get_by_namestrn((const char *)uname->data, uname->n);
     if (!user)
         return ti_raw_printable_not_found(uname, "user", e);
 
@@ -34,7 +34,7 @@ static int do__f_new_token(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         ex_set(e, EX_MAX_QUOTA,
             "user `%.*s` has reached the maximum of %u tokens"DOC_NEW_TOKEN,
-            uname->n, (char *) uname->data,
+            uname->n, (char *)uname->data,
             MAX_USER_TOKENS);
         return e->nr;
     }
@@ -90,9 +90,9 @@ static int do__f_new_token(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
         }
 
-        raw = (ti_raw_t *) query->rval;
+        raw = (ti_raw_t *)query->rval;
 
-        if (!strx_is_utf8n((const char *) raw->data, raw->n))
+        if (!strx_is_utf8n((const char *)raw->data, raw->n))
         {
             ex_set(e, EX_VALUE_ERROR,
                     "function `new_token` expects a description "
@@ -100,7 +100,7 @@ static int do__f_new_token(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
         }
 
-        description = (char *) raw->data;
+        description = (char *)raw->data;
         description_sz = raw->n;
     }
 
@@ -122,7 +122,7 @@ static int do__f_new_token(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ex_set_mem(e);  /* task cleanup is not required */
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_str_create(
+    query->rval = (ti_val_t *)ti_str_create(
             token->key,
             sizeof(ti_token_key_t));
 

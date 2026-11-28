@@ -26,7 +26,7 @@ static int do__f_rename_collection(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 2,
                 query->rval,
                 e) ||
-        ti_collection_rename(collection, (ti_raw_t *) query->rval, e))
+        ti_collection_rename(collection, (ti_raw_t *)query->rval, e))
         return e->nr;
 
     task = ti_task_get_task(query->change, ti.thing0);
@@ -35,7 +35,7 @@ static int do__f_rename_collection(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ex_set_mem(e);  /* task cleanup is not required */
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     return e->nr;
 }

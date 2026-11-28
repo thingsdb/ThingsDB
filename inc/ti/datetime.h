@@ -6,7 +6,7 @@
 
 typedef struct ti_datetime_s ti_datetime_t;
 
-#define DATETIME(__x)  ((ti_datetime_t *) (__x))->ts
+#define DATETIME(__x)  ((ti_datetime_t *)(__x))->ts
 #define DATETIME_OFFSET_MIN (-720)
 #define DATETIME_OFFSET_MAX (+720)
 #define DATETIME_OFFSET_SEC_MIN (-43200L)

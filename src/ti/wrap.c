@@ -58,7 +58,7 @@ ti_wrap_t *ti_wrap_create(ti_thing_t *thing, uint16_t type_id)
 
 void ti_wrap_destroy(ti_wrap_t *wrap)
 {
-    ti_val_unsafe_gc_drop((ti_val_t *) wrap->thing);
+    ti_val_unsafe_gc_drop((ti_val_t *)wrap->thing);
     free(wrap);
 }
 
@@ -157,7 +157,7 @@ static int wrap__pair_with_type(ti_dict_key_t *key,
     return (
         msgpack_pack_array(&w->vp->pk, 2) ||
         ti_dict_key_to_client_pk(key, &w->vp->pk) ||
-        ti_wrap_field_thing_type((ti_thing_t *) val,
+        ti_wrap_field_thing_type((ti_thing_t *)val,
                                  w->vp,
                                  w->t_type,
                                  w->deep,
@@ -167,7 +167,7 @@ static int wrap__pair_with_type(ti_dict_key_t *key,
 
 static int wrap__dict_walk_with_type(ti_val_t *val, wrap__walk_with_type_t *w)
 {
-    return ti_wrap_field_thing_type((ti_thing_t *) val,
+    return ti_wrap_field_thing_type((ti_thing_t *)val,
                                     w->vp,
                                     w->t_type,
                                     w->deep,
@@ -282,35 +282,35 @@ static int wrap__field_val(
     case TI_VAL_FLOAT:
         return msgpack_pack_double(&vp->pk, VFLOAT(val));
     case TI_VAL_BOOL:
-        return ti_vbool_to_pk((ti_vbool_t *) val, &vp->pk);
+        return ti_vbool_to_pk((ti_vbool_t *)val, &vp->pk);
     case TI_VAL_DATETIME:
         switch (*spec & TI_SPEC_MASK_NILLABLE)
         {
         case TI_SPEC_DATETIME:
-            return ti_datetime_strict_to_client_pk((ti_datetime_t *) val, &vp->pk);
+            return ti_datetime_strict_to_client_pk((ti_datetime_t *)val, &vp->pk);
         case TI_SPEC_TIMEVAL:
-            return ti_timeval_to_client_pk((ti_datetime_t *) val, &vp->pk);
+            return ti_timeval_to_client_pk((ti_datetime_t *)val, &vp->pk);
         case TI_SPEC_ANY:
         default:
-            return ti_datetime_to_client_pk((ti_datetime_t *) val, &vp->pk);
+            return ti_datetime_to_client_pk((ti_datetime_t *)val, &vp->pk);
         }
     case TI_VAL_NAME:
     case TI_VAL_STR:
-        return ti_raw_str_to_pk((ti_raw_t *) val, &vp->pk);
+        return ti_raw_str_to_pk((ti_raw_t *)val, &vp->pk);
     case TI_VAL_BYTES:
-        return ti_raw_bytes_to_pk((ti_raw_t *) val, &vp->pk);
+        return ti_raw_bytes_to_pk((ti_raw_t *)val, &vp->pk);
     case TI_VAL_REGEX:
-        return ti_regex_to_client_pk((ti_regex_t *) val, &vp->pk);
+        return ti_regex_to_client_pk((ti_regex_t *)val, &vp->pk);
     case TI_VAL_THING:
         return ((*spec & TI_SPEC_MASK_NILLABLE) == TI_SPEC_TYPE)
             ? ti_wrap_field_thing_type(
-                (ti_thing_t *) val,
+                (ti_thing_t *)val,
                 vp,
                 t_field->condition.type,
                 deep,
                 flags)
             : ti__wrap_field_thing(
-                (ti_thing_t *) val,
+                (ti_thing_t *)val,
                 vp,
                 *spec,
                 deep,
@@ -318,24 +318,24 @@ static int wrap__field_val(
     case TI_VAL_WRAP:
         return ((*spec & TI_SPEC_MASK_NILLABLE) == TI_SPEC_TYPE)
             ? ti_wrap_field_thing_type(
-                ((ti_wrap_t *) val)->thing,
+                ((ti_wrap_t *)val)->thing,
                 vp,
                 t_field->condition.type,
                 deep,
                 flags)
             : ti__wrap_field_thing(
-                ((ti_wrap_t *) val)->thing,
+                ((ti_wrap_t *)val)->thing,
                 vp,
                 *spec,
                 deep,
                 flags);
     case TI_VAL_ROOM:
-        return ti_room_to_client_pk((ti_room_t *) val, &vp->pk);
+        return ti_room_to_client_pk((ti_room_t *)val, &vp->pk);
     case TI_VAL_TASK:
-        return ti_vtask_to_client_pk((ti_vtask_t *) val, &vp->pk);
+        return ti_vtask_to_client_pk((ti_vtask_t *)val, &vp->pk);
     case TI_VAL_ARR:
     {
-        ti_varr_t *varr = (ti_varr_t *) val;
+        ti_varr_t *varr = (ti_varr_t *)val;
 
         if (msgpack_pack_array(&vp->pk, varr->vec->n))
             return -1;
@@ -379,24 +379,24 @@ static int wrap__field_val(
     }
     case TI_VAL_SET:
         return wrap__set(
-                (ti_vset_t *) val,
+                (ti_vset_t *)val,
                 vp,
                 t_field,
                 deep,
                 flags);
     case TI_VAL_DICT:
         return wrap__dict(
-                (ti_dict_t *) val,
+                (ti_dict_t *)val,
                 vp,
                 t_field,
                 deep,
                 flags);
     case TI_VAL_ERROR:
-        return ti_verror_to_client_pk((ti_verror_t *) val, &vp->pk);
+        return ti_verror_to_client_pk((ti_verror_t *)val, &vp->pk);
     case TI_VAL_MEMBER:
         return t_field->flags & TI_FIELD_FLAG_ENAME
                 ? ti_raw_str_to_pk(
-                        (ti_raw_t *) ((ti_member_t *) val)->name, &vp->pk)
+                        (ti_raw_t *)((ti_member_t *)val)->name, &vp->pk)
                 : wrap__field_val(
                     t_field,
                     spec,
@@ -405,22 +405,22 @@ static int wrap__field_val(
                     deep,
                     flags);
     case TI_VAL_MPDATA:
-        return ti_raw_mpdata_to_client_pk((ti_raw_t *) val, &vp->pk);
+        return ti_raw_mpdata_to_client_pk((ti_raw_t *)val, &vp->pk);
     case TI_VAL_CLOSURE:
-        return ti_closure_to_client_pk((ti_closure_t *) val, &vp->pk);
+        return ti_closure_to_client_pk((ti_closure_t *)val, &vp->pk);
     case TI_VAL_ANO:
-        return ti_ano_to_client_pk((ti_ano_t *) val, &vp->pk);
+        return ti_ano_to_client_pk((ti_ano_t *)val, &vp->pk);
     case TI_VAL_WANO:
         return ti_wrap_field_thing_type(
-                ((ti_wano_t *) val)->thing,
+                ((ti_wano_t *)val)->thing,
                 vp,
-                ((ti_wano_t *) val)->ano->type,
+                ((ti_wano_t *)val)->ano->type,
                 deep,
                 flags);
     case TI_VAL_UUID:
         return ti_uuid_to_client_pk(VUUID(val), &vp->pk);
     case TI_VAL_TEMPLATE:
-        return ti_template_to_client_pk((ti_template_t *) val, &vp->pk);
+        return ti_template_to_client_pk((ti_template_t *)val, &vp->pk);
     case TI_VAL_FUTURE:
         return VFUT(val)
                 ? wrap__field_val(
@@ -478,17 +478,17 @@ static void wrap__calc_method(
         ex_set(&e, EX_BAD_DATA,
                 "failed to compute property; "
                 "method has side effects");
-        vp->query->rval = (ti_val_t *) ti_verror_ensure_from_e(&e);
+        vp->query->rval = (ti_val_t *)ti_verror_ensure_from_e(&e);
         *call_dec = false;  /* closure not increased */
     }
     else if (ti_closure_call_one_arg(
             method->closure,
             vp->query,
-            (ti_val_t *) thing,
+            (ti_val_t *)thing,
             &e))
     {
-        ti_val_gc_drop((ti_val_t *) vp->query->rval);
-        vp->query->rval = (ti_val_t *) ti_verror_ensure_from_e(&e);
+        ti_val_gc_drop((ti_val_t *)vp->query->rval);
+        vp->query->rval = (ti_val_t *)ti_verror_ensure_from_e(&e);
         *call_dec = false;  /* closure not increade */
     }
     /* call_dec must stay true, closure is increased and dec must be called */
@@ -499,13 +499,13 @@ static void wrap__calc_method(
                 &vp->query->futures,
                 (link_destroy_cb) ti_val_unsafe_drop);
 
-        ti_val_gc_drop((ti_val_t *) vp->query->rval);
+        ti_val_gc_drop((ti_val_t *)vp->query->rval);
 
         ex_set(&e, EX_BAD_DATA,
                 "failed to compute property; "
                 "method contains futures");
 
-        vp->query->rval = (ti_val_t *) ti_verror_ensure_from_e(&e);
+        vp->query->rval = (ti_val_t *)ti_verror_ensure_from_e(&e);
     }
 }
 
@@ -519,7 +519,7 @@ int ti__wrap_methods_to_pk_no_query(ti_type_t *t_type, ti_vp_t *vp)
             "failed to compute property; "
             "methods can not be computed in the current context");
 
-    val = (ti_val_t *) ti_verror_ensure_from_e(&e);
+    val = (ti_val_t *)ti_verror_ensure_from_e(&e);
 
     for (vec_each(t_type->methods, ti_method_t, method))
     {
@@ -1032,10 +1032,10 @@ int ti_wrap_copy(ti_wrap_t **wrap, uint8_t deep)
 
     if (ti_thing_copy(&_wrap->thing, deep))
     {
-        ti_val_unsafe_drop((ti_val_t *) _wrap);
+        ti_val_unsafe_drop((ti_val_t *)_wrap);
         return -1;
     }
-    ti_val_unsafe_drop((ti_val_t *) *wrap);
+    ti_val_unsafe_drop((ti_val_t *)*wrap);
     *wrap = _wrap;
     return 0;
 }
@@ -1053,7 +1053,7 @@ int ti_wrap_dup(ti_wrap_t **wrap, uint8_t deep)
         return -1;
     }
 
-    ti_val_unsafe_drop((ti_val_t *) *wrap);
+    ti_val_unsafe_drop((ti_val_t *)*wrap);
     *wrap = _wrap;
     return 0;
 }

@@ -10,7 +10,7 @@ static int do__f_args(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!ti_val_is_task(query->rval))
         return fn_call_try("args", query, nd, e);
 
-    vtask = (ti_vtask_t *) query->rval;
+    vtask = (ti_vtask_t *)query->rval;
     if (ti_vtask_is_nil(vtask, e))
         return e->nr;
 
@@ -39,7 +39,7 @@ static int do__f_args(ti_query_t *query, cleri_node_t *nd, ex_t *e)
      * All the args were tuple member to begin with, thus it is safe to create
      * a tuple from these arguments.
      */
-    query->rval = (ti_val_t *) ti_tuple_from_vec_unsafe(args);
+    query->rval = (ti_val_t *)ti_tuple_from_vec_unsafe(args);
     if (!query->rval)
     {
         ex_set_mem(e);

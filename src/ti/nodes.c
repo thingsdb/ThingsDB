@@ -394,7 +394,7 @@ static void nodes__on_req_connect(ti_stream_t *stream, ti_pkg_t *pkg)
     (void) ti_node_status_to_pk(this_node, &pk);
 
 done:
-    resp = (ti_pkg_t *) buffer.data;
+    resp = (ti_pkg_t *)buffer.data;
     pkg_init(resp, pkg->id, TI_PROTO_NODE_RES_CONNECT, buffer.size);
 
     if (ti_stream_write_pkg(stream, resp))
@@ -461,7 +461,7 @@ static void nodes__on_req_change_id(ti_stream_t *stream, ti_pkg_t *pkg)
             msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
             msgpack_pack_uint8(&pk, n);
 
-            resp = (ti_pkg_t *) buffer.data;
+            resp = (ti_pkg_t *)buffer.data;
             pkg_init(resp, pkg->id, TI_PROTO_NODE_ERR_COLLISION, buffer.size);
             goto finish;
         }
@@ -783,7 +783,7 @@ static void nodes__on_req_setup(ti_stream_t *stream, ti_pkg_t *pkg)
         return;
     }
 
-    resp = (ti_pkg_t *) buffer.data;
+    resp = (ti_pkg_t *)buffer.data;
     pkg_init(resp, pkg->id, TI_PROTO_NODE_RES_SETUP, buffer.size);
 
     if (ti_stream_write_pkg(stream, resp))
@@ -1079,7 +1079,7 @@ static void nodes__on_missing_change(ti_stream_t *stream, ti_pkg_t *pkg)
 
     cpkg = ti_archive_get_change(mp_id.via.u64);
     if (cpkg)
-        (void) ti_stream_write_rpkg(stream, (ti_rpkg_t *) cpkg);
+        (void) ti_stream_write_rpkg(stream, (ti_rpkg_t *)cpkg);
 
     log_warning("%s missing "TI_CHANGE_ID"; (request from "TI_NODE_ID")",
             cpkg ? "respond with change to" : "cannot find",
@@ -1170,7 +1170,7 @@ static void nodes__on_fwd_warn(ti_stream_t *stream, ti_pkg_t *pkg)
     pkg->id = TI_PROTO_EV_ID;
     ti_pkg_set_tp(pkg, TI_PROTO_CLIENT_WARN);
 
-    if (ti_stream_write_pkg(((ti_fwd_t *) req->data)->stream, pkg))
+    if (ti_stream_write_pkg(((ti_fwd_t *)req->data)->stream, pkg))
     {
         log_error(EX_INTERNAL_S);
         free(pkg);
@@ -1716,7 +1716,7 @@ int ti_nodes_listen(void)
 
     if (is_ipv6)
     {
-        if (uv_ip6_addr(ip, cfg->node_port, (struct sockaddr_in6 *) &addr))
+        if (uv_ip6_addr(ip, cfg->node_port, (struct sockaddr_in6 *)&addr))
         {
             log_error(
                     "cannot create IPv6 address from `[%s]:%d`",
@@ -1726,7 +1726,7 @@ int ti_nodes_listen(void)
     }
     else
     {
-        if (uv_ip4_addr(ip, cfg->node_port, (struct sockaddr_in *) &addr))
+        if (uv_ip4_addr(ip, cfg->node_port, (struct sockaddr_in *)&addr))
         {
             log_error(
                     "cannot create IPv4 address from `%s:%d`",
@@ -1737,11 +1737,11 @@ int ti_nodes_listen(void)
 
     if ((rc = uv_tcp_bind(
             &nodes->tcp,
-            (const struct sockaddr *) &addr,
+            (const struct sockaddr *)&addr,
             (cfg->ip_support == AF_INET6) ?
                     UV_TCP_IPV6ONLY : 0)) ||
         (rc = uv_listen(
-            (uv_stream_t *) &nodes->tcp,
+            (uv_stream_t *)&nodes->tcp,
             NODES__UV_BACKLOG,
             nodes__tcp_connection)))
     {
@@ -1937,7 +1937,7 @@ ti_varr_t *ti_nodes_info(void)
         ti_val_t *mpinfo = ti_node_as_mpval(node);
         if (!mpinfo)
         {
-            ti_val_unsafe_drop((ti_val_t *) varr);
+            ti_val_unsafe_drop((ti_val_t *)varr);
             return NULL;
         }
         VEC_push(varr->vec, mpinfo);

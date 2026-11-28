@@ -21,9 +21,9 @@ static int do__f_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
     }
 
-    enum_ = ti_enums_by_raw(query->collection->enums, (ti_raw_t *) query->rval);
+    enum_ = ti_enums_by_raw(query->collection->enums, (ti_raw_t *)query->rval);
     if (!enum_)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "enum", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "enum", e);
 
     ti_val_unsafe_drop(query->rval);
     query->rval = NULL;
@@ -50,7 +50,7 @@ static int do__f_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_incref(member);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) member;
+    query->rval = (ti_val_t *)member;
 
     return e->nr;
 }

@@ -22,7 +22,7 @@ static int do__f_add(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         goto fail0;
 
-    vset = (ti_vset_t *) query->rval;
+    vset = (ti_vset_t *)query->rval;
     query->rval = NULL;
 
     do
@@ -59,7 +59,7 @@ static int do__f_add(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     assert(e->nr == 0);
 
-    query->rval = (ti_val_t *) ti_vint_create((int64_t) added->n);
+    query->rval = (ti_val_t *)ti_vint_create((int64_t) added->n);
     if (!query->rval)
         ex_set_mem(e);  /* set error but no undo as the task is created */
     goto done;
@@ -69,11 +69,11 @@ alloc_err:
 
 fail1:
     while (added->n)
-        ti_val_unsafe_drop((ti_val_t *) ti_vset_pop(vset, VEC_pop(added)));
+        ti_val_unsafe_drop((ti_val_t *)ti_vset_pop(vset, VEC_pop(added)));
 
 done:
-    ti_val_unlock((ti_val_t *) vset, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) vset);
+    ti_val_unlock((ti_val_t *)vset, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)vset);
 
 fail0:
     free(added);

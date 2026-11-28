@@ -31,7 +31,7 @@ static int mkenum_cb(ti_enum_t *enum_, msgpack_packer *pk)
     {
         p = (uintptr_t) method->name;
         if (msgpack_pack_uint64(pk, p) ||
-            ti_val_to_store_pk((ti_val_t *) method->closure, pk)
+            ti_val_to_store_pk((ti_val_t *)method->closure, pk)
         ) return -1;
     }
 
@@ -105,7 +105,7 @@ int ti_store_enums_restore(ti_enums_t *enums, imap_t *names, const char *fn)
                 "no enumerations found for collection `%.*s`; "
                 "file `%s` is missing",
                 enums->collection->name->n,
-                (const char *) enums->collection->name->data,
+                (const char *)enums->collection->name->data,
                 fn);
         return ti_store_enums_store(enums, fn);
     }
@@ -263,7 +263,7 @@ int ti_store_enums_restore_members(
 
                 if (ti_val_is_closure(val))
                     (void) ti_enum_add_method(
-                        enum_, name, (ti_closure_t *) val, &e);
+                        enum_, name, (ti_closure_t *)val, &e);
                 else
                     (void) ti_member_create(enum_, name, val, &e);
 
@@ -293,7 +293,7 @@ int ti_store_enums_restore_members(
                 if (!val || !ti_val_is_closure(val))
                     goto fail1;
 
-                if (ti_enum_add_method(enum_, name, (ti_closure_t *) val, &e))
+                if (ti_enum_add_method(enum_, name, (ti_closure_t *)val, &e))
                 {
                     ti_val_unsafe_drop(val);
                     goto fail1;
@@ -313,7 +313,7 @@ int ti_store_enums_restore_members(
                 if (!name)
                     goto fail1;
 
-                member = ti_enum_member_by_raw(enum_, (ti_raw_t *) name);
+                member = ti_enum_member_by_raw(enum_, (ti_raw_t *)name);
                 if (!member || !ti_val_is_nil(member->val))
                     goto fail1;
 

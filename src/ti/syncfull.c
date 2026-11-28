@@ -205,7 +205,7 @@ static ti_pkg_t *syncfull__pkg(
 
     mp_pack_bool(&pk, (_Bool) more);
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, 0, TI_PROTO_NODE_REQ_SYNCFPART, buffer.size);
 
     return pkg;
@@ -394,7 +394,7 @@ ti_pkg_t *ti_syncfull_on_part(ti_pkg_t *pkg, ex_t *e)
     msgpack_pack_uint64(&pk, mp_ft.via.u64);
     msgpack_pack_fix_int64(&pk, mp_more.via.bool_?offset+mp_bin.via.bin.n:0);
 
-    resp = (ti_pkg_t *) buffer.data;
+    resp = (ti_pkg_t *)buffer.data;
     pkg_init(resp, pkg->id, TI_PROTO_NODE_RES_SYNCFPART, buffer.size);
 
     return resp;

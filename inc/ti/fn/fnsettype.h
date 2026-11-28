@@ -22,24 +22,24 @@ static int do__f_set_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("set_type", DOC_SET_TYPE, 1, query->rval, e))
         return e->nr;
 
-    type = ti_types_by_raw(query->collection->types, (ti_raw_t *) query->rval);
+    type = ti_types_by_raw(query->collection->types, (ti_raw_t *)query->rval);
     if (!type)
     {
         uint16_t type_id;
-        ti_raw_t *rname = (ti_raw_t *) query->rval;
+        ti_raw_t *rname = (ti_raw_t *)query->rval;
 
-        if (ti_spec_check_name((const char *) rname->data, rname->n, e))
+        if (ti_spec_check_name((const char *)rname->data, rname->n, e))
             return e->nr;
 
         if (ti_enums_by_raw(query->collection->enums, rname))
         {
             ex_set(e, EX_LOOKUP_ERROR,
                     "enum `%.*s` already exists",
-                    rname->n, (const char *) rname->data);
+                    rname->n, (const char *)rname->data);
             return e->nr;
         }
 
-        if (!ti_name_is_valid_strn((const char *) rname->data, rname->n))
+        if (!ti_name_is_valid_strn((const char *)rname->data, rname->n))
         {
             ex_set(e, EX_VALUE_ERROR,
                 "function `set_type` expects "
@@ -55,7 +55,7 @@ static int do__f_set_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 query->collection->types,
                 type_id,
                 TI_TYPE_FLAG_WRAP_ONLY,
-                (const char *) rname->data,
+                (const char *)rname->data,
                 rname->n,
                 ts_now,
                 0);
@@ -86,7 +86,7 @@ static int do__f_set_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_thing("set_type", DOC_SET_TYPE, 2, query->rval, e))
         goto fail1;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (nargs == 3)
@@ -218,10 +218,10 @@ static int do__f_set_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_type_map_cleanup(type);
 
     is_new_type = false;  /* set always to false to prevent cleanup */
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 fail2:
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unsafe_drop((ti_val_t *)thing);
 fail1:
     ti_type_unlock(type, true /* lock is set for sure */);
 fail0:

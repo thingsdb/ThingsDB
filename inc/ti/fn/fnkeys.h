@@ -23,7 +23,7 @@ static int do__f_keys_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("keys", DOC_THING_KEYS, 0, nargs, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     varr = ti_varr_create(ti_thing_n(thing));
     if (!varr)
     {
@@ -57,8 +57,8 @@ static int do__f_keys_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_incref(field->name);
         }
     }
-    query->rval = (ti_val_t *) varr;
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    query->rval = (ti_val_t *)varr;
+    ti_val_unsafe_drop((ti_val_t *)thing);
 
     return e->nr;
 }
@@ -72,7 +72,7 @@ static int do__f_keys_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("keys", DOC_DICT_KEYS, 0, nargs, e))
         return e->nr;
 
-    dict = (ti_dict_t *) query->rval;
+    dict = (ti_dict_t *)query->rval;
     varr = ti_varr_create(ti_dict_n(dict));
     if (!varr)
     {
@@ -83,14 +83,14 @@ static int do__f_keys_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (ti_dict_items(dict, (ti_dict_item_cb) keys__items, varr->vec))
         goto mem_error;
 
-    query->rval = (ti_val_t *) varr;
-    ti_val_unsafe_drop((ti_val_t *) dict);
+    query->rval = (ti_val_t *)varr;
+    ti_val_unsafe_drop((ti_val_t *)dict);
 
     return e->nr;
 
 mem_error:
     ex_set_mem(e);
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 
 }

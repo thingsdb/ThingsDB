@@ -9,11 +9,11 @@ static int do__f_root(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (query->collection)
     {
-        query->rval = (ti_val_t *) query->collection->root;
+        query->rval = (ti_val_t *)query->collection->root;
         ti_incref(query->rval);
     }
     else
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
 
     return e->nr;
 }

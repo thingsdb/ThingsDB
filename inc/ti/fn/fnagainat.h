@@ -9,7 +9,7 @@ static int do__f_again_at(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!ti_val_is_task(query->rval))
         return fn_call_try("again_at", query, nd, e);
 
-    vtask = (ti_vtask_t *) query->rval;
+    vtask = (ti_vtask_t *)query->rval;
     if (ti_vtask_lock(vtask, e))
         return e->nr;
 
@@ -32,7 +32,7 @@ static int do__f_again_at(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_vtask_again_at(vtask, (uint64_t) run_at);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 fail0:
     ti_vtask_unlock(vtask);

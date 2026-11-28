@@ -54,7 +54,7 @@ cleri_t *cleri_tokens(uint32_t gid, const char *tokens)
     cl_object->via.tokens->tokens = strdup(tokens);
 
     /* ...and this one we keep for showing a spaced version */
-    cl_object->via.tokens->spaced = (char *) malloc(strlen(tokens) + 1);
+    cl_object->via.tokens->spaced = (char *)malloc(strlen(tokens) + 1);
 
     cl_object->via.tokens->tlist = cleri__malloc(cleri_tlist_t);
 

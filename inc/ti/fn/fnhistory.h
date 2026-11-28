@@ -13,7 +13,7 @@ static int do__f_history(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_nargs("history", DOC_HISTORY, 1, nargs, e) ||
         ti_do_statement(query, nd->children, e) ||
         fn_arg_thing("history", DOC_HISTORY, 1, query->rval, e) ||
-        ti_commits_options(&options, (ti_thing_t *) query->rval, true, e) ||
+        ti_commits_options(&options, (ti_thing_t *)query->rval, true, e) ||
         ti_commits_history(&history, &options, e))
         return e->nr;
 
@@ -39,14 +39,14 @@ static int do__f_history(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         assert(filtered->n <= 1);
 
-        query->rval = (ti_val_t *) (filtered->n
+        query->rval = (ti_val_t *)(filtered->n
             ? VEC_first(filtered)
             : ti_nil_get());
         vec_destroy(filtered, NULL);
     }
     else
     {
-        query->rval = (ti_val_t *) ti_varr_from_vec(filtered);
+        query->rval = (ti_val_t *)ti_varr_from_vec(filtered);
         if (!query->rval)
             goto fail;
     }

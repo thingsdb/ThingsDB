@@ -134,7 +134,7 @@ ti_template_t *ti_template_create(
         ex_set_mem(e);
         goto fail1;
     }
-    tpl = (ti_template_t *) node->data;
+    tpl = (ti_template_t *)node->data;
     tpl->flags = syntax->flags & TI_QBIND_FLAG_WSE
             ? TI_TEMPLATE_FLAG_WSE
             : 0;
@@ -264,7 +264,7 @@ int ti_template_compile(ti_template_t *tpl, ti_query_t *query, ex_t *e)
     {
         if (child->cl_obj->tp == CLERI_TP_REGEX)
         {
-            n += child->data ? ((str_t *) child->data)->n : child->len;
+            n += child->data ? ((str_t *)child->data)->n : child->len;
             continue;
         }
 
@@ -272,7 +272,7 @@ int ti_template_compile(ti_template_t *tpl, ti_query_t *query, ex_t *e)
             ti_val(query->rval)->to_str(&query->rval, e))
             goto failed;
 
-        n += ((ti_raw_t *) query->rval)->n;
+        n += ((ti_raw_t *)query->rval)->n;
         /*
          * Store the generated value to node -> cache so we can later re-use
          * the value to build the actual string. Make sure to clean those
@@ -324,11 +324,11 @@ int ti_template_compile(ti_template_t *tpl, ti_query_t *query, ex_t *e)
             child->data = NULL;
             memcpy(ptr, expr->data, expr->n);
             ptr += expr->n;
-            ti_val_unsafe_drop((ti_val_t *) expr);
+            ti_val_unsafe_drop((ti_val_t *)expr);
         }
     }
 
-    query->rval = (ti_val_t *) raw;
+    query->rval = (ti_val_t *)raw;
     return e->nr;
 
 failed:

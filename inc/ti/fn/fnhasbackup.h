@@ -22,7 +22,7 @@ static int do__f_has_backup(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(
+    query->rval = (ti_val_t *)ti_vbool_get(
             ti_backups_has_backup((uint64_t) backup_id));
 
     return e->nr;

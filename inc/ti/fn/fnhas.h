@@ -9,19 +9,19 @@ static int do__f_has_set(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("has", DOC_SET_HAS, 1, nargs, e))
         return e->nr;
 
-    vset = (ti_vset_t *) query->rval;
+    vset = (ti_vset_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_thing("has", DOC_SET_HAS, 1, query->rval, e))
         goto fail1;
 
-    has = ti_vset_has(vset, (ti_thing_t *) query->rval);
+    has = ti_vset_has(vset, (ti_thing_t *)query->rval);
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(has);
+    query->rval = (ti_val_t *)ti_vbool_get(has);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) vset);
+    ti_val_unsafe_drop((ti_val_t *)vset);
     return e->nr;
 }
 
@@ -34,7 +34,7 @@ static int do__f_has_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("has", DOC_DICT_HAS, 1, nargs, e))
         return e->nr;
 
-    dict = (ti_dict_t *) query->rval;
+    dict = (ti_dict_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e))
@@ -42,10 +42,10 @@ static int do__f_has_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     has = ti_dict_has(dict, query->rval);
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(has);
+    query->rval = (ti_val_t *)ti_vbool_get(has);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) dict);
+    ti_val_unsafe_drop((ti_val_t *)dict);
     return e->nr;
 }
 
@@ -58,20 +58,20 @@ static int do__f_has_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("has", DOC_THING_HAS, 1, nargs, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_str("has", DOC_THING_HAS, 1, query->rval, e))
         goto fail1;
 
-    has = ti_thing_has_key(thing, (ti_raw_t *) query->rval);
+    has = ti_thing_has_key(thing, (ti_raw_t *)query->rval);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(has);
+    query->rval = (ti_val_t *)ti_vbool_get(has);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }
 
@@ -84,7 +84,7 @@ static int do__f_has_list(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("has", DOC_LIST_HAS, 1, nargs, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e))
@@ -93,10 +93,10 @@ static int do__f_has_list(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     has = ti_varr_has_val(varr, query->rval);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(has);
+    query->rval = (ti_val_t *)ti_vbool_get(has);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }
 

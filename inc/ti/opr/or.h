@@ -33,7 +33,7 @@ static int opr__or(ti_val_t *a, ti_val_t **b, ex_t *e, _Bool inplace)
 
     case OPR_SET_SET:
     {
-        ti_field_t *field = ti_vset_field((ti_vset_t *) a);
+        ti_field_t *field = ti_vset_field((ti_vset_t *)a);
         _Bool unrestricted = !field || field->nested_spec == TI_SPEC_ANY;
         /*
          * The resulting set might contain items from both `a` and `b`,
@@ -62,7 +62,7 @@ static int opr__or(ti_val_t *a, ti_val_t **b, ex_t *e, _Bool inplace)
                 if (field && ti_field_vset_pre_assign(
                             field,
                             imap,
-                            ((ti_vset_t *) a)->parent,
+                            ((ti_vset_t *)a)->parent,
                             e,
                             true /* do type check */))
                 {
@@ -77,7 +77,7 @@ static int opr__or(ti_val_t *a, ti_val_t **b, ex_t *e, _Bool inplace)
                 return e->nr;
             }
             ti_val_unsafe_drop(*b);
-            *b = (ti_val_t *) ti_vset_create_imap(imap);
+            *b = (ti_val_t *)ti_vset_create_imap(imap);
             if (!*b)
             {
                 imap_destroy(imap, (imap_destroy_cb) ti_val_unsafe_drop);

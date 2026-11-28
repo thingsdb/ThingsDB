@@ -11,7 +11,7 @@ static int do__f_week(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("week", DOC_DATETIME_WEEK, 0, nargs, e))
         return e->nr;
 
-    week = ti_datetime_week((ti_datetime_t *) query->rval);
+    week = ti_datetime_week((ti_datetime_t *)query->rval);
     if (week < 0)
     {
         ex_set(e, EX_OVERFLOW, "date/time overflow");
@@ -19,7 +19,7 @@ static int do__f_week(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_val_unsafe_drop(query->rval);  /* this destroys `raw_unit` */
-    query->rval = (ti_val_t *) ti_vint_create(week);
+    query->rval = (ti_val_t *)ti_vint_create(week);
     /* no need to check for errors since a week number can't fail */
     return e->nr;
 }

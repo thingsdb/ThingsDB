@@ -64,7 +64,7 @@ static int do__f_range(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
     }
 
-    query->rval = (ti_val_t *) varr;
+    query->rval = (ti_val_t *)varr;
 
     while (n-- > 0)
     {

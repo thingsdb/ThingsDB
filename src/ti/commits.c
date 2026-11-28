@@ -30,7 +30,7 @@ static int commits__options(
                 ti_val_str(val));
             return w->e->nr;
         }
-        w->options->scope = (ti_raw_t *) val;
+        w->options->scope = (ti_raw_t *)val;
         return 0;
     }
     if (ti_raw_eq_strn(key, "contains", strlen("contains")))
@@ -45,13 +45,13 @@ static int commits__options(
                 ti_val_str(val));
             return w->e->nr;
         }
-        if (((ti_raw_t *) val)->n == 0)
+        if (((ti_raw_t *)val)->n == 0)
         {
             ex_set(w->e, EX_VALUE_ERROR,
                 "option `contains` must be a non empty string");
             return w->e->nr;
         }
-        w->options->contains = (ti_raw_t *) val;
+        w->options->contains = (ti_raw_t *)val;
         return 0;
     }
     if (ti_raw_eq_strn(key, "match", strlen("match")))
@@ -66,7 +66,7 @@ static int commits__options(
                 ti_val_str(val));
             return w->e->nr;
         }
-        w->options->match = (ti_regex_t *) val;
+        w->options->match = (ti_regex_t *)val;
         return 0;
     }
     if (ti_raw_eq_strn(key, "id", strlen("id")))
@@ -88,7 +88,7 @@ static int commits__options(
                 "integer value greater than or equal to 0");
             return w->e->nr;
         }
-        w->options->id = (ti_vint_t *) val;
+        w->options->id = (ti_vint_t *)val;
         return 0;
     }
     if (ti_raw_eq_strn(key, "last", strlen("last")))
@@ -110,7 +110,7 @@ static int commits__options(
                 "integer value greater than or equal to 0");
             return w->e->nr;
         }
-        w->options->last = (ti_vint_t *) val;
+        w->options->last = (ti_vint_t *)val;
         return 0;
     }
     if (ti_raw_eq_strn(key, "first", strlen("first")))
@@ -132,7 +132,7 @@ static int commits__options(
                 "integer value greater than or equal to 0");
             return w->e->nr;
         }
-        w->options->first = (ti_vint_t *) val;
+        w->options->first = (ti_vint_t *)val;
         return 0;
     }
     if (ti_raw_eq_strn(key, "before", strlen("before")))
@@ -148,7 +148,7 @@ static int commits__options(
                 ti_val_str(val));
             return w->e->nr;
         }
-        w->options->before = (ti_datetime_t *) val;
+        w->options->before = (ti_datetime_t *)val;
         return 0;
     }
     if (ti_raw_eq_strn(key, "after", strlen("after")))
@@ -164,7 +164,7 @@ static int commits__options(
                 ti_val_str(val));
             return w->e->nr;
         }
-        w->options->after = (ti_datetime_t *) val;
+        w->options->after = (ti_datetime_t *)val;
         return 0;
     }
     if (ti_raw_eq_strn(key, "has_err", strlen("has_err")))
@@ -179,7 +179,7 @@ static int commits__options(
                 ti_val_str(val));
             return w->e->nr;
         }
-        w->options->has_err = (ti_vbool_t *) val;
+        w->options->has_err = (ti_vbool_t *)val;
         return 0;
     }
     if (w->allow_detail && ti_raw_eq_strn(key, "detail", strlen("detail")))
@@ -194,7 +194,7 @@ static int commits__options(
                 ti_val_str(val));
             return w->e->nr;
         }
-        w->options->detail = (ti_vbool_t *) val;
+        w->options->detail = (ti_vbool_t *)val;
         return 0;
     }
     ex_set(w->e, EX_VALUE_ERROR,
@@ -250,7 +250,7 @@ int ti_commits_history(
         ti_scope_t scope;
         if (ti_scope_init(
                 &scope,
-                (const char *) options->scope->data,
+                (const char *)options->scope->data,
                 options->scope->n,
                 e))
             return e->nr;
@@ -319,7 +319,7 @@ int ti_commits_history(
 vec_t **ti_commits_from_scope(ti_raw_t *scope, ex_t *e)
 {
     ti_scope_t scope_;
-    if (ti_scope_init(&scope_, (const char *) scope->data, scope->n, e))
+    if (ti_scope_init(&scope_, (const char *)scope->data, scope->n, e))
         return NULL;
 
     switch(scope_.tp)

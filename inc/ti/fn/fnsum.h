@@ -71,7 +71,7 @@ static int do__f_sum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs_max("sum", DOC_LIST_SUM, 1, nargs, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     query->rval = NULL;
 
     if (nargs)
@@ -81,8 +81,8 @@ static int do__f_sum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             goto fail0;
 
         int64_t idx = 0;
-        ti_closure_t *closure = (ti_closure_t *) query->rval;
-        int lock_was_set = ti_val_ensure_lock((ti_val_t *) varr);
+        ti_closure_t *closure = (ti_closure_t *)query->rval;
+        int lock_was_set = ti_val_ensure_lock((ti_val_t *)varr);
         query->rval = NULL;
 
         if (ti_closure_try_wse(closure, query, e) ||
@@ -108,8 +108,8 @@ static int do__f_sum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 fail2:
         ti_closure_dec(closure, query);
 fail1:
-        ti_val_unsafe_drop((ti_val_t *) closure);
-        ti_val_unlock((ti_val_t *) varr, lock_was_set);
+        ti_val_unsafe_drop((ti_val_t *)closure);
+        ti_val_unlock((ti_val_t *)varr, lock_was_set);
     }
     else
         for (vec_each(varr->vec, ti_val_t, v))
@@ -119,13 +119,13 @@ fail1:
     if (e->nr == 0)
     {
         query->rval = sum.is_float
-                 ? (ti_val_t *) ti_vfloat_create(sum.d)
-                 : (ti_val_t *) ti_vint_create(sum.i);
+                 ? (ti_val_t *)ti_vfloat_create(sum.d)
+                 : (ti_val_t *)ti_vint_create(sum.i);
         if (!query->rval)
             ex_set_mem(e);
     }
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }

@@ -120,7 +120,7 @@ static void away__update_sleep(void)
     }
     while (
         c_idx != my_idx &&
-        ((ti_node_t *) VEC_get(nodes_vec, c_idx))->status != TI_NODE_STAT_READY
+        ((ti_node_t *)VEC_get(nodes_vec, c_idx))->status != TI_NODE_STAT_READY
     );
 
     if (c_idx > my_idx)
@@ -140,7 +140,7 @@ static void away__accept_close_cb(uv_handle_t *UNUSED(handle))
 static void away__accept_cb(uv_timer_t *waiter)
 {
     (void) uv_timer_stop(waiter);
-    uv_close((uv_handle_t *) waiter, away__accept_close_cb);
+    uv_close((uv_handle_t *)waiter, away__accept_close_cb);
 }
 
 static void away__accept_node_id(uint32_t node_id)
@@ -303,7 +303,7 @@ static void away__waiter_after_cb(uv_timer_t *waiter)
     }
 
     (void) uv_timer_stop(waiter);
-    uv_close((uv_handle_t *) waiter, away__waiter_after_close_cb);
+    uv_close((uv_handle_t *)waiter, away__waiter_after_close_cb);
 }
 
 static void away__work_finish(uv_work_t *UNUSED(work), int status)
@@ -332,7 +332,7 @@ static void away__work_finish(uv_work_t *UNUSED(work), int status)
     return;
 
 fail2:
-    uv_close((uv_handle_t *) &away__uv_waiter, NULL);
+    uv_close((uv_handle_t *)&away__uv_waiter, NULL);
 
 fail1:
     log_error("cannot start `away` waiter: `%s`", uv_strerror(rc));
@@ -405,13 +405,13 @@ static void away__waiter_pre_cb(uv_timer_t *waiter)
         return;
 
     (void) uv_timer_stop(waiter);
-    uv_close((uv_handle_t *) waiter, away__waiter_pre_close_cb);
+    uv_close((uv_handle_t *)waiter, away__waiter_pre_close_cb);
 }
 
 static void away__reset_sleep(void)
 {
     vec_t *nodes_vec = ti.nodes->vec;
-    away->away_node_id = ((ti_node_t *) VEC_first(nodes_vec))->id;
+    away->away_node_id = ((ti_node_t *)VEC_first(nodes_vec))->id;
     away__update_sleep();
 }
 
@@ -442,7 +442,7 @@ static void away__on_req_away_id(void *UNUSED(data), _Bool accepted)
     return;
 
 fail2:
-    uv_close((uv_handle_t *) &away__uv_waiter, NULL);
+    uv_close((uv_handle_t *)&away__uv_waiter, NULL);
 fail1:
     log_critical(EX_INTERNAL_S);
 fail0:
@@ -629,7 +629,7 @@ int ti_away_start(void)
     return 0;
 
 fail1:
-    uv_close((uv_handle_t *) &away__uv_trigger, NULL);
+    uv_close((uv_handle_t *)&away__uv_trigger, NULL);
     away__destroy();
 fail0:
     return -1;
@@ -645,17 +645,17 @@ void ti_away_stop(void)
         away->status == AWAY__STATUS_WAITING ||
         away->status == AWAY__STATUS_SYNCING)
     {
-        if (!uv_is_closing((uv_handle_t *) &away__uv_waiter))
+        if (!uv_is_closing((uv_handle_t *)&away__uv_waiter))
         {
             uv_timer_stop(&away__uv_waiter);
-            uv_close((uv_handle_t *) &away__uv_waiter, NULL);
+            uv_close((uv_handle_t *)&away__uv_waiter, NULL);
         }
     }
 
     if (away->status != AWAY__STATUS_INIT)
     {
         uv_timer_stop(&away__uv_trigger);
-        uv_close((uv_handle_t *) &away__uv_trigger, NULL);
+        uv_close((uv_handle_t *)&away__uv_trigger, NULL);
     }
 
     away__destroy();
@@ -787,6 +787,6 @@ void ti_away_syncer_done(ti_stream_t *stream)
 
     if (i < away->syncers->n)
     {
-        ti_watch_drop((ti_watch_t *) vec_swap_remove(away->syncers, i));
+        ti_watch_drop((ti_watch_t *)vec_swap_remove(away->syncers, i));
     }
 }

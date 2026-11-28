@@ -161,7 +161,7 @@ static void api__data_cb(
     else if (parsed != (size_t) n)
     {
         char addr[INET6_ADDRSTRLEN];
-        if (ti_tcp_addr(addr, (uv_tcp_t *) uvstream) == 0)
+        if (ti_tcp_addr(addr, (uv_tcp_t *)uvstream) == 0)
         {
             log_warning("error parsing HTTP API request from %s", addr);
         }
@@ -197,7 +197,7 @@ static void api__connection_cb(uv_stream_t *server, int status)
         return;
     }
 
-    (void) uv_tcp_init(ti.loop, (uv_tcp_t *) &ar->uvstream);
+    (void) uv_tcp_init(ti.loop, (uv_tcp_t *)&ar->uvstream);
 
     ar->id = TI_API_IDENTIFIER;
     ar->uvstream.data = ar;
@@ -637,7 +637,7 @@ static int api__gen_run_data(
             req->mp_args.via.bin.n))
         goto fail;
 
-    *data = (unsigned char *) buffer.data;
+    *data = (unsigned char *)buffer.data;
     *size = buffer.size;
 
     return 0;
@@ -668,7 +668,7 @@ static int api__gen_query_data(
         mp_pack_append(&pk, req->mp_vars.via.bin.data, req->mp_vars.via.bin.n))
         goto fail;
 
-    *data = (unsigned char *) buffer.data;
+    *data = (unsigned char *)buffer.data;
     *size = buffer.size;
 
     return 0;
@@ -707,7 +707,7 @@ static ti_pkg_t *api__gen_fwd_pkg(
 
     free(data);
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, 0, proto, buffer.size);
 
     return pkg;
@@ -1111,7 +1111,7 @@ static int api__plain_response(ti_api_request_t *ar, const api__header_t ht)
     {
         uv_buf_t uvbufs[2] = {
                 uv_buf_init(header, (size_t) header_size),
-                uv_buf_init((char *) body, body_size),
+                uv_buf_init((char *)body, body_size),
         };
 
         (void) uv_write(
@@ -1217,9 +1217,9 @@ int ti_api_init(void)
         return 0;
 
     if (ti.cfg->ip_support == AF_INET)
-        (void) uv_ip4_addr("0.0.0.0", (int) port, (struct sockaddr_in *) &addr);
+        (void) uv_ip4_addr("0.0.0.0", (int) port, (struct sockaddr_in *)&addr);
     else
-        (void) uv_ip6_addr("::", (int) port, (struct sockaddr_in6 *) &addr);
+        (void) uv_ip6_addr("::", (int) port, (struct sockaddr_in6 *)&addr);
 
     api__settings.on_url = api__url_cb;
     api__settings.on_header_field = api__header_field_cb;
@@ -1231,10 +1231,10 @@ int ti_api_init(void)
     if ((rc = uv_tcp_init(ti.loop, &api__uv_server)) ||
         (rc = uv_tcp_bind(
                 &api__uv_server,
-                (const struct sockaddr *) &addr,
+                (const struct sockaddr *)&addr,
                 ti.cfg->ip_support == AF_INET6 ? UV_TCP_IPV6ONLY : 0)) ||
         (rc = uv_listen(
-                (uv_stream_t *) &api__uv_server,
+                (uv_stream_t *)&api__uv_server,
                 128,
                 api__connection_cb)))
     {
@@ -1262,7 +1262,7 @@ void ti_api_release(ti_api_request_t *ar)
     ar->flags &= ~TI_API_FLAG_IN_USE;
 
     if (ar->flags & TI_API_FLAG_IS_CLOSED)
-        uv_close((uv_handle_t *) &ar->uvstream, api__close_cb);
+        uv_close((uv_handle_t *)&ar->uvstream, api__close_cb);
 }
 
 void ti_api_close(ti_api_request_t *ar)
@@ -1275,7 +1275,7 @@ void ti_api_close(ti_api_request_t *ar)
     if (ar->flags & TI_API_FLAG_IN_USE)
         return;
 
-    uv_close((uv_handle_t *) &ar->uvstream, api__close_cb);
+    uv_close((uv_handle_t *)&ar->uvstream, api__close_cb);
 }
 
 

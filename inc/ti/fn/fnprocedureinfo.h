@@ -12,9 +12,9 @@ static int do__f_procedure_info(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("procedure_info", DOC_PROCEDURE_INFO, 1, query->rval, e))
         return e->nr;
 
-    procedure = ti_procedures_by_name(procedures, (ti_raw_t *) query->rval);
+    procedure = ti_procedures_by_name(procedures, (ti_raw_t *)query->rval);
     if (!procedure)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "procedure", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "procedure", e);
 
     ti_val_unsafe_drop(query->rval);
     query->rval = ti_procedure_as_mpval(procedure, ti_access_check(

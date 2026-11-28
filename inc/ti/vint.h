@@ -13,7 +13,7 @@ ti_vint_t *ti_vint_create(int64_t i);
 static inline void ti_vint_free(ti_vint_t *vint);
 _Bool ti_vint_no_ref(void);
 
-#define VINT(__x) ((ti_vint_t *) (__x))->int_
+#define VINT(__x) ((ti_vint_t *)(__x))->int_
 
 struct ti_vint_s
 {

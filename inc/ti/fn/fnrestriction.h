@@ -9,16 +9,16 @@ static int do__f_restriction_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("restriction", DOC_THING_RESTRICTION, 0, nargs, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
 
     query->rval = thing->via.spec != TI_SPEC_ANY
-        ? (ti_val_t *) ti_spec_raw(thing->via.spec, thing->collection)
-        : (ti_val_t *) ti_nil_get();
+        ? (ti_val_t *)ti_spec_raw(thing->via.spec, thing->collection)
+        : (ti_val_t *)ti_nil_get();
 
     if (!query->rval)
         ex_set_mem(e);
 
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }
 
@@ -31,16 +31,16 @@ static int do__f_restriction_list(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("restriction", DOC_LIST_RESTRICTION, 0, nargs, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     spec = ti_varr_spec(varr);
     query->rval = spec != TI_SPEC_ANY
-        ? (ti_val_t *) ti_spec_raw(spec, query->collection)
-        : (ti_val_t *) ti_nil_get();
+        ? (ti_val_t *)ti_spec_raw(spec, query->collection)
+        : (ti_val_t *)ti_nil_get();
 
     if (!query->rval)
         ex_set_mem(e);
 
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }
 
@@ -53,16 +53,16 @@ static int do__f_restriction_set(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("restriction", DOC_SET_RESTRICTION, 0, nargs, e))
         return e->nr;
 
-    vset = (ti_vset_t *) query->rval;
+    vset = (ti_vset_t *)query->rval;
     spec = ti_vset_spec(vset);
     query->rval = spec != TI_SPEC_ANY
-        ? (ti_val_t *) ti_spec_raw(spec, query->collection)
-        : (ti_val_t *) ti_nil_get();
+        ? (ti_val_t *)ti_spec_raw(spec, query->collection)
+        : (ti_val_t *)ti_nil_get();
 
     if (!query->rval)
         ex_set_mem(e);
 
-    ti_val_unsafe_drop((ti_val_t *) vset);
+    ti_val_unsafe_drop((ti_val_t *)vset);
     return e->nr;
 }
 
@@ -76,7 +76,7 @@ static int do__f_restriction_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("restriction", DOC_DICT_RESTRICTION, 0, nargs, e))
         return e->nr;
 
-    dict = (ti_dict_t *) query->rval;
+    dict = (ti_dict_t *)query->rval;
     varr = ti_varr_create(2);
 
     /* query->collection may be NULL, but this is not an issue as in that case
@@ -86,17 +86,17 @@ static int do__f_restriction_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (!varr || !key || !val)
     {
-        ti_val_drop((ti_val_t *) varr);
-        ti_val_drop((ti_val_t *) key);
-        ti_val_drop((ti_val_t *) val);
+        ti_val_drop((ti_val_t *)varr);
+        ti_val_drop((ti_val_t *)key);
+        ti_val_drop((ti_val_t *)val);
         ex_set_mem(e);
         return e->nr;
     }
     VEC_push(varr->vec, key);
     VEC_push(varr->vec, val);
 
-    query->rval = (ti_val_t *) varr;
-    ti_val_unsafe_drop((ti_val_t *) dict);
+    query->rval = (ti_val_t *)varr;
+    ti_val_unsafe_drop((ti_val_t *)dict);
     return e->nr;
 }
 

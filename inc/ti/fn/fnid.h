@@ -9,15 +9,15 @@ static int do__f_id_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("id", DOC_THING_ID, 0, nargs, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = thing->id
-            ? (ti_val_t *) ti_vint_create((int64_t) thing->id)
-            : (ti_val_t *) ti_nil_get();
+            ? (ti_val_t *)ti_vint_create((int64_t) thing->id)
+            : (ti_val_t *)ti_nil_get();
 
     if (!query->rval)
         ex_set_mem(e);
 
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }
 
@@ -29,15 +29,15 @@ static int do__f_id_room(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("id", DOC_ROOM_ID, 0, nargs, e))
         return e->nr;
 
-    room = (ti_room_t *) query->rval;
+    room = (ti_room_t *)query->rval;
     query->rval = room->id
-            ? (ti_val_t *) ti_vint_create((int64_t) room->id)
-            : (ti_val_t *) ti_nil_get();
+            ? (ti_val_t *)ti_vint_create((int64_t) room->id)
+            : (ti_val_t *)ti_nil_get();
 
     if (!query->rval)
         ex_set_mem(e);
 
-    ti_val_unsafe_drop((ti_val_t *) room);
+    ti_val_unsafe_drop((ti_val_t *)room);
     return e->nr;
 }
 
@@ -49,15 +49,15 @@ static int do__f_id_wrap(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("id", DOC_WTYPE_ID, 0, nargs, e))
         return e->nr;
 
-    wtype = (ti_wrap_t *) query->rval;
+    wtype = (ti_wrap_t *)query->rval;
     query->rval = wtype->thing->id
-            ? (ti_val_t *) ti_vint_create((int64_t) wtype->thing->id)
-            : (ti_val_t *) ti_nil_get();
+            ? (ti_val_t *)ti_vint_create((int64_t) wtype->thing->id)
+            : (ti_val_t *)ti_nil_get();
 
     if (!query->rval)
         ex_set_mem(e);
 
-    ti_val_unsafe_drop((ti_val_t *) wtype);
+    ti_val_unsafe_drop((ti_val_t *)wtype);
     return e->nr;
 }
 
@@ -69,15 +69,15 @@ static int do__f_id_wano(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("id", DOC_WTYPE_ID, 0, nargs, e))
         return e->nr;
 
-    wtype = (ti_wano_t *) query->rval;
+    wtype = (ti_wano_t *)query->rval;
     query->rval = wtype->thing->id
-            ? (ti_val_t *) ti_vint_create((int64_t) wtype->thing->id)
-            : (ti_val_t *) ti_nil_get();
+            ? (ti_val_t *)ti_vint_create((int64_t) wtype->thing->id)
+            : (ti_val_t *)ti_nil_get();
 
     if (!query->rval)
         ex_set_mem(e);
 
-    ti_val_unsafe_drop((ti_val_t *) wtype);
+    ti_val_unsafe_drop((ti_val_t *)wtype);
     return e->nr;
 }
 
@@ -89,15 +89,15 @@ static int do__f_id_task(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("id", DOC_TASK_ID, 0, nargs, e))
         return e->nr;
 
-    vtask = (ti_vtask_t *) query->rval;
+    vtask = (ti_vtask_t *)query->rval;
     query->rval = vtask->id
-            ? (ti_val_t *) ti_vint_create((int64_t) vtask->id)
-            : (ti_val_t *) ti_nil_get();
+            ? (ti_val_t *)ti_vint_create((int64_t) vtask->id)
+            : (ti_val_t *)ti_nil_get();
 
     if (!query->rval)
         ex_set_mem(e);
 
-    ti_val_unsafe_drop((ti_val_t *) vtask);
+    ti_val_unsafe_drop((ti_val_t *)vtask);
     return e->nr;
 }
 

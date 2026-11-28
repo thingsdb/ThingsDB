@@ -12,12 +12,12 @@ static int do__f_has_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("has_enum", DOC_HAS_ENUM, 1, query->rval, e))
         return e->nr;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
 
     has_enum = !!ti_enums_by_raw(query->collection->enums, rname);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(has_enum);
+    query->rval = (ti_val_t *)ti_vbool_get(has_enum);
 
     return e->nr;
 }

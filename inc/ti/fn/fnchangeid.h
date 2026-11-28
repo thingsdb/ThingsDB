@@ -8,8 +8,8 @@ static int do__f_change_id(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     query->rval = query->change
-            ? (ti_val_t *) ti_vint_create((int64_t) query->change->id)
-            : (ti_val_t *) ti_nil_get();
+            ? (ti_val_t *)ti_vint_create((int64_t) query->change->id)
+            : (ti_val_t *)ti_nil_get();
 
     if (!query->rval)
         ex_set_mem(e);

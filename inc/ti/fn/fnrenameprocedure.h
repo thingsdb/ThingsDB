@@ -15,9 +15,9 @@ static int do__f_rename_procedure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("rename_procedure", DOC_RENAME_PROCEDURE, 1, query->rval, e))
         return e->nr;
 
-    procedure = ti_procedures_by_name(procedures, (ti_raw_t *) query->rval);
+    procedure = ti_procedures_by_name(procedures, (ti_raw_t *)query->rval);
     if (!procedure)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "procedure", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "procedure", e);
 
     ti_val_unsafe_drop(query->rval);
     query->rval = NULL;
@@ -31,10 +31,10 @@ static int do__f_rename_procedure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 e))
         return e->nr;
 
-    nname = (ti_raw_t *) query->rval;
-    query->rval = (ti_val_t *) ti_nil_get();
+    nname = (ti_raw_t *)query->rval;
+    query->rval = (ti_val_t *)ti_nil_get();
 
-    if (!ti_name_is_valid_strn((const char *) nname->data, nname->n))
+    if (!ti_name_is_valid_strn((const char *)nname->data, nname->n))
     {
         ex_set(e, EX_VALUE_ERROR,
                 "procedure name must follow the naming rules"DOC_NAMES);
@@ -45,7 +45,7 @@ static int do__f_rename_procedure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         ex_set(e, EX_LOOKUP_ERROR,
                 "procedure `%.*s` already exists",
-                nname->n, (const char *) nname->data);
+                nname->n, (const char *)nname->data);
         goto fail0;
     }
 
@@ -58,11 +58,11 @@ static int do__f_rename_procedure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_procedures_rename(
                         procedures,
                         procedure,
-                        (const char *) nname->data,
+                        (const char *)nname->data,
                         nname->n))
         ex_set_mem(e);  /* task cleanup is not required */
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) nname);
+    ti_val_unsafe_drop((ti_val_t *)nname);
     return e->nr;
 }

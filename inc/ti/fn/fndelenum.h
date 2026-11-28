@@ -13,9 +13,9 @@ static int do__f_del_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("del_enum", DOC_DEL_ENUM, 1, query->rval, e))
         return e->nr;
 
-    enum_ = ti_enums_by_raw(query->collection->enums, (ti_raw_t *) query->rval);
+    enum_ = ti_enums_by_raw(query->collection->enums, (ti_raw_t *)query->rval);
     if (!enum_)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "enum", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "enum", e);
 
     if (enum_->refcount)
     {
@@ -57,7 +57,7 @@ static int do__f_del_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         if (ti_val_is_thing(prop->val))
         {
-            ti_thing_t *thing = (ti_thing_t *) prop->val;
+            ti_thing_t *thing = (ti_thing_t *)prop->val;
 
             if (ti_thing_is_object(thing) &&
                     (thing->via.spec & TI_SPEC_MASK_NILLABLE) == spec)
@@ -70,7 +70,7 @@ static int do__f_del_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_enum_destroy(enum_);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     return e->nr;
 }

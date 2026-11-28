@@ -78,22 +78,22 @@ static int search__add_result(
 {
     ti_val_t *key_type, *parent_type;
     ti_name_t *parent_name = \
-            (ti_name_t *) ti_val_borrow_parent_name();
+            (ti_name_t *)ti_val_borrow_parent_name();
     ti_name_t *parent_type_name = \
-            (ti_name_t *) ti_val_borrow_parent_type_name();
+            (ti_name_t *)ti_val_borrow_parent_type_name();
     ti_name_t *key_name = \
-            (ti_name_t *) ti_val_borrow_key_name();
+            (ti_name_t *)ti_val_borrow_key_name();
     ti_name_t *key_type_name = \
-            (ti_name_t *) ti_val_borrow_key_type_name();
+            (ti_name_t *)ti_val_borrow_key_type_name();
     ti_thing_t *thing = \
             ti_thing_o_create(0, 4, w->parent->collection);
     if (!thing)
         return -1;
 
-    parent_type = ti_val_strv((ti_val_t *) parent);
+    parent_type = ti_val_strv((ti_val_t *)parent);
     key_type = ti_val_strv(root);
 
-    if (ti_thing_p_prop_add(thing, parent_name, (ti_val_t *) parent))
+    if (ti_thing_p_prop_add(thing, parent_name, (ti_val_t *)parent))
     {
         ti_incref(parent_name);
         ti_incref(parent);
@@ -103,7 +103,7 @@ static int search__add_result(
     else
         ti_val_drop(parent_type);
 
-    if (ti_thing_p_prop_add(thing, key_name, (ti_val_t *) key))
+    if (ti_thing_p_prop_add(thing, key_name, (ti_val_t *)key))
     {
         ti_incref(key_name);
         ti_incref(key);
@@ -115,7 +115,7 @@ static int search__add_result(
 
     if (ti_thing_n(thing) != 4)
     {
-        ti_val_drop((ti_val_t *) thing);
+        ti_val_drop((ti_val_t *)thing);
         ex_set_mem(w->e);
         return w->e->nr;
     }
@@ -148,7 +148,7 @@ static int search__do_thing(
     prev = w->parent;
     w->parent = thing;
     rc = ti_thing_walk(
-         (ti_thing_t *) thing,
+         (ti_thing_t *)thing,
          (ti_thing_item_cb) do__search_walk,
          w);
     w->parent = prev;
@@ -191,12 +191,12 @@ static int do__search_thing(
     case TI_VAL_CLOSURE:
         return 0;
     case TI_VAL_WRAP:
-        return search__do_thing(((ti_wrap_t *) val)->thing, root, key, w);
+        return search__do_thing(((ti_wrap_t *)val)->thing, root, key, w);
     case TI_VAL_THING:
-        return search__do_thing((ti_thing_t *) val, root, key, w);
+        return search__do_thing((ti_thing_t *)val, root, key, w);
     case TI_VAL_MEMBER:
         return ti_val_is_thing(VMEMBER(val))
-            ? search__do_thing((ti_thing_t *) VMEMBER(val), root, key, w)
+            ? search__do_thing((ti_thing_t *)VMEMBER(val), root, key, w)
             : 0;
     case TI_VAL_ARR:
         if (ti_val_mht(val))
@@ -221,14 +221,14 @@ static int do__search_thing(
                 .search = w,
         };
         return ti_dict_walk(
-            (ti_dict_t *) val,
+            (ti_dict_t *)val,
             (ti_dict_cb) search__walk_dict,
             &wp);
     }
     case TI_VAL_ANO:
         return 0;
     case TI_VAL_WANO:
-        return search__do_thing(((ti_wano_t *) val)->thing, root, key, w);
+        return search__do_thing(((ti_wano_t *)val)->thing, root, key, w);
     case TI_VAL_UUID:
     case TI_VAL_TEMPLATE:
     case TI_VAL_FUTURE:  /* can't be assigned, so no need to look */
@@ -262,14 +262,14 @@ static int do__f_search(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs_range("search", DOC_THING_SEARCH, 1, 2, nargs, e))
         return e->nr;
 
-    search.parent = (ti_thing_t *) query->rval;
+    search.parent = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_thing("search", DOC_THING_SEARCH, 1, query->rval, e))
         goto fail0;
 
-    search.needle = (ti_thing_t *) query->rval;
+    search.needle = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (nargs == 2)
@@ -280,7 +280,7 @@ static int do__f_search(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             fn_arg_thing("search", DOC_THING_SEARCH, 2, query->rval, e))
             goto fail1;
 
-        to = (ti_thing_t *) query->rval;
+        to = (ti_thing_t *)query->rval;
 
         if (ti_thing_walk(to, (ti_thing_item_cb) do__search_option, &search))
             goto fail1;
@@ -302,7 +302,7 @@ static int do__f_search(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             &search) < 0)
         goto fail1;
 
-    query->rval = (ti_val_t *) ti_varr_from_vec(search.results);
+    query->rval = (ti_val_t *)ti_varr_from_vec(search.results);
     if (!query->rval)
         ex_set_mem(e);
     else
@@ -310,8 +310,8 @@ static int do__f_search(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     vec_destroy(search.results, (vec_destroy_cb) ti_val_drop);
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) search.needle);
+    ti_val_unsafe_drop((ti_val_t *)search.needle);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) search.parent);
+    ti_val_unsafe_drop((ti_val_t *)search.parent);
     return e->nr;
 }

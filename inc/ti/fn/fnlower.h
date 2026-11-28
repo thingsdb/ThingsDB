@@ -11,11 +11,11 @@ static int do__f_lower(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("lower", DOC_STR_LOWER, 0, nargs, e))
         return e->nr;
 
-    raw = (ti_raw_t *) query->rval;
-    query->rval = (ti_val_t *) ti_str_lower(raw);
+    raw = (ti_raw_t *)query->rval;
+    query->rval = (ti_val_t *)ti_str_lower(raw);
     if (!query->rval)
         ex_set_mem(e);
 
-    ti_val_unsafe_drop((ti_val_t *) raw);
+    ti_val_unsafe_drop((ti_val_t *)raw);
     return e->nr;
 }

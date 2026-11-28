@@ -17,9 +17,9 @@ ti_raw_t *replacessr(
     size_t mo = strn/oldn;
     size_t n = num < mo ? num : mo;
     size_t sz = newn <= oldn ? strn : n*newn + strn;
-    char *pt = (char *) vstr->data + strn;
-    char *old = (char *) vold->data;
-    char *start = (char *) vstr->data;
+    char *pt = (char *)vstr->data + strn;
+    char *old = (char *)vold->data;
+    char *start = (char *)vstr->data;
     char *until = start + oldn;
     char *tmp = malloc(sz);
     char *wt = tmp + sz;
@@ -64,8 +64,8 @@ ti_raw_t *replacessn(
     size_t mo = strn/oldn;
     size_t n = vnum && (size_t) vnum->int_ < mo ? (size_t) vnum->int_: mo;
     size_t sz = newn <= oldn ? strn : n*newn + strn;
-    char *pt = (char *) vstr->data;
-    char *old = (char *) vold->data;
+    char *pt = (char *)vstr->data;
+    char *old = (char *)vold->data;
     char *end = pt + strn;
     char *until = end - oldn;
     char *tmp = malloc(sz);
@@ -105,10 +105,10 @@ ti_raw_t *replacescr(
     ti_raw_t *raw = NULL;
     size_t strn = vstr->n;
     size_t oldn = vold->n;
-    char *s = (char *) vstr->data ;
+    char *s = (char *)vstr->data ;
     char *pt = s + strn;
-    char *old = (char *) vold->data;
-    char *start = (char *) vstr->data;
+    char *old = (char *)vold->data;
+    char *start = (char *)vstr->data;
     char *until = start + oldn;
     rbuf_t buf;
     rbuf_init(&buf);
@@ -142,10 +142,10 @@ ti_raw_t *replacescr(
                 goto fail1;
             }
 
-            new = (ti_raw_t *) query->rval;
+            new = (ti_raw_t *)query->rval;
 
 
-            if (rbuf_append(&buf, (const char *) new->data, new->n))
+            if (rbuf_append(&buf, (const char *)new->data, new->n))
             {
                 ex_set_mem(e);
                 goto fail1;
@@ -170,7 +170,7 @@ ti_raw_t *replacescr(
     raw = ti_str_create(buf.data + buf.pos, rbuf_len(&buf));
     if (!raw)
         ex_set_mem(e);
-    query->rval = (ti_val_t *) raw;
+    query->rval = (ti_val_t *)raw;
 
 fail1:
     ti_closure_dec(closure, query);
@@ -196,10 +196,10 @@ int replacescn(
     size_t strn = vstr->n;
     size_t oldn = vold->n;
     size_t n = vnum ? (size_t) vnum->int_: SIZE_MAX;
-    char *s = (char *) vstr->data;
+    char *s = (char *)vstr->data;
     char *pt = s;
     char *end = pt + strn;
-    char *old = (char *) vold->data;
+    char *old = (char *)vold->data;
 
     char *until = end - oldn;
     buf_t buf;
@@ -234,9 +234,9 @@ int replacescn(
                 goto fail1;
             }
 
-            new = (ti_raw_t *) query->rval;
+            new = (ti_raw_t *)query->rval;
 
-            if (buf_append(&buf, (const char *) new->data, new->n))
+            if (buf_append(&buf, (const char *)new->data, new->n))
             {
                 ex_set_mem(e);
                 goto fail1;
@@ -260,7 +260,7 @@ int replacescn(
     raw = ti_str_create(buf.data, buf.len);
     if (!raw)
         ex_set_mem(e);
-    query->rval = (ti_val_t *) raw;
+    query->rval = (ti_val_t *)raw;
 
 fail1:
     ti_closure_dec(closure, query);
@@ -284,7 +284,7 @@ int replacersn(
     size_t n = vnum ? (size_t) vnum->int_: SIZE_MAX;
     size_t pos = 0;
     int rc;
-    const char *s = (const char *) vstr->data;
+    const char *s = (const char *)vstr->data;
 
     buf_t buf;
     buf_init(&buf);
@@ -301,7 +301,7 @@ int replacersn(
        PCRE2_SIZE * ovector = pcre2_get_ovector_pointer(regex->match_data);
 
        if (buf_append(&buf, s + pos, ovector[0] - pos) ||
-           buf_append(&buf, (const char *) vnew->data, vnew->n))
+           buf_append(&buf, (const char *)vnew->data, vnew->n))
        {
            ex_set_mem(e);
            goto fail0;
@@ -318,7 +318,7 @@ int replacersn(
     raw = ti_str_create(buf.data, buf.len);
     if (!raw)
         ex_set_mem(e);
-    query->rval = (ti_val_t *) raw;
+    query->rval = (ti_val_t *)raw;
 
 fail0:
     free(buf.data);
@@ -340,7 +340,7 @@ int replacercn(
     size_t n = vnum ? (size_t) vnum->int_: SIZE_MAX;
     size_t pos = 0;
     int rc;
-    const char *s = (const char *) vstr->data;
+    const char *s = (const char *)vstr->data;
 
     buf_t buf;
     buf_init(&buf);
@@ -381,9 +381,9 @@ int replacercn(
             goto fail1;
         }
 
-        new = (ti_raw_t *) query->rval;
+        new = (ti_raw_t *)query->rval;
 
-        if (buf_append(&buf, (const char *) new->data, new->n))
+        if (buf_append(&buf, (const char *)new->data, new->n))
         {
             ex_set_mem(e);
             goto fail1;
@@ -403,7 +403,7 @@ int replacercn(
     raw = ti_str_create(buf.data, buf.len);
     if (!raw)
         ex_set_mem(e);
-    query->rval = (ti_val_t *) raw;
+    query->rval = (ti_val_t *)raw;
 
 fail1:
     ti_closure_dec(closure, query);
@@ -423,7 +423,7 @@ static int do__replace_str(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs_range("replace", DOC_STR_REPLACE, 2, 3, nargs, e))
         return e->nr;
 
-    str = (ti_raw_t *) query->rval;
+    str = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, (child = nd->children), e) ||
@@ -446,7 +446,7 @@ static int do__replace_str(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             fn_arg_int("replace", DOC_STR_REPLACE, 2, query->rval, e))
             goto fail2;
 
-        vnum = (ti_vint_t *) query->rval;
+        vnum = (ti_vint_t *)query->rval;
         query->rval = NULL;
 
         if (vnum->int_ == LLONG_MIN)
@@ -457,7 +457,7 @@ static int do__replace_str(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
         if (vnum->int_ == 0)
         {
-            query->rval = (ti_val_t *) str;
+            query->rval = (ti_val_t *)str;
             ti_incref(str);
             goto done;
         }
@@ -467,7 +467,7 @@ static int do__replace_str(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (ti_val_is_str(old))
     {
-        ti_raw_t *sold = (ti_raw_t *) old;
+        ti_raw_t *sold = (ti_raw_t *)old;
 
         if (sold->n == 0)
         {
@@ -477,7 +477,7 @@ static int do__replace_str(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
         if (sold->n > str->n)
         {
-            query->rval = (ti_val_t *) str;
+            query->rval = (ti_val_t *)str;
             ti_incref(str);
             goto done;
         }
@@ -485,12 +485,12 @@ static int do__replace_str(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if(ti_val_is_str(new))
         {
             ti_raw_t *res = (!vnum || vnum->int_ > 0)
-                ? replacessn(str, sold, (ti_raw_t *) new, vnum)
-                : replacessr(str, sold, (ti_raw_t *) new, llabs(vnum->int_));
+                ? replacessn(str, sold, (ti_raw_t *)new, vnum)
+                : replacessr(str, sold, (ti_raw_t *)new, llabs(vnum->int_));
             if (!res)
                 ex_set_mem(e);
 
-            query->rval = (ti_val_t *) res;
+            query->rval = (ti_val_t *)res;
             goto done;
         }
 
@@ -499,7 +499,7 @@ static int do__replace_str(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             replacescn(
                     str,
                     sold,
-                    (ti_closure_t *) new,
+                    (ti_closure_t *)new,
                     vnum,
                     query,
                     e);
@@ -507,7 +507,7 @@ static int do__replace_str(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             replacescr(
                     str,
                     sold,
-                    (ti_closure_t *) new,
+                    (ti_closure_t *)new,
                     llabs(vnum->int_),
                     query,
                     e);
@@ -527,28 +527,28 @@ static int do__replace_str(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if(ti_val_is_str(new))
         replacersn(
                 str,
-                (ti_regex_t *) old,
-                (ti_raw_t *) new,
+                (ti_regex_t *)old,
+                (ti_raw_t *)new,
                 vnum,
                 query,
                 e);
     else
         replacercn(
                 str,
-                (ti_regex_t *) old,
-                (ti_closure_t *) new,
+                (ti_regex_t *)old,
+                (ti_closure_t *)new,
                 vnum,
                 query,
                 e);
 
 done:
-    ti_val_drop((ti_val_t *) vnum);  /* might be NULL */
+    ti_val_drop((ti_val_t *)vnum);  /* might be NULL */
 fail2:
     ti_val_unsafe_drop(new);
 fail1:
     ti_val_unsafe_drop(old);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) str);
+    ti_val_unsafe_drop((ti_val_t *)str);
     return e->nr;
 }
 
@@ -576,7 +576,7 @@ static int do__replace_value(
     ex_t *e = w->e;
     struct tm * tm = w->tm;
 
-    if (key == (ti_raw_t *) ti_val_borrow_second_name())
+    if (key == (ti_raw_t *)ti_val_borrow_second_name())
     {
         if (!ti_val_is_int(val))
         {
@@ -601,7 +601,7 @@ static int do__replace_value(
         return 0;
     }
 
-    if (key == (ti_raw_t *) ti_val_borrow_minute_name())
+    if (key == (ti_raw_t *)ti_val_borrow_minute_name())
     {
         if (!ti_val_is_int(val))
         {
@@ -626,7 +626,7 @@ static int do__replace_value(
         return 0;
     }
 
-    if (key == (ti_raw_t *) ti_val_borrow_hour_name())
+    if (key == (ti_raw_t *)ti_val_borrow_hour_name())
     {
         if (!ti_val_is_int(val))
         {
@@ -650,7 +650,7 @@ static int do__replace_value(
         return 0;
     }
 
-    if (key == (ti_raw_t *) ti_val_borrow_day_name())
+    if (key == (ti_raw_t *)ti_val_borrow_day_name())
     {
         if (!ti_val_is_int(val))
         {
@@ -674,7 +674,7 @@ static int do__replace_value(
         return 0;
     }
 
-    if (key == (ti_raw_t *) ti_val_borrow_month_name())
+    if (key == (ti_raw_t *)ti_val_borrow_month_name())
     {
         if (!ti_val_is_int(val))
         {
@@ -699,7 +699,7 @@ static int do__replace_value(
         return 0;
     }
 
-    if (key == (ti_raw_t *) ti_val_borrow_year_name())
+    if (key == (ti_raw_t *)ti_val_borrow_year_name())
     {
         if (!ti_val_is_int(val))
         {
@@ -741,7 +741,7 @@ static int do__replace_datetime(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("replace", DOC_DATETIME_REPLACE, 1, nargs, e))
         return e->nr;
 
-    dt = (ti_datetime_t *) query->rval;
+    dt = (ti_datetime_t *)query->rval;
     tz = dt->tz;
     flags = dt->flags;
 
@@ -751,14 +751,14 @@ static int do__replace_datetime(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
     }
 
-    ti_val_unsafe_drop((ti_val_t *) dt);
+    ti_val_unsafe_drop((ti_val_t *)dt);
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_thing("replace", DOC_DATETIME_REPLACE, 1, query->rval, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
 
     replace__walk_t w = {
             .tm = &tm,
@@ -768,8 +768,8 @@ static int do__replace_datetime(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (ti_thing_walk(thing, (ti_thing_item_cb) do__replace_value, &w))
         return e->nr;
 
-    ti_val_unsafe_drop((ti_val_t *) thing);
-    query->rval = (ti_val_t *) ti_datetime_from_tm_tz(&tm, tz, e);
+    ti_val_unsafe_drop((ti_val_t *)thing);
+    query->rval = (ti_val_t *)ti_datetime_from_tm_tz(&tm, tz, e);
 
     if (query->rval)
         query->rval->flags = flags;  /* restore datetime flags */

@@ -42,7 +42,7 @@ static void access__helper_str(
     {
         if (access == collection->access)
         {
-            *name = (char *) collection->name->data;
+            *name = (char *)collection->name->data;
             *name_sz = collection->name->n;
             return;
         }
@@ -126,7 +126,7 @@ int ti_access_check_err(
         ex_set(e, EX_FORBIDDEN,
                 "user `%.*s` is missing the required privileges (`%s`) "
                 "on scope `%s%.*s`"DOC_GRANT,
-                user->name->n, (char *) user->name->data,
+                user->name->n, (char *)user->name->data,
                 ti_auth_mask_to_str(mask),
                 prefix,
                 (int) name_sz, name);
@@ -161,9 +161,9 @@ int ti_access_more_check(
         ex_set(e, EX_FORBIDDEN,
                 "user `%.*s` has privileges (`%s`) that user `%.*s` is "
                 "missing on scope `%s%.*s`",
-                (int) n->name->n, (char *) n->name->data,
+                (int) n->name->n, (char *)n->name->data,
                 ti_auth_mask_to_str(nm),
-                o->name->n, (char *) o->name->data,
+                o->name->n, (char *)o->name->data,
                 prefix,
                 (int) name_sz, name);
     }
@@ -191,7 +191,7 @@ int ti_access_check_or_err(
         ex_set(e, EX_FORBIDDEN,
                 "user `%.*s` is missing the required privileges (`%s`) "
                 "on scope `%s%.*s`"DOC_GRANT,
-                (int) user->name->n, (char *) user->name->data,
+                (int) user->name->n, (char *)user->name->data,
                 ti_auth_mask_to_str(mask),
                 prefix,
                 (int) name_sz, name);

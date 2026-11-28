@@ -108,10 +108,10 @@ int ti_task_add_set_add(ti_task_t *task, ti_raw_t *key, vec_t *added)
 
     for (vec_each(added, ti_thing_t, thing))
         if ((!thing->id && ti_thing_gen_id(thing)) ||
-            ti_val_to_store_pk((ti_val_t *) thing, &pk)
+            ti_val_to_store_pk((ti_val_t *)thing, &pk)
         ) goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -143,7 +143,7 @@ int ti_task_add_thing_clear(ti_task_t *task)
     msgpack_pack_uint8(&pk, TI_TASK_THING_CLEAR);
     msgpack_pack_nil(&pk);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -172,7 +172,7 @@ int ti_task_add_arr_clear(ti_task_t *task, ti_raw_t *key)
     msgpack_pack_uint8(&pk, TI_TASK_ARR_CLEAR);
     mp_pack_strn(&pk, key->data, key->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -201,7 +201,7 @@ int ti_task_add_set_clear(ti_task_t *task, ti_raw_t *key)
     msgpack_pack_uint8(&pk, TI_TASK_SET_CLEAR);
     mp_pack_strn(&pk, key->data, key->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -236,7 +236,7 @@ int ti_task_add_set(ti_task_t *task, ti_raw_t *key, ti_val_t *val)
         ti_val_to_store_pk(val, &pk)
     ) goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -288,7 +288,7 @@ int ti_task_add_new_type(ti_task_t *task, ti_type_t *type)
     mp_pack_str(&pk, "index");
     mp_pack_bool(&pk, ti_type_index(type));
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -318,7 +318,7 @@ int ti_task_add_to_thing(ti_task_t *task)
     msgpack_pack_uint8(&pk, TI_TASK_TO_THING);
     msgpack_pack_true(&pk);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -348,7 +348,7 @@ int ti_task_add_to_type(ti_task_t *task, ti_type_t *type)
     msgpack_pack_uint8(&pk, TI_TASK_TO_TYPE);
     msgpack_pack_uint16(&pk, type->type_id);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -378,7 +378,7 @@ int ti_task_add_restrict(ti_task_t *task, uint16_t spec)
     msgpack_pack_uint8(&pk, TI_TASK_THING_RESTRICT);
     msgpack_pack_uint16(&pk, spec);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -430,7 +430,7 @@ int ti_task_add_set_type(ti_task_t *task, ti_type_t *type)
     mp_pack_str(&pk, "methods");
     ti_type_methods_to_pk(type, &pk);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -461,7 +461,7 @@ int ti_task_add_del(ti_task_t *task, ti_raw_t *rname)
 
     mp_pack_strn(&pk, rname->data, rname->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -495,7 +495,7 @@ int ti_task_add_ren(ti_task_t *task, ti_raw_t *oname, ti_raw_t *nname)
     mp_pack_strn(&pk, oname->data, oname->n);
     mp_pack_strn(&pk, nname->data, nname->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -525,7 +525,7 @@ int ti_task_add_del_collection(ti_task_t *task, uint64_t collection_id)
     msgpack_pack_uint8(&pk, TI_TASK_DEL_COLLECTION);
     msgpack_pack_uint64(&pk, collection_id);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -555,7 +555,7 @@ int ti_task_add_del_expired(ti_task_t *task, uint64_t after_ts)
     msgpack_pack_uint8(&pk, TI_TASK_DEL_EXPIRED);
     msgpack_pack_uint64(&pk, after_ts);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -585,7 +585,7 @@ int ti_task_add_del_procedure(ti_task_t *task, ti_raw_t *name)
     msgpack_pack_uint8(&pk, TI_TASK_DEL_PROCEDURE);
     mp_pack_strn(&pk, name->data, name->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -615,7 +615,7 @@ int ti_task_add_del_token(ti_task_t *task, ti_token_key_t *key)
     msgpack_pack_uint8(&pk, TI_TASK_DEL_TOKEN);
     mp_pack_strn(&pk, key, sizeof(ti_token_key_t));
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -645,7 +645,7 @@ int ti_task_add_del_type(ti_task_t *task, ti_type_t *type)
     msgpack_pack_uint8(&pk, TI_TASK_DEL_TYPE);
     msgpack_pack_uint16(&pk, type->type_id);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -681,7 +681,7 @@ int ti_task_add_rename_type(ti_task_t *task, ti_type_t *type)
     mp_pack_str(&pk, "name");
     mp_pack_strn(&pk, type->rname->data, type->rname->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -717,7 +717,7 @@ int ti_task_add_rename_enum(ti_task_t *task, ti_enum_t *enum_)
     mp_pack_str(&pk, "name");
     mp_pack_strn(&pk, enum_->rname->data, enum_->rname->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -747,7 +747,7 @@ int ti_task_add_del_user(ti_task_t *task, ti_user_t *user)
     msgpack_pack_uint8(&pk, TI_TASK_DEL_USER);
     msgpack_pack_uint64(&pk, user->id);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -777,7 +777,7 @@ int ti_task_add_del_module(ti_task_t *task, ti_module_t *module)
     msgpack_pack_uint8(&pk, TI_TASK_DEL_MODULE);
     mp_pack_strn(&pk, module->name->str, module->name->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -819,7 +819,7 @@ int ti_task_add_deploy_module(
     else
         msgpack_pack_nil(&pk);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -858,7 +858,7 @@ int ti_task_add_set_module_scope(ti_task_t *task, ti_module_t *module)
     else
         msgpack_pack_nil(&pk);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -902,7 +902,7 @@ int ti_task_add_set_module_conf(ti_task_t *task, ti_module_t *module)
     else
         msgpack_pack_nil(&pk);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -945,7 +945,7 @@ int ti_task_add_grant(
     mp_pack_str(&pk, "mask");
     msgpack_pack_uint64(&pk, mask);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -993,7 +993,7 @@ int ti_task_add_new_collection(
     mp_pack_str(&pk, "created_at");
     msgpack_pack_uint64(&pk, collection->created_at);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1057,7 +1057,7 @@ int ti_task_add_new_module(
     else
         msgpack_pack_nil(&pk);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1093,7 +1093,7 @@ int ti_task_add_room_set_name(ti_task_t *task, ti_room_t *room)
     else
         msgpack_pack_nil(&pk);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1135,7 +1135,7 @@ int ti_task_add_new_node(ti_task_t *task, ti_node_t *node)
     mp_pack_str(&pk, "secret");
     mp_pack_strn(&pk, node->secret, CRYPTX_SZ);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1175,7 +1175,7 @@ int ti_task_add_new_procedure(ti_task_t *task, ti_procedure_t *procedure)
     if (ti_closure_to_store_pk(procedure->closure, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1219,7 +1219,7 @@ int ti_task_add_mod_procedure(ti_task_t *task, ti_procedure_t *procedure)
     if (ti_closure_to_store_pk(procedure->closure, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1278,7 +1278,7 @@ int ti_task_add_vtask_new(ti_task_t *task, ti_vtask_t *vtask)
             ti_val_to_store_pk(val, &pk))
             goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1315,7 +1315,7 @@ int ti_task_add_vtask_del(ti_task_t *task, ti_vtask_t *vtask)
     mp_pack_str(&pk, "id");
     msgpack_pack_uint64(&pk, vtask->id);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1348,7 +1348,7 @@ int ti_task_add_vtask_cancel(ti_task_t *task, ti_vtask_t *vtask)
     mp_pack_str(&pk, "id");
     msgpack_pack_uint64(&pk, vtask->id);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1390,7 +1390,7 @@ int ti_task_add_vtask_finish(ti_task_t *task, ti_vtask_t *vtask)
     else if (ti_verror_to_store_pk(vtask->verr, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1439,7 +1439,7 @@ int ti_task_add_vtask_set_args(ti_task_t *task, ti_vtask_t *vtask)
             ti_val_to_store_pk(val, &pk))
             goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1479,7 +1479,7 @@ int ti_task_add_vtask_set_owner(ti_task_t *task, ti_vtask_t *vtask)
     mp_pack_str(&pk, "owner");
     msgpack_pack_uint64(&pk, vtask->user->id);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1516,7 +1516,7 @@ int ti_task_add_vtask_set_closure(ti_task_t *task, ti_vtask_t *vtask)
     if (ti_closure_to_store_pk(vtask->closure, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1567,7 +1567,7 @@ int ti_task_add_new_token(
     mp_pack_str(&pk, "description");
     mp_pack_str(&pk, token->description);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1606,7 +1606,7 @@ int ti_task_add_new_user(ti_task_t *task, ti_user_t *user)
     mp_pack_str(&pk, "created_at");
     msgpack_pack_uint64(&pk, user->created_at);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1662,7 +1662,7 @@ int ti_task_add_mod_type_add_field(
             goto fail_pack;
     }
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1708,7 +1708,7 @@ int ti_task_add_mod_type_add_idname(ti_task_t *task, ti_type_t *type)
     mp_pack_str(&pk, "spec");
     mp_pack_strn(&pk, "#", 1);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1752,7 +1752,7 @@ int ti_task_add_mod_type_add_method(ti_task_t *task, ti_type_t *type)
     if (ti_closure_to_store_pk(method->closure, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1806,7 +1806,7 @@ int ti_task_add_mod_type_rel_add(
     mp_pack_str(&pk, "name2");
     mp_pack_strn(&pk, name2->str, name2->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1848,7 +1848,7 @@ int ti_task_add_mod_type_rel_del(
     mp_pack_str(&pk, "name");
     mp_pack_strn(&pk, name->str, name->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1890,7 +1890,7 @@ int ti_task_add_mod_type_del(
     mp_pack_str(&pk, "name");
     mp_pack_strn(&pk, name->str, name->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1935,7 +1935,7 @@ int ti_task_add_mod_type_mod_field(ti_task_t *task, ti_field_t *field)
     else
         mp_pack_strn(&pk, field->spec_raw->data, field->spec_raw->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -1980,7 +1980,7 @@ int ti_task_add_mod_type_mod_method(
     mp_pack_str(&pk, "closure");
     ti_closure_to_store_pk(method->closure, &pk);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2026,7 +2026,7 @@ int ti_task_add_mod_type_ren(
     mp_pack_str(&pk, "to");
     mp_pack_strn(&pk, newname->str, newname->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2065,7 +2065,7 @@ int ti_task_add_mod_type_wpo(ti_task_t *task, ti_type_t *type)
     mp_pack_str(&pk, "wrap_only");
     mp_pack_bool(&pk, ti_type_is_wrap_only(type));
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2104,7 +2104,7 @@ int ti_task_add_mod_type_hid(ti_task_t *task, ti_type_t *type)
     mp_pack_str(&pk, "hide_id");
     mp_pack_bool(&pk, ti_type_hide_id(type));
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2143,7 +2143,7 @@ int ti_task_add_mod_type_idx(ti_task_t *task, ti_type_t *type)
     mp_pack_str(&pk, "index");
     mp_pack_bool(&pk, ti_type_index(type));
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2173,7 +2173,7 @@ int ti_task_add_del_node(ti_task_t *task, uint32_t node_id)
     msgpack_pack_uint8(&pk, TI_TASK_DEL_NODE);
     msgpack_pack_uint32(&pk, node_id);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2211,7 +2211,7 @@ int ti_task_add_set_remove(ti_task_t *task, ti_raw_t *key, vec_t *removed)
     for (vec_each(removed, ti_thing_t, thing))
         msgpack_pack_uint64(&pk, thing->id);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2249,7 +2249,7 @@ int ti_task_add_rename_collection(
     mp_pack_str(&pk, "name");
     mp_pack_strn(&pk, collection->name->data, collection->name->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2288,7 +2288,7 @@ int ti_task_add_set_time_zone(
     mp_pack_str(&pk, "tz");
     msgpack_pack_uint64(&pk, tz_index);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2327,7 +2327,7 @@ int ti_task_add_set_default_deep(
     mp_pack_str(&pk, "deep");
     msgpack_pack_uint8(&pk, deep);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2366,7 +2366,7 @@ int ti_task_add_rename_procedure(
     mp_pack_str(&pk, "name");
     mp_pack_strn(&pk, nname->data, nname->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2405,7 +2405,7 @@ int ti_task_add_rename_module(
     mp_pack_str(&pk, "name");
     mp_pack_strn(&pk, nname->data, nname->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2441,7 +2441,7 @@ int ti_task_add_rename_user(ti_task_t *task, ti_user_t *user)
     mp_pack_str(&pk, "name");
     mp_pack_strn(&pk, user->name->data, user->name->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2484,7 +2484,7 @@ int ti_task_add_revoke(
     mp_pack_str(&pk, "mask");
     msgpack_pack_uint64(&pk, mask);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2523,7 +2523,7 @@ int ti_task_add_set_password(ti_task_t *task, ti_user_t *user)
     else
         msgpack_pack_nil(&pk);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2558,7 +2558,7 @@ int ti_task_add_fill(ti_task_t *task, ti_raw_t *key, ti_val_t *val)
     if (ti_val_gen_ids(val) || ti_val_to_store_pk(val, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2617,7 +2617,7 @@ int ti_task_add_splice(
             goto fail_pack;
     }
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2658,7 +2658,7 @@ int ti_task_add_arr_remove(ti_task_t *task, ti_raw_t *key, vec_t *vec)
     for (vec_each_rev(vec, void, pos))
         msgpack_pack_uint32(&pk, (uintptr_t) pos);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2693,7 +2693,7 @@ int ti_task_add_thing_remove(ti_task_t *task, vec_t *vec, size_t alloc_sz)
             goto fail_pack;  /* very unlikely,
                                 only possible with keys > 255 chars */
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2727,7 +2727,7 @@ int ti_task_add_restore(ti_task_t *task)
     msgpack_pack_uint8(&pk, TI_TASK_RESTORE);
     msgpack_pack_true(&pk);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2763,7 +2763,7 @@ int ti_task_add_import(ti_task_t *task, ti_raw_t *bytes, _Bool import_tasks)
     mp_pack_str(&pk, "bytes");
     mp_pack_append(&pk, bytes->data, bytes->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2816,7 +2816,7 @@ int ti_task_add_set_enum(ti_task_t *task, ti_enum_t *enum_)
     if (ti_enum_methods_to_store_pk(enum_, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2870,7 +2870,7 @@ int ti_task_add_mod_enum_add(
     if (ti_val_to_store_pk(val, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2913,7 +2913,7 @@ int ti_task_add_mod_enum_def(ti_task_t *task, ti_member_t *member)
     mp_pack_str(&pk, "index");
     msgpack_pack_uint16(&pk, member->idx);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -2955,7 +2955,7 @@ int ti_task_add_mod_enum_del(
     mp_pack_str(&pk, "name");
     mp_pack_strn(&pk, name->str, name->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -3005,7 +3005,7 @@ int ti_task_add_mod_enum_mod(
     if (ti_val_to_store_pk(val, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -3055,7 +3055,7 @@ int ti_task_add_mod_enum_ren(
     mp_pack_str(&pk, "to");
     mp_pack_strn(&pk, newname->str, newname->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -3085,7 +3085,7 @@ int ti_task_add_del_enum(ti_task_t *task, ti_enum_t *enum_)
     msgpack_pack_uint8(&pk, TI_TASK_DEL_ENUM);
     msgpack_pack_uint16(&pk, enum_->enum_id);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -3124,7 +3124,7 @@ int ti_task_add_whitelist_add(
     if (val && ti_val_to_store_pk(val, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -3167,7 +3167,7 @@ int ti_task_add_whitelist_del(
     if (val && ti_val_to_store_pk(val, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -3207,7 +3207,7 @@ int ti_task_add_commit_add(ti_task_t *task, ti_commit_t *commit)
     msgpack_pack_uint8(&pk, TI_TASK_COMMIT);
     (void) ti_commit_to_pk(commit, &pk);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -3240,7 +3240,7 @@ int ti_task_add_set_history(ti_task_t *task, uint64_t scope_id, _Bool state)
     msgpack_pack_uint64(&pk, scope_id);
     mp_pack_bool(&pk, state);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -3279,7 +3279,7 @@ int ti_task_add_del_history(
     for (vec_each(commits, ti_commit_t, commit))
         msgpack_pack_uint64(&pk, commit->id);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -3322,7 +3322,7 @@ int ti_task_add_dict_set(
         ti_val_to_store_pk(v, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -3363,7 +3363,7 @@ int ti_task_add_dict_del(
         ti_val_to_store_pk(k, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -3399,7 +3399,7 @@ int ti_task_add_dict_clear(
     msgpack_pack_uint8(&pk, TI_TASK_DICT_CLEAR);
     mp_pack_strn(&pk, key->data, key->n);
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))
@@ -3441,7 +3441,7 @@ int ti_task_add_mod_type_row(
     if (ti_row_to_pk(type->row, &pk))
         goto fail_pack;
 
-    data = (ti_data_t *) buffer.data;
+    data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
 
     if (vec_push(&task->list, data))

@@ -60,7 +60,7 @@ void ti_backup_destroy(ti_backup_t *backup)
         return;
     free(backup->fn_template);
     free(backup->result_msg);
-    ti_val_drop((ti_val_t *) backup->work_fn);
+    ti_val_drop((ti_val_t *)backup->work_fn);
     queue_destroy(backup->files, (queue_destroy_cb) ti_val_unsafe_drop);
     free(backup);
 }
@@ -75,7 +75,7 @@ char *backup__next_run(ti_backup_t *backup)
     if (backup->next_run < now)
         return "pending";
 
-    tm_info = gmtime((const time_t *) &backup->next_run);
+    tm_info = gmtime((const time_t *)&backup->next_run);
 
     strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%SZ", tm_info);
     return buf;
@@ -149,10 +149,10 @@ ti_val_t *ti_backup_as_mpval(ti_backup_t *backup)
         return NULL;
     }
 
-    raw = (ti_raw_t *) buffer.data;
+    raw = (ti_raw_t *)buffer.data;
     ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
 
-    return (ti_val_t *) raw;
+    return (ti_val_t *)raw;
 }
 
 _Bool ti_backup_is_gcloud(ti_backup_t *backup)
@@ -195,7 +195,7 @@ char *ti_backup_gcloud_task(ti_backup_t *backup)
             backup->id))
         return NULL;
 
-    tm_info = gmtime((const time_t *) &now);
+    tm_info = gmtime((const time_t *)&now);
 
     buf_append_str(
             &buf,
@@ -243,7 +243,7 @@ char *ti_backup_gcloud_task(ti_backup_t *backup)
 
     buf_append(&gsbuf, pv, pt - pv);
 
-    ti_val_drop((ti_val_t *) backup->work_fn);
+    ti_val_drop((ti_val_t *)backup->work_fn);
     backup->work_fn = ti_str_create(gsbuf.data, gsbuf.len);
 
     buf_append_fmt(&buf, "\" -C \"%s\" . 2>&1; ", ti.cfg->storage_path);
@@ -269,7 +269,7 @@ char *ti_backup_gcloud_task(ti_backup_t *backup)
 
     if (!backup->work_fn || buf_write(&buf, '\0'))
     {
-        ti_val_drop((ti_val_t *) backup->work_fn);
+        ti_val_drop((ti_val_t *)backup->work_fn);
         free(buf.data);
         backup->work_fn = NULL;
         buf.data = NULL;
@@ -296,7 +296,7 @@ char *ti_backup_file_task(ti_backup_t *backup)
     size_t offset, path_n = 0;
 
     buf_init(&buf);
-    tm_info = gmtime((const time_t *) &now);
+    tm_info = gmtime((const time_t *)&now);
 
     buf_append_str(
             &buf,
@@ -347,7 +347,7 @@ char *ti_backup_file_task(ti_backup_t *backup)
 
     buf_append(&buf, pv, pt - pv);
 
-    ti_val_drop((ti_val_t *) backup->work_fn);
+    ti_val_drop((ti_val_t *)backup->work_fn);
     backup->work_fn = ti_str_create(buf.data + offset, buf.len - offset);
 
     if (path_n > 1)

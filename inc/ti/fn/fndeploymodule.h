@@ -14,7 +14,7 @@ static int do__f_deploy_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("deploy_module", DOC_DEPLOY_MODULE, 1, query->rval, e))
         return e->nr;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children->next->next, e) ||
@@ -29,7 +29,7 @@ static int do__f_deploy_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto fail0;
     }
 
-    mdata = (ti_raw_t *) (ti_val_is_nil(query->rval) ? NULL : query->rval);
+    mdata = (ti_raw_t *)(ti_val_is_nil(query->rval) ? NULL : query->rval);
 
     switch (module->source_type)
     {
@@ -58,7 +58,7 @@ static int do__f_deploy_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
 
         if (mdata &&
-            ti_mod_github_init(NULL, (const char *) mdata->data, mdata->n, e))
+            ti_mod_github_init(NULL, (const char *)mdata->data, mdata->n, e))
             goto fail0;
 
         break;
@@ -74,9 +74,9 @@ static int do__f_deploy_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 mdata ? mdata->n : 0);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) rname);
+    ti_val_unsafe_drop((ti_val_t *)rname);
     return e->nr;
 }

@@ -68,7 +68,7 @@ static int do__f_restore(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("restore", DOC_RESTORE, 1, query->rval, e))
         return e->nr;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (nargs == 2)
@@ -79,7 +79,7 @@ static int do__f_restore(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             fn_arg_thing("restore", DOC_RESTORE, 2, query->rval, e))
             goto fail0;
 
-        thing = (ti_thing_t *) query->rval;
+        thing = (ti_thing_t *)query->rval;
 
         restore__walk_t w = {
                 .take_access = &take_access,
@@ -124,10 +124,10 @@ static int do__f_restore(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto fail0;
     }
 
-    if (ti_restore_chk((const char *) rname->data, rname->n, e))
+    if (ti_restore_chk((const char *)rname->data, rname->n, e))
         goto fail0;
 
-    restore_task = ti_restore_task((const char *) rname->data, rname->n);
+    restore_task = ti_restore_task((const char *)rname->data, rname->n);
     if (!restore_task)
     {
         ex_set_mem(e);
@@ -268,11 +268,11 @@ static int do__f_restore(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto fail1;
     }
 
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 fail1:
     free(restore_task);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) rname);
+    ti_val_unsafe_drop((ti_val_t *)rname);
     return e->nr;
 }

@@ -12,7 +12,7 @@ static int do__f_reset_counters(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     ti_counters_reset();
 
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     return e->nr;
 }

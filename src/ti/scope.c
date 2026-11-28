@@ -271,7 +271,7 @@ const char *ti_scope_name_from_id(uint64_t scope_id)
         sprintf(scope__name_buf,
                 "@collection:%.*s",
                 (int) collection->name->n,
-                (const char *) collection->name->data);
+                (const char *)collection->name->data);
         return scope__name_buf;
     }
     strcpy(scope__name_buf, "@collection:<unknown>");

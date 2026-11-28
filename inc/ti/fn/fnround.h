@@ -46,10 +46,10 @@ static int do__f_round(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
         }
         i = (int64_t) d;
-        query->rval = (ti_val_t *) ti_vint_create(i);
+        query->rval = (ti_val_t *)ti_vint_create(i);
     }
     else
-        query->rval = (ti_val_t *) ti_vfloat_create(d);
+        query->rval = (ti_val_t *)ti_vfloat_create(d);
 
     if (!query->rval)
         ex_set_mem(e);

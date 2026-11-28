@@ -39,7 +39,7 @@ static int do__f_set_default_deep(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     task = ti_task_get_task(query->change, ti.thing0);
 

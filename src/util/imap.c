@@ -24,7 +24,7 @@ static imap_node_t imap__empty_node = {
 
 static inline void imap__nodes_dec(void *data)
 {
-    ti_decref((ti_ref_t *) data);
+    ti_decref((ti_ref_t *)data);
 }
 
 static inline uint8_t imap__node_size(imap_node_t *node)
@@ -180,7 +180,7 @@ imap_t *imap_dup(imap_t *imap, _Bool incref)
     do
     {
         if (nd->data && incref)
-            ti_incref((ti_ref_t *) nd->data);
+            ti_incref((ti_ref_t *)nd->data);
 
         if (nd->nodes && imap__node_dup_cb(nd, incref))
         {
@@ -189,7 +189,7 @@ imap_t *imap_dup(imap_t *imap, _Bool incref)
             do
             {
                 if (nd->data && incref)
-                    ti_decref((ti_ref_t *) nd->data);
+                    ti_decref((ti_ref_t *)nd->data);
 
                 if (nd->nodes)
                     imap__node_destroy_cb(nd->nodes, imap__nodes_dec);
@@ -218,7 +218,7 @@ static int imap__node_dup_cb(imap_node_t *node, _Bool incref)
     do
     {
         if (nd->data && incref)
-            ti_incref((ti_ref_t *) nd->data);
+            ti_incref((ti_ref_t *)nd->data);
 
         if (nd->nodes && imap__node_dup_cb(nd, incref))
         {
@@ -227,7 +227,7 @@ static int imap__node_dup_cb(imap_node_t *node, _Bool incref)
             do
             {
                 if (nd->data && incref)
-                    ti_decref((ti_ref_t *) nd->data);
+                    ti_decref((ti_ref_t *)nd->data);
 
                 if (nd->nodes)
                     imap__node_destroy_cb(nd->nodes, imap__nodes_dec);
@@ -815,7 +815,7 @@ static void imap__vec_ref(imap_node_t *node, vec_t *vec)
         if (nd->data)
         {
             VEC_push(vec, nd->data);
-            ti_incref((ti_ref_t *) nd->data);
+            ti_incref((ti_ref_t *)nd->data);
         }
         if (nd->nodes)
             imap__vec_ref(nd, vec);
@@ -840,7 +840,7 @@ vec_t *imap_vec_ref(imap_t *imap)
             if (nd->data)
             {
                 VEC_push(vec, nd->data);
-                ti_incref((ti_ref_t *) nd->data);
+                ti_incref((ti_ref_t *)nd->data);
             }
             if (nd->nodes)
                 imap__vec_ref(nd, vec);
@@ -950,7 +950,7 @@ static void imap__union_move(imap_node_t *dest, imap_node_t *node)
             if (dest_nd->data)
             {
                 /* we are sure there is a reference left */
-                ti_decref((ti_ref_t *) node_nd->data);
+                ti_decref((ti_ref_t *)node_nd->data);
             }
             else
             {
@@ -995,7 +995,7 @@ void imap_union_move(imap_t *dest, imap_t *imap)
                 if (dest_nd->data)
                 {
                     /* we are sure there is a reference left */
-                    ti_decref((ti_ref_t *) imap_nd->data);
+                    ti_decref((ti_ref_t *)imap_nd->data);
                 }
                 else
                 {
@@ -1045,7 +1045,7 @@ static int imap__union_make(imap_node_t *dest, imap_node_t *node)
         if (node_nd->data && !dest_nd->data)
         {
             dest_nd->data = node_nd->data;
-            ti_incref((ti_ref_t *) dest_nd->data);
+            ti_incref((ti_ref_t *)dest_nd->data);
             dest->sz++;
         }
 
@@ -1086,7 +1086,7 @@ int imap_union_make(imap_t *dest, imap_t *a, imap_t *b)
             dest_nd->data = a_nd->data ? a_nd->data : b_nd->data;
             if (dest_nd->data)
             {
-                ti_incref((ti_ref_t *) dest_nd->data);
+                ti_incref((ti_ref_t *)dest_nd->data);
                 ++dest->n;
             }
 
@@ -1132,7 +1132,7 @@ static void imap__difference_inplace(imap_node_t *dest, imap_node_t *node)
         if (node_nd->data && dest_nd->data)
         {
             /* we are sure to have one reference left */
-            ti_decref((ti_ref_t *) dest_nd->data);
+            ti_decref((ti_ref_t *)dest_nd->data);
             dest_nd->data = NULL;
             dest->sz--;
         }
@@ -1166,7 +1166,7 @@ void imap_difference_inplace(imap_t *dest, imap_t *imap)
             if (imap_nd->data && dest_nd->data)
             {
                 /* we are sure to have one reference left */
-                ti_decref((ti_ref_t *) dest_nd->data);
+                ti_decref((ti_ref_t *)dest_nd->data);
                 dest_nd->data = NULL;
                 dest->n--;
             }
@@ -1211,7 +1211,7 @@ static int imap__difference_make(
         if (a_nd->data && !b_nd->data)
         {
             dest_nd->data = a_nd->data;
-            ti_incref((ti_ref_t *) dest_nd->data);
+            ti_incref((ti_ref_t *)dest_nd->data);
             ++dest->sz;
         }
 
@@ -1258,7 +1258,7 @@ int imap_difference_make(imap_t *dest, imap_t *a, imap_t *b)
             if (a_nd->data && !b_nd->data)
             {
                 dest_nd->data = a_nd->data;
-                ti_incref((ti_ref_t *) dest_nd->data);
+                ti_incref((ti_ref_t *)dest_nd->data);
                 ++dest->n;
             }
 
@@ -1398,7 +1398,7 @@ static int imap__intersection_make(
         if (a_nd->data && b_nd->data)
         {
             dest_nd->data = a_nd->data;
-            ti_incref((ti_ref_t *) dest_nd->data);
+            ti_incref((ti_ref_t *)dest_nd->data);
             ++dest->sz;
         }
 
@@ -1436,7 +1436,7 @@ int imap_intersection_make(imap_t *dest, imap_t *a, imap_t *b)
             if (a_nd->data && b_nd->data)
             {
                 dest_nd->data = a_nd->data;
-                ti_incref((ti_ref_t *) dest_nd->data);
+                ti_incref((ti_ref_t *)dest_nd->data);
                 ++dest->n;
             }
 
@@ -1475,7 +1475,7 @@ static void imap__symmdiff_move(
             if (dest_nd->data)
             {
                 /* we are sure to have one reference left */
-                ti_decref((ti_ref_t *) dest_nd->data);
+                ti_decref((ti_ref_t *)dest_nd->data);
 
                 /* but now we are not sure anymore */
                 (*cb)(node_nd->data);
@@ -1533,7 +1533,7 @@ void imap_symmdiff_move(imap_t *dest, imap_t *imap, imap_destroy_cb cb)
                 if (dest_nd->data)
                 {
                     /* we are sure to have one reference left */
-                    ti_decref((ti_ref_t *) dest_nd->data);
+                    ti_decref((ti_ref_t *)dest_nd->data);
 
                     /* but now we are not sure anymore */
                     (*cb)(imap_nd->data);
@@ -1604,13 +1604,13 @@ static int imap__symmdiff_make(
         if (a_nd->data && !b_nd->data)
         {
             dest_nd->data = a_nd->data;
-            ti_incref((ti_ref_t *) dest_nd->data);
+            ti_incref((ti_ref_t *)dest_nd->data);
             ++dest->sz;
         }
         else if (!a_nd->data && b_nd->data)
         {
             dest_nd->data = b_nd->data;
-            ti_incref((ti_ref_t *) dest_nd->data);
+            ti_incref((ti_ref_t *)dest_nd->data);
             ++dest->sz;
         }
 
@@ -1655,13 +1655,13 @@ int imap_symmdiff_make(imap_t *dest, imap_t *a, imap_t *b)
             if (a_nd->data && !b_nd->data)
             {
                 dest_nd->data = a_nd->data;
-                ti_incref((ti_ref_t *) dest_nd->data);
+                ti_incref((ti_ref_t *)dest_nd->data);
                 ++dest->n;
             }
             else if (!a_nd->data && b_nd->data)
             {
                 dest_nd->data = b_nd->data;
-                ti_incref((ti_ref_t *) dest_nd->data);
+                ti_incref((ti_ref_t *)dest_nd->data);
                 ++dest->n;
             }
 
@@ -1706,7 +1706,7 @@ static int imap__nodes_dup(imap_node_t *dest, imap_node_t *node)
         if (nd->data)
         {
             dest_nd->data = nd->data;
-            ti_incref((ti_ref_t *) dest_nd->data);
+            ti_incref((ti_ref_t *)dest_nd->data);
         }
 
         if (nd->nodes && imap__nodes_dup(dest_nd, nd))

@@ -10,7 +10,7 @@ static int do__f_set_args(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!ti_val_is_task(query->rval))
         return fn_call_try("again_at", query, nd, e);
 
-    vtask = (ti_vtask_t *) query->rval;
+    vtask = (ti_vtask_t *)query->rval;
     if (ti_vtask_lock(vtask, e))
         return e->nr;
 
@@ -39,7 +39,7 @@ static int do__f_set_args(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_unsafe_drop(vec_set(vtask->args, ti_nil_get(), idx++));
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     task = ti_task_get_task(
             query->change,

@@ -17,7 +17,7 @@ static int do__f_assert(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (ti_val_as_bool(query->rval))
     {
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
         return e->nr;  /* success */
     }
 
@@ -36,11 +36,11 @@ static int do__f_assert(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("assert", DOC_ASSERT, 2, query->rval, e))
         return e->nr;
 
-    msg = (ti_raw_t *) query->rval;
+    msg = (ti_raw_t *)query->rval;
 
-    if (ti_verror_check_msg((const char *) msg->data, msg->n, e))
+    if (ti_verror_check_msg((const char *)msg->data, msg->n, e))
         return e->nr;
 
-    ex_setn(e, EX_ASSERT_ERROR, (const char *) msg->data, msg->n);
+    ex_setn(e, EX_ASSERT_ERROR, (const char *)msg->data, msg->n);
     return e->nr;
 }

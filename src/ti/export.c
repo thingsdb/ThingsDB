@@ -157,7 +157,7 @@ static int export__new_type_cb(ti_type_t *type_, ti_fmt_t *fmt)
         buf_append_str(&fmt->buf, "new_type('") ||
         buf_append(
                 &fmt->buf,
-                (const char *) type_->rname->data,
+                (const char *)type_->rname->data,
                 type_->rname->n) ||
         ((type_->flags & wpo_hid_idx) == wpo_hid_idx)
             ? buf_append_str(&fmt->buf, "', WPO|HID|IDX);\n")
@@ -186,7 +186,7 @@ static int export__set_type_cb(ti_type_t *type_, ti_fmt_t *fmt)
         buf_append_str(&fmt->buf, "set_type('") ||
         buf_append(
                 &fmt->buf,
-                (const char *) type_->rname->data,
+                (const char *)type_->rname->data,
                 type_->rname->n) ||
         buf_append_str(&fmt->buf, "', {\n")
     ) return -1;
@@ -244,7 +244,7 @@ static int export__write_relation(
         buf_append_str(&fmt->buf, "mod_type('") ||
         buf_append(
                 &fmt->buf,
-                (const char *) field_a->type->rname->data,
+                (const char *)field_a->type->rname->data,
                 field_a->type->rname->n) ||
         buf_append_str(&fmt->buf, "', 'rel', '") ||
         buf_append(&fmt->buf, field_a->name->str, field_a->name->n) ||
@@ -279,7 +279,7 @@ static int export__row_cb(ti_type_t *type, ti_fmt_t *fmt)
         if (buf_append_str(&fmt->buf, "mod_type('") ||
             buf_append(
                     &fmt->buf,
-                    (const char *) type->rname->data,
+                    (const char *)type->rname->data,
                     type->rname->n) ||
             buf_append_str(&fmt->buf, "', 'row', [\n"))
             return -1;
@@ -326,19 +326,19 @@ static inline int export__thing_smap_cb(ti_item_t *item, ti_fmt_t *fmt)
 {
     buf_t *buf = &fmt->buf;
 
-    if (!ti_name_is_valid_strn((const char *) item->key->data, item->key->n))
+    if (!ti_name_is_valid_strn((const char *)item->key->data, item->key->n))
         return -(
             ti_fmt_indent(fmt) ||
             buf_append_fmt(
                 buf,
                 "/* WARN: key `%.*s` not exported */",
-                item->key->n, (const char *) item->key->data
+                item->key->n, (const char *)item->key->data
             )
         );
 
     return -(
         ti_fmt_indent(fmt) ||
-        buf_append(buf, (const char *) item->key->data, item->key->n) ||
+        buf_append(buf, (const char *)item->key->data, item->key->n) ||
         buf_append_str(buf, ": ") ||
         export__val(fmt, item->val) ||
         buf_append_str(buf, ",\n")
@@ -480,16 +480,16 @@ static int export__val(ti_fmt_t *fmt, ti_val_t *val)
         return buf_append_fmt(buf, "datetime(%ld)", DATETIME(val));
     case TI_VAL_NAME:
     case TI_VAL_STR:
-        return ti_fmt_ti_string(fmt, (ti_raw_t *) val);
+        return ti_fmt_ti_string(fmt, (ti_raw_t *)val);
     case TI_VAL_BYTES:
         return buf_append_str(buf, "bytes() /* WARN: not exported */");
     case TI_VAL_REGEX:
     {
-        ti_raw_t *pattern = ((ti_regex_t *) val)->pattern;
-        return buf_append(buf, (const char *) pattern->data, pattern->n);
+        ti_raw_t *pattern = ((ti_regex_t *)val)->pattern;
+        return buf_append(buf, (const char *)pattern->data, pattern->n);
     }
     case TI_VAL_THING:
-        return export__thing(fmt, (ti_thing_t *) val);
+        return export__thing(fmt, (ti_thing_t *)val);
     case TI_VAL_WRAP:
         return buf_append_str(buf, "{}.wrap() /* WARN: not exported */");
     case TI_VAL_ROOM:
@@ -533,7 +533,7 @@ static int export__val(ti_fmt_t *fmt, ti_val_t *val)
     }
     case TI_VAL_DICT:
     {
-        ti_dict_t *dict = (ti_dict_t *) val;
+        ti_dict_t *dict = (ti_dict_t *)val;
         if (!ti_dict_n(dict))
             return buf_append_str(buf, "dict()");
         if (buf_append_str(buf, "dict([\n"))
@@ -551,7 +551,7 @@ static int export__val(ti_fmt_t *fmt, ti_val_t *val)
         return buf_append_str(buf, "error() /* WARN: not exported */");
     case TI_VAL_MEMBER:
     {
-        ti_member_t *member = (ti_member_t *) val;
+        ti_member_t *member = (ti_member_t *)val;
         return buf_append_fmt(
             buf,
             "%s{%.*s}",
@@ -561,11 +561,11 @@ static int export__val(ti_fmt_t *fmt, ti_val_t *val)
     case TI_VAL_MPDATA:
         return buf_append_str(buf, "bytes() /* WARN: not exported */");
     case TI_VAL_CLOSURE:
-        return ti_fmt_nd(fmt, ((ti_closure_t *) val)->node);
+        return ti_fmt_nd(fmt, ((ti_closure_t *)val)->node);
     case TI_VAL_ANO:
         return -(
             buf_write(buf, '&') ||
-            export__thing(fmt, (ti_thing_t *) val)
+            export__thing(fmt, (ti_thing_t *)val)
         );
     case TI_VAL_WANO:
         return buf_append_str(buf, "&{}.wrap() /* WARN: not exported */");
@@ -577,7 +577,7 @@ static int export__val(ti_fmt_t *fmt, ti_val_t *val)
         return buf_append_str(buf, "future(||nil) /* WARN: not exported */");
     case TI_VAL_MODULE:
     {
-        ti_module_t *module = (ti_module_t *) val;
+        ti_module_t *module = (ti_module_t *)val;
         return buf_append_fmt(
             buf,
             "%.*s /* WARN: module must be installed */",
@@ -593,7 +593,7 @@ static int export__set_enum_cb(ti_enum_t *enum_, ti_fmt_t *fmt)
         buf_append_str(&fmt->buf, "set_enum('") ||
         buf_append(
                 &fmt->buf,
-                (const char *) enum_->rname->data,
+                (const char *)enum_->rname->data,
                 enum_->rname->n) ||
         buf_append_str(&fmt->buf, "', {")
     ) return -1;
@@ -652,7 +652,7 @@ static int export__set_enum_cb(ti_enum_t *enum_, ti_fmt_t *fmt)
             case TI_VAL_MPDATA:
             case TI_VAL_STR:
             case TI_VAL_NAME:
-                if (ti_fmt_ti_string(fmt, (ti_raw_t *) member->val) ||
+                if (ti_fmt_ti_string(fmt, (ti_raw_t *)member->val) ||
                     buf_append_str(&fmt->buf, ",\n"))
                     return -1;
                 break;
@@ -660,15 +660,15 @@ static int export__set_enum_cb(ti_enum_t *enum_, ti_fmt_t *fmt)
                 {
                     int rc;
                     ti_raw_t *tmp = ti_str_base64_from_raw(
-                            (ti_raw_t *) member->val);
+                            (ti_raw_t *)member->val);
                     if (!tmp)
                         return -1;
                     rc = buf_append_fmt(
                             &fmt->buf,
                             "base64_decode('%.*s'),\n",
                             (int) tmp->n,
-                            (const char *) tmp->data);
-                    ti_val_unsafe_drop((ti_val_t *) tmp);
+                            (const char *)tmp->data);
+                    ti_val_unsafe_drop((ti_val_t *)tmp);
                     if (rc)
                         return -1;
                 }
@@ -723,7 +723,7 @@ static int export__members_cb(ti_enum_t *enum_, ti_fmt_t *fmt)
                 &fmt->buf, "mod_enum('%s', 'mod', '%.*s', ",
                 enum_->name,
                 member->name->n, member->name->str) ||
-            export__thing(fmt, (ti_thing_t *) member->val) ||
+            export__thing(fmt, (ti_thing_t *)member->val) ||
             buf_append_str(&fmt->buf, ");\n"))
             return -1;
     }

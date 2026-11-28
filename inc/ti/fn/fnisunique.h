@@ -12,7 +12,7 @@ static int do__f_is_unique(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("is_unique", DOC_LIST_IS_UNIQUE, 0, nargs, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     for (vec_each_addr(varr->vec, ti_val_t, va))
     {
         ti_val_t **vp = (ti_val_t **) (varr->vec)->data;
@@ -29,7 +29,7 @@ static int do__f_is_unique(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(is_unique);
+    query->rval = (ti_val_t *)ti_vbool_get(is_unique);
 
     return e->nr;
 }

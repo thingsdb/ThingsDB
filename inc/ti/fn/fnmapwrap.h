@@ -72,18 +72,18 @@ static int do__f_map_wrap(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
         if (ti_val_is_ano(query->rval))
         {
-            ano = (ti_ano_t *) query->rval;
+            ano = (ti_ano_t *)query->rval;
         }
         else
         {
             type = query->collection
                 ? ti_types_by_raw(
                         query->collection->types,
-                        (ti_raw_t *) query->rval)
+                        (ti_raw_t *)query->rval)
                 : NULL;
             if (!type)
             {
-                (void) ti_raw_err_not_found((ti_raw_t *) query->rval, "type", e);
+                (void) ti_raw_err_not_found((ti_raw_t *)query->rval, "type", e);
                 goto fail0;
             }
             ti_val_unsafe_drop(query->rval);
@@ -115,7 +115,7 @@ static int do__f_map_wrap(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 goto fail1;
             }
 
-            thing = (ti_thing_t *) val;
+            thing = (ti_thing_t *)val;
 
             if (type)
             {
@@ -161,14 +161,14 @@ static int do__f_map_wrap(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_val_unsafe_drop(iterable);
-    query->rval = (ti_val_t *) varr;
-    ti_val_drop((ti_val_t *) ano);
+    query->rval = (ti_val_t *)varr;
+    ti_val_drop((ti_val_t *)ano);
     return e->nr;
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
 fail0:
     ti_val_unsafe_drop(iterable);
-    ti_val_drop((ti_val_t *) ano);
+    ti_val_drop((ti_val_t *)ano);
     return e->nr;
 }

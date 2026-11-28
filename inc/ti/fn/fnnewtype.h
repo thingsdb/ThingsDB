@@ -17,15 +17,15 @@ static int do__f_new_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("new_type", DOC_NEW_TYPE, 1, query->rval, e))
         return e->nr;
 
-    rname = (ti_raw_t *) query->rval;
-    if (ti_spec_check_name((const char *) rname->data, rname->n, e))
+    rname = (ti_raw_t *)query->rval;
+    if (ti_spec_check_name((const char *)rname->data, rname->n, e))
         return e->nr;
 
     if (ti_types_by_raw(query->collection->types, rname))
     {
         ex_set(e, EX_LOOKUP_ERROR,
                 "type `%.*s` already exists",
-                rname->n, (const char *) rname->data);
+                rname->n, (const char *)rname->data);
         return e->nr;
     }
 
@@ -33,7 +33,7 @@ static int do__f_new_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         ex_set(e, EX_LOOKUP_ERROR,
                 "enum `%.*s` already exists",
-                rname->n, (const char *) rname->data);
+                rname->n, (const char *)rname->data);
         return e->nr;
     }
 
@@ -42,7 +42,7 @@ static int do__f_new_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         query->rval = NULL;
         if (ti_do_statement(query, (child = child->next->next), e))
         {
-            ti_val_unsafe_drop((ti_val_t *) rname);
+            ti_val_unsafe_drop((ti_val_t *)rname);
             return e->nr;
         }
 
@@ -70,12 +70,12 @@ static int do__f_new_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 "type `"TI_VAL_BOOL_S"` or `"TI_VAL_INT_S"` "
                 "but got type `%s` instead"DOC_NEW_TYPE,
                 ti_val_str(query->rval));
-            ti_val_unsafe_drop((ti_val_t *) rname);
+            ti_val_unsafe_drop((ti_val_t *)rname);
             return e->nr;
         }
 
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) rname;
+        query->rval = (ti_val_t *)rname;
     }
     else if (nargs == 3)
     {
@@ -86,7 +86,7 @@ static int do__f_new_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (ti_do_statement(query, (child = child->next->next), e) ||
             fn_arg_bool("new_type", DOC_NEW_TYPE, 2, query->rval, e))
         {
-            ti_val_unsafe_drop((ti_val_t *) rname);
+            ti_val_unsafe_drop((ti_val_t *)rname);
             return e->nr;
         }
 
@@ -99,7 +99,7 @@ static int do__f_new_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (ti_do_statement(query, (child = child->next->next), e) ||
             fn_arg_bool("new_type", DOC_NEW_TYPE, 3, query->rval, e))
         {
-            ti_val_unsafe_drop((ti_val_t *) rname);
+            ti_val_unsafe_drop((ti_val_t *)rname);
             return e->nr;
         }
 
@@ -107,7 +107,7 @@ static int do__f_new_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             flags |= TI_TYPE_FLAG_HIDE_ID;
 
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) rname;
+        query->rval = (ti_val_t *)rname;
     }
 
     type_id = ti_types_get_new_id(query->collection->types, rname, e);
@@ -118,7 +118,7 @@ static int do__f_new_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             query->collection->types,
             type_id,
             flags,
-            (const char *) rname->data,
+            (const char *)rname->data,
             rname->n,
             util_now_usec()  /* created_at */,
             0  /* modified_at */);

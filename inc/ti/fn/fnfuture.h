@@ -6,13 +6,13 @@ static ti_varr_t *future__args(
         ex_t *e)
 {
     ti_varr_t *varr;
-    ti_closure_t *closure = (ti_closure_t *) query->rval;
+    ti_closure_t *closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
     if (ti_do_statement(query, child->next->next, e) ||
         fn_arg_array("future", DOC_FUTURE, 2, query->rval, e))
         goto fail;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     if (varr->vec->n != closure->vars->n)
     {
         ex_set(e, EX_NUM_ARGUMENTS,
@@ -20,10 +20,10 @@ static ti_varr_t *future__args(
                 "arguments in the provided list");
         goto fail;
     }
-    query->rval = (ti_val_t *) closure;
+    query->rval = (ti_val_t *)closure;
     return varr;
 fail:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
     return NULL;
 }
 
@@ -56,8 +56,8 @@ static int do__f_future(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
     case TI_VAL_THING:
     {
-        ti_thing_t *thing = (ti_thing_t *) query->rval;
-        ti_name_t *module_name = (ti_name_t *) ti_val_borrow_module_name();
+        ti_thing_t *thing = (ti_thing_t *)query->rval;
+        ti_name_t *module_name = (ti_name_t *)ti_val_borrow_module_name();
         ti_val_t *module_val = ti_thing_val_weak_by_name(thing, module_name);
 
         if (!module_val)
@@ -76,9 +76,9 @@ static int do__f_future(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
         }
 
-        module = ti_modules_by_raw((ti_raw_t *) module_val);
+        module = ti_modules_by_raw((ti_raw_t *)module_val);
         if (!module)
-            return ti_raw_err_not_found((ti_raw_t *) module_val, "module", e);
+            return ti_raw_err_not_found((ti_raw_t *)module_val, "module", e);
 
         if (module->scope_id && *module->scope_id != ti_query_scope_id(query))
         {
@@ -116,10 +116,10 @@ static int do__f_future(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                     "of type `"TI_VAL_CLOSURE_S"`"DOC_FUTURE);
             return e->nr;
         }
-        if (ti_closure_unbound((ti_closure_t *) query->rval, e) ||
-            ti_closure_inc_future((ti_closure_t *) query->rval, e))
+        if (ti_closure_unbound((ti_closure_t *)query->rval, e) ||
+            ti_closure_inc_future((ti_closure_t *)query->rval, e))
             goto fail0;
-        num_args = ((ti_closure_t *) query->rval)->vars->n;
+        num_args = ((ti_closure_t *)query->rval)->vars->n;
         /* fall through */
     case TI_VAL_NIL:
         module = ti_async_get_module();
@@ -164,10 +164,10 @@ static int do__f_future(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 VEC_push(future->args, v);
                 ti_incref(v);
             }
-            ti_val_unsafe_drop((ti_val_t *) varr);
+            ti_val_unsafe_drop((ti_val_t *)varr);
             varr = NULL;
         }
-        else for(vec_each(((ti_closure_t *) query->rval)->vars, ti_prop_t, prop))
+        else for(vec_each(((ti_closure_t *)query->rval)->vars, ti_prop_t, prop))
         {
             ti_prop_t *p = ti_query_var_get(query, prop->name);
             if (!p)
@@ -181,7 +181,7 @@ static int do__f_future(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_incref(p->val);
         }
 
-        future->then = (ti_closure_t *) query->rval;
+        future->then = (ti_closure_t *)query->rval;
         query->rval = NULL;  /* must be set to null for correct future count */
     }
     else
@@ -205,16 +205,16 @@ static int do__f_future(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto fail2;
     }
 
-    query->rval = (ti_val_t *) future;
+    query->rval = (ti_val_t *)future;
     return e->nr;
 
 fail2:
-    ti_val_unsafe_drop((ti_val_t *) future);
+    ti_val_unsafe_drop((ti_val_t *)future);
 fail1:
     if (query->rval && ti_val_is_closure(query->rval))
-        ti_closure_dec_future((ti_closure_t *) query->rval);
+        ti_closure_dec_future((ti_closure_t *)query->rval);
 fail0:
-    ti_val_drop((ti_val_t *) varr);
+    ti_val_drop((ti_val_t *)varr);
     return e->nr;
 }
 

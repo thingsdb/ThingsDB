@@ -9,7 +9,7 @@ static int do__f_int(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (nargs == 0)
     {
-        query->rval = (ti_val_t *) ti_vint_create(0);
+        query->rval = (ti_val_t *)ti_vint_create(0);
         return e->nr;
     }
 

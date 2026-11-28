@@ -87,7 +87,7 @@ static int ctask__set_add(ti_thing_t *thing, mp_unp_t *up)
     for (i = obj.via.sz; i--;)
     {
         v = ti_val_from_vup(&vup);
-        if (!v || ti_vset_add_val((ti_vset_t *) val, v, &e) < 0)
+        if (!v || ti_vset_add_val((ti_vset_t *)val, v, &e) < 0)
         {
             log_critical(
                     "task `add` to set on "TI_THING_ID": "
@@ -249,7 +249,7 @@ static int ctask__set_clear(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    ti_vset_clear((ti_vset_t *) val);
+    ti_vset_clear((ti_vset_t *)val);
     return 0;
 }
 
@@ -279,7 +279,7 @@ static int ctask__set(ti_thing_t *thing, mp_unp_t *up)
     }
 
     key = ti_name_is_valid_strn(mp_prop.via.str.data, mp_prop.via.str.n)
-        ? (ti_raw_t *) ti_names_get(mp_prop.via.str.data, mp_prop.via.str.n)
+        ? (ti_raw_t *)ti_names_get(mp_prop.via.str.data, mp_prop.via.str.n)
         : ti_str_create(mp_prop.via.str.data, mp_prop.via.str.n);
 
     if (!key || ti_raw_is_reserved_key(key))
@@ -323,7 +323,7 @@ static int ctask__set(ti_thing_t *thing, mp_unp_t *up)
     else
     {
         ti_field_t *field = \
-                ti_field_by_name(thing->via.type, (ti_name_t *) key);
+                ti_field_by_name(thing->via.type, (ti_name_t *)key);
         if (!field)
         {
             log_critical(
@@ -333,7 +333,7 @@ static int ctask__set(ti_thing_t *thing, mp_unp_t *up)
             goto fail;
         }
         /* we no longer need the key, bug #291 (see extra comment issue) */
-        ti_val_unsafe_drop((ti_val_t *) key);
+        ti_val_unsafe_drop((ti_val_t *)key);
 
         if (ti_field_make_assignable(field, &val, thing, &e))
         {
@@ -351,7 +351,7 @@ static int ctask__set(ti_thing_t *thing, mp_unp_t *up)
 
 fail:
     ti_val_drop(val);
-    ti_val_unsafe_drop((ti_val_t *) key);
+    ti_val_unsafe_drop((ti_val_t *)key);
     return -1;
 }
 
@@ -658,7 +658,7 @@ static int ctask__replace_root(ti_thing_t *thing, mp_unp_t *up)
      * value might contain the same Id the the old collection root; when this
      * is applied as a change, we must prevent keeping the dropped thing; */
     changed = ti_changes_unkeep_dropped();
-    ti_val_unsafe_drop((ti_val_t *) collection->root);
+    ti_val_unsafe_drop((ti_val_t *)collection->root);
     if (changed)
         ti_changes_keep_dropped();
 
@@ -680,7 +680,7 @@ static int ctask__replace_root(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    collection->root = (ti_thing_t *) val;  /* no reference required */
+    collection->root = (ti_thing_t *)val;  /* no reference required */
     return 0;
 }
 
@@ -1008,7 +1008,7 @@ static int ctask__mod_enum_add(ti_thing_t *thing, mp_unp_t *up)
 
     if (ti_val_is_closure(val))
     {
-        if (ti_enum_add_method(enum_, name, (ti_closure_t *) val, &e))
+        if (ti_enum_add_method(enum_, name, (ti_closure_t *)val, &e))
         {
             log_critical("%s", e.msg);
             goto fail0;
@@ -1242,7 +1242,7 @@ static int ctask__mod_enum_mod(ti_thing_t *thing, mp_unp_t *up)
             return -1;
         }
 
-        ti_method_set_closure(method, (ti_closure_t *) val);
+        ti_method_set_closure(method, (ti_closure_t *)val);
     }
     else
     {
@@ -1475,7 +1475,7 @@ static int ctask__mod_type_add(ti_thing_t *thing, mp_unp_t *up)
             goto fail0;
         }
 
-        if (ti_type_add_method(type, name, (ti_closure_t *) val, &e))
+        if (ti_type_add_method(type, name, (ti_closure_t *)val, &e))
         {
             log_critical("%s", e.msg);
             goto fail0;
@@ -1564,7 +1564,7 @@ static int ctask__mod_type_add(ti_thing_t *thing, mp_unp_t *up)
     rc = 0;
 
 fail1:
-    ti_val_drop((ti_val_t *) spec_raw);
+    ti_val_drop((ti_val_t *)spec_raw);
 fail0:
     ti_val_drop(val);
     ti_name_drop(name);
@@ -1752,7 +1752,7 @@ static int ctask__mod_type_mod(ti_thing_t *thing, mp_unp_t *up)
 
         (void) ti_field_mod_force(field, spec_raw, &e);
 
-        ti_val_drop((ti_val_t *) spec_raw);
+        ti_val_drop((ti_val_t *)spec_raw);
 
         if (e.nr)
         {
@@ -1807,7 +1807,7 @@ static int ctask__mod_type_mod(ti_thing_t *thing, mp_unp_t *up)
             return -1;
         }
 
-        ti_method_set_closure(method, (ti_closure_t *) val);
+        ti_method_set_closure(method, (ti_closure_t *)val);
         ti_decref(val);
 
         /* update modified time-stamp */
@@ -2441,10 +2441,10 @@ static int ctask__new_procedure(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    closure = (ti_closure_t *) ti_val_from_vup(&vup);
+    closure = (ti_closure_t *)ti_val_from_vup(&vup);
     procedure = NULL;
 
-    if (!closure || !ti_val_is_closure((ti_val_t *) closure) ||
+    if (!closure || !ti_val_is_closure((ti_val_t *)closure) ||
         !(procedure = ti_procedure_create(
                 mp_name.via.str.data,
                 mp_name.via.str.n,
@@ -2470,7 +2470,7 @@ static int ctask__new_procedure(ti_thing_t *thing, mp_unp_t *up)
 
 failed:
     ti_procedure_destroy(procedure);
-    ti_val_drop((ti_val_t *) closure);
+    ti_val_drop((ti_val_t *)closure);
     return -1;
 }
 
@@ -2518,13 +2518,13 @@ static int ctask__mod_procedure(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    closure = (ti_closure_t *) ti_val_from_vup(&vup);
-    if (!closure || !ti_val_is_closure((ti_val_t *) closure))
+    closure = (ti_closure_t *)ti_val_from_vup(&vup);
+    if (!closure || !ti_val_is_closure((ti_val_t *)closure))
     {
         log_critical(
                 "task `mod_procedure` invalid closure in "TI_COLLECTION_ID,
                 collection->id);
-        ti_val_drop((ti_val_t *) closure);
+        ti_val_drop((ti_val_t *)closure);
         return -1;
     }
 
@@ -2570,15 +2570,15 @@ static int ctask__vtask_new(ti_thing_t *thing, mp_unp_t *up)
     if (!user)
         user = vec_first(ti.users);
 
-    closure = (ti_closure_t *) ti_val_from_vup(&vup);
+    closure = (ti_closure_t *)ti_val_from_vup(&vup);
 
-    if (!closure || !ti_val_is_closure((ti_val_t *) closure) ||
+    if (!closure || !ti_val_is_closure((ti_val_t *)closure) ||
         mp_skip(up) != MP_STR ||
         vec_reserve(&collection->vtasks, 1))
         goto fail0;
 
-    varr = (ti_varr_t *) ti_val_from_vup(&vup);
-    if (!varr || !ti_val_is_array((ti_val_t *) varr))
+    varr = (ti_varr_t *)ti_val_from_vup(&vup);
+    if (!varr || !ti_val_is_array((ti_val_t *)varr))
         goto fail0;
 
     vtask = ti_vtask_create(
@@ -2601,8 +2601,8 @@ fail0:
     log_critical(
             "task `vtask_new` for "TI_COLLECTION_ID" has failed",
             collection->id);
-    ti_val_drop((ti_val_t *) varr);
-    ti_val_drop((ti_val_t *) closure);
+    ti_val_drop((ti_val_t *)varr);
+    ti_val_drop((ti_val_t *)closure);
     return -1;
 }
 
@@ -2690,7 +2690,7 @@ static int ctask__vtask_finish(ti_thing_t *thing, mp_unp_t *up)
     if (ti_val_is_nil(val))
     {
         ti_decref(val);
-        val = (ti_val_t *) ti_verror_from_code(EX_SUCCESS);
+        val = (ti_val_t *)ti_verror_from_code(EX_SUCCESS);
     }
     else if (!ti_val_is_error(val))
         goto fail0;
@@ -2702,8 +2702,8 @@ static int ctask__vtask_finish(ti_thing_t *thing, mp_unp_t *up)
     vtask->run_at = mp_run_at.via.u64;
     ti_tasks_vtask_finish(vtask);
 
-    ti_val_drop((ti_val_t *) vtask->verr);
-    vtask->verr = (ti_verror_t *) val;
+    ti_val_drop((ti_val_t *)vtask->verr);
+    vtask->verr = (ti_verror_t *)val;
     return 0;
 
 fail0:
@@ -2738,8 +2738,8 @@ static int ctask__vtask_set_args(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    varr = (ti_varr_t *) ti_val_from_vup(&vup);
-    if (!varr || !ti_val_is_array((ti_val_t *) varr))
+    varr = (ti_varr_t *)ti_val_from_vup(&vup);
+    if (!varr || !ti_val_is_array((ti_val_t *)varr))
         goto fail0;
 
     vtask = ti_vtask_by_id(collection->vtasks, mp_id.via.u64);
@@ -2750,14 +2750,14 @@ static int ctask__vtask_set_args(ti_thing_t *thing, mp_unp_t *up)
         varr->vec = tmp;
     }
 
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return 0;
 
 fail0:
     log_critical(
             "task `vtask_set_args` for "TI_COLLECTION_ID" has failed",
             collection->id);
-    ti_val_drop((ti_val_t *) varr);
+    ti_val_drop((ti_val_t *)varr);
     return -1;
 }
 
@@ -2817,15 +2817,15 @@ static int ctask__vtask_set_closure(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    closure = (ti_closure_t *) ti_val_from_vup(&vup);
-    if (!closure || !ti_val_is_closure((ti_val_t *) closure))
+    closure = (ti_closure_t *)ti_val_from_vup(&vup);
+    if (!closure || !ti_val_is_closure((ti_val_t *)closure))
         goto fail0;
 
     vtask = ti_vtask_by_id(collection->vtasks, mp_id.via.u64);
     if (vtask && ti_vtask_set_closure(vtask, closure) == 0)
         return 0;
 
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
     if (!vtask)
         return 0;
@@ -2835,7 +2835,7 @@ fail0:
     log_critical(
             "task `vtask_set_closure` for "TI_COLLECTION_ID" has failed",
             collection->id);
-    ti_val_drop((ti_val_t *) closure);
+    ti_val_drop((ti_val_t *)closure);
     return -1;
 }
 
@@ -3002,7 +3002,7 @@ static int ctask__set_remove(ti_thing_t *thing, mp_unp_t *up)
 
     if (ti_thing_is_instance(thing))
     {
-        field = ((ti_vset_t *) val)->key_;
+        field = ((ti_vset_t *)val)->key_;
         if (field->condition.rel)
             ofield = field->condition.rel->field;
     }
@@ -3020,7 +3020,7 @@ static int ctask__set_remove(ti_thing_t *thing, mp_unp_t *up)
 
         t = ti_collection_find_thing(collection, mp_id.via.u64);
 
-        if (!t || !ti_vset_pop((ti_vset_t *) val, t))
+        if (!t || !ti_vset_pop((ti_vset_t *)val, t))
         {
             log_error(
                     "task `remove` from set on "TI_THING_ID": "
@@ -3033,7 +3033,7 @@ static int ctask__set_remove(ti_thing_t *thing, mp_unp_t *up)
         if (ofield)
             ofield->condition.rel->del_cb(ofield, t, thing);
 
-        ti_val_unsafe_drop((ti_val_t *) t);
+        ti_val_unsafe_drop((ti_val_t *)t);
     }
 
     return 0;
@@ -3076,7 +3076,7 @@ static int ctask__rename_enum(ti_thing_t *thing, mp_unp_t *up)
         rc = -1;
     }
 
-    ti_val_drop((ti_val_t *) rname);
+    ti_val_drop((ti_val_t *)rname);
     return rc;
 }
 
@@ -3157,7 +3157,7 @@ static int ctask__rename_type(ti_thing_t *thing, mp_unp_t *up)
         rc = -1;
     }
 
-    ti_val_drop((ti_val_t *) rname);
+    ti_val_drop((ti_val_t *)rname);
     return rc;
 }
 
@@ -3188,7 +3188,7 @@ static int ctask__fill(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    varr = (ti_varr_t *) ti_thing_val_by_strn(
+    varr = (ti_varr_t *)ti_thing_val_by_strn(
             thing,
             mp_prop.via.str.data,
             mp_prop.via.str.n);
@@ -3201,13 +3201,13 @@ static int ctask__fill(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    if (!ti_val_is_list((ti_val_t *) varr))
+    if (!ti_val_is_list((ti_val_t *)varr))
     {
         log_critical(
                 "task `fill` on "TI_THING_ID": "
                 "expecting a `"TI_VAL_LIST_S"`, got `%s`",
                 thing->id,
-                ti_val_str((ti_val_t *) varr));
+                ti_val_str((ti_val_t *)varr));
         return -1;
     }
 
@@ -3266,7 +3266,7 @@ static int ctask__splice(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    varr = (ti_varr_t *) ti_thing_val_by_strn(
+    varr = (ti_varr_t *)ti_thing_val_by_strn(
             thing,
             mp_prop.via.str.data,
             mp_prop.via.str.n);
@@ -3279,13 +3279,13 @@ static int ctask__splice(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    if (!ti_val_is_list((ti_val_t *) varr))
+    if (!ti_val_is_list((ti_val_t *)varr))
     {
         log_critical(
                 "task `splice` on "TI_THING_ID": "
                 "expecting a `"TI_VAL_LIST_S"`, got `%s`",
                 thing->id,
-                ti_val_str((ti_val_t *) varr));
+                ti_val_str((ti_val_t *)varr));
         return -1;
     }
 
@@ -3375,7 +3375,7 @@ static int ctask__dict_set(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    dict = (ti_dict_t *) ti_thing_val_by_strn(
+    dict = (ti_dict_t *)ti_thing_val_by_strn(
             thing,
             mp_prop.via.str.data,
             mp_prop.via.str.n);
@@ -3389,13 +3389,13 @@ static int ctask__dict_set(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    if (!ti_val_is_dict((ti_val_t *) dict))
+    if (!ti_val_is_dict((ti_val_t *)dict))
     {
         log_critical(
                 "task `dict_set` on "TI_THING_ID": "
                 "expecting a `"TI_VAL_DICT_S"`, got `%s`",
                 thing->id,
-                ti_val_str((ti_val_t *) dict));
+                ti_val_str((ti_val_t *)dict));
         return -1;
     }
 
@@ -3451,7 +3451,7 @@ static int ctask__dict_del(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    dict = (ti_dict_t *) ti_thing_val_by_strn(
+    dict = (ti_dict_t *)ti_thing_val_by_strn(
             thing,
             mp_prop.via.str.data,
             mp_prop.via.str.n);
@@ -3465,13 +3465,13 @@ static int ctask__dict_del(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    if (!ti_val_is_dict((ti_val_t *) dict))
+    if (!ti_val_is_dict((ti_val_t *)dict))
     {
         log_critical(
                 "task `dict_del` on "TI_THING_ID": "
                 "expecting a `"TI_VAL_DICT_S"`, got `%s`",
                 thing->id,
-                ti_val_str((ti_val_t *) dict));
+                ti_val_str((ti_val_t *)dict));
         return -1;
     }
 
@@ -3508,7 +3508,7 @@ static int ctask__dict_clear(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    dict = (ti_dict_t *) ti_thing_val_by_strn(
+    dict = (ti_dict_t *)ti_thing_val_by_strn(
             thing,
             mp_prop.via.str.data,
             mp_prop.via.str.n);
@@ -3522,13 +3522,13 @@ static int ctask__dict_clear(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    if (!ti_val_is_dict((ti_val_t *) dict))
+    if (!ti_val_is_dict((ti_val_t *)dict))
     {
         log_critical(
                 "task `dict_clear` on "TI_THING_ID": "
                 "expecting a `"TI_VAL_DICT_S"`, got `%s`",
                 thing->id,
-                ti_val_str((ti_val_t *) dict));
+                ti_val_str((ti_val_t *)dict));
         return -1;
     }
 
@@ -3556,7 +3556,7 @@ int ctask__arr_remove(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    varr = (ti_varr_t *) ti_thing_val_by_strn(
+    varr = (ti_varr_t *)ti_thing_val_by_strn(
             thing,
             mp_prop.via.str.data,
             mp_prop.via.str.n);
@@ -3570,13 +3570,13 @@ int ctask__arr_remove(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    if (!ti_val_is_list((ti_val_t *) varr))
+    if (!ti_val_is_list((ti_val_t *)varr))
     {
         log_critical(
                 "task `arr_remove` on "TI_THING_ID": "
                 "expecting a `"TI_VAL_LIST_S"`, got `%s`",
                 thing->id,
-                ti_val_str((ti_val_t *) varr));
+                ti_val_str((ti_val_t *)varr));
         return -1;
     }
 

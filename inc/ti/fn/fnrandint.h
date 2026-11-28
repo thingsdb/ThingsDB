@@ -56,7 +56,7 @@ static int do__f_randint(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vint_create(a);
+    query->rval = (ti_val_t *)ti_vint_create(a);
 
     if (!query->rval)
         ex_set_mem(e);

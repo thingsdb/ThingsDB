@@ -11,10 +11,10 @@ static int do__f_doc(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("doc", DOC_CLOSURE_DOC, 0, nargs, e))
         return e->nr;
 
-    doc = ti_closure_doc((ti_closure_t *) query->rval);
+    doc = ti_closure_doc((ti_closure_t *)query->rval);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) doc;
+    query->rval = (ti_val_t *)doc;
 
     return e->nr;
 }

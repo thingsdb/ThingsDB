@@ -102,8 +102,8 @@ void ti_collection_destroy(ti_collection_t *collection)
     imap_destroy(collection->things, NULL);
     imap_destroy(collection->rooms, NULL);
     queue_destroy(collection->gc, NULL);
-    ti_val_drop((ti_val_t *) collection->name);
-    ti_val_drop((ti_val_t *) collection->scope);
+    ti_val_drop((ti_val_t *)collection->name);
+    ti_val_drop((ti_val_t *)collection->scope);
     vec_destroy(collection->access, (vec_destroy_cb) ti_auth_destroy);
     vec_destroy(collection->vtasks, (vec_destroy_cb) ti_vtask_drop);
     vec_destroy(collection->commits, (vec_destroy_cb) ti_commit_destroy);
@@ -123,7 +123,7 @@ void ti_collection_drop(ti_collection_t *collection)
     if (!collection || --collection->ref)
         return;
 
-    ti_val_drop((ti_val_t *) collection->root);
+    ti_val_drop((ti_val_t *)collection->root);
 
     if (!collection->things->n && !collection->gc->n && !collection->futures->n)
     {
@@ -199,7 +199,7 @@ int ti_collection_rename(
         ex_t *e)
 {
     ti_raw_t *scope;
-    if (!ti_name_is_valid_strn((const char *) rname->data, rname->n))
+    if (!ti_name_is_valid_strn((const char *)rname->data, rname->n))
     {
         ex_set(e, EX_VALUE_ERROR,
                 "collection name must follow the naming rules"
@@ -207,26 +207,26 @@ int ti_collection_rename(
         return -1;
     }
 
-    if (ti_collections_get_by_strn((const char *) rname->data, rname->n))
+    if (ti_collections_get_by_strn((const char *)rname->data, rname->n))
     {
         ex_set(e, EX_LOOKUP_ERROR,
                 "collection `%.*s` already exists",
-                rname->n, (const char *) rname->data);
+                rname->n, (const char *)rname->data);
         return -1;
     }
 
     /* bug #450 */
     scope = ti_str_from_fmt("@collection:%.*s",
                             (int) rname->n,
-                            (char *) rname->data);
+                            (char *)rname->data);
     if (!scope)
     {
         ex_set_mem(e);
         return -1;
     }
 
-    ti_val_unsafe_drop((ti_val_t *) collection->name);
-    ti_val_unsafe_drop((ti_val_t *) collection->scope);
+    ti_val_unsafe_drop((ti_val_t *)collection->name);
+    ti_val_unsafe_drop((ti_val_t *)collection->scope);
     collection->name = ti_grab(rname);
     collection->scope = scope;
 
@@ -239,7 +239,7 @@ int ti_collection_rename(
  * modify the collection afterwards. Allowing futures allows for a module to
  * load an export and use import to restore the collection.
  */
-#define TCCENM collection->name->n, (const char *) collection->name->data
+#define TCCENM collection->name->n, (const char *)collection->name->data
 int ti_collection_check_empty(ti_collection_t *collection, ex_t *e)
 {
     const char *pf = "collection not empty;";
@@ -284,10 +284,10 @@ ti_val_t *ti_collection_as_mpval(ti_collection_t *collection)
         return NULL;
     }
 
-    raw = (ti_raw_t *) buffer.data;
+    raw = (ti_raw_t *)buffer.data;
     ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
 
-    return (ti_val_t *) raw;
+    return (ti_val_t *)raw;
 }
 
 /*
@@ -336,21 +336,21 @@ static void collection__gc_mark_varr(ti_varr_t *varr)
         {
         case TI_VAL_THING:
         {
-            ti_thing_t *thing = (ti_thing_t *) val;
+            ti_thing_t *thing = (ti_thing_t *)val;
             if (thing->flags & TI_THING_FLAG_SWEEP)
                 collection__gc_mark_thing(thing);
             continue;
         }
         case TI_VAL_WRAP:
         {
-            ti_thing_t *thing = ((ti_wrap_t *) val)->thing;
+            ti_thing_t *thing = ((ti_wrap_t *)val)->thing;
             if (thing->flags & TI_THING_FLAG_SWEEP)
                 collection__gc_mark_thing(thing);
             continue;
         }
         case TI_VAL_ARR:
         {
-            ti_varr_t *varr = (ti_varr_t *) val;
+            ti_varr_t *varr = (ti_varr_t *)val;
             if (ti_val_mht(varr))
                 collection__gc_mark_varr(varr);
             continue;
@@ -378,34 +378,34 @@ static inline void collection__gc_val(ti_val_t *val)
     {
     case TI_VAL_THING:
     {
-        ti_thing_t *thing = (ti_thing_t *) val;
+        ti_thing_t *thing = (ti_thing_t *)val;
         if (thing->flags & TI_THING_FLAG_SWEEP)
             collection__gc_mark_thing(thing);
         return;
     }
     case TI_VAL_WRAP:
     {
-        ti_thing_t *thing = ((ti_wrap_t *) val)->thing;
+        ti_thing_t *thing = ((ti_wrap_t *)val)->thing;
         if (thing->flags & TI_THING_FLAG_SWEEP)
             collection__gc_mark_thing(thing);
         return;
     }
     case TI_VAL_ARR:
     {
-        ti_varr_t *varr = (ti_varr_t *) val;
+        ti_varr_t *varr = (ti_varr_t *)val;
         if (ti_val_mht(varr))
             collection__gc_mark_varr(varr);
         return;
     }
     case TI_VAL_SET:
     {
-        ti_vset_t *vset = (ti_vset_t *) val;
+        ti_vset_t *vset = (ti_vset_t *)val;
         (void) imap_walk(vset->imap, (imap_cb) colection__set_cb, NULL);
         return;
     }
     case TI_VAL_DICT:
     {
-        ti_dict_t *dict = (ti_dict_t *) val;
+        ti_dict_t *dict = (ti_dict_t *)val;
         (void) ti_dict_walk(dict, (ti_dict_cb) colection__dict_cb, NULL);
         return;
     }
@@ -418,7 +418,7 @@ static int collection__mark_enum_cb(ti_enum_t *enum_, void *UNUSED(data))
     {
         for (vec_each(enum_->members, ti_member_t, member))
         {
-            ti_thing_t *thing = (ti_thing_t *) VMEMBER(member);
+            ti_thing_t *thing = (ti_thing_t *)VMEMBER(member);
             if (thing->flags & TI_THING_FLAG_SWEEP)
                 collection__gc_mark_thing(thing);
         }
@@ -517,7 +517,7 @@ void ti_collection_stop_futures(ti_collection_t *collection)
         ti_future_stop(future);
 
     while ((future = vec_pop(collection->futures)))
-        ti_val_unsafe_drop((ti_val_t *) future);
+        ti_val_unsafe_drop((ti_val_t *)future);
 }
 
 int ti_collection_gc(ti_collection_t *collection, _Bool do_mark_things)
@@ -742,7 +742,7 @@ ti_pkg_t *ti_collection_join_rooms(
         return NULL;
     }
 
-    resp = (ti_pkg_t *) buffer.data;
+    resp = (ti_pkg_t *)buffer.data;
     pkg_init(resp, pkg->id, TI_PROTO_CLIENT_RES_DATA, buffer.size);
 
     return resp;
@@ -815,7 +815,7 @@ ti_pkg_t *ti_collection_leave_rooms(
         return NULL;
     }
 
-    resp = (ti_pkg_t *) buffer.data;
+    resp = (ti_pkg_t *)buffer.data;
     pkg_init(resp, pkg->id, TI_PROTO_CLIENT_RES_DATA, buffer.size);
 
     return resp;

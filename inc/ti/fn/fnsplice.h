@@ -18,7 +18,7 @@ static int do__f_splice(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, child, e) ||
@@ -101,7 +101,7 @@ static int do__f_splice(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     /* required since query->rval may not be NULL */
     ti_val_drop(query->rval);
 
-    query->rval = (ti_val_t *) retv;
+    query->rval = (ti_val_t *)retv;
     varr->vec->n = new_n;
     if (new_n < current_n)
         (void) vec_may_shrink(&varr->vec);
@@ -123,12 +123,12 @@ fail2:
         VEC_push(varr->vec, VEC_get(retv->vec, x));
 
     retv->vec->n = 0;
-    ti_val_unsafe_drop((ti_val_t *) retv);
+    ti_val_unsafe_drop((ti_val_t *)retv);
     varr->vec->n = current_n;
 
 done:
 fail1:
-    ti_val_unlock((ti_val_t *) varr, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unlock((ti_val_t *)varr, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }

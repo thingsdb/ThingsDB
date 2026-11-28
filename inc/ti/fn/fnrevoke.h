@@ -27,8 +27,8 @@ static int do__f_revoke(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("revoke", DOC_REVOKE, 2, query->rval, e))
         return e->nr;
 
-    uname = (ti_raw_t *) query->rval;
-    user = ti_users_get_by_namestrn((const char *) uname->data, uname->n);
+    uname = (ti_raw_t *)query->rval;
+    user = ti_users_get_by_namestrn((const char *)uname->data, uname->n);
     if (!user)
         return ti_raw_printable_not_found(uname, "user", e);
 
@@ -63,7 +63,7 @@ static int do__f_revoke(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ex_set_mem(e);  /* task cleanup is not required */
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     return e->nr;
 }

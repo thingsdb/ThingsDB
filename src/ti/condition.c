@@ -26,12 +26,12 @@ static ti_val_t *condition__dval_cb(ti_field_t *field)
 
 static ti_val_t *condition__dval_true_cb(ti_field_t *UNUSED(field))
 {
-    return (ti_val_t *) ti_vbool_get(true);
+    return (ti_val_t *)ti_vbool_get(true);
 }
 
 static ti_val_t *condition__dval_false_cb(ti_field_t *UNUSED(field))
 {
-    return (ti_val_t *) ti_vbool_get(false);
+    return (ti_val_t *)ti_vbool_get(false);
 }
 
 int ti_condition_field_info_init(
@@ -96,7 +96,7 @@ int ti_condition_field_info_init(
         if (n > 5 && memcmp(str, "mail", 4) == 0)
         {
             spec = TI_SPEC_REMATCH;
-            regex = (ti_regex_t *) ti_val_borrow_re_email();
+            regex = (ti_regex_t *)ti_val_borrow_re_email();
             str += 4;
             break;
         }
@@ -106,7 +106,7 @@ int ti_condition_field_info_init(
         if (n > 3 && memcmp(str, "rl", 2) == 0)
         {
             spec = TI_SPEC_REMATCH;
-            regex = (ti_regex_t *) ti_val_borrow_re_url();
+            regex = (ti_regex_t *)ti_val_borrow_re_url();
             str += 2;
             break;
         }
@@ -122,7 +122,7 @@ int ti_condition_field_info_init(
         if (n > 3 && memcmp(str, "el", 2) == 0)
         {
             spec = TI_SPEC_REMATCH;
-            regex = (ti_regex_t *) ti_val_borrow_re_tel();
+            regex = (ti_regex_t *)ti_val_borrow_re_tel();
             str += 2;
             break;
         }
@@ -137,8 +137,8 @@ int ti_condition_field_info_init(
                 "invalid declaration for `%s` on type `%s`; "
                 "expecting a `<` character after `%.*s`"DOC_T_TYPE,
                 field->name->str, field->type->name,
-                (int) ((char *) str - (char *) field->spec_raw->data),
-                (char *) field->spec_raw->data);
+                (int) ((char *)str - (char *)field->spec_raw->data),
+                (char *)field->spec_raw->data);
         return e->nr;
     }
 
@@ -166,23 +166,23 @@ int ti_condition_field_info_init(
     }
     case TI_SPEC_REMATCH:
     {
-        dval = (ti_val_t *) ti_str_create(str, end-str);
+        dval = (ti_val_t *)ti_str_create(str, end-str);
         if (!dval)
         {
             ex_set_mem(e);
             return e->nr;
         }
 
-        if (!ti_regex_test(regex, (ti_raw_t *) dval))
+        if (!ti_regex_test(regex, (ti_raw_t *)dval))
         {
             ex_set(e, EX_VALUE_ERROR,
                     "invalid declaration for `%s` on type `%s`; "
                     "the default value must be %s"
                     DOC_T_TYPE,
                     field->name->str, field->type->name,
-                    regex == (ti_regex_t *) ti_val_borrow_re_email()
+                    regex == (ti_regex_t *)ti_val_borrow_re_email()
                     ? "an email address"
-                    : regex == (ti_regex_t *) ti_val_borrow_re_url()
+                    : regex == (ti_regex_t *)ti_val_borrow_re_url()
                     ? "a URL"
                     : "a telephone number");
             goto failed;
@@ -253,15 +253,15 @@ int ti_condition_field_info_init(
             if (n < mi || n > ma)
                 goto invalid_dval;
 
-            dval = (ti_val_t *) ti_str_create(str, (size_t) n);
+            dval = (ti_val_t *)ti_str_create(str, (size_t) n);
             str += n;
         }
         else if (is_nillable)
-            dval = (ti_val_t *) ti_nil_get();
+            dval = (ti_val_t *)ti_nil_get();
         else if (mi == 0)
-            dval = (ti_val_t *) ti_val_empty_str();
+            dval = (ti_val_t *)ti_val_empty_str();
         else
-            dval = (ti_val_t *) ti_str_dval_n(mi);
+            dval = (ti_val_t *)ti_str_dval_n(mi);
 
         if (!dval)
         {
@@ -334,10 +334,10 @@ int ti_condition_field_info_init(
             if (dv < mi || dv > ma)
                 goto invalid_dval;
 
-            dval = (ti_val_t *) ti_vint_create(dv);
+            dval = (ti_val_t *)ti_vint_create(dv);
         }
         else if (is_nillable)
-            dval = (ti_val_t *) ti_nil_get();
+            dval = (ti_val_t *)ti_nil_get();
         else
         {
             dv = mi < 0 && ma < 0
@@ -345,7 +345,7 @@ int ti_condition_field_info_init(
                     : mi > 0 && ma > 0
                     ? mi
                     : 0;
-            dval = (ti_val_t *) ti_vint_create(dv);
+            dval = (ti_val_t *)ti_vint_create(dv);
         }
 
         if (!dval)
@@ -410,10 +410,10 @@ int ti_condition_field_info_init(
             if (dv < mi || dv > ma)
                 goto invalid_dval;
 
-            dval = (ti_val_t *) ti_vfloat_create(dv);
+            dval = (ti_val_t *)ti_vfloat_create(dv);
         }
         else if (is_nillable)
-            dval = (ti_val_t *) ti_nil_get();
+            dval = (ti_val_t *)ti_nil_get();
         else
         {
             dv = mi < 0.0 && ma < 0.0
@@ -421,7 +421,7 @@ int ti_condition_field_info_init(
                     : mi > 0.0 && ma > 0.0
                     ? mi
                     : 0.0;
-            dval = (ti_val_t *) ti_vfloat_create(dv);
+            dval = (ti_val_t *)ti_vfloat_create(dv);
         }
 
         if (!dval)
@@ -485,8 +485,8 @@ expect_end:
             "expecting character `>` after `%.*s`"
             DOC_T_TYPE,
             field->name->str, field->type->name,
-            (int) ((char *) str - (char *) field->spec_raw->data),
-            (char *) field->spec_raw->data);
+            (int) ((char *)str - (char *)field->spec_raw->data),
+            (char *)field->spec_raw->data);
     goto failed;
 
 nan_value:
@@ -535,7 +535,7 @@ int ti_condition_field_re_init(
             if (*end == '<')
             {
                 dval = i
-                        ? (ti_val_t *) ti_str_create(end+1, i)
+                        ? (ti_val_t *)ti_str_create(end+1, i)
                         : ti_val_empty_str();
                 if (!dval)
                 {
@@ -553,7 +553,7 @@ int ti_condition_field_re_init(
     dval = dval
             ? dval
             : is_nillable
-            ? (ti_val_t *) ti_nil_get()
+            ? (ti_val_t *)ti_nil_get()
             : ti_val_empty_str();
 
     if (*end == 'i')
@@ -566,7 +566,7 @@ int ti_condition_field_re_init(
     if (!regex)
         goto fail0;
 
-    if (ti_val_is_str(dval) && !ti_regex_test(regex, (ti_raw_t *) dval))
+    if (ti_val_is_str(dval) && !ti_regex_test(regex, (ti_raw_t *)dval))
     {
         ex_set(e, EX_VALUE_ERROR,
                 "invalid declaration for `%s` on type `%s`; "
@@ -599,7 +599,7 @@ invalid_syntax:
     goto fail0;
 
 fail1:
-    ti_val_drop((ti_val_t *) regex);
+    ti_val_drop((ti_val_t *)regex);
 fail0:
     ti_val_drop(dval);
     return e->nr;
@@ -613,7 +613,7 @@ int ti_condition_init_enum(ti_field_t *field, ti_member_t *member, ex_t *e)
         ex_set_mem(e);
         return e->nr;
     }
-    field->condition.dval->dval = (ti_val_t *) member;
+    field->condition.dval->dval = (ti_val_t *)member;
     field->dval_cb = condition__dval_cb;
     ti_incref(member);
     return 0;
@@ -627,7 +627,7 @@ static void condition__del_type_cb(
     ti_val_t **vaddr = \
             (ti_val_t **) vec_get_addr(thing->items.vec, field->idx);
     ti_val_unsafe_gc_drop(*vaddr);
-    *vaddr = (ti_val_t *) ti_nil_get();
+    *vaddr = (ti_val_t *)ti_nil_get();
 }
 
 static void condition__add_type_cb(
@@ -639,7 +639,7 @@ static void condition__add_type_cb(
             (ti_val_t **) vec_get_addr(thing->items.vec, field->idx);
     ti_incref(relation);  /* must increment before drop (pr #357) */
     ti_val_unsafe_gc_drop(*vaddr);
-    *vaddr = (ti_val_t *) relation;
+    *vaddr = (ti_val_t *)relation;
 }
 
 static void condition__del_set_cb(
@@ -852,7 +852,7 @@ int ti_condition_init_type(ti_field_t *field, ex_t *e)
         field->nested_spec = TI_SPEC_TYPE;
         field->spec = TI_SPEC_ARR_TYPE | TI_SPEC_NILLABLE;
         thing = vec_first(vec);
-        if (!thing || !ti_val_is_object((ti_val_t *) thing))
+        if (!thing || !ti_val_is_object((ti_val_t *)thing))
         {
             ex_set_internal(e);  /* only with corrupt internal data */
             goto fail0;
@@ -862,7 +862,7 @@ int ti_condition_init_type(ti_field_t *field, ex_t *e)
     {
         /* val is thing */
         field->spec = TI_SPEC_TYPE | TI_SPEC_NILLABLE;
-        thing = (ti_thing_t *) val;
+        thing = (ti_thing_t *)val;
     }
     else
     {
@@ -874,7 +874,7 @@ int ti_condition_init_type(ti_field_t *field, ex_t *e)
 
     for (vec_each(thing->items.vec, ti_prop_t, prop))
     {
-        ti_raw_t *spec_raw = (ti_raw_t *) prop->val;
+        ti_raw_t *spec_raw = (ti_raw_t *)prop->val;
         if (ti_val_is_raw(prop->val) && spec_raw->n)
         {
             if (spec_raw->data[0] == '#')
@@ -888,14 +888,14 @@ int ti_condition_init_type(ti_field_t *field, ex_t *e)
                 };
                 ti_closure_t *closure = ti_closure_from_strn(
                         &syntax,
-                        (const char *) spec_raw->data,
+                        (const char *)spec_raw->data,
                         spec_raw->n,
                         e);
                 if (!closure)
                     goto fail0;
 
                 ti_val_unsafe_drop(prop->val);
-                prop->val = (ti_val_t *) closure;
+                prop->val = (ti_val_t *)closure;
             }
         }
     }
@@ -937,7 +937,7 @@ void ti_condition_destroy(ti_condition_via_t condition, uint16_t spec)
         return;  /* a field may be set to ANY while using mod_type in which
                     case a condition should be left alone */
     case TI_SPEC_REMATCH:
-        ti_val_drop((ti_val_t *) condition.re->regex);
+        ti_val_drop((ti_val_t *)condition.re->regex);
         /* fall through */
     case TI_SPEC_STR_RANGE:
     case TI_SPEC_UTF8_RANGE:

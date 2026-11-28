@@ -12,7 +12,7 @@ static int do__f_is_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     is_dict = ti_val_is_dict(query->rval);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(is_dict);
+    query->rval = (ti_val_t *)ti_vbool_get(is_dict);
 
     return 0;
 }

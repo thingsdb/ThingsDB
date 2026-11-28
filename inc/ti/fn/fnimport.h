@@ -45,7 +45,7 @@ static int do__f_import(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_bytes("import", DOC_IMPORT, 1, query->rval, e))
         return e->nr;
 
-    bytes = (ti_raw_t *) query->rval;
+    bytes = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (nargs == 2)
@@ -56,7 +56,7 @@ static int do__f_import(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             fn_arg_thing("import", DOC_IMPORT, 2, query->rval, e))
             goto fail0;
 
-        thing = (ti_thing_t *) query->rval;
+        thing = (ti_thing_t *)query->rval;
 
         import__walk_t w = {
                 .import_tasks = &import_tasks,
@@ -92,7 +92,7 @@ static int do__f_import(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     /* we can set the return value even when EX_BAD_DATA */
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     if (ti_task_add_import(task, bytes, import_tasks))
     {
@@ -125,6 +125,6 @@ static int do__f_import(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) bytes);
+    ti_val_unsafe_drop((ti_val_t *)bytes);
     return e->nr;
 }

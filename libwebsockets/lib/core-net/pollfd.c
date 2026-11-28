@@ -313,7 +313,7 @@ __insert_wsi_socket_into_fds(struct lws_context *context, struct lws *wsi)
 
 	if (wsi->a.vhost &&
 	    wsi->a.vhost->protocols[0].callback(wsi, LWS_CALLBACK_LOCK_POLL,
-					   wsi->user_space, (void *) &pa, 1))
+					   wsi->user_space, (void *)&pa, 1))
 		return -1;
 #endif
 
@@ -335,7 +335,7 @@ __insert_wsi_socket_into_fds(struct lws_context *context, struct lws *wsi)
 	/* external POLL support via protocol 0 */
 	if (wsi->a.vhost &&
 	    wsi->a.vhost->protocols[0].callback(wsi, LWS_CALLBACK_ADD_POLL_FD,
-					   wsi->user_space, (void *) &pa, 0))
+					   wsi->user_space, (void *)&pa, 0))
 		ret =  -1;
 #endif
 #if defined(LWS_WITH_SERVER)
@@ -394,7 +394,7 @@ __remove_wsi_socket_from_fds(struct lws *wsi)
 
 	/* the guy who is to be deleted's slot index in pt->fds */
 	m = wsi->position_in_fds_table;
-	
+
 	/* these are the only valid possibilities for position_in_fds_table */
 	assert(m == LWS_NO_FDS_POS || (m >= 0 && (unsigned int)m < pt->fds_count));
 
@@ -449,7 +449,7 @@ __remove_wsi_socket_from_fds(struct lws *wsi)
 		    wsi->a.vhost->protocols[0].callback(wsi,
 						        LWS_CALLBACK_DEL_POLL_FD,
 						        wsi->user_space,
-						        (void *) &pa, 0))
+						        (void *)&pa, 0))
 			ret = -1;
 #endif
 	}
@@ -464,7 +464,7 @@ __remove_wsi_socket_from_fds(struct lws *wsi)
 #if defined(LWS_WITH_EXTERNAL_POLL)
 	if (wsi->a.vhost &&
 	    wsi->a.vhost->protocols[0].callback(wsi, LWS_CALLBACK_UNLOCK_POLL,
-					      wsi->user_space, (void *) &pa, 1))
+					      wsi->user_space, (void *)&pa, 1))
 		ret = -1;
 #endif
 
@@ -491,7 +491,7 @@ __lws_change_pollfd(struct lws *wsi, int _and, int _or)
 #if defined(LWS_WITH_EXTERNAL_POLL)
 	if (wsi->a.vhost &&
 	    wsi->a.vhost->protocols[0].callback(wsi, LWS_CALLBACK_LOCK_POLL,
-					      wsi->user_space, (void *) &pa, 0))
+					      wsi->user_space, (void *)&pa, 0))
 		return -1;
 #endif
 
@@ -500,7 +500,7 @@ __lws_change_pollfd(struct lws *wsi, int _and, int _or)
 #if defined(LWS_WITH_EXTERNAL_POLL)
 	if (wsi->a.vhost &&
 	    wsi->a.vhost->protocols[0].callback(wsi, LWS_CALLBACK_UNLOCK_POLL,
-					   wsi->user_space, (void *) &pa, 0))
+					   wsi->user_space, (void *)&pa, 0))
 		ret = -1;
 #endif
 

@@ -12,9 +12,9 @@ static int do__f_enum_map(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("enum_map", DOC_ENUM_MAP, 1, query->rval, e))
         return e->nr;
 
-    enum_ = ti_enums_by_raw(query->collection->enums, (ti_raw_t *) query->rval);
+    enum_ = ti_enums_by_raw(query->collection->enums, (ti_raw_t *)query->rval);
     if (!enum_)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "enum", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "enum", e);
 
     thing = ti_thing_o_create(0, enum_->members->n, query->collection);
     if (!thing)
@@ -29,11 +29,11 @@ static int do__f_enum_map(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) thing;
+    query->rval = (ti_val_t *)thing;
     return e->nr;
 
 alloc_error:
-    ti_val_drop((ti_val_t *) thing);
+    ti_val_drop((ti_val_t *)thing);
     ex_set_mem(e);
     return e->nr;
 }

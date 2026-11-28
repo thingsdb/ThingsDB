@@ -23,10 +23,10 @@ static void enum__add(
 
     if (ti_val_is_closure(query->rval))
     {
-        if (ti_closure_unbound((ti_closure_t *) query->rval, e))
+        if (ti_closure_unbound((ti_closure_t *)query->rval, e))
             return;
 
-        if (ti_enum_add_method(enum_, name, (ti_closure_t *) query->rval, e))
+        if (ti_enum_add_method(enum_, name, (ti_closure_t *)query->rval, e))
             return;
     }
     else if (!ti_member_create(enum_, name, query->rval, e))
@@ -200,10 +200,10 @@ static void enum__mod(
             return;
         }
 
-        if (ti_closure_unbound((ti_closure_t *) query->rval, e))
+        if (ti_closure_unbound((ti_closure_t *)query->rval, e))
             return;
 
-        ti_method_set_closure(method, (ti_closure_t *) query->rval);
+        ti_method_set_closure(method, (ti_closure_t *)query->rval);
     }
     else
     {
@@ -264,14 +264,14 @@ static void enum__ren(
         fn_arg_str_slow(fnname, DOC_MOD_ENUM_REN, 4, query->rval, e))
         return;
 
-    if (ti_opr_eq((ti_val_t *) name, query->rval))
+    if (ti_opr_eq((ti_val_t *)name, query->rval))
         return;  /* do nothing, name is equal to current name */
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
 
     if (member)
     {
-        if (ti_member_set_name(member, (const char *) rname->data, rname->n, e))
+        if (ti_member_set_name(member, (const char *)rname->data, rname->n, e))
             return;
 
         if (ti_types_ren_member_spec(query->collection->types, member))
@@ -284,7 +284,7 @@ static void enum__ren(
     else if (ti_method_set_name_e(
             method,
             enum_,
-            (const char *) rname->data,
+            (const char *)rname->data,
             rname->n,
             e))
         return;
@@ -319,9 +319,9 @@ static int do__f_mod_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("mod_enum", DOC_MOD_ENUM, 1, query->rval, e))
         return e->nr;
 
-    enum_ = ti_enums_by_raw(query->collection->enums, (ti_raw_t *) query->rval);
+    enum_ = ti_enums_by_raw(query->collection->enums, (ti_raw_t *)query->rval);
     if (!enum_)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "enum", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "enum", e);
 
     if (ti_enum_try_lock(enum_, e))
         return e->nr;
@@ -333,14 +333,14 @@ static int do__f_mod_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_name_check("mod_enum", DOC_MOD_ENUM, 2, query->rval, e))
         goto fail0;
 
-    rmod = (ti_raw_t *) query->rval;
+    rmod = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, (child = child->next->next), e) ||
         fn_arg_name_check("mod_enum", DOC_MOD_ENUM, 3, query->rval, e))
         goto fail1;
 
-    name = ti_names_from_raw((ti_raw_t *) query->rval);
+    name = ti_names_from_raw((ti_raw_t *)query->rval);
     if (!name)
     {
         ex_set_mem(e);
@@ -383,18 +383,18 @@ static int do__f_mod_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ex_set(e, EX_VALUE_ERROR,
             "function `mod_enum` expects argument 2 to be "
             "`add`, `del`, `mod` or `ren` but got `%.*s` instead"DOC_MOD_ENUM,
-            rmod->n, (const char *) rmod->data);
+            rmod->n, (const char *)rmod->data);
 
 done:
     if (e->nr == 0)
     {
         ti_val_drop(query->rval);
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
     }
     ti_name_unsafe_drop(name);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) rmod);
+    ti_val_unsafe_drop((ti_val_t *)rmod);
 fail0:
     ti_enum_unlock(enum_, true /* lock is set for sure */);
     return e->nr;

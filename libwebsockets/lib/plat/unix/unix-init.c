@@ -127,7 +127,7 @@ lws_plat_init(struct lws_context *context,
 	 * expected to use and searches through it to manipulate it.
 	 */
 
-	context->lws_lookup = lws_zalloc(sizeof(struct lws *) *
+	context->lws_lookup = lws_zalloc(sizeof(struct lws *)*
 					 context->max_fds, "lws_lookup");
 
 	if (!context->lws_lookup) {
@@ -164,7 +164,7 @@ lws_plat_init(struct lws_context *context,
 #endif
 
 	lwsl_cx_info(context, " mem: platform fd map: %5lu B",
-		    (unsigned long)(sizeof(struct lws *) * context->max_fds));
+		    (unsigned long)(sizeof(struct lws *)* context->max_fds));
 #endif
 #if defined(LWS_WITH_FILE_OPS)
 	fd = lws_open(SYSTEM_RANDOM_FILEPATH, O_RDONLY);

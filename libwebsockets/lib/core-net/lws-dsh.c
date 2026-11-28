@@ -347,7 +347,7 @@ _lws_dsh_alloc_tail(lws_dsh_t *dsh, int kind, const void *src1, size_t size1,
 	}
 
 	/* anything coming out of here must be aligned */
-	assert(!(((size_t)(intptr_t)s.best) & (sizeof(int *) - 1)));
+	assert(!(((size_t)(intptr_t)s.best) & (sizeof(int *)- 1)));
 
 	if (s.best->asize < asize + (2 * sizeof(*s.best))) {
 
@@ -377,7 +377,7 @@ _lws_dsh_alloc_tail(lws_dsh_t *dsh, int kind, const void *src1, size_t size1,
 				replace->next->prev = &s.best->list;
 		} else {
 			assert(!(((unsigned long)(intptr_t)(s.best)) &
-					(sizeof(int *) - 1)));
+					(sizeof(int *)- 1)));
 			lws_dll2_add_tail(&s.best->list,
 					&dsh->oha[kind].owner);
 		}
@@ -451,7 +451,7 @@ _lws_dsh_alloc_tail(lws_dsh_t *dsh, int kind, const void *src1, size_t size1,
 		} else
 			if (dsh) {
 				assert(!(((unsigned long)(intptr_t)(s.best)) &
-						(sizeof(int *) - 1)));
+						(sizeof(int *)- 1)));
 				lws_dll2_add_tail(&s.best->list,
 						  &dsh->oha[kind].owner);
 			}
@@ -524,7 +524,7 @@ lws_dsh_free(void **pobj)
 	lws_dsh_t *dsh = _o->dsh;
 
 	/* anything coming out of here must be aligned */
-	assert(!(((size_t)(intptr_t)_o) & (sizeof(int *) - 1)));
+	assert(!(((size_t)(intptr_t)_o) & (sizeof(int *)- 1)));
 
 	/*
 	 * Remove the object from its list and place on the free list of the
@@ -610,7 +610,7 @@ lws_dsh_get_head(lws_dsh_t *dsh, int kind, void **obj, size_t *size)
 	*size = _obj->size;
 
 	/* anything coming out of here must be aligned */
-	assert(!(((unsigned long)(intptr_t)(*obj)) & (sizeof(int *) - 1)));
+	assert(!(((unsigned long)(intptr_t)(*obj)) & (sizeof(int *)- 1)));
 
 	return 0;	/* we returned the head */
 }

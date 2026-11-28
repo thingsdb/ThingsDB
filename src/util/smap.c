@@ -142,7 +142,7 @@ int smap_add(smap_t *smap, const char *key, void *data)
         return 0;
     }
 
-    if (smap__node_resize((smap_node_t *) smap, k >> SMAP_BSH))
+    if (smap__node_resize((smap_node_t *)smap, k >> SMAP_BSH))
         return SMAP_ERR_ALLOC;
 
     nd = &(*smap->nodes)[k - (smap->offset << SMAP_BSH)];
@@ -187,7 +187,7 @@ int smap_addn(smap_t *smap, const char *key, size_t n, void *data)
 
     k = (uint8_t) *key;
 
-    if (smap__node_resize((smap_node_t *) smap, k >> SMAP_BSH))
+    if (smap__node_resize((smap_node_t *)smap, k >> SMAP_BSH))
         return SMAP_ERR_ALLOC;
 
     nd = &(*smap->nodes)[k - (smap->offset << SMAP_BSH)];
@@ -241,7 +241,7 @@ void *smap_setn(smap_t *smap, const char *key, size_t n, void *data, int *new)
 
     k = (uint8_t) *key;
 
-    if (smap__node_resize((smap_node_t *) smap, k >> SMAP_BSH))
+    if (smap__node_resize((smap_node_t *)smap, k >> SMAP_BSH))
         return NULL;
 
     nd = &(*smap->nodes)[k - (smap->offset << SMAP_BSH)];

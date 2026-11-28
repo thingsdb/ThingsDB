@@ -44,7 +44,7 @@ static inline int ti_fmt_indent(ti_fmt_t *fmt)
 
 static inline int ti_fmt_ti_string(ti_fmt_t *fmt, ti_raw_t *raw)
 {
-    return ti_fmt_strn(fmt, (const char *) raw->data, raw->n);
+    return ti_fmt_strn(fmt, (const char *)raw->data, raw->n);
 }
 
 

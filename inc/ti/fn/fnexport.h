@@ -50,7 +50,7 @@ static int do__f_export(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             fn_arg_thing("export", DOC_EXPORT, 1, query->rval, e))
             return e->nr;
 
-        thing = (ti_thing_t *) query->rval;
+        thing = (ti_thing_t *)query->rval;
 
         export__walk_t w = {
                 .dump = &dump,
@@ -72,8 +72,8 @@ static int do__f_export(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     query->rval = dump
-            ? (ti_val_t *) ti_dump_collection(query->collection)
-            : (ti_val_t *) ti_export_collection(query->collection);
+            ? (ti_val_t *)ti_dump_collection(query->collection)
+            : (ti_val_t *)ti_export_collection(query->collection);
 
     if (!query->rval)
         ex_set_mem(e);

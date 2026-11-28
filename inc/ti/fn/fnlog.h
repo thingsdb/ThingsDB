@@ -11,7 +11,7 @@ static int do__f_log(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val(query->rval)->to_str(&query->rval, e))
         return e->nr;
 
-    data = (ti_raw_t *) query->rval;
+    data = (ti_raw_t *)query->rval;
 
     log_warning("Log (%.*s): %.*s",
             query->user->name->n,
@@ -33,6 +33,6 @@ static int do__f_log(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         log_error("failed to write log");
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
     return e->nr;
 }

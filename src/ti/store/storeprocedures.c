@@ -98,11 +98,11 @@ int ti_store_procedures_restore(
             mp_next(&up, &mp_created) != MP_U64
         ) goto fail1;
 
-        closure = (ti_closure_t *) ti_val_from_vup(&vup);
+        closure = (ti_closure_t *)ti_val_from_vup(&vup);
         procedure = NULL;
 
         if (!closure ||
-            !ti_val_is_closure((ti_val_t *) closure) ||
+            !ti_val_is_closure((ti_val_t *)closure) ||
             !(procedure = ti_procedure_create(
                     mp_name.via.str.data,
                     mp_name.via.str.n,
@@ -119,7 +119,7 @@ int ti_store_procedures_restore(
 
 fail2:
     ti_procedure_destroy(procedure);
-    ti_val_drop((ti_val_t *) closure);
+    ti_val_drop((ti_val_t *)closure);
 
 done:
 fail1:

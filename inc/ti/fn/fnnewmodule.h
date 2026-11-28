@@ -15,10 +15,10 @@ static int do__f_new_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("new_module", DOC_NEW_MODULE, 1, query->rval, e))
         return e->nr;
 
-    name = (ti_raw_t *) query->rval;
+    name = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
-    if (!ti_name_is_valid_strn((const char *) name->data, name->n))
+    if (!ti_name_is_valid_strn((const char *)name->data, name->n))
     {
         ex_set(e, EX_VALUE_ERROR,
                 "module name must follow the naming rules"DOC_NAMES);
@@ -29,7 +29,7 @@ static int do__f_new_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("new_module", DOC_NEW_MODULE, 2, query->rval, e))
         goto fail0;
 
-    source = (ti_raw_t *) query->rval;
+    source = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (nargs == 3)
@@ -51,9 +51,9 @@ static int do__f_new_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     module = ti_module_create(
-            (const char *) name->data,
+            (const char *)name->data,
             name->n,
-            (const char *) source->data,
+            (const char *)source->data,
             source->n,
             util_now_usec(),
             pkg,
@@ -73,13 +73,13 @@ static int do__f_new_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     else
         ti_module_load(module);
 
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 fail2:
     free(pkg);
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) source);
+    ti_val_unsafe_drop((ti_val_t *)source);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) name);
+    ti_val_unsafe_drop((ti_val_t *)name);
     return e->nr;
 }

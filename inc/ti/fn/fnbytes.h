@@ -9,7 +9,7 @@ static int do__f_bytes(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (nargs == 0)
     {
-        query->rval = (ti_val_t *) ti_val_empty_bin();
+        query->rval = (ti_val_t *)ti_val_empty_bin();
         return e->nr;
     }
 

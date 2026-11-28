@@ -110,7 +110,7 @@ static int do__f_sort(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
     }
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     query->rval = NULL;
 
     if (ti_varr_to_list(&varr))
@@ -159,7 +159,7 @@ static int do__f_sort(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_arg_closure("sort", DOC_LIST_SORT, 1, query->rval, e))
         goto fail0;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (closure->vars->n != 1 && closure->vars->n != 2)
@@ -219,16 +219,16 @@ static int do__f_sort(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (e->nr)
         goto fail1;
 
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
 done:
-    query->rval = (ti_val_t *) varr;
+    query->rval = (ti_val_t *)varr;
     return e->nr;
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }

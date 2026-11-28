@@ -34,9 +34,9 @@ ti_method_t *ti_method_create(ti_name_t *name, ti_closure_t *closure)
 void ti_method_destroy(ti_method_t *method)
 {
     ti_name_unsafe_drop(method->name);
-    ti_val_unsafe_drop((ti_val_t *) method->closure);
-    ti_val_drop((ti_val_t *) method->def);
-    ti_val_drop((ti_val_t *) method->doc);
+    ti_val_unsafe_drop((ti_val_t *)method->closure);
+    ti_val_drop((ti_val_t *)method->def);
+    ti_val_drop((ti_val_t *)method->doc);
     free(method);
 }
 
@@ -67,7 +67,7 @@ int ti_method_call(
     cleri_node_t *child = nd->children;        /* first in argument list */
     vec_t *args = NULL;
     uint32_t n = method->closure->vars->n;
-    ti_ref_t *thing_or_member = (ti_ref_t *) query->rval;
+    ti_ref_t *thing_or_member = (ti_ref_t *)query->rval;
     _Bool lock_was_set = ti_type_ensure_lock(type_or_enum);
 
     query->rval = NULL;
@@ -111,7 +111,7 @@ fail1:
 
 fail0:
     ti_type_unlock(type_or_enum, lock_was_set);
-    ti_val_unsafe_drop((ti_val_t *) thing_or_member);
+    ti_val_unsafe_drop((ti_val_t *)thing_or_member);
 
     return e->nr;
 }
@@ -205,9 +205,9 @@ fail0:
 
 void ti_method_set_closure(ti_method_t *method, ti_closure_t *closure)
 {
-    ti_val_drop((ti_val_t *) method->def);
-    ti_val_drop((ti_val_t *) method->doc);
-    ti_val_unsafe_drop((ti_val_t *) method->closure);
+    ti_val_drop((ti_val_t *)method->def);
+    ti_val_drop((ti_val_t *)method->doc);
+    ti_val_unsafe_drop((ti_val_t *)method->closure);
     method->def = NULL;
     method->doc = NULL;
     method->closure = closure;

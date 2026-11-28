@@ -14,10 +14,10 @@ static int do__f_has_procedure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     has_procedure = !!ti_procedures_by_name(
             procedures,
-            (ti_raw_t *) query->rval);
+            (ti_raw_t *)query->rval);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(has_procedure);
+    query->rval = (ti_val_t *)ti_vbool_get(has_procedure);
 
     return e->nr;
 }

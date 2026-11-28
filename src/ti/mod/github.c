@@ -148,7 +148,7 @@ static int gh__json_string(
     case GH__KEY_SHA:
         if (~ctx->flags & GH__FLAG_DONE)
         {
-            ctx->sha = (const char *) s;
+            ctx->sha = (const char *)s;
             ctx->sha_n = n;
         }
         break;

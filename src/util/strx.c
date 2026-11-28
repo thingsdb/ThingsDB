@@ -263,7 +263,7 @@ double strx_to_double(const char *str, char **restrict endptr)
         if (endptr)
         {
             *endptr = (*(++str) == 'n' && *(++str) == 'f')
-                    ? (char *) ++str
+                    ? (char *)++str
                     : NULL;
         }
         return negative ? negative * INFINITY : INFINITY;
@@ -274,7 +274,7 @@ double strx_to_double(const char *str, char **restrict endptr)
         if (endptr)
         {
             *endptr = (*(++str) == 'a' && *(++str) == 'n')
-                    ? (char *) ++str
+                    ? (char *)++str
                     : NULL;
         }
         return NAN;

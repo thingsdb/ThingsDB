@@ -52,21 +52,21 @@ ti_stream_t *ti_stream_create(ti_stream_enum tp, ti_stream_pkg_cb cb)
         if (!stream->reqmap)
             break;
         if (stream__init_uvstream(stream) ||
-            uv_tcp_init(ti.loop, (uv_tcp_t *) stream->with.uvstream))
+            uv_tcp_init(ti.loop, (uv_tcp_t *)stream->with.uvstream))
             break;
         return stream;
 
     case TI_STREAM_TCP_IN_CLIENT:
         ++stream__client_connections;
         if (stream__init_uvstream(stream) ||
-            uv_tcp_init(ti.loop, (uv_tcp_t *) stream->with.uvstream))
+            uv_tcp_init(ti.loop, (uv_tcp_t *)stream->with.uvstream))
             break;
         return stream;
 
     case TI_STREAM_PIPE_IN_CLIENT:
         ++stream__client_connections;
         if (stream__init_uvstream(stream) ||
-            uv_pipe_init(ti.loop, (uv_pipe_t *) stream->with.uvstream, 0))
+            uv_pipe_init(ti.loop, (uv_pipe_t *)stream->with.uvstream, 0))
             break;
         return stream;
     case TI_STREAM_WS_IN_CLIENT:
@@ -92,7 +92,7 @@ void ti_stream_drop(ti_stream_t *stream)
         }
         else
         {
-            uv_close((uv_handle_t *) stream->with.uvstream, stream__close_cb);
+            uv_close((uv_handle_t *)stream->with.uvstream, stream__close_cb);
         }
     }
 }
@@ -198,7 +198,7 @@ void ti_stream_on_data(uv_stream_t *uvstream, ssize_t n, const uv_buf_t *buf)
     if (stream->n < sizeof(ti_pkg_t))
         return;
 
-    pkg = (ti_pkg_t *) stream->buf;
+    pkg = (ti_pkg_t *)stream->buf;
     if (!ti_pkg_check(pkg))
     {
         log_error(
@@ -255,35 +255,35 @@ const char *ti_stream_name(ti_stream_t *stream)
             sprintf(prefix, "<node-out:%u> ", stream->via.node->id);
         else
             sprintf(prefix, "<node-out:not authorized> ");
-        stream->name_ = ti_tcp_name(prefix, (uv_tcp_t *) stream->with.uvstream);
+        stream->name_ = ti_tcp_name(prefix, (uv_tcp_t *)stream->with.uvstream);
         return stream->name_ ? stream->name_ : "<node-out> "STREAM__UNRESOLVED;
     case TI_STREAM_TCP_IN_NODE:
         if (stream->via.node)
             sprintf(prefix, "<node-in:%u> ", stream->via.node->id);
         else
             sprintf(prefix, "<node-in:not authorized> ");
-        stream->name_ = ti_tcp_name(prefix, (uv_tcp_t *) stream->with.uvstream);
+        stream->name_ = ti_tcp_name(prefix, (uv_tcp_t *)stream->with.uvstream);
         return stream->name_ ? stream->name_ : "<node-in> "STREAM__UNRESOLVED;
     case TI_STREAM_TCP_IN_CLIENT:
         if (stream->via.user)
             sprintf(prefix, "<client:%"PRIu64"> ", stream->via.user->id);
         else
             sprintf(prefix, "<client:not authorized> ");
-        stream->name_ = ti_tcp_name(prefix, (uv_tcp_t *) stream->with.uvstream);
+        stream->name_ = ti_tcp_name(prefix, (uv_tcp_t *)stream->with.uvstream);
         return stream->name_ ? stream->name_ : "<client> "STREAM__UNRESOLVED;
     case TI_STREAM_PIPE_IN_CLIENT:
         if (stream->via.user)
             sprintf(prefix, "<client:%"PRIu64"> ", stream->via.user->id);
         else
             sprintf(prefix, "<client:not authorized> ");
-        stream->name_ = ti_pipe_name(prefix, (uv_pipe_t *) stream->with.uvstream);
+        stream->name_ = ti_pipe_name(prefix, (uv_pipe_t *)stream->with.uvstream);
         return stream->name_ ? stream->name_ : "<client> "STREAM__UNRESOLVED;
     case TI_STREAM_WS_IN_CLIENT:
         if (stream->via.user)
             sprintf(prefix, "<ws:%"PRIu64"> ", stream->via.user->id);
         else
             sprintf(prefix, "<ws:not authorized> ");
-        stream->name_ = ti_ws_name(prefix, (ti_ws_t *) stream->with.ws);
+        stream->name_ = ti_ws_name(prefix, (ti_ws_t *)stream->with.ws);
         return stream->name_ ? stream->name_ : "<ws> "STREAM__UNRESOLVED;
     }
 
@@ -393,6 +393,6 @@ static void stream__close(ti_stream_t *stream)
 
 static void stream__close_cb(uv_handle_t *uvstream)
 {
-    stream__close((ti_stream_t *) uvstream->data);
+    stream__close((ti_stream_t *)uvstream->data);
     free(uvstream);
 }

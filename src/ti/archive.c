@@ -55,7 +55,7 @@ static int archive__load_file(ti_archfile_t *archfile)
             goto close;
         }
 
-        cpkg = ti_cpkg_from_pkg((ti_pkg_t *) mp_pkg.via.bin.data);
+        cpkg = ti_cpkg_from_pkg((ti_pkg_t *)mp_pkg.via.bin.data);
         if (!cpkg)  /* ti_cpkg_from_pkg() is a log function */
             goto close;
 
@@ -395,7 +395,7 @@ int ti_archive_push(ti_cpkg_t *cpkg)
 
     assert(
         !queue_last(archive->queue) ||
-        cpkg->change_id > ((ti_cpkg_t *) queue_last(archive->queue))->change_id
+        cpkg->change_id > ((ti_cpkg_t *)queue_last(archive->queue))->change_id
     );
 
     if (cpkg->change_id > ti.node->scid)

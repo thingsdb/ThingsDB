@@ -14,7 +14,7 @@ static int reduce__walk_set(ti_thing_t *t, reduce__walk_t *w)
     if (!w->query->rval)
     {
         ti_incref(t);
-        w->query->rval = (ti_val_t *) t;
+        w->query->rval = (ti_val_t *)t;
         return 0;
     }
 
@@ -25,8 +25,8 @@ static int reduce__walk_set(ti_thing_t *t, reduce__walk_t *w)
         prop = VEC_get(w->closure->vars, 2);
         ti_val_unsafe_drop(prop->val);
         prop->val = t->id
-                ? (ti_val_t *) ti_vint_create((int64_t) t->id)
-                : (ti_val_t *) ti_nil_get();
+                ? (ti_val_t *)ti_vint_create((int64_t) t->id)
+                : (ti_val_t *)ti_nil_get();
         if (!prop->val)
         {
             ex_set_mem(w->e);
@@ -37,7 +37,7 @@ static int reduce__walk_set(ti_thing_t *t, reduce__walk_t *w)
         prop = VEC_get(w->closure->vars, 1);
         ti_incref(t);
         ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *) t;
+        prop->val = (ti_val_t *)t;
         /* fall through */
     case 1:
         prop = VEC_get(w->closure->vars, 0);
@@ -77,7 +77,7 @@ static int do__f_reduce(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_closure("reduce", doc, 1, query->rval, e))
         goto fail0;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (    ti_closure_try_wse(closure, query, e) ||
@@ -117,7 +117,7 @@ static int do__f_reduce(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             case 3:
                 prop = VEC_get(closure->vars, 2);
                 ti_val_unsafe_drop(prop->val);
-                prop->val = (ti_val_t *) ti_vint_create(idx);
+                prop->val = (ti_val_t *)ti_vint_create(idx);
                 if (!prop->val)
                 {
                     ex_set_mem(e);
@@ -168,7 +168,7 @@ static int do__f_reduce(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 .query = query,
         };
         if (ti_vset_walk(
-                (ti_vset_t *) lockval,
+                (ti_vset_t *)lockval,
                 query,
                 closure,
                 (imap_cb) reduce__walk_set,
@@ -181,7 +181,7 @@ fail2:
     ti_closure_dec(closure, query);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
 fail0:
     ti_val_unlock(lockval, lock_was_set);

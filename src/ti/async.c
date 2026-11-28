@@ -19,14 +19,14 @@ static void async__uv_cb(uv_async_t *task)
      * lists to tuples, therefore we should make this a "special"
      * array where items are explicitly *not* converted.
      */
-    future->rval = (ti_val_t *) ti_varr_from_vec_unsafe(future->args);
+    future->rval = (ti_val_t *)ti_varr_from_vec_unsafe(future->args);
     if (future->rval)
         future->args = NULL;
     else
         ex_set_mem(&e);
 
     ti_query_on_future_result(future, &e);
-    uv_close((uv_handle_t *) task, (uv_close_cb) free);
+    uv_close((uv_handle_t *)task, (uv_close_cb) free);
 }
 
 static void async__cb(ti_future_t *future)
@@ -60,7 +60,7 @@ static ti_module_t async__module = {
 
 void ti_async_init(void)
 {
-    async__module.name = (ti_name_t *) ti_val_borrow_async_name();
+    async__module.name = (ti_name_t *)ti_val_borrow_async_name();
 }
 
 ti_module_t *ti_async_get_module(void)

@@ -23,7 +23,7 @@ static int do__f_values_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("values", DOC_THING_VALUES, 0, nargs, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     varr = ti_varr_create(ti_thing_n(thing));
     if (!varr)
     {
@@ -58,8 +58,8 @@ static int do__f_values_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
     }
 
-    query->rval = (ti_val_t *) varr;
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    query->rval = (ti_val_t *)varr;
+    ti_val_unsafe_drop((ti_val_t *)thing);
 
     return e->nr;
 }
@@ -73,7 +73,7 @@ static int do__f_values_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("values", DOC_DICT_VALUES, 0, nargs, e))
         return e->nr;
 
-    dict = (ti_dict_t *) query->rval;
+    dict = (ti_dict_t *)query->rval;
     varr = ti_varr_create(ti_dict_n(dict));
     if (!varr)
     {
@@ -83,8 +83,8 @@ static int do__f_values_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     (void) ti_dict_walk(dict, (ti_dict_cb) values__dict_items, varr->vec);
 
-    query->rval = (ti_val_t *) varr;
-    ti_val_unsafe_drop((ti_val_t *) dict);
+    query->rval = (ti_val_t *)varr;
+    ti_val_unsafe_drop((ti_val_t *)dict);
 
     return e->nr;
 }

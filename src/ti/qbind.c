@@ -1066,7 +1066,7 @@ static void qbind__function(
     q->flags |= ((fmflags & FN__FLAG_AS_ON_VAR) && 1) << TI_QBIND_BIT_ON_VAR;
 
     /* bind `nargs` to node->data */
-    nd->data = (void *) nargs;
+    nd->data = (void *)nargs;
 }
 
 /*
@@ -1129,7 +1129,7 @@ static inline void qbind__thing(ti_qbind_t *qbind, cleri_node_t *nd)
         if (!child->next)
             break;
     }
-    nd->data = (void *) sz;
+    nd->data = (void *)sz;
 }
 
 static inline void qbind__closure(ti_qbind_t *qbind, cleri_node_t *nd)
@@ -1148,7 +1148,7 @@ static inline void qbind__closure(ti_qbind_t *qbind, cleri_node_t *nd)
             nd->children->next->next->next);
 
     closure_wse = (qbind->flags & TI_QBIND_FLAG_WSE) ? TI_CLOSURE_FLAG_WSE : 0;
-    nd->children->next->data = (void *) closure_wse;
+    nd->children->next->data = (void *)closure_wse;
 
     ++qbind->immutable_n;
     qbind->flags |= flags;
@@ -1331,7 +1331,7 @@ static void qbind__expr_choice(ti_qbind_t *qbind, cleri_node_t *nd)
                 ->children;
         for (; child; child = child->next ? child->next->next : NULL, ++sz)
             qbind__statement(qbind, child);  /* statement */
-        nd->data = (void *) sz;
+        nd->data = (void *)sz;
         qbind->flags |= TI_QBIND_FLAG_ON_VAR;   /* enable var mode */
         return;
     }
@@ -1355,7 +1355,7 @@ static inline void qbind__expression(ti_qbind_t *qbind, cleri_node_t *nd)
     intptr_t preopr = (intptr_t) ti_preopr_bind(node->str, node->len);
 
     nd->data = ti_do_expression;
-    node->data = (void *) preopr;
+    node->data = (void *)preopr;
 
     qbind__expr_choice(qbind, nd->children->next);
 

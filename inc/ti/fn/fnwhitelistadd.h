@@ -16,8 +16,8 @@ static int do__f_whitelist_add(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("whitelist_add", DOC_WHITELIST_ADD, 1, query->rval, e))
         return e->nr;
 
-    raw = (ti_raw_t *) query->rval;
-    user = ti_users_get_by_namestrn((const char *) raw->data, raw->n);
+    raw = (ti_raw_t *)query->rval;
+    user = ti_users_get_by_namestrn((const char *)raw->data, raw->n);
     if (!user)
         return ti_raw_printable_not_found(raw, "user", e);
 
@@ -29,8 +29,8 @@ static int do__f_whitelist_add(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("whitelist_add", DOC_WHITELIST_ADD, 2, query->rval, e))
         return e->nr;
 
-    raw = (ti_raw_t *) query->rval;
-    wid = ti_whitelist_from_strn((const char *) raw->data, raw->n, e);
+    raw = (ti_raw_t *)query->rval;
+    wid = ti_whitelist_from_strn((const char *)raw->data, raw->n, e);
     if (e->nr)
         return e->nr;
 
@@ -48,7 +48,7 @@ static int do__f_whitelist_add(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ex_set_mem(e);  /* task cleanup is not required */
 
     ti_val_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     return e->nr;
 }

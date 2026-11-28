@@ -237,7 +237,7 @@ static int LOCK_get_process_name(char **name, pid_t pid)
 static int LOCK_get_process_name(char **name, pid_t pid)
 {
     size_t n = 1024;
-    *name = (char *) calloc(n, sizeof(char));
+    *name = (char *)calloc(n, sizeof(char));
 
     if (*name == NULL)
     {

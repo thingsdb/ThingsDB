@@ -12,11 +12,11 @@ static int do__f_unwrap(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     thing = ti_val_is_wrap(query->rval)
-        ? ((ti_wrap_t *) query->rval)->thing
-        : ((ti_wano_t *) query->rval)->thing;
+        ? ((ti_wrap_t *)query->rval)->thing
+        : ((ti_wano_t *)query->rval)->thing;
     ti_incref(thing);
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) thing;
+    query->rval = (ti_val_t *)thing;
 
     return 0;
 }

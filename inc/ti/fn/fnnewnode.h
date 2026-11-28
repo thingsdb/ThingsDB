@@ -20,8 +20,8 @@ static int do__f_new_node(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("new_node", DOC_NEW_NODE, 1, query->rval, e))
         return e->nr;
 
-    rsecret = (ti_raw_t *) query->rval;
-    if (!rsecret->n || !strx_is_graphn((char *) rsecret->data, rsecret->n))
+    rsecret = (ti_raw_t *)query->rval;
+    if (!rsecret->n || !strx_is_graphn((char *)rsecret->data, rsecret->n))
     {
         ex_set(e, EX_VALUE_ERROR,
             "a `secret` is required "
@@ -43,7 +43,7 @@ static int do__f_new_node(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("new_node", DOC_NEW_NODE, 2, query->rval, e))
         goto fail0;
 
-    raddr = (ti_raw_t *) query->rval;
+    raddr = (ti_raw_t *)query->rval;
     addrstr = ti_raw_to_str(raddr);
     if (!addrstr)
     {
@@ -105,7 +105,7 @@ static int do__f_new_node(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     query->change->flags |= TI_CHANGE_FLAG_SAVE;
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vint_create((int64_t) node->id);
+    query->rval = (ti_val_t *)ti_vint_create((int64_t) node->id);
     if (!query->rval)
         ex_set_mem(e);
 

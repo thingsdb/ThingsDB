@@ -40,7 +40,7 @@ ti_varr_t *ti_procedures_info(smap_t *procedures, _Bool with_definition)
     varr->flags = with_definition;
 
     if (smap_values(procedures, (smap_val_cb) procedures__info_cb, varr))
-        return ti_val_unsafe_drop((ti_val_t *) varr), NULL;
+        return ti_val_unsafe_drop((ti_val_t *)varr), NULL;
 
     varr->flags = flags;
     return varr;

@@ -13,8 +13,8 @@ static int do__f_commit(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("commit", DOC_COMMIT, 1, query->rval, e))
         return e->nr;
 
-    message = (ti_raw_t *) query->rval;
-    query->rval = (ti_val_t *) ti_nil_get();
+    message = (ti_raw_t *)query->rval;
+    query->rval = (ti_val_t *)ti_nil_get();
 
     if (!(*commits))
     {
@@ -84,6 +84,6 @@ static int do__f_commit(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     query->commit = commit;
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) message);
+    ti_val_unsafe_drop((ti_val_t *)message);
     return e->nr;
 }

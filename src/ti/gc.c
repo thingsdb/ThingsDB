@@ -23,6 +23,6 @@ void ti_gc_destroy(ti_gc_t *gc)
 {
     if (!gc)
         return;
-    ti_val_unsafe_drop((ti_val_t *) gc->thing);
+    ti_val_unsafe_drop((ti_val_t *)gc->thing);
     free(gc);
 }

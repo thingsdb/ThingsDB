@@ -267,15 +267,15 @@ done:
             return e->nr;
         }
 
-        dt = ti_datetime_from_tm_tzinfo(&tm, (ti_raw_t *) query->rval, e);
+        dt = ti_datetime_from_tm_tzinfo(&tm, (ti_raw_t *)query->rval, e);
 
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) dt;
+        query->rval = (ti_val_t *)dt;
     }
     else
     {
         ti_tz_t *tz = fn_default_tz(query);
-        query->rval = (ti_val_t *) ti_datetime_from_tm_tz(&tm, tz, e);
+        query->rval = (ti_val_t *)ti_datetime_from_tm_tz(&tm, tz, e);
     }
 
     return e->nr;
@@ -299,7 +299,7 @@ static int do__datetime(
     case 0:
         /* Return the current date/time. */
         assert(query->rval == NULL);
-        query->rval = (ti_val_t *) ti_datetime_from_u64(
+        query->rval = (ti_val_t *)ti_datetime_from_u64(
                 util_now_usec(),
                 tz);
         if (!query->rval)
@@ -320,7 +320,7 @@ static int do__datetime(
         {
             int64_t i = VINT(query->rval);
             ti_val_unsafe_drop(query->rval);
-            query->rval = (ti_val_t *) ti_datetime_from_i64(i, 0, tz);
+            query->rval = (ti_val_t *)ti_datetime_from_i64(i, 0, tz);
             if (!query->rval)
                 ex_set_mem(e);
             return e->nr;
@@ -336,7 +336,7 @@ static int do__datetime(
             }
             i = (int64_t) d;
             ti_val_unsafe_drop(query->rval);
-            query->rval = (ti_val_t *) ti_datetime_from_i64(i, 0, tz);
+            query->rval = (ti_val_t *)ti_datetime_from_i64(i, 0, tz);
             if (!query->rval)
                 ex_set_mem(e);
             return e->nr;
@@ -347,13 +347,13 @@ static int do__datetime(
         case TI_VAL_STR:
         {
             ti_datetime_t *dt = ti_datetime_from_str(
-                    (ti_raw_t *) query->rval,
+                    (ti_raw_t *)query->rval,
                     tz,
                     e);
             if (dt)
             {
                 ti_val_unsafe_drop(query->rval);
-                query->rval = (ti_val_t *) dt;
+                query->rval = (ti_val_t *)dt;
 
             }
             return e->nr;
@@ -383,7 +383,7 @@ static int do__datetime(
             return e->nr;
         }
 
-        str = (ti_raw_t *) query->rval;
+        str = (ti_raw_t *)query->rval;
         query->rval = NULL;
 
         if (ti_do_statement(query, nd->children->next->next, e))
@@ -399,11 +399,11 @@ static int do__datetime(
             goto fail0;
         }
 
-        fmt = (ti_raw_t *) query->rval;
-        query->rval = (ti_val_t *) ti_datetime_from_fmt(str, fmt, tz, e);
-        ti_val_unsafe_drop((ti_val_t *) fmt);
+        fmt = (ti_raw_t *)query->rval;
+        query->rval = (ti_val_t *)ti_datetime_from_fmt(str, fmt, tz, e);
+        ti_val_unsafe_drop((ti_val_t *)fmt);
 fail0:
-        ti_val_unsafe_drop((ti_val_t *) str);
+        ti_val_unsafe_drop((ti_val_t *)str);
         return e->nr;
     }
     default:
@@ -427,9 +427,9 @@ static int do__f_datetime(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     else if (ti_val_is_timeval(query->rval))
     {
-        ti_datetime_t *dt = ti_datetime_copy((ti_datetime_t *) query->rval);
+        ti_datetime_t *dt = ti_datetime_copy((ti_datetime_t *)query->rval);
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) dt;
+        query->rval = (ti_val_t *)dt;
         if (!dt)
             ex_set_mem(e);
         else
@@ -451,9 +451,9 @@ static int do__f_timeval(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     else if (ti_val_is_datetime_strict(query->rval))
     {
-        ti_datetime_t *dt = ti_datetime_copy((ti_datetime_t *) query->rval);
+        ti_datetime_t *dt = ti_datetime_copy((ti_datetime_t *)query->rval);
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) dt;
+        query->rval = (ti_val_t *)dt;
         if (!dt)
             ex_set_mem(e);
         else

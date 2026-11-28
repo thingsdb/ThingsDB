@@ -230,7 +230,7 @@ ti_verror_t *ti_verror_from_code(int8_t code)
 {
     ti_verror_t *verror;
     assert(code >= -127 && code <= 0);
-    verror = (ti_verror_t *) &verror__cache[-code];
+    verror = (ti_verror_t *)&verror__cache[-code];
     ti_incref(verror);
     return verror;
 }

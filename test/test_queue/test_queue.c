@@ -135,7 +135,7 @@ int main()
     /* test adding an extra value */
     {
         const char *extra = "extra";
-        _assert (queue_push(&q, (void *) extra) == 0);
+        _assert (queue_push(&q, (void *)extra) == 0);
         _assert (q->sz == num_entries * 2);
         _assert (q->n == num_entries + 1);
         for (size_t i = 0; i < num_entries; i++)

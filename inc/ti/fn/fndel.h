@@ -17,11 +17,11 @@ static int do__f_del_vtask(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
     }
 
-    vtask = (ti_vtask_t *) query->rval;
+    vtask = (ti_vtask_t *)query->rval;
     if (ti_vtask_is_locked(vtask, e))
         return e->nr;
 
-    query->rval = (ti_val_t *) ti_nil_get();;
+    query->rval = (ti_val_t *)ti_nil_get();;
 
     if (fn_nargs("del", DOC_TASK_DEL, 0, nargs, e))
         goto fail0;
@@ -60,14 +60,14 @@ static int do__f_del_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_str("del", DOC_THING_DEL, 1, query->rval, e))
         goto fail0;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
 
     item = ti_thing_o_del_e(thing, rname, e);
     if (!item)
@@ -85,11 +85,11 @@ static int do__f_del_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_panic("task del");
     }
 
-    ti_val_unsafe_drop((ti_val_t *) rname);
+    ti_val_unsafe_drop((ti_val_t *)rname);
 
 fail0:
-    ti_val_unlock((ti_val_t *) thing, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unlock((ti_val_t *)thing, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }
 
@@ -105,7 +105,7 @@ static int do__f_del_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    dict = (ti_dict_t *) query->rval;
+    dict = (ti_dict_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e))
@@ -130,11 +130,11 @@ static int do__f_del_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) key);
+    ti_val_unsafe_drop((ti_val_t *)key);
 
 fail0:
-    ti_val_unlock((ti_val_t *) dict, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) dict);
+    ti_val_unlock((ti_val_t *)dict, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)dict);
     return e->nr;
 }
 

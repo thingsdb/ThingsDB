@@ -122,10 +122,10 @@ int ti_preopr_calc(int preopr, ti_val_t **val, ex_t *e)
         _Bool b = (preopr & PO__FLAG_FALSE) ^ ti_val_as_bool(v);
         ti_val_unsafe_drop(v);
         *val = (preopr & PO__FLAG_BIT_INV)
-            ? (ti_val_t *) ti_vint_create(preopr & PO__FLAG_NEGATIVE ? ~((int) -b) : ~((int) b))
+            ? (ti_val_t *)ti_vint_create(preopr & PO__FLAG_NEGATIVE ? ~((int) -b) : ~((int) b))
             : (preopr & PO__FLAG_AS_NUM)
-            ? (ti_val_t *) ti_vint_create(preopr & PO__FLAG_NEGATIVE ? -b : b)
-            : (ti_val_t *) ti_vbool_get(b);
+            ? (ti_val_t *)ti_vint_create(preopr & PO__FLAG_NEGATIVE ? -b : b)
+            : (ti_val_t *)ti_vbool_get(b);
 
         return 0;
     }
@@ -146,7 +146,7 @@ int ti_preopr_calc(int preopr, ti_val_t **val, ex_t *e)
                 i = -i;
             }
             ti_val_unsafe_drop(v);
-            *val = (ti_val_t *) ti_vint_create(~i);
+            *val = (ti_val_t *)ti_vint_create(~i);
             if (!*val)
                 ex_set_mem(e);
             return e->nr;
@@ -164,7 +164,7 @@ int ti_preopr_calc(int preopr, ti_val_t **val, ex_t *e)
             if (preopr & PO__FLAG_NEGATIVE)
                 b = -b;
             ti_val_unsafe_drop(v);
-            *val = (ti_val_t *) ti_vint_create(~((int) b));
+            *val = (ti_val_t *)ti_vint_create(~((int) b));
             return e->nr;
         }
         break;
@@ -187,7 +187,7 @@ int ti_preopr_calc(int preopr, ti_val_t **val, ex_t *e)
                 return e->nr;
             }
             ti_val_unsafe_drop(v);
-            *val = (ti_val_t *) ti_vint_create(-i);
+            *val = (ti_val_t *)ti_vint_create(-i);
             if (!*val)
                 ex_set_mem(e);
         }
@@ -197,7 +197,7 @@ int ti_preopr_calc(int preopr, ti_val_t **val, ex_t *e)
         {
             double d = -VFLOAT(v);
             ti_val_unsafe_drop(v);
-            *val = (ti_val_t *) ti_vfloat_create(d);
+            *val = (ti_val_t *)ti_vfloat_create(d);
             if (!*val)
                 ex_set_mem(e);
         }
@@ -206,7 +206,7 @@ int ti_preopr_calc(int preopr, ti_val_t **val, ex_t *e)
     {
         _Bool b = VBOOL(v);
         ti_val_unsafe_drop(v);
-        *val = (ti_val_t *) ti_vint_create(preopr & PO__FLAG_NEGATIVE ? -b : b);
+        *val = (ti_val_t *)ti_vint_create(preopr & PO__FLAG_NEGATIVE ? -b : b);
         break;
     }
     }

@@ -18,7 +18,7 @@ static void flat__fill(ti_varr_t *vold, ti_varr_t *vnew, int64_t i)
     {
         if (i > 0 && ti_val_is_array(v))
         {
-            flat__fill((ti_varr_t *) v, vnew, i-1);
+            flat__fill((ti_varr_t *)v, vnew, i-1);
         }
         else
         {
@@ -40,7 +40,7 @@ static int do__f_flat(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs_max("flat", DOC_LIST_FLAT, 1, nargs, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     query->rval = NULL;
 
     if (nargs == 1)
@@ -62,9 +62,9 @@ static int do__f_flat(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     flat__fill(varr, vnew, i);
-    query->rval = (ti_val_t *) vnew;
+    query->rval = (ti_val_t *)vnew;
 
 done:
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }

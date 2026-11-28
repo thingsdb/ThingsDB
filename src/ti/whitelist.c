@@ -25,7 +25,7 @@ static ti_val_t *whitelist__val(ti_val_t *val, ex_t *e)
     {
     case TI_VAL_STR:
     {
-        ti_str_t *s = (ti_str_t *) val;
+        ti_str_t *s = (ti_str_t *)val;
         if (!ti_name_is_valid_strn(s->str, s->n))
         {
             ex_set(e, EX_VALUE_ERROR,
@@ -33,7 +33,7 @@ static ti_val_t *whitelist__val(ti_val_t *val, ex_t *e)
                     "a string according the naming rules"DOC_NAMES);
             return NULL;
         }
-        val = (ti_val_t *) ti_names_get(s->str, s->n);
+        val = (ti_val_t *)ti_names_get(s->str, s->n);
         if (!val)
             ex_set_mem(e);
         return val;
@@ -82,8 +82,8 @@ int ti_whitelist_add(vec_t **whitelist, ti_val_t *val, ex_t *e)
                 /* this cannot fail for regex and str/name */
                 (void) ti_val(val)->to_str(&val, e);
                 whitelist__err(
-                    ((ti_str_t *) val)->str,
-                    ((ti_str_t *) val)->n,
+                    ((ti_str_t *)val)->str,
+                    ((ti_str_t *)val)->n,
                     "already", e);
                 goto fail;
             }
@@ -144,8 +144,8 @@ int ti_whitelist_del(vec_t **whitelist, ti_val_t *val, ex_t *e)
     /* this cannot fail for regex and str/name */
     (void) ti_val(val)->to_str(&val, e);
     whitelist__err(
-        ((ti_str_t *) val)->str,
-        ((ti_str_t *) val)->n,
+        ((ti_str_t *)val)->str,
+        ((ti_str_t *)val)->n,
         "not found", e);
 done:
     ti_val_unsafe_drop(val);
@@ -172,8 +172,8 @@ int ti_whitelist_test(vec_t *whitelist, ti_name_t *name, ex_t *e)
 
     for (vec_each(whitelist, ti_val_t, v))
     {
-        if (v == (ti_val_t *) name || (ti_val_is_regex(v) &&
-                ti_regex_test((ti_regex_t *) v, (ti_raw_t *) name)))
+        if (v == (ti_val_t *)name || (ti_val_is_regex(v) &&
+                ti_regex_test((ti_regex_t *)v, (ti_raw_t *)name)))
             return 0;
     }
 
@@ -191,8 +191,8 @@ int ti_whitelist_check(vec_t *whitelist, ti_name_t *name)
     if (!name)
         return -1;
     for (vec_each(whitelist, ti_val_t, v))
-        if (v == (ti_val_t *) name || (ti_val_is_regex(v) &&
-                ti_regex_test((ti_regex_t *) v, (ti_raw_t *) name)))
+        if (v == (ti_val_t *)name || (ti_val_is_regex(v) &&
+                ti_regex_test((ti_regex_t *)v, (ti_raw_t *)name)))
             return 0;
     return -1;
 }

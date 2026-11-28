@@ -26,7 +26,7 @@ static inline void ti_vtask_unsafe_drop(ti_vtask_t *vtask)
 static inline void ti_vtask_cancel(ti_vtask_t *vtask)
 {
     vtask->run_at = 0;
-    ti_val_drop((ti_val_t *) vtask->verr);
+    ti_val_drop((ti_val_t *)vtask->verr);
     vtask->verr = ti_verror_from_code(EX_CANCELLED);
 }
 

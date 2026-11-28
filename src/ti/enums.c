@@ -58,7 +58,7 @@ int ti_enums_add(ti_enums_t *enums, ti_enum_t *enum_)
 
 int ti_enums_rename(ti_enums_t *enums, ti_enum_t *enum_, ti_raw_t *nname)
 {
-    char *name = strndup((const char *) nname->data, nname->n);
+    char *name = strndup((const char *)nname->data, nname->n);
     if (!name || smap_add(enums->smap, name, enum_))
         return -1;
 
@@ -74,7 +74,7 @@ int ti_enums_rename(ti_enums_t *enums, ti_enum_t *enum_, ti_raw_t *nname)
     }
 
     free(enum_->name);
-    ti_val_unsafe_drop((ti_val_t *) enum_->rname);
+    ti_val_unsafe_drop((ti_val_t *)enum_->rname);
 
     enum_->name = name;
     enum_->rname = nname;
@@ -133,7 +133,7 @@ ti_varr_t *ti_enums_info(ti_enums_t *enums)
 
     if (smap_values(enums->smap, (smap_val_cb) enums__pack_enum, varr))
     {
-        ti_val_unsafe_drop((ti_val_t *) varr);
+        ti_val_unsafe_drop((ti_val_t *)varr);
         return NULL;
     }
 

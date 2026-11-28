@@ -63,7 +63,7 @@ int ti_req_create(
 fail5:
     uv_timer_stop(req->timer);
 fail4:
-    uv_close((uv_handle_t *) req->timer, (uv_close_cb) &free);
+    uv_close((uv_handle_t *)req->timer, (uv_close_cb) &free);
     req->timer = NULL;
 fail3:
     (void) omap_rm(stream->reqmap, pkg_req->id);
@@ -90,10 +90,10 @@ void ti_req_destroy(ti_req_t *req)
  */
 void ti_req_cancel(ti_req_t *req)
 {
-    if (!uv_is_closing((uv_handle_t *) req->timer))
+    if (!uv_is_closing((uv_handle_t *)req->timer))
     {
         uv_timer_stop(req->timer);
-        uv_close((uv_handle_t *) req->timer, (uv_close_cb) &free);
+        uv_close((uv_handle_t *)req->timer, (uv_close_cb) &free);
         req->timer = NULL;
     }
     req->cb_(req, EX_REQUEST_CANCEL);
@@ -101,10 +101,10 @@ void ti_req_cancel(ti_req_t *req)
 
 void ti_req_result(ti_req_t *req)
 {
-    if (!uv_is_closing((uv_handle_t *) req->timer))
+    if (!uv_is_closing((uv_handle_t *)req->timer))
     {
         uv_timer_stop(req->timer);
-        uv_close((uv_handle_t *) req->timer, (uv_close_cb) &free);
+        uv_close((uv_handle_t *)req->timer, (uv_close_cb) &free);
         req->timer = NULL;
     }
     req->cb_(req, EX_SUCCESS);
@@ -121,7 +121,7 @@ static void ti__req_timeout(uv_timer_t *handle)
             ti_proto_str(req->pkg_req->tp),
             ti_stream_name(req->stream));
 
-    uv_close((uv_handle_t *) req->timer, (uv_close_cb) &free);
+    uv_close((uv_handle_t *)req->timer, (uv_close_cb) &free);
     req->timer = NULL;
     req->cb_(req, EX_REQUEST_TIMEOUT);
 }
@@ -136,7 +136,7 @@ static void ti__req_write_cb(ti_write_t *wreq, ex_enum status)
         ti_req_t *req = wreq->data;
         (void) omap_rm(req->stream->reqmap, req->pkg_req->id);
         uv_timer_stop(req->timer);
-        uv_close((uv_handle_t *) req->timer, (uv_close_cb) &free);
+        uv_close((uv_handle_t *)req->timer, (uv_close_cb) &free);
         req->timer = NULL;
         req->cb_(req, status);
     }

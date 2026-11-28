@@ -15,7 +15,7 @@ static int do__f_set_module_conf(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 "set_module_conf", DOC_SET_MODULE_CONF, 1, query->rval, e))
         return e->nr;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children->next->next, e))
@@ -54,9 +54,9 @@ static int do__f_set_module_conf(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ex_set_mem(e);  /* task cleanup is not required */
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) rname);
+    ti_val_unsafe_drop((ti_val_t *)rname);
     return e->nr;
 }

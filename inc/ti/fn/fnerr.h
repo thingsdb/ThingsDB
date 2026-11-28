@@ -8,18 +8,18 @@ static int do__f_err_task(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!ti_val_is_task(query->rval))
         return fn_call_try("err", query, nd, e);
 
-    vtask = (ti_vtask_t *) query->rval;
+    vtask = (ti_vtask_t *)query->rval;
 
     if (fn_nargs("err", DOC_TASK_ERR, 0, nargs, e))
         return e->nr;
 
     if (vtask->verr && vtask->verr->code)
     {
-        query->rval = (ti_val_t *) vtask->verr;
+        query->rval = (ti_val_t *)vtask->verr;
         ti_incref(query->rval);
     }
     else
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
 
     ti_vtask_unsafe_drop(vtask);
     return e->nr;
@@ -39,7 +39,7 @@ static int do__f_err_new(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (nargs == 0)
     {
-        query->rval = (ti_val_t *) ti_verror_from_code(TI_VERROR_DEF_CODE);
+        query->rval = (ti_val_t *)ti_verror_from_code(TI_VERROR_DEF_CODE);
         return e->nr;
     }
 
@@ -47,7 +47,7 @@ static int do__f_err_new(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_int("err", DOC_ERR, 1, query->rval, e))
         return e->nr;
 
-    vcode = (ti_vint_t *) query->rval;
+    vcode = (ti_vint_t *)query->rval;
     if (vcode->int_ < EX_MIN_ERR || vcode->int_ > EX_MAX_BUILD_IN_ERR)
     {
         ex_set(e, EX_VALUE_ERROR,
@@ -62,7 +62,7 @@ static int do__f_err_new(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (nargs == 1)
     {
-        query->rval = (ti_val_t *) ti_verror_from_code(code);
+        query->rval = (ti_val_t *)ti_verror_from_code(code);
         return e->nr;
     }
 
@@ -72,9 +72,9 @@ static int do__f_err_new(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("err", DOC_ERR, 2, query->rval, e))
         return e->nr;
 
-    msg = (ti_raw_t *) query->rval;
+    msg = (ti_raw_t *)query->rval;
 
-    if (ti_verror_check_msg((const char *) msg->data, msg->n, e))
+    if (ti_verror_check_msg((const char *)msg->data, msg->n, e))
         return e->nr;
 
     verror = ti_verror_from_raw(code, msg);
@@ -85,7 +85,7 @@ static int do__f_err_new(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) verror;
+    query->rval = (ti_val_t *)verror;
 
     return e->nr;
 }

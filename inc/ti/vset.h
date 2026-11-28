@@ -6,7 +6,7 @@
 
 typedef struct ti_vset_s ti_vset_t;
 
-#define VSET(__x)  ((ti_vset_t *) (__x))->imap
+#define VSET(__x)  ((ti_vset_t *)(__x))->imap
 
 #include <ex.h>
 #include <inttypes.h>
@@ -95,28 +95,28 @@ static inline void *ti_vset_key(ti_vset_t *vset)
 {
     return ti_thing_is_object(vset->parent)
             ? vset->key_
-            : ((ti_field_t *) vset->key_)->name;
+            : ((ti_field_t *)vset->key_)->name;
 }
 
 static inline uint16_t ti_vset_unsafe_spec(ti_vset_t *vset)
 {
     return ti_thing_is_object(vset->parent)
             ? TI_SPEC_ANY
-            : ((ti_field_t *) vset->key_)->nested_spec;
+            : ((ti_field_t *)vset->key_)->nested_spec;
 }
 
 static inline uint16_t ti_vset_spec(ti_vset_t *vset)
 {
     return !vset->parent || ti_thing_is_object(vset->parent)
             ? TI_SPEC_ANY
-            : ((ti_field_t *) vset->key_)->nested_spec;
+            : ((ti_field_t *)vset->key_)->nested_spec;
 }
 
 static inline _Bool ti_vset_has_relation(ti_vset_t *vset)
 {
     return vset->parent &&
             ti_thing_is_instance(vset->parent) &&
-            ((ti_field_t *) vset->key_)->condition.rel;
+            ((ti_field_t *)vset->key_)->condition.rel;
 }
 
 static inline _Bool ti_vset_is_stored(ti_vset_t *vset)

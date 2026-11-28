@@ -14,7 +14,7 @@ static int do__f_modules_info(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (ti_access_check(ti.access_thingsdb, query->user, TI_AUTH_CHANGE))
         flags |= TI_MODULE_FLAG_WITH_CONF;
 
-    query->rval = (ti_val_t *) ti_modules_info(flags);
+    query->rval = (ti_val_t *)ti_modules_info(flags);
     if (!query->rval)
         ex_set_mem(e);
 

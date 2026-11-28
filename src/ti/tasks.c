@@ -62,7 +62,7 @@ int ti_tasks_start(void)
     return 0;
 
 fail:
-    uv_close((uv_handle_t *) tasks->timer, tasks__destroy);
+    uv_close((uv_handle_t *)tasks->timer, tasks__destroy);
     return -1;
 }
 
@@ -81,7 +81,7 @@ void ti_tasks_stop(void)
     {
         tasks->is_started = false;
         uv_timer_stop(tasks->timer);
-        uv_close((uv_handle_t *) tasks->timer, tasks__destroy);
+        uv_close((uv_handle_t *)tasks->timer, tasks__destroy);
     }
 }
 

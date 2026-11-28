@@ -15,7 +15,7 @@ static int do__f_move(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (query->rval->ref > 1)
     {
-        dt = ti_datetime_copy((ti_datetime_t *) query->rval);
+        dt = ti_datetime_copy((ti_datetime_t *)query->rval);
         if (!dt)
         {
             ex_set_mem(e);
@@ -26,7 +26,7 @@ static int do__f_move(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     else
     {
-        dt = (ti_datetime_t *) query->rval;
+        dt = (ti_datetime_t *)query->rval;
         query->rval = NULL;
     }
 
@@ -34,7 +34,7 @@ static int do__f_move(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("move", DOC_DATETIME_MOVE, 1, query->rval, e))
         goto fail;
 
-    unit = ti_datetime_get_unit((ti_raw_t *) query->rval, e);
+    unit = ti_datetime_get_unit((ti_raw_t *)query->rval, e);
     if (e->nr)
         goto fail;
 
@@ -49,11 +49,11 @@ static int do__f_move(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_val_unsafe_drop(query->rval);  /* this destroys `integer value` */
 
     (void) ti_datetime_move(dt, unit, num, e);
-    query->rval = (ti_val_t *) dt;
+    query->rval = (ti_val_t *)dt;
 
     return e->nr;
 
 fail:
-    ti_val_unsafe_drop((ti_val_t *) dt);
+    ti_val_unsafe_drop((ti_val_t *)dt);
     return e->nr;
 }

@@ -20,8 +20,8 @@ static inline ti_val_t *ti_dict_get_weak(ti_dict_t *dict, ti_val_t *key)
         case TI_VAL_STR:
             return dict->smap_
                 ? smap_getn(dict->smap_,
-                            ((ti_str_t *) key)->str,
-                            ((ti_str_t *) key)->n)
+                            ((ti_str_t *)key)->str,
+                            ((ti_str_t *)key)->n)
                 : NULL;
         case TI_VAL_INT:
             return dict->imap_ ? imap_get(dict->imap_, VINT(key)) : NULL;
@@ -43,7 +43,7 @@ static inline void *ti_dict_key(ti_dict_t *dict)
 {
     return ti_thing_is_object(dict->parent)
             ? dict->key_
-            : ((ti_field_t *) dict->key_)->name;
+            : ((ti_field_t *)dict->key_)->name;
 }
 
 static inline int ti_dict_set_uuid(ti_dict_t *dict,
@@ -122,14 +122,14 @@ static inline uint16_t ti_dict_key_spec(ti_dict_t *dict)
 {
     return ((!dict->parent) || ti_thing_is_object(dict->parent))
             ? TI_SPEC_ANY
-            : ((ti_field_t *) dict->key_)->condition.key->spec;
+            : ((ti_field_t *)dict->key_)->condition.key->spec;
 }
 
 static inline uint16_t ti_dict_val_spec(ti_dict_t *dict)
 {
     return ((!dict->parent) || ti_thing_is_object(dict->parent))
             ? TI_SPEC_ANY
-            : ((ti_field_t *) dict->key_)->nested_spec;
+            : ((ti_field_t *)dict->key_)->nested_spec;
 }
 
 static inline int ti_dict_key_to_client_pk(ti_dict_key_t *key,
@@ -180,7 +180,7 @@ static inline void ti_dict_set_key_err(ti_val_t *key, ex_t *e)
     case TI_VAL_STR:
     case TI_VAL_NAME:
     {
-        ti_str_t *str = (ti_str_t *) key;
+        ti_str_t *str = (ti_str_t *)key;
         if (strx_is_utf8n(str->str, str->n))
         {
             ex_set(e, EX_LOOKUP_ERROR,

@@ -24,7 +24,7 @@ static int do__f_exp(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     d = exp(d);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vfloat_create(d);
+    query->rval = (ti_val_t *)ti_vfloat_create(d);
     if (!query->rval)
         ex_set_mem(e);
 

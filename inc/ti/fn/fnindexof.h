@@ -12,7 +12,7 @@ static int do__f_index_of(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("index_of", DOC_LIST_INDEX_OF, 1, nargs, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
+    varr = (ti_varr_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e))
@@ -23,7 +23,7 @@ static int do__f_index_of(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (ti_opr_eq(v, query->rval))
         {
             ti_val_unsafe_drop(query->rval);
-            query->rval = (ti_val_t *) ti_vint_create(idx);
+            query->rval = (ti_val_t *)ti_vint_create(idx);
             if (!query->rval)
                 ex_set_mem(e);
             goto done;
@@ -31,9 +31,9 @@ static int do__f_index_of(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 done:
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }

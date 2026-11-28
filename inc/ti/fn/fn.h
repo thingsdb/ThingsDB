@@ -501,8 +501,8 @@ static inline int fn_arg_name_check(
     if (fn_arg_str(name, doc, argn, val, e))
         return e->nr;
     if (!ti_name_is_valid_strn(
-            (const char *) ((ti_raw_t *) val)->data,
-            ((ti_raw_t *) val)->n))
+            (const char *)((ti_raw_t *)val)->data,
+            ((ti_raw_t *)val)->n))
         ex_set(e, EX_VALUE_ERROR,
             "function `%s` expects argument %d to follow the naming rules"
             DOC_NAMES, name, argn);
@@ -560,7 +560,7 @@ static int fn_call(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!ti_val_is_closure(query->rval))
         return fn_call_try("call", query, nd, e);
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (closure->vars->n)
@@ -599,7 +599,7 @@ static int fn_call(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 fail1:
     vec_destroy(args, (vec_destroy_cb) ti_val_unsafe_drop);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
     return e->nr;
 }
 
@@ -610,7 +610,7 @@ static int fn_call_o_try_n(
         cleri_node_t *nd,
         ex_t *e)
 {
-    ti_thing_t *thing = (ti_thing_t *) query->rval;
+    ti_thing_t *thing = (ti_thing_t *)query->rval;
     ti_val_t *val = ti_thing_val_by_strn(thing, name, n);
 
     if (!val)
@@ -631,7 +631,7 @@ static int fn_call_o_try_n(
 
     query->rval = val;
     ti_incref(val);
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unsafe_drop((ti_val_t *)thing);
 
     return fn_call(query, nd, e);
 }
@@ -644,7 +644,7 @@ static int fn_call_t_try_n(
         ex_t *e)
 {
     ti_name_t *name_ = ti_names_weak_get_strn(name, n);
-    ti_thing_t *thing = (ti_thing_t *) query->rval;
+    ti_thing_t *thing = (ti_thing_t *)query->rval;
     ti_method_t *method;
     ti_val_t *val;
 
@@ -666,7 +666,7 @@ static int fn_call_t_try_n(
 
         query->rval = val;
         ti_incref(val);
-        ti_val_unsafe_drop((ti_val_t *) thing);
+        ti_val_unsafe_drop((ti_val_t *)thing);
 
         return fn_call(query, nd, e);
     }
@@ -687,7 +687,7 @@ static int fn_call_w_try_n(
 {
     ti_name_t *name_;
     ti_method_t *method;
-    ti_wrap_t *wrap = (ti_wrap_t *) query->rval;
+    ti_wrap_t *wrap = (ti_wrap_t *)query->rval;
     ti_thing_t *thing = wrap->thing;
     ti_type_t *type = ti_wrap_maybe_type(wrap);
 
@@ -709,7 +709,7 @@ static int fn_call_w_try_n(
 
     ti_incref(thing);
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) thing;
+    query->rval = (ti_val_t *)thing;
 
     return ti_method_call(method, type, query, nd, e);
 
@@ -729,7 +729,7 @@ static int fn_call_wa_try_n(
 {
     ti_name_t *name_;
     ti_method_t *method;
-    ti_wano_t *wano = (ti_wano_t *) query->rval;
+    ti_wano_t *wano = (ti_wano_t *)query->rval;
     ti_thing_t *thing = wano->thing;
 
     name_ = ti_names_weak_get_strn(name, n);
@@ -742,7 +742,7 @@ static int fn_call_wa_try_n(
 
     ti_incref(thing);
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) thing;
+    query->rval = (ti_val_t *)thing;
 
     return ti_method_call(method, wano->ano->type, query, nd, e);
 
@@ -762,7 +762,7 @@ static int fn_call_a_try_n(
 {
     ti_name_t *name_;
     ti_method_t *method;
-    ti_ano_t *ano = (ti_ano_t *) query->rval;
+    ti_ano_t *ano = (ti_ano_t *)query->rval;
 
     name_ = ti_names_weak_get_strn(name, n);
     if (!name_)
@@ -775,7 +775,7 @@ static int fn_call_a_try_n(
 
     ti_incref(method->closure);
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) method->closure;
+    query->rval = (ti_val_t *)method->closure;
     return fn_call(query, nd, e);
 
 no_method_err:
@@ -792,7 +792,7 @@ static int fn_call_f_try_n(
         cleri_node_t *nd,
         ex_t *e)
 {
-    ti_module_t *module = (ti_module_t *) query->rval;
+    ti_module_t *module = (ti_module_t *)query->rval;
     ti_mod_expose_t *expose = ti_mod_expose_by_strn(module, name, n);
 
     if (expose)
@@ -813,7 +813,7 @@ static int fn_call_m_try_n(
         cleri_node_t *nd,
         ex_t *e)
 {
-    ti_member_t *member = (ti_member_t *) query->rval;
+    ti_member_t *member = (ti_member_t *)query->rval;
     ti_name_t *needle = ti_names_weak_get_strn(name, n);
 
     if (needle)
@@ -822,7 +822,7 @@ static int fn_call_m_try_n(
         {
             if (method->name == needle)
             {
-                ti_type_t *type = (ti_type_t *) member->enum_;
+                ti_type_t *type = (ti_type_t *)member->enum_;
                 return ti_method_call(method, type, query, nd, e);
             }
         }
@@ -845,7 +845,7 @@ static int fn_call_try_n(
         ex_t *e)
 {
     if (ti_val_is_thing(query->rval))
-        return ti_thing_is_object((ti_thing_t *) query->rval)
+        return ti_thing_is_object((ti_thing_t *)query->rval)
                 ? fn_call_o_try_n(name, n, query, nd, e)
                 : fn_call_t_try_n(name, n, query, nd, e);
 

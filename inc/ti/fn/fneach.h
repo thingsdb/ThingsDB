@@ -29,7 +29,7 @@ static int each__walk_dict_items(ti_val_t *k, ti_val_t *v, each__walk_t *w)
 
 static int each__walk_dict_values(ti_val_t *v, each__walk_t *w)
 {
-    ti_closure_vars_dict(w->closure, (ti_val_t *) ti_nil_weak_get(), v);
+    ti_closure_vars_dict(w->closure, (ti_val_t *)ti_nil_weak_get(), v);
     if (ti_closure_do_statement(w->closure, w->query, w->e))
         return -1;
     ti_val_unsafe_drop(w->query->rval);
@@ -70,7 +70,7 @@ static int do__f_each(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_closure("each", doc, 1, query->rval, e))
         goto fail0;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (ti_closure_try_wse(closure, query, e) ||
@@ -81,7 +81,7 @@ static int do__f_each(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
     case TI_VAL_THING:
     {
-        ti_thing_t *thing = (ti_thing_t *) iterval;
+        ti_thing_t *thing = (ti_thing_t *)iterval;
         if (ti_thing_is_object(thing))
         {
             if (ti_thing_is_dict(thing))
@@ -116,7 +116,7 @@ static int do__f_each(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_val_t *val;
             for (thing_t_each(thing, name, val))
             {
-                ti_closure_vars_nameval(closure, (ti_val_t *) name, val);
+                ti_closure_vars_nameval(closure, (ti_val_t *)name, val);
                 if (ti_closure_do_statement(closure, query, e))
                     goto fail2;
                 ti_val_unsafe_drop(query->rval);
@@ -150,7 +150,7 @@ static int do__f_each(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         };
 
         if (ti_vset_walk(
-                (ti_vset_t *) iterval,
+                (ti_vset_t *)iterval,
                 query,
                 closure,
                 (imap_cb) each__walk_set,
@@ -168,11 +168,11 @@ static int do__f_each(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
         if (ti_closure_arg_used(closure, 0)
             ? ti_dict_items(
-                (ti_dict_t *) iterval,
+                (ti_dict_t *)iterval,
                 (ti_dict_item_cb) each__walk_dict_items,
                 &w)
             : ti_dict_walk(
-                (ti_dict_t *) iterval,
+                (ti_dict_t *)iterval,
                 (ti_dict_cb) each__walk_dict_values,
                 &w))
             goto fail2;
@@ -181,7 +181,7 @@ static int do__f_each(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     assert(query->rval == NULL);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     goto done;
 fail2:
@@ -191,7 +191,7 @@ done:
     ti_closure_dec(closure, query);
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 
 fail0:
     ti_val_unlock(iterval, lock_was_set);

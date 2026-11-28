@@ -16,7 +16,7 @@ ti_mod_expose_t *ti_mod_expose_create(void)
 
 static void expose__item_destroy(ti_item_t *item)
 {
-    ti_val_drop((ti_val_t *) item->key);
+    ti_val_drop((ti_val_t *)item->key);
     ti_val_drop(item->val);
     free(item);
 }
@@ -28,8 +28,8 @@ void ti_mod_expose_destroy(ti_mod_expose_t *expose)
     free(expose->deep);
     free(expose->load);
     free(expose->doc);
-    ti_val_drop((ti_val_t *) expose->def);
-    ti_val_drop((ti_val_t *) expose->closure);
+    ti_val_drop((ti_val_t *)expose->def);
+    ti_val_drop((ti_val_t *)expose->closure);
     vec_destroy(expose->argmap, (vec_destroy_cb) expose__item_destroy);
     vec_destroy(expose->defaults, (vec_destroy_cb) expose__item_destroy);
     free(expose);
@@ -45,7 +45,7 @@ int ti_mod_closure_call(
     ti_closure_t *closure = expose->closure;
     vec_t *args = NULL;
     uint32_t n = closure->vars->n;
-    ti_module_t *module = (ti_module_t *) query->rval;
+    ti_module_t *module = (ti_module_t *)query->rval;
 
     ti_incref(expose->closure);
 
@@ -89,8 +89,8 @@ fail1:
     vec_destroy(args, (vec_destroy_cb) ti_val_unsafe_drop);
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) closure);
-    ti_val_unsafe_drop((ti_val_t *) module);
+    ti_val_unsafe_drop((ti_val_t *)closure);
+    ti_val_unsafe_drop((ti_val_t *)module);
 
     return e->nr;
 }
@@ -102,13 +102,13 @@ int ti_mod_expose_call(
         ex_t *e)
 {
     unsigned int nargs = (unsigned int) fn_get_nargs(nd);
-    ti_module_t *module = (ti_module_t *) query->rval;
+    ti_module_t *module = (ti_module_t *)query->rval;
     cleri_node_t *child = nd->children;
     size_t defaults_n = expose->defaults ? expose->defaults->n : 0;
     ti_future_t *future;
     ti_thing_t *thing;
-    ti_name_t *deep_name = (ti_name_t *) ti_val_borrow_deep_name();
-    ti_name_t *load_name = (ti_name_t *) ti_val_borrow_load_name();
+    ti_name_t *deep_name = (ti_name_t *)ti_val_borrow_deep_name();
+    ti_name_t *load_name = (ti_name_t *)ti_val_borrow_load_name();
     _Bool load = expose->load ? *expose->load : TI_MODULE_DEFAULT_LOAD;
     uint8_t deep = expose->deep ? *expose->deep : TI_MODULE_DEFAULT_DEEP;
 
@@ -159,7 +159,7 @@ int ti_mod_expose_call(
                     switch(query->rval->tp)
                     {
                     case TI_VAL_THING:
-                        tsrc = (ti_thing_t *) query->rval;
+                        tsrc = (ti_thing_t *)query->rval;
 
                         deep_val = ti_thing_val_weak_by_name(tsrc, deep_name);
                         load_val = ti_thing_val_weak_by_name(tsrc, load_name);
@@ -199,14 +199,14 @@ int ti_mod_expose_call(
 
                 child = child->next ? child->next->next : NULL;
 
-                if (deep_name == (ti_name_t *) item->key)
+                if (deep_name == (ti_name_t *)item->key)
                 {
                     if (ti_deep_from_val(query->rval, &deep, e))
                         goto fail1;
                     continue;
                 }
 
-                if (load_name == (ti_name_t *) item->key)
+                if (load_name == (ti_name_t *)item->key)
                 {
                     load = ti_val_as_bool(query->rval);
                     continue;
@@ -214,8 +214,8 @@ int ti_mod_expose_call(
             }
             else
             {
-                if (deep_name == (ti_name_t *) item->key ||
-                    load_name == (ti_name_t *) item->key)
+                if (deep_name == (ti_name_t *)item->key ||
+                    load_name == (ti_name_t *)item->key)
                     continue;
 
                 query->rval = item->val;
@@ -249,7 +249,7 @@ int ti_mod_expose_call(
             goto fail0;
         }
 
-        thing = (ti_thing_t *) query->rval;
+        thing = (ti_thing_t *)query->rval;
         query->rval = NULL;
 
         deep_val = ti_thing_val_weak_by_name(thing, deep_name);
@@ -317,11 +317,11 @@ int ti_mod_expose_call(
     goto done;
 
 fail1:
-    ti_val_gc_drop((ti_val_t *) thing);
+    ti_val_gc_drop((ti_val_t *)thing);
 fail0:
 done:
     ti_val_drop(query->rval);
-    query->rval = (ti_val_t *) future;
+    query->rval = (ti_val_t *)future;
     return e->nr;
 }
 

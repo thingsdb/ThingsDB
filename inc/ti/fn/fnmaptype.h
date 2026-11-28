@@ -14,7 +14,7 @@ static int do__f_map_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("map_type", DOC_LIST_MAP_TYPE, 1, nargs, e))
         return e->nr;
 
-    vsource = (ti_varr_t *) query->rval;
+    vsource = (ti_varr_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
@@ -22,11 +22,11 @@ static int do__f_map_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto fail0;
 
     type = query->collection
-        ? ti_types_by_raw(query->collection->types, (ti_raw_t *) query->rval)
+        ? ti_types_by_raw(query->collection->types, (ti_raw_t *)query->rval)
         : NULL;
     if (!type)
     {
-        (void) ti_raw_err_not_found((ti_raw_t *) query->rval, "type", e);
+        (void) ti_raw_err_not_found((ti_raw_t *)query->rval, "type", e);
         goto fail0;
     }
 
@@ -52,14 +52,14 @@ static int do__f_map_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             {
                 ex_set(e, EX_TYPE_ERROR,
                         TI_THING_ID" is of type `%s`, not `%s`",
-                        thing->id, ti_val_str((ti_val_t *) thing), type->name);
+                        thing->id, ti_val_str((ti_val_t *)thing), type->name);
                 ti_decref(thing);
                 goto fail1;
             }
         }
         else if (ti_val_is_thing(val))
         {
-            thing = ti_type_from_thing(type, (ti_thing_t *) val, e);
+            thing = ti_type_from_thing(type, (ti_thing_t *)val, e);
             if (!thing)
                 goto fail1;
         }
@@ -78,13 +78,13 @@ static int do__f_map_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     /* fixed bug #434, must set MHT */
     varr->flags |= TI_VFLAG_MHT;
 
-    ti_val_unsafe_drop((ti_val_t *) vsource);
-    query->rval = (ti_val_t *) varr;
+    ti_val_unsafe_drop((ti_val_t *)vsource);
+    query->rval = (ti_val_t *)varr;
     return e->nr;
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) vsource);
+    ti_val_unsafe_drop((ti_val_t *)vsource);
     return e->nr;
 }

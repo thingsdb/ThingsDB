@@ -9,7 +9,7 @@ static int do__f_tasks(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_nargs("tasks", DOC_TASKS, 0, nargs, e))
         return e->nr;
 
-    query->rval = (ti_val_t *) ti_tasks_list(*tasks);
+    query->rval = (ti_val_t *)ti_tasks_list(*tasks);
     if (!query->rval)
         ex_set_mem(e);
     return e->nr;

@@ -13,12 +13,12 @@ static int do__f_new_collection(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("new_collection", DOC_NEW_COLLECTION, 1, query->rval, e))
         return e->nr;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
 
     collection = ti_collections_create_collection(
             0,
             1,
-            (const char *) rname->data,
+            (const char *)rname->data,
             rname->n,
             util_now_usec(),
             query->user,
@@ -33,7 +33,7 @@ static int do__f_new_collection(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ex_set_mem(e);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) collection->name;
+    query->rval = (ti_val_t *)collection->name;
     ti_incref(query->rval);
 
 finish:

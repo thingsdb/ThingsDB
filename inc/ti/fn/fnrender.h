@@ -5,7 +5,7 @@ static int render__scoped(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
     vec_t *vec;
     ti_thing_t *thing;
-    ti_template_t *tpl = (ti_template_t *) query->rval;
+    ti_template_t *tpl = (ti_template_t *)query->rval;
 
     if (ti_template_try_lock(tpl, e))
         return e->nr;
@@ -16,7 +16,7 @@ static int render__scoped(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_thing("render", DOC_TEMPLATE_RENDER, 1, query->rval, e))
         goto fail0;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_thing_is_dict(thing))
@@ -80,17 +80,17 @@ static int render__scoped(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 fail2:
     vec_destroy(vec, (vec_destroy_cb) ti_prop_destroy);
 fail1:
-    ti_val_unsafe_gc_drop((ti_val_t *) thing);
+    ti_val_unsafe_gc_drop((ti_val_t *)thing);
 fail0:
     ti_template_unlock(tpl);
-    ti_val_unsafe_drop((ti_val_t *) tpl);
+    ti_val_unsafe_drop((ti_val_t *)tpl);
     return e->nr;
 }
 
 static int do__f_render(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
     const int nargs = fn_get_nargs(nd);
-    ti_template_t *tpl = (ti_template_t *) query->rval;
+    ti_template_t *tpl = (ti_template_t *)query->rval;
 
     if (!ti_val_is_template(query->rval))
         return fn_call_try("render", query, nd, e);
@@ -116,6 +116,6 @@ static int do__f_render(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     (void) ti_template_compile(tpl, query, e);
 
     ti_template_unlock(tpl);
-    ti_val_unsafe_drop((ti_val_t *) tpl);
+    ti_val_unsafe_drop((ti_val_t *)tpl);
     return e->nr;
 }

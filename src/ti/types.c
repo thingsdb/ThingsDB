@@ -101,7 +101,7 @@ static int types__ren_member(ti_field_t *field, ti_member_t *member)
     ti_raw_t *spec_raw = ti_str_from_fmt(
             "%.*s%s{%s}%s%s",
             flags_pos,
-            (const char *) field->spec_raw->data,
+            (const char *)field->spec_raw->data,
             member->enum_->name,
             member->name->str,
             (field->spec & TI_SPEC_NILLABLE) ? "?": "",
@@ -109,7 +109,7 @@ static int types__ren_member(ti_field_t *field, ti_member_t *member)
     if (!spec_raw)
         return -1;
 
-    ti_val_unsafe_drop((ti_val_t *) field->spec_raw);
+    ti_val_unsafe_drop((ti_val_t *)field->spec_raw);
     field->spec_raw = spec_raw;
 
     return 0;
@@ -133,7 +133,7 @@ static int types__ren_member_nested(
         }
 
         if (field->condition.dval &&
-            field->condition.dval->dval == (ti_val_t *) member)
+            field->condition.dval->dval == (ti_val_t *)member)
         {
             if (types__ren_member(field, member))
                 return -1;
@@ -162,14 +162,14 @@ static int types__ren_member_cb(ti_type_t *type, ti_member_t *member)
                 if (!spec_raw)
                     return -1;
 
-                ti_val_unsafe_drop((ti_val_t *) field->spec_raw);
+                ti_val_unsafe_drop((ti_val_t *)field->spec_raw);
                 field->spec_raw = spec_raw;
             }
             continue;
         }
 
         if (field->condition.dval &&
-            field->condition.dval->dval == (ti_val_t *) member &&
+            field->condition.dval->dval == (ti_val_t *)member &&
             types__ren_member(field, member))
             return -1;
     }
@@ -192,7 +192,7 @@ static int types__ren_cb(ti_type_t *type, types__ren_t *w)
                 if (!spec_raw)
                     return -1;
 
-                ti_val_unsafe_drop((ti_val_t *) field->spec_raw);
+                ti_val_unsafe_drop((ti_val_t *)field->spec_raw);
                 field->spec_raw = spec_raw;
             }
 
@@ -206,20 +206,20 @@ static int types__ren_cb(ti_type_t *type, types__ren_t *w)
             {
                 /* enum with default value rename */
                 ti_member_t *member = \
-                    (ti_member_t *) field->condition.dval->dval;
+                    (ti_member_t *)field->condition.dval->dval;
                 ti_raw_t *spec_raw = ti_str_from_fmt(
                         "%.*s%.*s{%.*s}%s%s",
                         flags_pos,
-                        (const char *) field->spec_raw->data,
+                        (const char *)field->spec_raw->data,
                         w->nname->n,
-                        (const char *) w->nname->data,
+                        (const char *)w->nname->data,
                         member->name->n, member->name->str,
                         (field->spec & TI_SPEC_NILLABLE) ? "?": "",
                         (field->flags & TI_FIELD_FLAG_RO) ? "(ro)" : "");
                 if (!spec_raw)
                     return -1;
 
-                ti_val_unsafe_drop((ti_val_t *) field->spec_raw);
+                ti_val_unsafe_drop((ti_val_t *)field->spec_raw);
                 field->spec_raw = spec_raw;
                 w->nchanges++;
             }
@@ -227,7 +227,7 @@ static int types__ren_cb(ti_type_t *type, types__ren_t *w)
                      !flags_pos &&
                      (~field->flags & TI_FIELD_FLAG_RO))
             {
-                ti_val_unsafe_drop((ti_val_t *) field->spec_raw);
+                ti_val_unsafe_drop((ti_val_t *)field->spec_raw);
                 field->spec_raw = w->nname;
                 ti_incref(field->spec_raw);
                 w->nchanges++;
@@ -237,15 +237,15 @@ static int types__ren_cb(ti_type_t *type, types__ren_t *w)
                 ti_raw_t *spec_raw = ti_str_from_fmt(
                         "%.*s%.*s%s%s",
                         flags_pos,
-                        (const char *) field->spec_raw->data,
+                        (const char *)field->spec_raw->data,
                         w->nname->n,
-                        (const char *) w->nname->data,
+                        (const char *)w->nname->data,
                         (field->spec & TI_SPEC_NILLABLE) ? "?": "",
                         (field->flags & TI_FIELD_FLAG_RO) ? "(ro)" : "");
                 if (!spec_raw)
                     return -1;
 
-                ti_val_unsafe_drop((ti_val_t *) field->spec_raw);
+                ti_val_unsafe_drop((ti_val_t *)field->spec_raw);
                 field->spec_raw = spec_raw;
                 w->nchanges++;
             }
@@ -291,10 +291,10 @@ static int types__ren_cb(ti_type_t *type, types__ren_t *w)
             spec_raw = ti_str_from_fmt(
                     "%.*s%s%.*s%s%c%s%s",
                     flags_pos,
-                    (const char *) field->spec_raw->data,
+                    (const char *)field->spec_raw->data,
                     begin,
                     w->nname->n,
-                    (const char *) w->nname->data,
+                    (const char *)w->nname->data,
                     (field->nested_spec & TI_SPEC_NILLABLE) ? "?": "",
                     end,
                     (field->spec & TI_SPEC_NILLABLE) ? "?": "",
@@ -303,7 +303,7 @@ static int types__ren_cb(ti_type_t *type, types__ren_t *w)
             if (!spec_raw)
                 return -1;
 
-            ti_val_unsafe_drop((ti_val_t *) field->spec_raw);
+            ti_val_unsafe_drop((ti_val_t *)field->spec_raw);
             field->spec_raw = spec_raw;
             w->nchanges++;
         }
@@ -337,7 +337,7 @@ uint16_t ti_types_get_new_id(ti_types_t *types, ti_raw_t *rname, ex_t *e)
 
     assert(rname->n <= TI_NAME_MAX);
 
-    ptype = smap_popn(types->removed, (const char *) rname->data, rname->n);
+    ptype = smap_popn(types->removed, (const char *)rname->data, rname->n);
     if (!ptype)
     {
         if (types->next_id == TI_SPEC_ANY)
@@ -384,7 +384,7 @@ ti_varr_t *ti_types_info(ti_types_t *types, _Bool with_definition)
 
     if (smap_values(types->smap, (smap_val_cb) types__pack_type, &info_cb))
     {
-        ti_val_unsafe_drop((ti_val_t *) varr);
+        ti_val_unsafe_drop((ti_val_t *)varr);
         return NULL;
     }
 

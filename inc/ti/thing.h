@@ -219,7 +219,7 @@ static inline ti_prop_t *ti_thing_o_prop_weak_get(
     **e__ = v__ + t__->items.vec->n,                           \
     **n__ = (t__)->via.type->fields->data;                     \
     v__ < e__ &&                                                \
-    (name__ = ((ti_field_t *) *n__)->name) &&                   \
+    (name__ = ((ti_field_t *)*n__)->name) &&                   \
     (val__ = *v__);                                             \
     ++v__, ++n__
 
@@ -228,7 +228,7 @@ static inline ti_prop_t *ti_thing_o_prop_weak_get(
     **e__ = v__ + t__->items.vec->n,                           \
     **n__ = (t__)->via.type->fields->data;                     \
     v__ < e__ &&                                                \
-    (name__ = ((ti_field_t *) *n__)->name) &&                   \
+    (name__ = ((ti_field_t *)*n__)->name) &&                   \
     (val__ = (ti_val_t **) v__);                                \
     ++v__, ++n__
 

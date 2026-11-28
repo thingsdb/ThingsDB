@@ -13,7 +13,7 @@ static int do__f_refresh_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("refresh_module", DOC_REFRESH_MODULE, 1, query->rval, e))
         return e->nr;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
     module = ti_modules_by_raw(rname);
     if (!module)
         return ti_raw_err_not_found(rname, "module", e);
@@ -25,6 +25,6 @@ static int do__f_refresh_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         (void) ti_module_deploy(module, NULL, 0);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
     return e->nr;
 }

@@ -1204,7 +1204,7 @@ _openssl_alpn_to_mbedtls(struct alpn_ctx *ac, char ***palpn_protos)
 
 	/* allocate space for count + 1 pointers and the data afterwards */
 
-	alpn_protos = ssl_mem_zalloc((unsigned int)(count + 1) * sizeof(char *) + ac->len + 1);
+	alpn_protos = ssl_mem_zalloc((unsigned int)(count + 1) * sizeof(char *)+ ac->len + 1);
 	if (!alpn_protos)
 		return;
 

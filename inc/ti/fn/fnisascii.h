@@ -10,12 +10,12 @@ static int do__f_is_ascii(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_do_statement(query, nd->children, e))
         return e->nr;
 
-    raw = (ti_raw_t *) query->rval;
+    raw = (ti_raw_t *)query->rval;
     is_ascii = ti_val_is_str(query->rval) &&
-            strx_is_asciin((const char *) raw->data, raw->n);
+            strx_is_asciin((const char *)raw->data, raw->n);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(is_ascii);
+    query->rval = (ti_val_t *)ti_vbool_get(is_ascii);
 
     return 0;
 }

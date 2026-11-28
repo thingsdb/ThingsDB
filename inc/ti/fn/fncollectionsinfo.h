@@ -19,7 +19,7 @@ static int do__f_collections_info(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         user = NULL;
     }
 
-    query->rval = (ti_val_t *) ti_collections_info(user);
+    query->rval = (ti_val_t *)ti_collections_info(user);
     if (!query->rval)
         ex_set_mem(e);
 

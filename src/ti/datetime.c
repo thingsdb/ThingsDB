@@ -484,7 +484,7 @@ int ti_datetime_to_zone(ti_datetime_t *dt, ti_raw_t *tzinfo, ex_t *e)
     }
     else
     {
-        ti_tz_t *tz = ti_tz_from_strn((const char *) tzinfo->data, tzinfo->n);
+        ti_tz_t *tz = ti_tz_from_strn((const char *)tzinfo->data, tzinfo->n);
         if (!tz)
         {
             ex_set(e, EX_VALUE_ERROR, "unknown time zone"DOC_TIME_ZONES_INFO);
@@ -578,7 +578,7 @@ ti_datetime_t *ti_datetime_from_tm_tzinfo(
     }
     else
     {
-        tz = ti_tz_from_strn((const char *) tzinfo->data, tzinfo->n);
+        tz = ti_tz_from_strn((const char *)tzinfo->data, tzinfo->n);
         if (!tz)
         {
             ex_set(e, EX_VALUE_ERROR, "unknown time zone"DOC_TIME_ZONES_INFO);

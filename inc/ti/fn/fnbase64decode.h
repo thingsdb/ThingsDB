@@ -19,12 +19,12 @@ static int do__f_base64_decode(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
     }
 
-    src = (ti_raw_t *) query->rval;
+    src = (ti_raw_t *)query->rval;
 
-    query->rval = (ti_val_t *) ti_bytes_from_base64(src->data, src->n);
+    query->rval = (ti_val_t *)ti_bytes_from_base64(src->data, src->n);
     if (!query->rval)
         ex_set_mem(e);
 
-    ti_val_unsafe_drop((ti_val_t *) src);
+    ti_val_unsafe_drop((ti_val_t *)src);
     return e->nr;
 }

@@ -19,7 +19,7 @@ static int do__f_type_assert(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (ti_val_is_str(query->rval))
     {
-        if (ti_raw_eq((ti_raw_t *) type_str, (ti_raw_t *) query->rval))
+        if (ti_raw_eq((ti_raw_t *)type_str, (ti_raw_t *)query->rval))
             goto success;
         goto invalid;
     }
@@ -40,7 +40,7 @@ static int do__f_type_assert(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 goto done;
             }
 
-            if (ti_raw_eq((ti_raw_t *) type_str, (ti_raw_t *) val))
+            if (ti_raw_eq((ti_raw_t *)type_str, (ti_raw_t *)val))
                 goto success;
         }
         goto invalid;
@@ -66,24 +66,24 @@ invalid:
             fn_arg_str("type_assert", DOC_STR_CONTAINS, 3, query->rval, e))
             goto done;
 
-        msg = (ti_raw_t *) query->rval;
+        msg = (ti_raw_t *)query->rval;
 
-        if (ti_verror_check_msg((const char *) msg->data, msg->n, e))
+        if (ti_verror_check_msg((const char *)msg->data, msg->n, e))
             return e->nr;
 
-        ex_setn(e, EX_TYPE_ERROR, (const char *) msg->data, msg->n);
+        ex_setn(e, EX_TYPE_ERROR, (const char *)msg->data, msg->n);
         goto done;
     }
 
     ex_set(e, EX_TYPE_ERROR,
             "invalid type `%.*s`",
-            ((ti_raw_t *) type_str)->n,
-            (const char *) ((ti_raw_t *) type_str)->data);
+            ((ti_raw_t *)type_str)->n,
+            (const char *)((ti_raw_t *)type_str)->data);
     goto done;
 
 success:
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 done:
     ti_val_unsafe_drop(type_str);

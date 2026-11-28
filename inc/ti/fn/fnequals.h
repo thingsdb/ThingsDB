@@ -14,7 +14,7 @@ static int do__f_equals(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs_range("equals", DOC_THING_EQUALS, 1, 2, nargs, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e))
@@ -34,11 +34,11 @@ static int do__f_equals(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     equals = ti_thing_equals(thing, other, deep);
-    query->rval = (ti_val_t *) ti_vbool_get(equals);
+    query->rval = (ti_val_t *)ti_vbool_get(equals);
 
 fail1:
     ti_val_unsafe_drop(other);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }

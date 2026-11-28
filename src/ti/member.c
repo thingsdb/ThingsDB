@@ -86,7 +86,7 @@ ti_member_t *ti_member_placeholder(ti_enum_t *enum_, ex_t *e)
         goto alloc_error;
 
     member->name = ti_names_get(buf, (size_t) r);
-    member->val = (ti_val_t *) ti_vint_create(enum_->members->n);
+    member->val = (ti_val_t *)ti_vint_create(enum_->members->n);
 
     if (!member->val || !member->name)
         goto alloc_error;
@@ -113,7 +113,7 @@ int ti_member_alloc(ti_enum_t *enum_, ti_name_t *name, ex_t *e)
     member->tp = TI_VAL_MEMBER;
     member->name = name;
     member->enum_ = enum_;
-    member->val = (ti_val_t *) ti_nil_get();
+    member->val = (ti_val_t *)ti_nil_get();
     ti_incref(name);
 
     if (ti_enum_add_member(enum_, member, e))

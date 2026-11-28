@@ -41,7 +41,7 @@ static int do__f_timeit(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     timeit = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / d;
 
-    f = (ti_val_t *) ti_vfloat_create(timeit);
+    f = (ti_val_t *)ti_vfloat_create(timeit);
     if (!f)
         goto fail0;
 
@@ -49,18 +49,18 @@ static int do__f_timeit(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!t)
         goto fail1;
 
-    if (!ti_thing_p_prop_add(t, (ti_name_t *) ti_val_data_name(), query->rval))
+    if (!ti_thing_p_prop_add(t, (ti_name_t *)ti_val_data_name(), query->rval))
         goto fail2;  /* leaks data name reference */
 
-    query->rval = (ti_val_t *) t;
+    query->rval = (ti_val_t *)t;
 
-    if (!ti_thing_p_prop_add(t, (ti_name_t *) ti_val_time_name(), f))
+    if (!ti_thing_p_prop_add(t, (ti_name_t *)ti_val_time_name(), f))
         goto fail1;  /* skip fail2 now, leaks time name reference */
 
     return e->nr;
 
 fail2:
-    ti_val_unsafe_drop((ti_val_t *) t);
+    ti_val_unsafe_drop((ti_val_t *)t);
 fail1:
     ti_val_unsafe_drop(f);
 fail0:

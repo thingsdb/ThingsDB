@@ -89,7 +89,7 @@ static int ws__callback_server_writable(struct lws * wsi, ti_ws_t *pss)
     len = len ? len : ws__mf;
 
     /* pointer to the data */
-    pt = (unsigned char *) req->pkg;
+    pt = (unsigned char *)req->pkg;
 
     /* copy data to the buffer */
     memcpy(out, pt + (pss->f-1)*ws__mf, len);
@@ -153,7 +153,7 @@ static int ws__callback_receive(
             ti_stream_close(stream);
             return -1;
         }
-        pkg = (ti_pkg_t *) stream->buf;
+        pkg = (ti_pkg_t *)stream->buf;
         stream->n = 0;  /* reset buffer */
         if (!ti_pkg_check(pkg))
         {
@@ -189,7 +189,7 @@ int ws__callback(
         void *in,
         size_t len)
 {
-    ti_ws_t *pss = (ti_ws_t *) user;
+    ti_ws_t *pss = (ti_ws_t *)user;
 
     switch (reason)
     {

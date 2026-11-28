@@ -50,8 +50,8 @@ static inline void val__no_attach(ti_val_t *UNUSED(val), ti_thing_t *UNUSED(thin
 
 static inline void val__attach(ti_val_t *val, ti_thing_t *thing, void *key)
 {
-    ((ti_parent_t *) val)->parent = thing;
-    ((ti_parent_t *) val)->key_ = key;
+    ((ti_parent_t *)val)->parent = thing;
+    ((ti_parent_t *)val)->key_ = key;
 }
 
 
@@ -77,11 +77,11 @@ static inline _Bool val__as_bool_bool(ti_val_t *val)
 }
 static inline _Bool val__as_bool_raw(ti_val_t *val)
 {
-    return !!((ti_raw_t *) val)->n;
+    return !!((ti_raw_t *)val)->n;
 }
 static inline _Bool val__as_bool_template(ti_val_t *val)
 {
-    return !!ti_template_n((ti_template_t *) val);
+    return !!ti_template_n((ti_template_t *)val);
 }
 static inline _Bool val__as_bool_arr(ti_val_t *val)
 {
@@ -93,27 +93,27 @@ static inline _Bool val__as_bool_set(ti_val_t *val)
 }
 static inline _Bool val__as_bool_dict(ti_val_t *val)
 {
-    return ti_dict_bool((ti_dict_t *) val);
+    return ti_dict_bool((ti_dict_t *)val);
 }
 static inline _Bool val__as_bool_thing(ti_val_t *val)
 {
-    return !!ti_thing_n((ti_thing_t *) val);
+    return !!ti_thing_n((ti_thing_t *)val);
 }
 static inline _Bool val__as_bool_wrap(ti_val_t *val)
 {
-    return !!ti_thing_n(((ti_wrap_t *) val)->thing);
+    return !!ti_thing_n(((ti_wrap_t *)val)->thing);
 }
 static inline _Bool val__as_bool_wano(ti_val_t *val)
 {
-    return !!ti_thing_n(((ti_wano_t *) val)->thing);
+    return !!ti_thing_n(((ti_wano_t *)val)->thing);
 }
 static inline _Bool val__as_bool_room(ti_val_t *val)
 {
-    return !!((ti_room_t *) val)->id;
+    return !!((ti_room_t *)val)->id;
 }
 static inline _Bool val__as_bool_task(ti_val_t *val)
 {
-   return !!((ti_vtask_t *) val)->run_at;
+   return !!((ti_vtask_t *)val)->run_at;
 }
 static inline _Bool val__as_bool_member(ti_val_t *val);  /* defined later */
 
@@ -136,7 +136,7 @@ static inline const char *val__bool_type_str(ti_val_t *UNUSED(val))
 }
 static inline const char *val__datetime_type_str(ti_val_t *val)
 {
-    return ti_datetime_is_timeval((ti_datetime_t *) val)
+    return ti_datetime_is_timeval((ti_datetime_t *)val)
             ? TI_VAL_TIMEVAL_S
             : TI_VAL_DATETIME_S;
 }
@@ -154,13 +154,13 @@ static inline const char *val__regex_type_str(ti_val_t *UNUSED(val))
 }
 static inline const char *val__thing_type_str(ti_val_t *val)
 {
-    return ti_thing_is_object((ti_thing_t *) val)
+    return ti_thing_is_object((ti_thing_t *)val)
             ? TI_VAL_THING_S
-            : ti_thing_type_str((ti_thing_t *) val);
+            : ti_thing_type_str((ti_thing_t *)val);
 }
 static inline const char *val__wrap_type_str(ti_val_t *val)
 {
-    return ti_wrap_type_str((ti_wrap_t *) val);
+    return ti_wrap_type_str((ti_wrap_t *)val);
 }
 static inline const char *val__room_type_str(ti_val_t *UNUSED(val))
 {
@@ -172,7 +172,7 @@ static inline const char *val__task_type_str(ti_val_t *UNUSED(val))
 }
 static inline const char *val__arr_type_str(ti_val_t *val)
 {
-    return ti_varr_is_list((ti_varr_t *) val)
+    return ti_varr_is_list((ti_varr_t *)val)
             ? TI_VAL_LIST_S
             : TI_VAL_TUPLE_S;
 }
@@ -190,7 +190,7 @@ static inline const char *val__error_type_str(ti_val_t *UNUSED(val))
 }
 static inline const char *val__member_type_str(ti_val_t *val)
 {
-    return ti_member_enum_name((ti_member_t *) val);
+    return ti_member_enum_name((ti_member_t *)val);
 }
 static inline const char *val__mpdata_type_str(ti_val_t *UNUSED(val))
 {
@@ -250,47 +250,47 @@ static inline int val__float_to_store_pk(ti_val_t *val, msgpack_packer *pk)
 }
 static inline int val__bool_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
-    return ti_vbool_to_pk((ti_vbool_t *) val, &vp->pk);
+    return ti_vbool_to_pk((ti_vbool_t *)val, &vp->pk);
 }
 static inline int val__datetime_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
-    return ti_datetime_to_client_pk((ti_datetime_t *) val, &vp->pk);
+    return ti_datetime_to_client_pk((ti_datetime_t *)val, &vp->pk);
 }
 static inline int val__str_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
-    return ti_raw_str_to_pk((ti_raw_t *) val, &vp->pk);
+    return ti_raw_str_to_pk((ti_raw_t *)val, &vp->pk);
 }
 static inline int val__bytes_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
-    return ti_raw_bytes_to_pk((ti_raw_t *) val, &vp->pk);
+    return ti_raw_bytes_to_pk((ti_raw_t *)val, &vp->pk);
 }
 static inline int val__regex_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
-    return ti_regex_to_client_pk((ti_regex_t *) val, &vp->pk);
+    return ti_regex_to_client_pk((ti_regex_t *)val, &vp->pk);
 }
 static inline int val__room_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
-    return ti_room_to_client_pk((ti_room_t *) val, &vp->pk);
+    return ti_room_to_client_pk((ti_room_t *)val, &vp->pk);
 }
 static inline int val__task_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
-    return ti_vtask_to_client_pk((ti_vtask_t *) val, &vp->pk);
+    return ti_vtask_to_client_pk((ti_vtask_t *)val, &vp->pk);
 }
 static inline int val__error_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
-    return ti_verror_to_client_pk((ti_verror_t *) val, &vp->pk);
+    return ti_verror_to_client_pk((ti_verror_t *)val, &vp->pk);
 }
 static inline int val__ano_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
-    return ti_ano_to_client_pk((ti_ano_t *) val, &vp->pk);
+    return ti_ano_to_client_pk((ti_ano_t *)val, &vp->pk);
 }
 static inline int val__mpdata_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
-    return ti_raw_mpdata_to_client_pk((ti_raw_t *) val, &vp->pk);
+    return ti_raw_mpdata_to_client_pk((ti_raw_t *)val, &vp->pk);
 }
 static inline int val__closure_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
-    return ti_closure_to_client_pk((ti_closure_t *) val, &vp->pk);
+    return ti_closure_to_client_pk((ti_closure_t *)val, &vp->pk);
 }
 static inline int val__uuid_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
@@ -298,7 +298,7 @@ static inline int val__uuid_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(
 }
 static inline int val__template_to_client_pk(ti_val_t *val, ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
-    return ti_template_to_client_pk((ti_template_t *) val, &vp->pk);
+    return ti_template_to_client_pk((ti_template_t *)val, &vp->pk);
 }
 static inline int val__future_to_client_pk(ti_future_t *future, ti_vp_t *vp, int deep, int flags);
 static inline int val__module_to_client_pk(ti_module_t *UNUSED(module), ti_vp_t *vp, int UNUSED(deep), int UNUSED(flags));
@@ -342,7 +342,7 @@ static inline int val__room_to_nested(ti_val_t **UNUSED(v),
 
 static inline int val__arr_to_nested(ti_val_t **v, ti_parent_t *p, ex_t *e)
 {
-    if (ti_varr_is_list((ti_varr_t *) *v) &&
+    if (ti_varr_is_list((ti_varr_t *)*v) &&
         ti_varr_to_tuple((ti_varr_t **) v))
         ex_set_mem(e);
     else
@@ -381,7 +381,7 @@ static inline int val__closure_to_nested(ti_val_t **v,
                                          ti_parent_t *UNUSED(p),
                                          ex_t *e)
 {
-    return ti_closure_unbound((ti_closure_t *) *v, e);
+    return ti_closure_unbound((ti_closure_t *)*v, e);
 }
 
 typedef void (*ti_val_destroy_cb) (ti_val_t *);
@@ -810,7 +810,7 @@ static inline void ti_val_unsafe_gc_drop(ti_val_t *val)
     if (!--val->ref)
         ti_val(val)->destroy(val);
     else
-        ti_thing_may_push_gc((ti_thing_t *) val);
+        ti_thing_may_push_gc((ti_thing_t *)val);
 }
 
 static inline void ti_val_gc_drop(ti_val_t *val)
@@ -824,9 +824,9 @@ static inline void ti_val_unassign_unsafe_drop(ti_val_t *val)
     if (!--val->ref)
         ti_val(val)->destroy(val);
     else if (ti_val_has_parent(val))
-        ((ti_varr_t *) val)->parent = NULL;
+        ((ti_varr_t *)val)->parent = NULL;
     else
-        ti_thing_may_push_gc((ti_thing_t *) val);
+        ti_thing_may_push_gc((ti_thing_t *)val);
 }
 
 static inline void ti_val_replace_drop(ti_val_t *oval, ti_val_t *nval)
@@ -834,9 +834,9 @@ static inline void ti_val_replace_drop(ti_val_t *oval, ti_val_t *nval)
     if (!--oval->ref)
         ti_val(oval)->destroy(oval);
     else if (oval != nval && ti_val_has_parent(oval))
-        ((ti_varr_t *) oval)->parent = NULL;
+        ((ti_varr_t *)oval)->parent = NULL;
     else
-        ti_thing_may_push_gc((ti_thing_t *) oval);
+        ti_thing_may_push_gc((ti_thing_t *)oval);
 }
 
 static inline void ti_val_unassign_drop(ti_val_t *val)
@@ -863,13 +863,13 @@ static inline _Bool ti_val_is_datetime(ti_val_t *val)
 static inline _Bool ti_val_is_datetime_strict(ti_val_t *val)
 {
     return val->tp == TI_VAL_DATETIME &&
-            ti_datetime_is_datetime((ti_datetime_t *) val);
+            ti_datetime_is_datetime((ti_datetime_t *)val);
 }
 
 static inline _Bool ti_val_is_timeval(ti_val_t *val)
 {
     return val->tp == TI_VAL_DATETIME &&
-            ti_datetime_is_timeval((ti_datetime_t *) val);
+            ti_datetime_is_timeval((ti_datetime_t *)val);
 }
 
 static inline _Bool ti_val_is_closure(ti_val_t *val)
@@ -938,8 +938,8 @@ static inline _Bool ti_val_is_str(ti_val_t *val)
 static inline _Bool ti_val_is_utf8(ti_val_t *val)
 {
     return (val->tp == TI_VAL_STR || val->tp == TI_VAL_NAME) && strx_is_utf8n(
-        ((ti_str_t *) val)->str,
-        ((ti_str_t *) val)->n);
+        ((ti_str_t *)val)->str,
+        ((ti_str_t *)val)->n);
 }
 
 static inline _Bool ti_val_is_str_nil(ti_val_t *val)
@@ -1061,22 +1061,22 @@ static inline _Bool ti_val_is_task(ti_val_t *val)
 static inline _Bool ti_val_is_email(ti_val_t *val)
 {
     return val->tp == TI_VAL_STR && ti_regex_test_or_empty(
-            (ti_regex_t *) val__re_email,
-            (ti_raw_t *) val);
+            (ti_regex_t *)val__re_email,
+            (ti_raw_t *)val);
 }
 
 static inline _Bool ti_val_is_url(ti_val_t *val)
 {
     return val->tp == TI_VAL_STR && ti_regex_test_or_empty(
-            (ti_regex_t *) val__re_url,
-            (ti_raw_t *) val);
+            (ti_regex_t *)val__re_url,
+            (ti_raw_t *)val);
 }
 
 static inline _Bool ti_val_is_tel(ti_val_t *val)
 {
     return val->tp == TI_VAL_STR && ti_regex_test_or_empty(
-            (ti_regex_t *) val__re_tel,
-            (ti_raw_t *) val);
+            (ti_regex_t *)val__re_tel,
+            (ti_raw_t *)val);
 }
 
 static inline _Bool ti_val_is_member(ti_val_t *val)
@@ -1091,12 +1091,12 @@ static inline _Bool ti_val_is_array(ti_val_t *val)
 
 static inline _Bool ti_val_is_list(ti_val_t *val)
 {
-    return val->tp == TI_VAL_ARR && ti_varr_is_list((ti_varr_t *) val);
+    return val->tp == TI_VAL_ARR && ti_varr_is_list((ti_varr_t *)val);
 }
 
 static inline _Bool ti_val_is_tuple(ti_val_t *val)
 {
-    return val->tp == TI_VAL_ARR && ti_varr_is_tuple((ti_varr_t *) val);
+    return val->tp == TI_VAL_ARR && ti_varr_is_tuple((ti_varr_t *)val);
 }
 
 static inline _Bool ti_val_is_future(ti_val_t *val)
@@ -1356,12 +1356,12 @@ static inline void ti_val_unlock(ti_val_t *val, int lock_was_set)
 
 static inline _Bool ti_val_is_object(ti_val_t *val)
 {
-    return val->tp == TI_VAL_THING && ti_thing_is_object((ti_thing_t *) val);
+    return val->tp == TI_VAL_THING && ti_thing_is_object((ti_thing_t *)val);
 }
 
 static inline _Bool ti_val_is_instance(ti_val_t *val)
 {
-    return val->tp == TI_VAL_THING && ti_thing_is_instance((ti_thing_t *) val);
+    return val->tp == TI_VAL_THING && ti_thing_is_instance((ti_thing_t *)val);
 }
 
 /*
@@ -1420,7 +1420,7 @@ static inline int ti_val_make_assignable(
         }
         break;
     case TI_VAL_CLOSURE:
-        return ti_closure_unbound((ti_closure_t *) *val, e);
+        return ti_closure_unbound((ti_closure_t *)*val, e);
     case TI_VAL_ANO:
     case TI_VAL_WANO:
     case TI_VAL_UUID:
@@ -1433,8 +1433,8 @@ static inline int ti_val_make_assignable(
         ex_set(e, EX_TYPE_ERROR, TI_MODULE_NESTED_ERR);
         return e->nr;
     }
-    ((ti_parent_t *) *val)->parent = parent;
-    ((ti_parent_t *) *val)->key_ = key;
+    ((ti_parent_t *)*val)->parent = parent;
+    ((ti_parent_t *)*val)->key_ = key;
     return 0;
 }
 
@@ -1466,12 +1466,12 @@ static inline int val__no_to_uuid(ti_val_t **val, ex_t *e)
 
 static inline int val__str_to_uuid(ti_val_t **val, ex_t *e)
 {
-    ti_str_t *str = (ti_str_t *) *val;
+    ti_str_t *str = (ti_str_t *)*val;
     ti_uuid_t *uuid = ti_uuid_from_str(str->str, str->n, e);
     if (uuid)
     {
         ti_val_unsafe_drop(*val);
-        *val = (ti_val_t *) uuid;
+        *val = (ti_val_t *)uuid;
     }
     return e->nr;
 }
@@ -1537,7 +1537,7 @@ static inline _Bool val__spec_enum_eq_to_val(uint16_t spec, ti_val_t *val)
 {
     return (
         ti_val_is_member(val) &&
-        ti_member_enum_id((ti_member_t *) val) == (spec & TI_ENUM_ID_MASK)
+        ti_member_enum_id((ti_member_t *)val) == (spec & TI_ENUM_ID_MASK)
     );
 }
 
@@ -1617,14 +1617,14 @@ static inline _Bool ti_val_is_spec(ti_val_t *val, uint16_t spec)
     if (spec > TI_SPEC_ANY)
         return ti_val_spec_map[spec-TI_SPEC_OBJECT].is_spec(val);
 
-    return ti_val_is_thing(val) && ((ti_thing_t *) val)->type_id == spec;
+    return ti_val_is_thing(val) && ((ti_thing_t *)val)->type_id == spec;
 }
 
 static inline int ti_val_varr_prepare(ti_val_t **v, ti_varr_t *to, ex_t *e)
 {
-    return !ti_val_is_spec((ti_val_t *) *v, ti_varr_spec(to))
+    return !ti_val_is_spec((ti_val_t *)*v, ti_varr_spec(to))
             ? ti_varr_nested_spec_err(to, *v, e)
-            : ti_val(*v)->to_nested(v, (ti_parent_t *) to, e);
+            : ti_val(*v)->to_nested(v, (ti_parent_t *)to, e);
 }
 
 static inline int ti_val_tlocked(
@@ -1645,7 +1645,7 @@ static inline int ti_val_tlocked(
             " while the `%s` is in use",
             name->tp == TI_VAL_NAME
                 ? name->str
-                : ti_raw_as_printable_str((ti_raw_t *) name),
+                : ti_raw_as_printable_str((ti_raw_t *)name),
             thing->id,
             ti_val_str(val));
         return -1;

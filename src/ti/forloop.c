@@ -50,7 +50,7 @@ static inline void forloop__set_prop(
         props->prop1 = vars_nd->data;
         ti_incref(name);
         ti_val_unsafe_gc_drop(props->prop1->val);
-        props->prop1->val = (ti_val_t *) name;
+        props->prop1->val = (ti_val_t *)name;
         /* fall through */
     case 0:
         break;
@@ -84,7 +84,7 @@ static int forloop__walk_thing(ti_item_t *item, forloop__walk_t *w)
     forloop__set_prop(
             w->nargs,
             w->vars_nd,
-            (ti_name_t *) item->key,
+            (ti_name_t *)item->key,
             item->val,
             &props);
 
@@ -121,8 +121,8 @@ static int forloop__walk_set(ti_thing_t *t, forloop__walk_t *w)
         prop0 = w->vars_nd->children->next->data;
         ti_val_unsafe_gc_drop(prop0->val);
         prop0->val = t->id
-                ? (ti_val_t *) ti_vint_create((int64_t) t->id)
-                : (ti_val_t *) ti_nil_get();
+                ? (ti_val_t *)ti_vint_create((int64_t) t->id)
+                : (ti_val_t *)ti_nil_get();
 
         if (!prop0->val)
             return ex_set_mem(w->e), w->e->nr;
@@ -131,7 +131,7 @@ static int forloop__walk_set(ti_thing_t *t, forloop__walk_t *w)
         prop1 = w->vars_nd->data;
         ti_incref(t);
         ti_val_unsafe_gc_drop(prop1->val);
-        prop1->val = (ti_val_t *) t;
+        prop1->val = (ti_val_t *)t;
         /* fall through */
     case 0:
         break;
@@ -304,7 +304,7 @@ int ti_forloop_arr(
 {
     int nargs = 0;
     int lock_was_set;
-    ti_varr_t *varr = (ti_varr_t *) query->rval;
+    ti_varr_t *varr = (ti_varr_t *)query->rval;
     int64_t idx = 0;
 
     if (!varr->vec->n)
@@ -328,7 +328,7 @@ int ti_forloop_arr(
         case 2:
             prop0 = vars_nd->children->next->data;
             ti_val_unsafe_gc_drop(prop0->val);
-            prop0->val = (ti_val_t *) ti_vint_create(idx);
+            prop0->val = (ti_val_t *)ti_vint_create(idx);
             if (!prop0->val)
             {
                 ex_set_mem(e);
@@ -377,11 +377,11 @@ int ti_forloop_arr(
     }
 
 done:
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 fail0:
-    ti_val_unlock((ti_val_t *) varr, lock_was_set);
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unlock((ti_val_t *)varr, lock_was_set);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }
 
@@ -394,7 +394,7 @@ int ti_forloop_set(
     int rc;
     int nargs = 0;
     int lock_was_set;
-    ti_vset_t *vset = (ti_vset_t *) query->rval;
+    ti_vset_t *vset = (ti_vset_t *)query->rval;
 
     if (!vset->imap->n)
         return 0;
@@ -423,12 +423,12 @@ int ti_forloop_set(
             : imap_walk(vset->imap, (imap_cb) forloop__walk_set, &w);
 
     if (rc >= 0)
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
     else if (!e->nr)
         ex_set_mem(e);
 
-    ti_val_unlock((ti_val_t *) vset, lock_was_set);
-    ti_val_unsafe_drop((ti_val_t *) vset);
+    ti_val_unlock((ti_val_t *)vset, lock_was_set);
+    ti_val_unsafe_drop((ti_val_t *)vset);
     return e->nr;
 }
 
@@ -441,7 +441,7 @@ int ti_forloop_dict(
     int rc;
     int nargs = 0;
     int lock_was_set;
-    ti_dict_t *dict = (ti_dict_t *) query->rval;
+    ti_dict_t *dict = (ti_dict_t *)query->rval;
 
     if (!ti_dict_n(dict))
         return 0;
@@ -471,12 +471,12 @@ int ti_forloop_dict(
         : ti_dict_walk(dict, (ti_dict_cb) forloop__walk_dict_values, &w);
 
     if (rc >= 0)
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
     else if (!e->nr)
         ex_set_mem(e);
 
-    ti_val_unlock((ti_val_t *) dict, lock_was_set);
-    ti_val_unsafe_drop((ti_val_t *) dict);
+    ti_val_unlock((ti_val_t *)dict, lock_was_set);
+    ti_val_unsafe_drop((ti_val_t *)dict);
     return e->nr;
 }
 
@@ -489,7 +489,7 @@ int ti_forloop_thing(
     int nargs = 0;
     int lock_was_set;
     forloop__props_t props = {0};
-    ti_thing_t *thing = (ti_thing_t *) query->rval;
+    ti_thing_t *thing = (ti_thing_t *)query->rval;
 
     if (!ti_thing_n(thing))
         return 0;
@@ -575,10 +575,10 @@ int ti_forloop_thing(
     }
 
 done:
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 fail0:
-    ti_val_unlock((ti_val_t *) thing, lock_was_set);
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unlock((ti_val_t *)thing, lock_was_set);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }

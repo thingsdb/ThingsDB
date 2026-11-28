@@ -17,9 +17,9 @@ static int do__f_run(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("run", DOC_RUN_PROCEDURE, 1, query->rval, e))
         return e->nr;
 
-    procedure = ti_procedures_by_name(procedures, (ti_raw_t *) query->rval);
+    procedure = ti_procedures_by_name(procedures, (ti_raw_t *)query->rval);
     if (!procedure)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "procedure", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "procedure", e);
     closure = procedure->closure;
     n = closure->vars->n;
 
@@ -30,7 +30,7 @@ static int do__f_run(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
     }
 
-    ti_val_unsafe_drop((ti_val_t *) query->rval);
+    ti_val_unsafe_drop((ti_val_t *)query->rval);
     query->rval = NULL;
     ti_incref(closure);  /* take a reference */
 
@@ -50,7 +50,7 @@ static int do__f_run(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     (void) ti_closure_call(closure, query, args, e);
 
 failed:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
     vec_destroy(args, (vec_destroy_cb) ti_val_unsafe_drop);
     return e->nr;
 }

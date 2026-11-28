@@ -11,7 +11,7 @@ static int do__f_reverse(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("reverse", DOC_LIST_REVERSE, 0, nargs, e))
         return e->nr;
 
-    src = (ti_varr_t *) query->rval;
+    src = (ti_varr_t *)query->rval;
     dst = ti_varr_create(src->vec->n);
     if (!dst)
     {
@@ -28,7 +28,7 @@ static int do__f_reverse(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_val_set_may_flags(dst, src);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) dst;
+    query->rval = (ti_val_t *)dst;
 
     return e->nr;
 }

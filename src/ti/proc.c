@@ -60,7 +60,7 @@ void proc__on_data(uv_stream_t *uvstream, ssize_t n, const uv_buf_t *uv_buf)
     if (buf->len < sizeof(ti_pkg_t))
         return;
 
-    pkg = (ti_pkg_t *) buf->data;
+    pkg = (ti_pkg_t *)buf->data;
     if (!ti_pkg_check(pkg))
     {
         log_error(
@@ -113,13 +113,13 @@ static void proc__on_child_stdout_close(uv_handle_t *handle)
 static void proc__on_child_stdin_close(uv_handle_t *handle)
 {
     ti_proc_t *proc = handle->data;
-    uv_close((uv_handle_t *) &proc->child_stdout, proc__on_child_stdout_close);
+    uv_close((uv_handle_t *)&proc->child_stdout, proc__on_child_stdout_close);
 }
 
 static void proc__on_process_close(uv_process_t *process)
 {
     ti_proc_t *proc = process->data;
-    uv_close((uv_handle_t *) &proc->child_stdin, proc__on_child_stdin_close);
+    uv_close((uv_handle_t *)&proc->child_stdin, proc__on_child_stdin_close);
 }
 
 static void proc__on_exit(
@@ -144,7 +144,7 @@ static void proc__on_exit(
             proc->module->name->str, term_signal, exit_status);
     }
 
-    uv_close((uv_handle_t *) process, (uv_close_cb) proc__on_process_close);
+    uv_close((uv_handle_t *)process, (uv_close_cb) proc__on_process_close);
 }
 
 void ti_proc_init(ti_proc_t *proc, ti_module_t *module)
@@ -157,10 +157,10 @@ void ti_proc_init(ti_proc_t *proc, ti_module_t *module)
     proc->options.stdio = proc->child_stdio;
 
     proc->child_stdio[0].flags = UV_CREATE_PIPE | UV_READABLE_PIPE;
-    proc->child_stdio[0].data.stream = (uv_stream_t *) &proc->child_stdin;
+    proc->child_stdio[0].data.stream = (uv_stream_t *)&proc->child_stdin;
 
     proc->child_stdio[1].flags = UV_CREATE_PIPE | UV_WRITABLE_PIPE;
-    proc->child_stdio[1].data.stream = (uv_stream_t *) &proc->child_stdout;
+    proc->child_stdio[1].data.stream = (uv_stream_t *)&proc->child_stdout;
 
     proc->child_stdio[2].flags = UV_INHERIT_FD;
     proc->child_stdio[2].data.fd = 2;
@@ -209,7 +209,7 @@ int ti_proc_load(ti_proc_t *proc)
         goto fail3;
 
     rc = uv_read_start(
-            (uv_stream_t *) &proc->child_stdout,
+            (uv_stream_t *)&proc->child_stdout,
             (uv_alloc_cb) proc__alloc_buf,
             (uv_read_cb) proc__on_data);
     if (rc)
@@ -226,11 +226,11 @@ fail4:
         goto fail2;
     }
 fail3:
-    uv_close((uv_handle_t *) &proc->process, NULL);
+    uv_close((uv_handle_t *)&proc->process, NULL);
 fail2:
-    uv_close((uv_handle_t *) &proc->child_stdout, NULL);
+    uv_close((uv_handle_t *)&proc->child_stdout, NULL);
 fail1:
-    uv_close((uv_handle_t *) &proc->child_stdin, NULL);
+    uv_close((uv_handle_t *)&proc->child_stdin, NULL);
 fail0:
     return rc;
 }

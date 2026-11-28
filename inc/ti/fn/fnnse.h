@@ -9,7 +9,7 @@ static int do__f_nse(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (!nargs)
     {
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
         return e->nr;
     }
 

@@ -17,7 +17,7 @@ static int do__f_set_history(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (e->nr || ti_access_check_err(*access_, query->user, TI_COMMITS_MASK, e))
         return e->nr;
 
-    commits = ti_commits_from_scope((ti_raw_t *) query->rval, e);
+    commits = ti_commits_from_scope((ti_raw_t *)query->rval, e);
     if (e->nr)
         return e->nr;
 
@@ -31,7 +31,7 @@ static int do__f_set_history(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     state = VBOOL(query->rval);
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     if (state != !!(*commits))
     {

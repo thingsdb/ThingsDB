@@ -11,7 +11,7 @@ static int do__f_yday(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("yday", DOC_DATETIME_YDAY, 0, nargs, e))
         return e->nr;
 
-    yday = ti_datetime_yday((ti_datetime_t *) query->rval);
+    yday = ti_datetime_yday((ti_datetime_t *)query->rval);
     if (yday < 0)
     {
         ex_set(e, EX_OVERFLOW, "date/time overflow");
@@ -19,7 +19,7 @@ static int do__f_yday(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_val_unsafe_drop(query->rval);  /* this destroys `raw_unit` */
-    query->rval = (ti_val_t *) ti_vint_create(yday);
+    query->rval = (ti_val_t *)ti_vint_create(yday);
     if (!query->rval)
         ex_set_mem(e);
 

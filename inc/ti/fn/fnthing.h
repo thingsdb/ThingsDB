@@ -30,12 +30,12 @@ static int do__f_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
 
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) thing;
+        query->rval = (ti_val_t *)thing;
 
         return e->nr;
     }
 
-    query->rval = (ti_val_t *) ti_thing_o_create(0, 0, query->collection);
+    query->rval = (ti_val_t *)ti_thing_o_create(0, 0, query->collection);
 
     if (!query->rval)
         ex_set_mem(e);

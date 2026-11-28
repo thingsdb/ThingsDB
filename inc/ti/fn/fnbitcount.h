@@ -24,6 +24,6 @@ static int do__f_bit_count(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_val_unsafe_drop(query->rval);
 
     /* this cannot fail as all valid values are from stack */
-    query->rval = (ti_val_t *) ti_vint_create((int64_t) c);
+    query->rval = (ti_val_t *)ti_vint_create((int64_t) c);
     return 0;
 }

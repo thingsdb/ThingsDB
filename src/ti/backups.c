@@ -37,7 +37,7 @@ static int backups__gcd_rm(ti_raw_t *fn)
     buf_append_fmt(
             &buf,
             "gcloud storage rm %.*s 2>&1;",
-            (int) fn->n, (char *) fn->data);
+            (int) fn->n, (char *)fn->data);
 
     if (buf_write(&buf, '\0'))
         goto fail0;
@@ -62,7 +62,7 @@ fail0:
 
 static void backups__rm(uv_work_t *work)
 {
-    ti_raw_t *gs_str = (ti_raw_t *) ti_val_borrow_gs_str();
+    ti_raw_t *gs_str = (ti_raw_t *)ti_val_borrow_gs_str();
     vec_t *vec = work->data;
 
     for (vec_each(vec, ti_raw_t, fn))
@@ -70,7 +70,7 @@ static void backups__rm(uv_work_t *work)
         if (ti_raw_startswith(fn, gs_str))
             (void) backups__gcd_rm(fn);
         else
-            (void) fx_unlink_n((const char *) fn->data, fn->n);
+            (void) fx_unlink_n((const char *)fn->data, fn->n);
     }
 }
 
@@ -152,7 +152,7 @@ fail1:
     vec_destroy(vec, (vec_destroy_cb) ti_val_unsafe_drop);
 fail0:
     log_error("failed to remove backup file: `%.*s`",
-            fn->n, (char *) fn->data);
+            fn->n, (char *)fn->data);
     return;
 }
 
@@ -235,7 +235,7 @@ void ti_backups_upd_status(uint64_t backup_id, int rc, buf_t *buf)
             (last_fn = queue_last(backup->files)) &&
             ti_raw_eq(last_fn, backup->work_fn)))
     {
-        ti_val_drop((ti_val_t *) backup->work_fn);
+        ti_val_drop((ti_val_t *)backup->work_fn);
     }
     else
     {
@@ -248,7 +248,7 @@ void ti_backups_upd_status(uint64_t backup_id, int rc, buf_t *buf)
             backup__delete_file(first_fn);
 
             /* drop the file name */
-            ti_val_unsafe_drop((ti_val_t *) first_fn);
+            ti_val_unsafe_drop((ti_val_t *)first_fn);
         }
 
         /*
@@ -307,7 +307,7 @@ static void backups__run(uint64_t backup_id, const char *backup_task)
         {
             uint64_t now = util_now_usec();
             struct tm * tm_info;
-            tm_info = gmtime((const time_t *) &now);
+            tm_info = gmtime((const time_t *)&now);
 
             free(buf.data);
             buf_init(&buf);
@@ -497,7 +497,7 @@ int ti_backups_restore(void)
             {
                 if (mp_next(&up, &mp_fn) != MP_STR ||
                     !(raw_fn = ti_str_create(
-                            (const char *) mp_fn.via.str.data,
+                            (const char *)mp_fn.via.str.data,
                             mp_fn.via.str.n)))
                 {
                     queue_destroy(
@@ -669,7 +669,7 @@ ti_varr_t *ti_backups_info(void)
         ti_val_t *mpinfo = ti_backup_as_mpval(backup);
         if (!mpinfo)
         {
-            ti_val_unsafe_drop((ti_val_t *) varr);
+            ti_val_unsafe_drop((ti_val_t *)varr);
             varr = NULL;
             goto stop;
         }

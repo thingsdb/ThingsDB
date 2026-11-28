@@ -13,7 +13,7 @@ static int do__f_to_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (query->collection &&
         query->collection->commits &&
-        query->collection->root == (ti_thing_t *) query->rval &&
+        query->collection->root == (ti_thing_t *)query->rval &&
         !query->commit)
     {
         ex_set(e, EX_OPERATION,
@@ -40,7 +40,7 @@ static int do__f_to_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
@@ -55,8 +55,8 @@ static int do__f_to_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto fail0;
     }
 
-    rname = (ti_raw_t *) query->rval;
-    query->rval = (ti_val_t *) ti_nil_get();
+    rname = (ti_raw_t *)query->rval;
+    query->rval = (ti_val_t *)ti_nil_get();
 
     type = query->collection
        ? ti_types_by_raw(query->collection->types, rname)
@@ -81,10 +81,10 @@ static int do__f_to_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) rname);
+    ti_val_unsafe_drop((ti_val_t *)rname);
 
 fail0:
-    ti_val_unlock((ti_val_t *) thing, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unlock((ti_val_t *)thing, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }

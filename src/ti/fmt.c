@@ -512,7 +512,7 @@ static int fmt__return_statement(ti_fmt_t *fmt, cleri_node_t *nd)
             fmt__statement(fmt, nd->children->next->children))
         return -1;
 
-    nd = (cleri_node_t *) nd->children->data;
+    nd = (cleri_node_t *)nd->children->data;
 
     if (!nd)
         return 0;

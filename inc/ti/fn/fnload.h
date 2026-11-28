@@ -18,7 +18,7 @@ static int do__f_load(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("load", DOC_MPDATA_LOAD, 0, nargs, e))
         return e->nr;
 
-    mpdata = (ti_raw_t *) query->rval;
+    mpdata = (ti_raw_t *)query->rval;
     mp_unp_init(&up, mpdata->data, mpdata->n);
 
     val = ti_val_from_vup_e(&vup, e);

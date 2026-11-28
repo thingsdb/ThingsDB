@@ -56,9 +56,9 @@ int ti_ano_init(
     }
 
     /* can't be a dict; this is not allowed by the &{..} and ano() function */
-    for (vec_each(((ti_thing_t *) val)->items.vec, ti_prop_t, prop))
+    for (vec_each(((ti_thing_t *)val)->items.vec, ti_prop_t, prop))
     {
-        ti_raw_t *sr = (ti_raw_t *) prop->val;
+        ti_raw_t *sr = (ti_raw_t *)prop->val;
         if (ti_val_is_raw(prop->val) && sr->n)
         {
             if (sr->data[0] == '#')
@@ -72,21 +72,21 @@ int ti_ano_init(
                 };
                 ti_closure_t *closure = ti_closure_from_strn(
                         &syntax,
-                        (const char *) sr->data,
+                        (const char *)sr->data,
                         sr->n,
                         e);
                 if (!closure)
                     goto fail0;
 
                 ti_val_unsafe_drop(prop->val);
-                prop->val = (ti_val_t *) closure;
+                prop->val = (ti_val_t *)closure;
             }
         }
     }
 
     type = ti_type_create_anonymous(
             collection->types,
-            (ti_raw_t *) ti_val_borrow_anonymous_name(),
+            (ti_raw_t *)ti_val_borrow_anonymous_name(),
             flags);
     if (!type)
     {
@@ -94,7 +94,7 @@ int ti_ano_init(
         goto fail0;
     }
 
-    if (ti_type_init_from_thing(type, (ti_thing_t *) val, e) ||
+    if (ti_type_init_from_thing(type, (ti_thing_t *)val, e) ||
         ano__dep_check(type, e))
         ti_type_drop_anonymous(type);
     else
@@ -104,7 +104,7 @@ int ti_ano_init(
         ti_incref(spec_raw);
         (void) smap_addn(
             collection->ano_types,
-            (const char *) spec_raw->data,
+            (const char *)spec_raw->data,
             spec_raw->n,
             ano);
     }
@@ -139,7 +139,7 @@ ti_ano_t *ti_ano_create(
         ex_t *e)
 {
     ti_raw_t *spec_raw;
-    ti_ano_t *ano = smap_getn(collection->ano_types, (const char *) bin, n);
+    ti_ano_t *ano = smap_getn(collection->ano_types, (const char *)bin, n);
     if (ano)
     {
         ti_incref(ano);
@@ -150,7 +150,7 @@ ti_ano_t *ti_ano_create(
         return NULL;
 
     ano = ti_ano_from_raw(collection, spec_raw, e);
-    ti_val_unsafe_drop((ti_val_t *) spec_raw);
+    ti_val_unsafe_drop((ti_val_t *)spec_raw);
     return ano;
 }
 
@@ -160,9 +160,9 @@ void ti_ano_destroy(ti_ano_t *ano)
     if (ano->type)
         (void) smap_popn(
             ano->type->types->collection->ano_types,
-            (const char *) ano->spec_raw->data,
+            (const char *)ano->spec_raw->data,
             ano->spec_raw->n);
-    ti_val_drop((ti_val_t *) ano->spec_raw);
+    ti_val_drop((ti_val_t *)ano->spec_raw);
     ti_type_drop_anonymous(ano->type);
     free(ano);
 }

@@ -75,7 +75,7 @@ int ti_collections_gc(void)
         if (ti_collection_gc(collection, true))
         {
             log_error("garbage collection for collection `%.*s` has failed",
-                    collection->name->n, (char *) collection->name->data);
+                    collection->name->n, (char *)collection->name->data);
             rc = -1;
         }
 
@@ -257,15 +257,15 @@ ti_collection_t *ti_collections_get_by_val(ti_val_t *val, ex_t *e)
     case TI_VAL_NAME:
     case TI_VAL_STR:
         collection = ti_collections_get_by_strn(
-                (const char *) ((ti_raw_t *) val)->data,
-                ((ti_raw_t *) val)->n);
+                (const char *)((ti_raw_t *)val)->data,
+                ((ti_raw_t *)val)->n);
         if (!collection)
             ex_set(
                 e,
                 EX_LOOKUP_ERROR,
                 "collection `%.*s` not found",
-                ((ti_raw_t *) val)->n,
-                (char *) ((ti_raw_t *) val)->data);
+                ((ti_raw_t *)val)->n,
+                (char *)((ti_raw_t *)val)->data);
         break;
     case TI_VAL_INT:
         {
@@ -313,7 +313,7 @@ ti_varr_t *ti_collections_info(ti_user_t *user)
         mpinfo = ti_collection_as_mpval(collection);
         if (!mpinfo)
         {
-            ti_val_unsafe_drop((ti_val_t *) varr);
+            ti_val_unsafe_drop((ti_val_t *)varr);
             return NULL;
         }
         VEC_push(varr->vec, mpinfo);

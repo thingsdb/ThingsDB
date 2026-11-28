@@ -10,14 +10,14 @@ static int do__f_get_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs_range("get", DOC_THING_GET, 1, 2, nargs, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
+    thing = (ti_thing_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_str("get", DOC_THING_GET, 1, query->rval, e))
         goto done;
 
-    found = ti_thing_get_by_raw(&witem, thing, (ti_raw_t *) query->rval);
+    found = ti_thing_get_by_raw(&witem, thing, (ti_raw_t *)query->rval);
 
     ti_val_unsafe_drop(query->rval);
 
@@ -30,7 +30,7 @@ static int do__f_get_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             goto done;
         }
 
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
         goto done;
     }
 
@@ -38,7 +38,7 @@ static int do__f_get_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_incref(query->rval);
 
 done:
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;
 }
 
@@ -51,7 +51,7 @@ static int do__f_get_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs_range("get", DOC_DICT_GET, 1, 2, nargs, e))
         return e->nr;
 
-    dict = (ti_dict_t *) query->rval;
+    dict = (ti_dict_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e))
@@ -68,7 +68,7 @@ static int do__f_get_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             (void) ti_do_statement(query, nd->children->next->next, e);
             goto done;
         }
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
         goto done;
     }
 
@@ -76,7 +76,7 @@ static int do__f_get_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_incref(query->rval);
 
 done:
-    ti_val_unsafe_drop((ti_val_t *) dict);
+    ti_val_unsafe_drop((ti_val_t *)dict);
     return e->nr;
 }
 

@@ -454,7 +454,7 @@ static int ncache__return_statement(
     if (ncache__statement(syntax, vcache, nd->children->next->children, e))
         return -1;
 
-    nd = (cleri_node_t *) nd->children->data;
+    nd = (cleri_node_t *)nd->children->data;
 
     if (!nd)
         return 0;

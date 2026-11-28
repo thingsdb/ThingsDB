@@ -13,10 +13,10 @@ static int do__f_has_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     has_type = !!ti_types_by_raw(
             query->collection->types,
-            (ti_raw_t *) query->rval);
+            (ti_raw_t *)query->rval);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(has_type);
+    query->rval = (ti_val_t *)ti_vbool_get(has_type);
 
     return e->nr;
 }

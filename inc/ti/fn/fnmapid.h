@@ -3,8 +3,8 @@
 static int map_id__walk_set(ti_thing_t *thing, ti_varr_t *varr)
 {
     ti_val_t *val = thing->id
-            ? (ti_val_t *) ti_vint_create((int64_t) thing->id)
-            : (ti_val_t *) ti_nil_get();
+            ? (ti_val_t *)ti_vint_create((int64_t) thing->id)
+            : (ti_val_t *)ti_nil_get();
     if (!val)
         return -1;
 
@@ -39,27 +39,27 @@ static int do__f_map_id(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             uint64_t id;
             if (ti_val_is_thing(val))
             {
-                ti_thing_t *thing = (ti_thing_t *) val;
+                ti_thing_t *thing = (ti_thing_t *)val;
                 id = thing->id;
             }
             else if (ti_val_is_wrap(val))
             {
-                ti_wrap_t *wtype = (ti_wrap_t *) val;
+                ti_wrap_t *wtype = (ti_wrap_t *)val;
                 id = wtype->thing->id;
             }
             else if (ti_val_is_wano(val))
             {
-                ti_wano_t *wtype = (ti_wano_t *) val;
+                ti_wano_t *wtype = (ti_wano_t *)val;
                 id = wtype->thing->id;
             }
             else if (ti_val_is_room(val))
             {
-                ti_room_t *room = (ti_room_t *) val;
+                ti_room_t *room = (ti_room_t *)val;
                 id = room->id;
             }
             else if (ti_val_is_task(val))
             {
-                ti_vtask_t *vtask = (ti_vtask_t *) val;
+                ti_vtask_t *vtask = (ti_vtask_t *)val;
                 id = vtask->id;
             }
             else
@@ -70,8 +70,8 @@ static int do__f_map_id(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 goto fail0;
             }
             val = id
-                    ? (ti_val_t *) ti_vint_create((int64_t) id)
-                    : (ti_val_t *) ti_nil_get();
+                    ? (ti_val_t *)ti_vint_create((int64_t) id)
+                    : (ti_val_t *)ti_nil_get();
             if (!val)
             {
                 ex_set_mem(e);
@@ -90,10 +90,10 @@ static int do__f_map_id(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) varr;
+    query->rval = (ti_val_t *)varr;
     return e->nr;
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unsafe_drop((ti_val_t *)varr);
     return e->nr;
 }

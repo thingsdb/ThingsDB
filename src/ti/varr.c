@@ -22,7 +22,7 @@ int ti_varr_to_tuple(ti_varr_t **varr)
     if (tuple->ref == 1)
     {
         tuple->flags |= TI_VARR_FLAG_TUPLE;
-        ((ti_varr_t *) tuple)->parent = NULL;  /* make sure no parent is set */
+        ((ti_varr_t *)tuple)->parent = NULL;  /* make sure no parent is set */
         return 0;  /* with only one reference we do not require a copy */
     }
 
@@ -51,7 +51,7 @@ int ti_varr_to_tuple(ti_varr_t **varr)
 
     assert((*varr)->ref > 1);
     ti_decref(*varr);
-    *varr = (ti_varr_t *) tuple;
+    *varr = (ti_varr_t *)tuple;
     return 0;
 }
 
@@ -129,7 +129,7 @@ ti_varr_t *ti_varr_from_vec(vec_t *vec)
     varr->parent = NULL;
     for (vec_each_addr(vec, ti_val_t, v))
     {
-        if (ti_val_to_nested(v, (ti_parent_t *) varr, &e))
+        if (ti_val_to_nested(v, (ti_parent_t *)varr, &e))
         {
             log_critical("%s", e.msg);
             free(varr);
@@ -283,7 +283,7 @@ static int varr__tuple_to_tuple(ti_tuple_t **vtuple)
     for (vec_each(tuple->vec, ti_val_t, val))
         ti_incref(val);
 
-    ti_val_unsafe_drop((ti_val_t *) *vtuple);
+    ti_val_unsafe_drop((ti_val_t *)*vtuple);
     *vtuple = tuple;
 
     return 0;
@@ -354,7 +354,7 @@ int ti_varr_copy(ti_varr_t **varr, uint8_t deep)
         return -1;
     }
 
-    ti_val_unsafe_drop((ti_val_t *) *varr);
+    ti_val_unsafe_drop((ti_val_t *)*varr);
     *varr = list;
 
     return 0;
@@ -414,7 +414,7 @@ int ti_varr_dup(ti_varr_t **varr, uint8_t deep)
         return -1;
     }
 
-    ti_val_unsafe_drop((ti_val_t *) *varr);
+    ti_val_unsafe_drop((ti_val_t *)*varr);
     *varr = list;
 
     return 0;

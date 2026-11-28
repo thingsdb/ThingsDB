@@ -15,9 +15,9 @@ static int do__f_mod_procedure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("mod_procedure", DOC_MOD_PROCEDURE, 1, query->rval, e))
         return e->nr;
 
-    procedure = ti_procedures_by_name(procedures, (ti_raw_t *) query->rval);
+    procedure = ti_procedures_by_name(procedures, (ti_raw_t *)query->rval);
     if (!procedure)
-        return ti_raw_err_not_found((ti_raw_t *) query->rval, "procedure", e);
+        return ti_raw_err_not_found((ti_raw_t *)query->rval, "procedure", e);
 
     ti_val_unsafe_drop(query->rval);
     query->rval = NULL;
@@ -26,13 +26,13 @@ static int do__f_mod_procedure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_closure("mod_procedure", DOC_MOD_PROCEDURE, 2, query->rval, e))
         return e->nr;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     if (ti_closure_unbound(closure, e))
         return e->nr;
 
     ti_procedure_mod(procedure, closure, util_now_usec());
 
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     task = ti_task_get_task(
             query->change,

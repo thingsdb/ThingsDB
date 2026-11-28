@@ -14,7 +14,7 @@ static int do__f_join(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs_max("join", DOC_LIST_JOIN, 1, nargs, e))
         return e->nr;
 
-    arr = (ti_varr_t *) query->rval;
+    arr = (ti_varr_t *)query->rval;
     query->rval = NULL;
 
     if (nargs == 1 && arr->vec->n > 1)
@@ -24,7 +24,7 @@ static int do__f_join(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             fn_arg_str("join", DOC_LIST_JOIN, 1, query->rval, e))
             goto fail0;
 
-        sep = (ti_raw_t *) query->rval;
+        sep = (ti_raw_t *)query->rval;
         query->rval = NULL;
 
         /*
@@ -44,7 +44,7 @@ static int do__f_join(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                     idx, ti_val_str(val));
             goto fail1;
         }
-        n += ((ti_raw_t *) val)->n;
+        n += ((ti_raw_t *)val)->n;
     }
 
     buffer = malloc(n);
@@ -76,8 +76,8 @@ static int do__f_join(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
 fail1:
-    ti_val_drop((ti_val_t *) sep);
+    ti_val_drop((ti_val_t *)sep);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) arr);
+    ti_val_unsafe_drop((ti_val_t *)arr);
     return e->nr;
 }

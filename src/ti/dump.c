@@ -303,7 +303,7 @@ static int dump__write_root(ti_thing_t *root, msgpack_packer *pk)
         msgpack_pack_array(pk, 2) ||
 
         msgpack_pack_uint8(pk, TI_TASK_REPLACE_ROOT) ||
-        ti_val_to_store_pk((ti_val_t *) root, pk)
+        ti_val_to_store_pk((ti_val_t *)root, pk)
     );
 }
 
@@ -425,7 +425,7 @@ ti_raw_t *ti_dump_collection(ti_collection_t *collection)
         return NULL;
     }
 
-    raw = (ti_raw_t *) buffer.data;
+    raw = (ti_raw_t *)buffer.data;
     ti_raw_init(raw, TI_VAL_BYTES, buffer.size);
     return raw;
 }

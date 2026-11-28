@@ -73,7 +73,7 @@ do { \
         msgpack_pack_int8(&pk, tp__); \
         mp_pack_str(&pk, "warn_msg"); \
         if (mp_pack_fmt(&pk, fmt__, ##__VA_ARGS__) == 0) { \
-            pkg = (ti_pkg_t *) buffer.data; \
+            pkg = (ti_pkg_t *)buffer.data; \
             pkg_init(pkg, TI_PROTO_EV_ID, TI_PROTO_CLIENT_WARN, buffer.size); \
             (void) ti_stream_write_pkg(stream__, pkg); \
         } \

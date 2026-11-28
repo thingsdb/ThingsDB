@@ -10,8 +10,8 @@ static int do__f_new_backup(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     uint64_t repeat = 0;
     uint64_t max_files = 1;
     ti_backup_t *backup;
-    ti_raw_t *tar_gz_str = (ti_raw_t *) ti_val_borrow_tar_gz_str();
-    ti_raw_t *gs_str = (ti_raw_t *) ti_val_borrow_gs_str();
+    ti_raw_t *tar_gz_str = (ti_raw_t *)ti_val_borrow_tar_gz_str();
+    ti_raw_t *gs_str = (ti_raw_t *)ti_val_borrow_gs_str();
     queue_t *files_queue;
 
     if (fn_not_node_scope("new_backup", query, e) ||
@@ -21,7 +21,7 @@ static int do__f_new_backup(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("new_backup", DOC_NEW_BACKUP, 1, query->rval, e))
         return e->nr;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
 
@@ -32,7 +32,7 @@ static int do__f_new_backup(ti_query_t *query, cleri_node_t *nd, ex_t *e)
          */
         ex_set(e, EX_VALUE_ERROR,
             "expecting a backup file-name to end with `%.*s`"
-            DOC_NEW_BACKUP, tar_gz_str->n, (char *) tar_gz_str->data);
+            DOC_NEW_BACKUP, tar_gz_str->n, (char *)tar_gz_str->data);
         goto fail0;
     }
 
@@ -107,7 +107,7 @@ static int do__f_new_backup(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     backup = ti_backups_new_backup(
             backup_id,
-            (const char *) rname->data,
+            (const char *)rname->data,
             rname->n,
             timestamp,
             repeat,
@@ -122,11 +122,11 @@ static int do__f_new_backup(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto fail0;
     }
 
-    query->rval = (ti_val_t *) ti_vint_create((int64_t) backup_id);
+    query->rval = (ti_val_t *)ti_vint_create((int64_t) backup_id);
     if (!query->rval)
         ex_set_mem(e);
 
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) rname);
+    ti_val_unsafe_drop((ti_val_t *)rname);
     return e->nr;
 }

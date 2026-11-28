@@ -76,12 +76,12 @@ static int module__write_req(ti_future_t *future)
         ti_future_cancel(prev);
 
     wrbuf = uv_buf_init(
-            (char *) future->pkg,
+            (char *)future->pkg,
             sizeof(ti_pkg_t) + future->pkg->n);
 
     uv_err = uv_write(
             req,
-            (uv_stream_t *) &proc->child_stdin,
+            (uv_stream_t *)&proc->child_stdin,
             &wrbuf,
             1,
             &module__write_req_cb);
@@ -102,7 +102,7 @@ static void module__write_conf_cb(uv_write_t *req, int status)
     if (status)
     {
         log_error("%s", uv_strerror(status));
-        ((ti_module_t *) req->data)->status = status;
+        ((ti_module_t *)req->data)->status = status;
     }
 
     free(req);
@@ -122,11 +122,11 @@ static int module__write_conf(ti_module_t *module)
     req->data = module;
 
     wrbuf = uv_buf_init(
-            (char *) module->conf_pkg,
+            (char *)module->conf_pkg,
             sizeof(ti_pkg_t) + module->conf_pkg->n);
     uv_err = uv_write(
             req,
-            (uv_stream_t *) &proc->child_stdin,
+            (uv_stream_t *)&proc->child_stdin,
             &wrbuf,
             1,
             &module__write_conf_cb);
@@ -151,7 +151,7 @@ static void module__cb(ti_future_t *future)
     msgpack_sbuffer buffer;
     size_t alloc_sz = 1024;
 
-    assert(ti_val_is_thing((ti_val_t *) thing));
+    assert(ti_val_is_thing((ti_val_t *)thing));
 
     if (future->module->status)
     {
@@ -196,7 +196,7 @@ static void module__cb(ti_future_t *future)
     if (ti_thing_to_client_pk(thing, &vp, ti_future_deep(future) + 1, 0))
         goto mem_error0;
 
-    future->pkg = (ti_pkg_t *) buffer.data;
+    future->pkg = (ti_pkg_t *)buffer.data;
     pkg_init(future->pkg, 0, TI_PROTO_MODULE_REQ, buffer.size);
 
     log_debug("executing future for module `%s`", future->module->name->str);
@@ -264,7 +264,7 @@ ti_pkg_t *ti_module_conf_pkg(ti_val_t *val, ti_query_t *query)
         return NULL;
     }
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, 0, TI_PROTO_MODULE_CONF, buffer.size);
 
     return pkg;
@@ -288,7 +288,7 @@ static int module__validate_source(const char *file, size_t file_n, ex_t *e)
         return e->nr;
     }
 
-    if (!strx_is_printablen((const char *) file, file_n))
+    if (!strx_is_printablen((const char *)file, file_n))
     {
         ex_set(e, EX_VALUE_ERROR,
                 "source argument contains illegal characters"DOC_NEW_MODULE);
@@ -938,7 +938,7 @@ static void module__wait_cb(uv_timer_t *timer)
 
         module->wait_deploy = NULL;
         uv_timer_stop(timer);
-        uv_close((uv_handle_t *) timer, (uv_close_cb) module__wait_close_cb);
+        uv_close((uv_handle_t *)timer, (uv_close_cb) module__wait_close_cb);
     }
 }
 
@@ -992,7 +992,7 @@ static int module__wait_deploy(
 
     return 0;
 fail3:
-    uv_close((uv_handle_t *) module->wait_deploy, (uv_close_cb) free);
+    uv_close((uv_handle_t *)module->wait_deploy, (uv_close_cb) free);
     goto fail1;
 fail2:
     free(module->wait_deploy);
@@ -1161,7 +1161,7 @@ void module__stop_cb(uv_async_t *task)
 {
     ti_module_t *module = task->data;
     ti_module_stop_and_destroy(module);
-    uv_close((uv_handle_t *) task, (uv_close_cb) free);
+    uv_close((uv_handle_t *)task, (uv_close_cb) free);
 }
 
 void ti_module_del(ti_module_t *module, _Bool delete_files)
@@ -1211,7 +1211,7 @@ static void module__on_res(ti_future_t *future, ti_pkg_t *pkg)
         val = NULL;
     }
     else
-        val = (ti_val_t *) ti_mp_create(pkg->data, pkg->n);
+        val = (ti_val_t *)ti_mp_create(pkg->data, pkg->n);
 
     if (!val)
     {
@@ -1229,7 +1229,7 @@ static void module__on_res(ti_future_t *future, ti_pkg_t *pkg)
      * lists to tuples, therefore we should make this a "special"
      * array where items are explicitly *not* converted.
      */
-    future->rval = (ti_val_t *) ti_varr_from_vec_unsafe(future->args);
+    future->rval = (ti_val_t *)ti_varr_from_vec_unsafe(future->args);
     if (!future->rval)
         ex_set_mem(&e);
     else
@@ -1510,10 +1510,10 @@ ti_val_t *ti_module_as_mpval(ti_module_t *module, int flags)
         return NULL;
     }
 
-    raw = (ti_raw_t *) buffer.data;
+    raw = (ti_raw_t *)buffer.data;
     ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
 
-    return (ti_val_t *) raw;
+    return (ti_val_t *)raw;
 }
 
 int ti_module_write(ti_module_t *module, const void *data, size_t n)
@@ -1558,8 +1558,8 @@ int ti_module_read_args(
         uint8_t *deep,     /* deep must have a default value */
         ex_t *e)
 {
-    ti_name_t *deep_name = (ti_name_t *) ti_val_borrow_deep_name();
-    ti_name_t *load_name = (ti_name_t *) ti_val_borrow_load_name();
+    ti_name_t *deep_name = (ti_name_t *)ti_val_borrow_deep_name();
+    ti_name_t *load_name = (ti_name_t *)ti_val_borrow_load_name();
     ti_val_t *deep_val = ti_thing_val_weak_by_name(thing, deep_name);
     ti_val_t *load_val = ti_thing_val_weak_by_name(thing, load_name);
 
@@ -1657,7 +1657,7 @@ int ti_module_call(
 
     if (ti_module_read_args(
                 module,
-                (ti_thing_t *) query->rval,
+                (ti_thing_t *)query->rval,
                 &load,
                 &deep,
                 e) ||
@@ -1685,13 +1685,13 @@ int ti_module_call(
     if (ti_future_register(future))
         goto fail2;
 
-    query->rval = (ti_val_t *) future;
+    query->rval = (ti_val_t *)future;
     ti_decref(module);  /* the future is guaranteed to have at least
                            one reference */
     return e->nr;
 
 fail2:
-    ti_val_unsafe_drop((ti_val_t *) future);
+    ti_val_unsafe_drop((ti_val_t *)future);
 fail0:
     if (e->nr == 0)
         ex_set_mem(e);
@@ -1718,7 +1718,7 @@ void ti_module_destroy(ti_module_t *module)
         module->wait_deploy = NULL;
         uv_timer_stop(timer);
         uv_close(
-                (uv_handle_t *) timer,
+                (uv_handle_t *)timer,
                 (uv_close_cb) module__wait_close_cb);
         return;
     }
@@ -1730,7 +1730,7 @@ void ti_module_destroy(ti_module_t *module)
         module->path && fx_rmdir(module->path))
         log_warning("cannot remove directory: `%s`", module->path);
 
-    ti_val_drop((ti_val_t *) module->name);
+    ti_val_drop((ti_val_t *)module->name);
     free(module->orig);
     free(module->path);
     free(module->file);

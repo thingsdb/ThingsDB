@@ -56,7 +56,7 @@ int ti_connect_start(void)
     return 0;
 
 fail1:
-    uv_close((uv_handle_t *) connect_loop->timer, connect__destroy);
+    uv_close((uv_handle_t *)connect_loop->timer, connect__destroy);
 fail0:
     return -1;
 }
@@ -71,7 +71,7 @@ void ti_connect_stop(void)
     else
     {
         uv_timer_stop(connect_loop->timer);
-        uv_close((uv_handle_t *) connect_loop->timer, connect__destroy);
+        uv_close((uv_handle_t *)connect_loop->timer, connect__destroy);
     }
 }
 

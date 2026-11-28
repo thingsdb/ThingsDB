@@ -12,7 +12,7 @@ static int do__f_del_history(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_nargs("del_history", DOC_DEL_HISTORY, 1, nargs, e) ||
         ti_do_statement(query, nd->children, e) ||
         fn_arg_thing("del_history", DOC_DEL_HISTORY, 1, query->rval, e) ||
-        ti_commits_options(&options, (ti_thing_t *) query->rval, false, e) ||
+        ti_commits_options(&options, (ti_thing_t *)query->rval, false, e) ||
         ti_commits_history(&history, &options, e))
         return e->nr;
 
@@ -32,7 +32,7 @@ static int do__f_del_history(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             goto undo;
     }
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vint_create((int64_t) deleted->n);
+    query->rval = (ti_val_t *)ti_vint_create((int64_t) deleted->n);
     if (!query->rval)
         ex_set_mem(e);
 

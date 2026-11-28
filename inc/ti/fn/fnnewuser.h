@@ -16,9 +16,9 @@ static int do__f_new_user(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("new_user", DOC_NEW_USER, 1, query->rval, e))
         return e->nr;
 
-    rname = (ti_raw_t *) query->rval;
+    rname = (ti_raw_t *)query->rval;
     nuser = ti_users_new_user(
-            (const char *) rname->data,
+            (const char *)rname->data,
             rname->n,
             NULL,
             util_now_usec(),
@@ -31,7 +31,7 @@ static int do__f_new_user(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ex_set_mem(e);  /* task cleanup is not required */
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) nuser->name;
+    query->rval = (ti_val_t *)nuser->name;
     ti_incref(query->rval);
 
     return e->nr;

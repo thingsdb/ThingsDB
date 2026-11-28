@@ -48,7 +48,7 @@ static int do__f_some(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_closure("some", doc, 1, query->rval, e))
         goto fail0;
 
-    closure = (ti_closure_t *) query->rval;
+    closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
     if (    ti_closure_try_wse(closure, query, e) ||
@@ -60,7 +60,7 @@ static int do__f_some(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     case TI_VAL_ARR:
     {
         int64_t idx  = 0;
-        vec_t *vec = ((ti_varr_t *) iterval)->vec;
+        vec_t *vec = ((ti_varr_t *)iterval)->vec;
 
         for (vec_each(vec, ti_val_t, v), ++idx)
         {
@@ -91,7 +91,7 @@ static int do__f_some(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 .query = query,
         };
         int rc = ti_vset_walk(
-                (ti_vset_t *) iterval,
+                (ti_vset_t *)iterval,
                 query,
                 closure,
                 (imap_cb) some__walk_set,
@@ -109,11 +109,11 @@ static int do__f_some(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     }
 
-    query->rval = (ti_val_t *) ti_vbool_get(some);
+    query->rval = (ti_val_t *)ti_vbool_get(some);
 fail2:
     ti_closure_dec(closure, query);
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *)closure);
 fail0:
     ti_val_unlock(iterval, lock_was_set);
     ti_val_unsafe_drop(iterval);

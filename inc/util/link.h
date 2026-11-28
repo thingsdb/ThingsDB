@@ -28,7 +28,7 @@ int link_insert(link_t *link, void *data);
 #define link_each(iter__, dt__, var__) \
         dt__ * var__; \
         *iter__ && \
-        (var__ = (dt__ *) (*iter__)->data_); \
+        (var__ = (dt__ *)(*iter__)->data_); \
         iter__ = &(*iter__)->next_
 
 struct link_s

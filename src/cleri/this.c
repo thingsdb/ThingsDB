@@ -23,7 +23,7 @@ static cleri_t cleri_this = {
         .free_object=NULL,
         .parse_object=&cleri_parse_this,
         .tp=CLERI_TP_THIS,
-        .via={.dummy=(void *) &cleri_dummy}};
+        .via={.dummy=(void *)&cleri_dummy}};
 
 cleri_t *CLERI_THIS = &cleri_this;
 

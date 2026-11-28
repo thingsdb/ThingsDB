@@ -61,7 +61,7 @@ static yajl_gen_status mp__to_json(yajl_gen g, mp_unp_t *up)
         return yajl_gen_invalid_string;
     case MP_STR:
         return yajl_gen_string(
-                g, (unsigned char *) obj.via.str.data, obj.via.str.n);
+                g, (unsigned char *)obj.via.str.data, obj.via.str.n);
     case MP_BOOL:
         return yajl_gen_bool(g, obj.via.bool_);
     case MP_NIL:
@@ -173,42 +173,42 @@ static void __attribute__((unused))mpjson__set_err(ex_t *e, yajl_gen_status stat
 
 static int reformat_null(void *ctx)
 {
-    mpjson_convert_t *c = (mpjson_convert_t *) ctx;
+    mpjson_convert_t *c = (mpjson_convert_t *)ctx;
     ++c->count[c->deep];
     return 0 == msgpack_pack_nil(&c->pk);
 }
 
 static int reformat_boolean(void *ctx, int boolean)
 {
-    mpjson_convert_t *c = (mpjson_convert_t *) ctx;
+    mpjson_convert_t *c = (mpjson_convert_t *)ctx;
     ++c->count[c->deep];
     return 0 == mp_pack_bool(&c->pk, boolean);
 }
 
 static int reformat_integer(void *ctx, long long i)
 {
-    mpjson_convert_t *c = (mpjson_convert_t *) ctx;
+    mpjson_convert_t *c = (mpjson_convert_t *)ctx;
     ++c->count[c->deep];
     return 0 == msgpack_pack_int64(&c->pk, i);
 }
 
 static int reformat_double(void *ctx, double d)
 {
-    mpjson_convert_t *c = (mpjson_convert_t *) ctx;
+    mpjson_convert_t *c = (mpjson_convert_t *)ctx;
     ++c->count[c->deep];
     return 0 == msgpack_pack_double(&c->pk, d);
 }
 
 static int reformat_string(void *ctx, const unsigned char *s, size_t n)
 {
-    mpjson_convert_t *c = (mpjson_convert_t *) ctx;
+    mpjson_convert_t *c = (mpjson_convert_t *)ctx;
     ++c->count[c->deep];
     return 0 == mp_pack_strn(&c->pk, s, n);
 }
 
 static int reformat_start_map(void *ctx)
 {
-    mpjson_convert_t *c = (mpjson_convert_t *) ctx;
+    mpjson_convert_t *c = (mpjson_convert_t *)ctx;
     msgpack_sbuffer * buffer = c->pk.data;
 
     ++c->count[c->deep];
@@ -223,13 +223,13 @@ static int reformat_start_map(void *ctx)
 
 static int reformat_map_key(void *ctx, const unsigned char *s, size_t n)
 {
-    mpjson_convert_t *c = (mpjson_convert_t *) ctx;
+    mpjson_convert_t *c = (mpjson_convert_t *)ctx;
     return 0 == mp_pack_strn(&c->pk, s, n);
 }
 
 static int reformat_end_map(void *ctx)
 {
-    mpjson_convert_t *c = (mpjson_convert_t *) ctx;
+    mpjson_convert_t *c = (mpjson_convert_t *)ctx;
     msgpack_sbuffer * buffer = c->pk.data;
 
     _msgpack_store32(buffer->data + c->buf_n[c->deep], c->count[c->deep]);
@@ -240,7 +240,7 @@ static int reformat_end_map(void *ctx)
 
 static int reformat_start_array(void *ctx)
 {
-    mpjson_convert_t *c = (mpjson_convert_t *) ctx;
+    mpjson_convert_t *c = (mpjson_convert_t *)ctx;
     msgpack_sbuffer * buffer = c->pk.data;
 
     ++c->count[c->deep];
@@ -255,7 +255,7 @@ static int reformat_start_array(void *ctx)
 
 static int reformat_end_array(void *ctx)
 {
-    mpjson_convert_t *c = (mpjson_convert_t *) ctx;
+    mpjson_convert_t *c = (mpjson_convert_t *)ctx;
     msgpack_sbuffer * buffer = c->pk.data;
 
     _msgpack_store32(buffer->data + c->buf_n[c->deep], c->count[c->deep]);

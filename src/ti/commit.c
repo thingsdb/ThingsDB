@@ -50,11 +50,11 @@ static ti_commit_t *commit_create(
 
     return commit;
 fail3:
-    ti_val_unsafe_drop((ti_val_t *) commit->by);
+    ti_val_unsafe_drop((ti_val_t *)commit->by);
 fail2:
-    ti_val_unsafe_drop((ti_val_t *) commit->message);
+    ti_val_unsafe_drop((ti_val_t *)commit->message);
 fail1:
-    ti_val_unsafe_drop((ti_val_t *) commit->code);
+    ti_val_unsafe_drop((ti_val_t *)commit->code);
 fail0:
     free(commit);
     return NULL;
@@ -113,10 +113,10 @@ void ti_commit_destroy(ti_commit_t *commit)
 {
     if (!commit)
         return;
-    ti_val_unsafe_drop((ti_val_t *) commit->code);
-    ti_val_unsafe_drop((ti_val_t *) commit->message);
-    ti_val_unsafe_drop((ti_val_t *) commit->by);
-    ti_val_drop((ti_val_t *) commit->err_msg);
+    ti_val_unsafe_drop((ti_val_t *)commit->code);
+    ti_val_unsafe_drop((ti_val_t *)commit->message);
+    ti_val_unsafe_drop((ti_val_t *)commit->by);
+    ti_val_drop((ti_val_t *)commit->err_msg);
     free(commit);
 }
 
@@ -141,7 +141,7 @@ int ti_commit_to_client_pk(
         _Bool detail,
         msgpack_packer *pk)
 {
-    const char *isotimestr = ti_datetime_ts_str((const time_t *) &commit->ts);
+    const char *isotimestr = ti_datetime_ts_str((const time_t *)&commit->ts);
     return -(
         msgpack_pack_map(pk, 4 + !!detail + !!commit->err_msg) ||
 
@@ -184,8 +184,8 @@ ti_val_t *ti_commit_as_mpval(ti_commit_t *commit, _Bool detail)
         return NULL;
     }
 
-    raw = (ti_raw_t *) buffer.data;
+    raw = (ti_raw_t *)buffer.data;
     ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
 
-    return (ti_val_t *) raw;
+    return (ti_val_t *)raw;
 }

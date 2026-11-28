@@ -40,7 +40,7 @@ static inline uint64_t omap_iter_id(omap_iter_t iter);
 #define omap_each(iter__, dt__, var__) \
         dt__ * var__; \
         iter__ && \
-        (var__ = (dt__ *) iter__->data_); \
+        (var__ = (dt__ *)iter__->data_); \
         iter__ = iter__->next_
 
 struct omap_s

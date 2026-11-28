@@ -294,7 +294,7 @@ retry_as_first:
 				c = (char)(c + 'a' - 'A');
 			if (!s->mp)
 				/* initially, any of them might match */
-				s->matchable = (1 << LWS_ARRAY_SIZE(mp_hdrs)) - 1; 
+				s->matchable = (1 << LWS_ARRAY_SIZE(mp_hdrs)) - 1;
 
 			hit = -1;
 			for (n = 0; n < (int)LWS_ARRAY_SIZE(mp_hdrs); n++) {
@@ -591,9 +591,9 @@ lws_spa_create_via_info(struct lws *wsi, const lws_spa_create_info_t *i)
 	if (i->count_params) {
 		if (i->ac)
 			spa->params = lwsac_use_zero(i->ac,
-				sizeof(char *) * (unsigned int)i->count_params, i->ac_chunk_size);
+				sizeof(char *)* (unsigned int)i->count_params, i->ac_chunk_size);
 		else
-			spa->params = lws_zalloc(sizeof(char *) * (unsigned int)i->count_params,
+			spa->params = lws_zalloc(sizeof(char *)* (unsigned int)i->count_params,
 					 "spa params");
 		if (!spa->params)
 			goto bail3;

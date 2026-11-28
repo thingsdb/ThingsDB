@@ -64,7 +64,7 @@ static inline ti_member_t *ti_enum_member_by_raw(
         ti_enum_t *enum_,
         ti_raw_t *raw)
 {
-    return smap_getn(enum_->smap, (const char *) raw->data, raw->n);
+    return smap_getn(enum_->smap, (const char *)raw->data, raw->n);
 }
 
 static inline int ti_enum_try_lock(ti_enum_t *enum_, ex_t *e)

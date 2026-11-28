@@ -11,8 +11,8 @@ static int do__f_clear_object(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    thing = (ti_thing_t *) query->rval;
-    query->rval = (ti_val_t *) ti_nil_get();
+    thing = (ti_thing_t *)query->rval;
+    query->rval = (ti_val_t *)ti_nil_get();
 
     n = ti_thing_n(thing);
     ti_thing_clear(thing);  /* always an object in this case */
@@ -24,8 +24,8 @@ static int do__f_clear_object(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_panic("task thing_clear");
     }
 
-    ti_val_unlock((ti_val_t *) thing, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) thing);
+    ti_val_unlock((ti_val_t *)thing, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)thing);
 
     return e->nr;
 }
@@ -41,8 +41,8 @@ static int do__f_clear_list(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    varr = (ti_varr_t *) query->rval;
-    query->rval = (ti_val_t *) ti_nil_get();
+    varr = (ti_varr_t *)query->rval;
+    query->rval = (ti_val_t *)ti_nil_get();
 
     n = varr->vec->n;
     vec_clear_cb(varr->vec, (vec_destroy_cb) ti_val_unsafe_gc_drop);
@@ -53,8 +53,8 @@ static int do__f_clear_list(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_panic("task arr_clear");
     }
 
-    ti_val_unlock((ti_val_t *) varr, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) varr);
+    ti_val_unlock((ti_val_t *)varr, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)varr);
 
     return e->nr;
 }
@@ -70,8 +70,8 @@ static int do__f_clear_set(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    vset = (ti_vset_t *) query->rval;
-    query->rval = (ti_val_t *) ti_nil_get();
+    vset = (ti_vset_t *)query->rval;
+    query->rval = (ti_val_t *)ti_nil_get();
 
     n = vset->imap->n;
     ti_vset_clear(vset);
@@ -83,8 +83,8 @@ static int do__f_clear_set(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_panic("task set_clear");
     }
 
-    ti_val_unlock((ti_val_t *) vset, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) vset);
+    ti_val_unlock((ti_val_t *)vset, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)vset);
 
     return e->nr;
 }
@@ -101,8 +101,8 @@ static int do__f_clear_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_try_lock(query->rval, e))
         return e->nr;
 
-    dict = (ti_dict_t *) query->rval;
-    query->rval = (ti_val_t *) ti_nil_get();
+    dict = (ti_dict_t *)query->rval;
+    query->rval = (ti_val_t *)ti_nil_get();
 
     n = ti_dict_n(dict);
     ti_dict_clear(dict);
@@ -114,8 +114,8 @@ static int do__f_clear_dict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_panic("task dict_clear");
     }
 
-    ti_val_unlock((ti_val_t *) dict, true  /* lock was set */);
-    ti_val_unsafe_drop((ti_val_t *) dict);
+    ti_val_unlock((ti_val_t *)dict, true  /* lock was set */);
+    ti_val_unsafe_drop((ti_val_t *)dict);
 
     return e->nr;
 }

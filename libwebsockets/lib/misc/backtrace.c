@@ -238,7 +238,7 @@ lws_alloc_metadata_gen(size_t size, uint8_t *comp, size_t comp_len,
 
 		/* pointer-aligned total overallocation */
 		*adj = sizeof(lws_dll2_t) +
-		       ((q + sizeof(void *) - 1) / sizeof(void *)) *
+		       ((q + sizeof(void *)- 1) / sizeof(void *)) *
 						   sizeof(void *);
 		/* compression buf contents amount */
 		*cl = q;
@@ -280,7 +280,7 @@ _lws_alloc_metadata_trim(void **ptr, uint8_t **comp, uint16_t *complen)
 {
 	const uint8_t *p = ((const uint8_t *)*ptr) - sizeof(lws_dll2_t);
 	uint16_t cofs = p[-1] | (p[-2] << 8);
-	size_t adj = ((sizeof(lws_dll2_t) + cofs + sizeof(void *) - 1) /
+	size_t adj = ((sizeof(lws_dll2_t) + cofs + sizeof(void *)- 1) /
 					    sizeof(void *)) * sizeof(void *);
 
 	//lwsl_hexdump_notice((uint8_t *)(*ptr) - adj, adj);

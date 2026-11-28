@@ -15,7 +15,7 @@ static int do__f_procedures_info(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             query->user,
             TI_AUTH_CHANGE);
 
-    query->rval = (ti_val_t *) ti_procedures_info(procedures, with_definition);
+    query->rval = (ti_val_t *)ti_procedures_info(procedures, with_definition);
 
     if (!query->rval)
         ex_set_mem(e);

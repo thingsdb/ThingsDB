@@ -14,8 +14,8 @@ static int do__f_set_password(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("set_password", DOC_SET_PASSWORD, 1, query->rval, e))
         return e->nr;
 
-    uname = (ti_raw_t *) query->rval;
-    user = ti_users_get_by_namestrn((const char *) uname->data, uname->n);
+    uname = (ti_raw_t *)query->rval;
+    user = ti_users_get_by_namestrn((const char *)uname->data, uname->n);
 
     if (!user)
         return ti_raw_printable_not_found(uname, "user", e);
@@ -33,7 +33,7 @@ static int do__f_set_password(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (ti_val_is_str(query->rval))
     {
-        passstr = ti_raw_to_str((ti_raw_t *) query->rval);
+        passstr = ti_raw_to_str((ti_raw_t *)query->rval);
         if (!passstr)
         {
             ex_set_mem(e);
@@ -64,7 +64,7 @@ static int do__f_set_password(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ex_set_mem(e);  /* task cleanup is not required */
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
 done:
     free(passstr);

@@ -13,13 +13,13 @@ static int json_dump__walk_cb(
         ti_val_t *val,
         json_dumps__options_t *options)
 {
-    if (key == (ti_raw_t *) ti_val_borrow_deep_name())
+    if (key == (ti_raw_t *)ti_val_borrow_deep_name())
         return ti_deep_from_val(val, &options->deep, options->e);
 
-    if (key == (ti_raw_t *) ti_val_borrow_flags_name())
+    if (key == (ti_raw_t *)ti_val_borrow_flags_name())
         return ti_flags_set_from_val(val, &options->flags, options->e);
 
-    if (key == (ti_raw_t *) ti_val_borrow_beautify_name())
+    if (key == (ti_raw_t *)ti_val_borrow_beautify_name())
     {
         if (ti_val_as_bool(val))
             options->json_flags |= MPJSON_FLAG_BEAUTIFY;
@@ -65,7 +65,7 @@ static int do__f_json_dump(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (ti_do_statement(query, nd->children->next->next, e) ||
             fn_arg_thing("json_dump", DOC_JSON_DUMP, 2, query->rval, e) ||
             ti_thing_walk(
-                    (ti_thing_t *) query->rval,
+                    (ti_thing_t *)query->rval,
                     (ti_thing_item_cb) json_dump__walk_cb,
                     &options))
             goto fail0;
@@ -102,7 +102,7 @@ static int do__f_json_dump(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_raw_init(raw, TI_VAL_STR, total_n);
-    query->rval = (ti_val_t *) raw;
+    query->rval = (ti_val_t *)raw;
 
 fail1:
     msgpack_sbuffer_destroy(&buffer);

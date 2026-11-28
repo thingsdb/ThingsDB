@@ -81,22 +81,22 @@ ti_uuid_t *ti_uuid_from_str(const char *str, size_t n, ex_t *e)
             return NULL;
         }
 
-        if (!uuid__parse_hex_pair(str + 0, (uint8_t *) &uuid_[0])  ||
-            !uuid__parse_hex_pair(str + 2, (uint8_t *) &uuid_[1])  ||
-            !uuid__parse_hex_pair(str + 4, (uint8_t *) &uuid_[2])  ||
-            !uuid__parse_hex_pair(str + 6, (uint8_t *) &uuid_[3])  ||
-            !uuid__parse_hex_pair(str + 9, (uint8_t *) &uuid_[4])  ||
-            !uuid__parse_hex_pair(str + 11, (uint8_t *) &uuid_[5])  ||
-            !uuid__parse_hex_pair(str + 14, (uint8_t *) &uuid_[6])  ||
-            !uuid__parse_hex_pair(str + 16, (uint8_t *) &uuid_[7])  ||
-            !uuid__parse_hex_pair(str + 19, (uint8_t *) &uuid_[8])  ||
-            !uuid__parse_hex_pair(str + 21, (uint8_t *) &uuid_[9])  ||
-            !uuid__parse_hex_pair(str + 24, (uint8_t *) &uuid_[10]) ||
-            !uuid__parse_hex_pair(str + 26, (uint8_t *) &uuid_[11]) ||
-            !uuid__parse_hex_pair(str + 28, (uint8_t *) &uuid_[12]) ||
-            !uuid__parse_hex_pair(str + 30, (uint8_t *) &uuid_[13]) ||
-            !uuid__parse_hex_pair(str + 32, (uint8_t *) &uuid_[14]) ||
-            !uuid__parse_hex_pair(str + 34, (uint8_t *) &uuid_[15]))
+        if (!uuid__parse_hex_pair(str + 0, (uint8_t *)&uuid_[0])  ||
+            !uuid__parse_hex_pair(str + 2, (uint8_t *)&uuid_[1])  ||
+            !uuid__parse_hex_pair(str + 4, (uint8_t *)&uuid_[2])  ||
+            !uuid__parse_hex_pair(str + 6, (uint8_t *)&uuid_[3])  ||
+            !uuid__parse_hex_pair(str + 9, (uint8_t *)&uuid_[4])  ||
+            !uuid__parse_hex_pair(str + 11, (uint8_t *)&uuid_[5])  ||
+            !uuid__parse_hex_pair(str + 14, (uint8_t *)&uuid_[6])  ||
+            !uuid__parse_hex_pair(str + 16, (uint8_t *)&uuid_[7])  ||
+            !uuid__parse_hex_pair(str + 19, (uint8_t *)&uuid_[8])  ||
+            !uuid__parse_hex_pair(str + 21, (uint8_t *)&uuid_[9])  ||
+            !uuid__parse_hex_pair(str + 24, (uint8_t *)&uuid_[10]) ||
+            !uuid__parse_hex_pair(str + 26, (uint8_t *)&uuid_[11]) ||
+            !uuid__parse_hex_pair(str + 28, (uint8_t *)&uuid_[12]) ||
+            !uuid__parse_hex_pair(str + 30, (uint8_t *)&uuid_[13]) ||
+            !uuid__parse_hex_pair(str + 32, (uint8_t *)&uuid_[14]) ||
+            !uuid__parse_hex_pair(str + 34, (uint8_t *)&uuid_[15]))
         {
             ex_set(e, EX_VALUE_ERROR, "invalid hex character in UUID string");
             return NULL;
@@ -106,7 +106,7 @@ ti_uuid_t *ti_uuid_from_str(const char *str, size_t n, ex_t *e)
     {
         for (size_t i = 0; i < 16; i++)
         {
-            if (!uuid__parse_hex_pair(str + (i * 2), (uint8_t *) &uuid_[i]))
+            if (!uuid__parse_hex_pair(str + (i * 2), (uint8_t *)&uuid_[i]))
             {
                 ex_set(e, EX_VALUE_ERROR, "invalid hex character in UUID string");
                 return NULL;
@@ -159,7 +159,7 @@ ti_raw_t *ti_uuid_str(ti_uuid_t *uuid)
         raw->ref = 1;
         raw->tp = TI_VAL_STR;
         raw->n = sizeof(uuid_raw_t);
-        ti_uuid_to_raw(uuid->id, (char *) raw->data);
+        ti_uuid_to_raw(uuid->id, (char *)raw->data);
     }
     return raw;
 }

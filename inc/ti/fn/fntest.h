@@ -13,7 +13,7 @@ static int do__f_test(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("test", DOC_REGEX_TEST, 1, nargs, e))
         return e->nr;
 
-    regex = (ti_regex_t *) query->rval;
+    regex = (ti_regex_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e))
@@ -28,11 +28,11 @@ static int do__f_test(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto failed;
     }
 
-    has_match = ti_regex_test(regex, (ti_raw_t *) query->rval);
+    has_match = ti_regex_test(regex, (ti_raw_t *)query->rval);
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(has_match);
+    query->rval = (ti_val_t *)ti_vbool_get(has_match);
 
 failed:
-    ti_val_unsafe_drop((ti_val_t *) regex);
+    ti_val_unsafe_drop((ti_val_t *)regex);
     return e->nr;
 }

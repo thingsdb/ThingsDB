@@ -12,7 +12,7 @@ static int do__f_is_uuid(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     is_uuid = ti_val_is_uuid(query->rval);
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(is_uuid);
+    query->rval = (ti_val_t *)ti_vbool_get(is_uuid);
 
     return 0;
 }

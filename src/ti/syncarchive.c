@@ -139,7 +139,7 @@ ti_pkg_t *ti_syncarchive_on_part(ti_pkg_t *pkg, ex_t *e)
     msgpack_pack_uint64(&pk, last);
     msgpack_pack_fix_int64(&pk, offset);
 
-    resp = (ti_pkg_t *) buffer.data;
+    resp = (ti_pkg_t *)buffer.data;
     pkg_init(resp, pkg->id, TI_PROTO_NODE_RES_SYNCAPART, buffer.size);
 
     return resp;
@@ -168,7 +168,7 @@ static ti_pkg_t *syncarchive__pkg(ti_archfile_t *archfile, off_t offset)
 
     mp_pack_bool(&pk, (_Bool) more);
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, 0, TI_PROTO_NODE_REQ_SYNCAPART, buffer.size);
 
     return pkg;

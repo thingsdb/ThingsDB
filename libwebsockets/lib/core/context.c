@@ -1252,7 +1252,7 @@ lws_create_context(const struct lws_context_creation_info *info)
 
 	context->pl_hash_elements =
 		(context->count_threads * context->fd_limit_per_thread) / 16;
-	context->pl_hash_table = lws_zalloc(sizeof(struct lws_peer *) *
+	context->pl_hash_table = lws_zalloc(sizeof(struct lws_peer *)*
 			context->pl_hash_elements, "peer limits hash table");
 
 	context->ip_limit_ah = info->ip_limit_ah;

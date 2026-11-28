@@ -75,7 +75,7 @@ int ti_sync_start(void)
 
 fail1:
     sync_->status = SYNC__STAT_INIT;
-    uv_close((uv_handle_t *) sync_->repeat, sync__destroy);
+    uv_close((uv_handle_t *)sync_->repeat, sync__destroy);
 fail0:
     return -1;
 }
@@ -94,7 +94,7 @@ void ti_sync_stop(void)
         sync_->status = SYNC__STAT_STOPPED;
 
         (void) uv_timer_stop(sync_->repeat);
-        uv_close((uv_handle_t *) sync_->repeat, sync__destroy);
+        uv_close((uv_handle_t *)sync_->repeat, sync__destroy);
     }
 }
 
@@ -155,7 +155,7 @@ static void sync__find_away_node_cb(uv_timer_t *UNUSED(repeat))
 
     msgpack_pack_uint64(&pk, ti.node->ccid + 1);
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, 0, TI_PROTO_NODE_REQ_SYNC, buffer.size);
 
     if (ti_req_create(

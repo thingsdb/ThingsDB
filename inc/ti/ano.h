@@ -10,7 +10,7 @@
 #include <util/mpack.h>
 #include <ex.h>
 
-#define ANO_T(__x) ((ti_ano_t *) (__x))->type
+#define ANO_T(__x) ((ti_ano_t *)(__x))->type
 
 ti_ano_t *ti_ano_new(void);
 int ti_ano_init(

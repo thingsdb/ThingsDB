@@ -92,7 +92,7 @@ static int clients__fwd(
     msgpack_pack_uint64(&pk, src_stream->via.user->id);
     mp_pack_bin(&pk, orig_pkg->data, orig_pkg->n);
 
-    pkg_req = (ti_pkg_t *) buffer.data;
+    pkg_req = (ti_pkg_t *)buffer.data;
     pkg_init(pkg_req, 0, proto, buffer.size);
 
     if (ti_req_create(
@@ -734,7 +734,7 @@ int ti_clients_listen(void)
 
     if (is_ipv6)
     {
-        if (uv_ip6_addr(ip, cfg->client_port, (struct sockaddr_in6 *) &addr))
+        if (uv_ip6_addr(ip, cfg->client_port, (struct sockaddr_in6 *)&addr))
         {
             log_error(
                     "cannot create IPv6 address from `[%s]:%d`",
@@ -744,7 +744,7 @@ int ti_clients_listen(void)
     }
     else
     {
-        if (uv_ip4_addr(ip, cfg->client_port, (struct sockaddr_in *) &addr))
+        if (uv_ip4_addr(ip, cfg->client_port, (struct sockaddr_in *)&addr))
         {
             log_error(
                     "cannot create IPv4 address from `%s:%d`",
@@ -755,11 +755,11 @@ int ti_clients_listen(void)
 
     if ((rc = uv_tcp_bind(
             &clients->tcp,
-            (const struct sockaddr *) &addr,
+            (const struct sockaddr *)&addr,
             (cfg->ip_support == AF_INET6) ?
                     UV_TCP_IPV6ONLY : 0)) ||
         (rc = uv_listen(
-            (uv_stream_t *) &clients->tcp,
+            (uv_stream_t *)&clients->tcp,
             CLIENTS__UV_BACKLOG,
             clients__tcp_connection)))
     {
@@ -778,7 +778,7 @@ int ti_clients_listen(void)
 
     if ((rc = uv_pipe_bind(&clients->pipe, cfg->pipe_client_name)) ||
         (rc = uv_listen(
-                (uv_stream_t *) &clients->pipe,
+                (uv_stream_t *)&clients->pipe,
                 CLIENTS__UV_BACKLOG,
                 clients__pipe_connection)))
     {

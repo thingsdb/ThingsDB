@@ -12,18 +12,18 @@ static int do__f_ends_with(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("ends_with", DOC_STR_ENDS_WITH, 1, nargs, e))
         return e->nr;
 
-    raw = (ti_raw_t *) query->rval;
+    raw = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children, e) ||
         fn_arg_str("ends_with", DOC_STR_ENDS_WITH, 1, query->rval, e))
         goto failed;
 
-    ends_with = ti_raw_endswith(raw, (ti_raw_t *) query->rval);
+    ends_with = ti_raw_endswith(raw, (ti_raw_t *)query->rval);
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_vbool_get(ends_with);
+    query->rval = (ti_val_t *)ti_vbool_get(ends_with);
 
 failed:
-    ti_val_unsafe_drop((ti_val_t *) raw);
+    ti_val_unsafe_drop((ti_val_t *)raw);
     return e->nr;
 }

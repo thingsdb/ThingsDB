@@ -40,8 +40,8 @@ static int do__f_set_time_zone(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str_slow("set_time_zone", DOC_SET_TIME_ZONE, 2, query->rval, e))
         return e->nr;
 
-    str = (ti_raw_t *) query->rval;
-    tz = ti_tz_from_strn((const char *) str->data, str->n);
+    str = (ti_raw_t *)query->rval;
+    tz = ti_tz_from_strn((const char *)str->data, str->n);
 
     if (!tz)
     {
@@ -50,7 +50,7 @@ static int do__f_set_time_zone(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = (ti_val_t *) ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
 
     task = ti_task_get_task(query->change, ti.thing0);
 

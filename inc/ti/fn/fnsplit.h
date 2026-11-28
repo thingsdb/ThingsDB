@@ -31,10 +31,10 @@ ti_varr_t *splitr(ti_raw_t *vstr, ti_raw_t *vsep, size_t num_splits)
     size_t n = vsep ? vsep->n : 1;
     size_t num = vstr->n / n;
     split__cmp cmp_cb = vsep ? split__memcmp : split__whitespace_r;
-    char *pt = (char *) vstr->data+vstr->n;
+    char *pt = (char *)vstr->data+vstr->n;
     char *until = pt;
-    char *stop = (char *) vstr->data + n;
-    char *hlp = vsep ? (char *) vsep->data : (char *) vstr->data;
+    char *stop = (char *)vstr->data + n;
+    char *hlp = vsep ? (char *)vsep->data : (char *)vstr->data;
 
     num = num_splits < num ? num_splits : num;
     varr = ti_varr_create(num > 15 ? 15 : num + 1);
@@ -47,7 +47,7 @@ ti_varr_t *splitr(ti_raw_t *vstr, ti_raw_t *vsep, size_t num_splits)
         if (skipr)
         {
             raw = pt == until
-                    ? (ti_raw_t *) ti_val_empty_str()
+                    ? (ti_raw_t *)ti_val_empty_str()
                     : ti_str_create(pt, until - pt);
             if (!raw || vec_push(&varr->vec, raw))
                 goto fail;
@@ -59,12 +59,12 @@ ti_varr_t *splitr(ti_raw_t *vstr, ti_raw_t *vsep, size_t num_splits)
         --pt;
     }
 
-    n = until - (char *) vstr->data;
+    n = until - (char *)vstr->data;
     raw = n == 0
-            ? (ti_raw_t *) ti_val_empty_str()
-            : until == (char *) vstr->data+vstr->n
+            ? (ti_raw_t *)ti_val_empty_str()
+            : until == (char *)vstr->data+vstr->n
             ? ti_grab(vstr)
-            : ti_str_create((char *) vstr->data, n);
+            : ti_str_create((char *)vstr->data, n);
 
     if (!raw || vec_push(&varr->vec, raw))
         goto fail;
@@ -89,10 +89,10 @@ ti_varr_t *splitn(ti_raw_t *vstr, ti_raw_t *vsep, ti_vint_t *vnum)
     size_t n = vsep ? vsep->n : 1;
     int64_t num = vstr->n / n;
     split__cmp cmp_cb = vsep ? split__memcmp : split__whitespace;
-    char *pt = (char *) vstr->data;
+    char *pt = (char *)vstr->data;
     char *start = pt;
     char *end = n <= vstr->n ? pt + vstr->n - n : pt;
-    char *hlp = vsep ? (char *) vsep->data : (char *) vstr->data+vstr->n;
+    char *hlp = vsep ? (char *)vsep->data : (char *)vstr->data+vstr->n;
 
     num = vnum && vnum->int_ < num ? vnum->int_ : num;
     varr = ti_varr_create(num > 15 ? 15 : num + 1);
@@ -105,7 +105,7 @@ ti_varr_t *splitn(ti_raw_t *vstr, ti_raw_t *vsep, ti_vint_t *vnum)
         if (skipn)
         {
             raw = pt == start
-                    ? (ti_raw_t *) ti_val_empty_str()
+                    ? (ti_raw_t *)ti_val_empty_str()
                     : ti_str_create(start, pt - start);
             if (!raw || vec_push(&varr->vec, raw))
                 goto fail;
@@ -118,10 +118,10 @@ ti_varr_t *splitn(ti_raw_t *vstr, ti_raw_t *vsep, ti_vint_t *vnum)
         ++pt;
     }
 
-    n = ((char *) vstr->data + vstr->n) - start;
+    n = ((char *)vstr->data + vstr->n) - start;
     raw = n == 0
-            ? (ti_raw_t *) ti_val_empty_str()
-            : start == (char *) vstr->data
+            ? (ti_raw_t *)ti_val_empty_str()
+            : start == (char *)vstr->data
             ? ti_grab(vstr)
             : ti_str_create(start, n);
 
@@ -162,7 +162,7 @@ ti_varr_t *splitrn(ti_raw_t *vstr, ti_regex_t *regex, ti_vint_t *vnum)
         PCRE2_SPTR pt = vstr->data + pos;
         PCRE2_SIZE n =  ovector[0] - pos;
 
-        part = ti_str_create((const char *) pt, n);
+        part = ti_str_create((const char *)pt, n);
         if (!part || vec_push(&varr->vec, part))
             goto fail;
 
@@ -172,7 +172,7 @@ ti_varr_t *splitrn(ti_raw_t *vstr, ti_regex_t *regex, ti_vint_t *vnum)
            PCRE2_SPTR pt = vstr->data + ovector[2*i];
            PCRE2_SIZE n =  ovector[2*i+1] - ovector[2*i];
 
-           part = ti_str_create((const char *) pt, n);
+           part = ti_str_create((const char *)pt, n);
            if (!part || vec_push(&varr->vec, part))
                goto fail;
        }
@@ -182,7 +182,7 @@ ti_varr_t *splitrn(ti_raw_t *vstr, ti_regex_t *regex, ti_vint_t *vnum)
        pos = ovector[1];
     }
 
-    part = ti_str_create((const char *) vstr->data + pos, vstr->n - pos);
+    part = ti_str_create((const char *)vstr->data + pos, vstr->n - pos);
     if (!part || vec_push(&varr->vec, part))
         goto fail;
 
@@ -201,7 +201,7 @@ static int do__split_get_int(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_int("split", DOC_STR_SPLIT, 2, query->rval, e))
         return e->nr;
 
-    if (((ti_vint_t *) query->rval)->int_ == LLONG_MIN)
+    if (((ti_vint_t *)query->rval)->int_ == LLONG_MIN)
         ex_set_integer_overflow(e);
 
     return e->nr;
@@ -214,7 +214,7 @@ static int do__split_get_rint(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_int("split", DOC_STR_SPLIT, 2, query->rval, e))
         return e->nr;
 
-    if (((ti_vint_t *) query->rval)->int_ < 0)
+    if (((ti_vint_t *)query->rval)->int_ < 0)
         ex_set(e, EX_VALUE_ERROR,
             "function `split` does not support backward (negative) "
             "splits when used with a regular expression"
@@ -237,7 +237,7 @@ static int do__f_split(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs_max("split", DOC_STR_SPLIT, 2, nargs, e))
         return e->nr;
 
-    str = (ti_raw_t *) query->rval;
+    str = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (nargs == 0)
@@ -260,7 +260,7 @@ static int do__f_split(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             goto fail0;
         }
 
-        vnum = (ti_vint_t *) query->rval;
+        vnum = (ti_vint_t *)query->rval;
         if (vnum->int_ == LLONG_MIN)
         {
             ex_set_integer_overflow(e);
@@ -276,7 +276,7 @@ static int do__f_split(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     case TI_VAL_NAME:
     case TI_VAL_STR:
         sep = query->rval;
-        if (((ti_raw_t *) sep)->n == 0)
+        if (((ti_raw_t *)sep)->n == 0)
         {
             ex_set(e, EX_VALUE_ERROR, "empty separator"DOC_STR_SPLIT);
             goto fail0;
@@ -291,17 +291,17 @@ static int do__f_split(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 goto fail0;
             }
 
-            vnum = (ti_vint_t *) query->rval;
+            vnum = (ti_vint_t *)query->rval;
             varr = (vnum->int_ >= 0)
-                ? splitn(str, (ti_raw_t *) sep, vnum)
-                : splitr(str, (ti_raw_t *) sep, llabs(vnum->int_));
+                ? splitn(str, (ti_raw_t *)sep, vnum)
+                : splitr(str, (ti_raw_t *)sep, llabs(vnum->int_));
 
             ti_val_unsafe_drop(sep);
             ti_val_unsafe_drop(query->rval);
             goto done;
         }
 
-        varr = splitn(str, (ti_raw_t *) sep, NULL);
+        varr = splitn(str, (ti_raw_t *)sep, NULL);
         ti_val_unsafe_drop(sep);
         goto done;
     case TI_VAL_REGEX:
@@ -315,15 +315,15 @@ static int do__f_split(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 goto fail0;
             }
 
-            vnum = (ti_vint_t *) query->rval;
-            varr = splitrn(str, (ti_regex_t *) sep, vnum);
+            vnum = (ti_vint_t *)query->rval;
+            varr = splitrn(str, (ti_regex_t *)sep, vnum);
 
             ti_val_unsafe_drop(sep);
             ti_val_unsafe_drop(query->rval);
             goto done;
         }
 
-        varr = splitrn(str, (ti_regex_t *) sep, NULL);
+        varr = splitrn(str, (ti_regex_t *)sep, NULL);
         ti_val_unsafe_drop(sep);
         goto done;
     default:
@@ -336,10 +336,10 @@ static int do__f_split(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
 done:
-    query->rval = (ti_val_t *) varr;
+    query->rval = (ti_val_t *)varr;
     if (!varr)
         ex_set_mem(e);
 fail0:
-    ti_val_unsafe_drop((ti_val_t *) str);
+    ti_val_unsafe_drop((ti_val_t *)str);
     return e->nr;
 }

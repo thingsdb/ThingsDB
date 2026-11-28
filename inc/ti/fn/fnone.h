@@ -12,7 +12,7 @@ static int do__f_one(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_nargs("one", DOC_SET_ONE, 0, nargs, e))
         return e->nr;
 
-    vset = (ti_vset_t *) query->rval;
+    vset = (ti_vset_t *)query->rval;
     value = imap_one(vset->imap);
 
     if (!value)
@@ -24,6 +24,6 @@ static int do__f_one(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     query->rval = value;
     ti_incref(value);
 
-    ti_val_unsafe_drop((ti_val_t *) vset);
+    ti_val_unsafe_drop((ti_val_t *)vset);
     return e->nr;
 }

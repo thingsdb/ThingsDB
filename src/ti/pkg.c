@@ -70,7 +70,7 @@ ti_pkg_t *ti_pkg_client_err(uint16_t id, ex_t *e)
     mp_pack_str(&pk, "error_msg");
     mp_pack_strn(&pk, e->msg, e->n);
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, id, TI_PROTO_CLIENT_RES_ERROR, buffer.size);
 
     return pkg;
@@ -107,7 +107,7 @@ ti_pkg_t *ti_pkg_node_err(uint16_t id, ex_t *e)
     return ti_pkg_new(
             id,
             TI_PROTO_NODE_ERR_RES,
-            (const unsigned char *) e->msg,
+            (const unsigned char *)e->msg,
             e->n);
 }
 
@@ -117,7 +117,7 @@ void ti_pkg_log(ti_pkg_t *pkg)
     {
     case TI_PROTO_NODE_ERR_RES:
         log_error("error response on `package:%u`: %.*s",
-                pkg->id, pkg->n, (char *) pkg->data);
+                pkg->id, pkg->n, (char *)pkg->data);
         break;
     default:
         log_info("package id: %u, type: %s", pkg->id, ti_proto_str(pkg->tp));

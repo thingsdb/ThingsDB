@@ -92,7 +92,7 @@ static ti_cpkg_t *query__cpkg_change(ti_query_t *query)
             mp_pack_append(&pk, data->data, data->n);
     }
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, 0, TI_PROTO_NODE_CHANGE, buffer.size);
 
     assert(pkg->n <= init_buffer_sz);
@@ -123,7 +123,7 @@ static void query__change_handle(ti_query_t *query)
     if (ti_archive_push(cpkg))
         log_critical(EX_MEMORY_S);
 
-    ti_nodes_write_rpkg((ti_rpkg_t *) cpkg);
+    ti_nodes_write_rpkg((ti_rpkg_t *)cpkg);
     ti_cpkg_drop(cpkg);
 }
 
@@ -209,7 +209,7 @@ void ti_query_destroy(ti_query_t *query)
     case TI_QUERY_WITH_PARSERES:
         if (query->with.parseres)
         {
-            free((void *) query->with.parseres->str);
+            free((void *)query->with.parseres->str);
             cleri_parse_free(query->with.parseres);
         }
         break;
@@ -217,7 +217,7 @@ void ti_query_destroy(ti_query_t *query)
         ti_closure_drop(query->with.closure);
         break;
     case TI_QUERY_WITH_FUTURE:
-        ti_val_drop((ti_val_t *) query->with.future);
+        ti_val_drop((ti_val_t *)query->with.future);
         break;
     case TI_QUERY_WITH_TASK:
     case TI_QUERY_WITH_TASK_FINISH:
@@ -662,8 +662,8 @@ void ti_query_on_then_result(ti_query_t *query, ex_t *e)
          * Unregistered futures might not yet have a result so we need to
          * check for NULL.
          */
-        ti_future_t *fut = (ti_future_t *) query->rval;
-        future->rval = fut->rval ? fut->rval : (ti_val_t *) ti_nil_get();
+        ti_future_t *fut = (ti_future_t *)query->rval;
+        future->rval = fut->rval ? fut->rval : (ti_val_t *)ti_nil_get();
         fut->rval = NULL;
         ti_val_unsafe_drop(query->rval);
     }
@@ -689,19 +689,19 @@ void ti_query_on_then_result(ti_query_t *query, ex_t *e)
     query = future->query;
 
     /* drop the future first since it might require the query */
-    ti_val_unsafe_drop((ti_val_t *) future);
+    ti_val_unsafe_drop((ti_val_t *)future);
 
     if (!--query->qbind.fut_count)
     {
         if (query->flags & TI_QUERY_FLAG_RAISE_ERR)
-            ti_verror_to_e((ti_verror_t *) query->rval, e);
+            ti_verror_to_e((ti_verror_t *)query->rval, e);
 
         ti_query_response(query, e);
     }
     else if (e->nr)
     {
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) ti_verror_ensure_from_e(e);
+        query->rval = (ti_val_t *)ti_verror_ensure_from_e(e);
         query->flags |= TI_QUERY_FLAG_RAISE_ERR;
     }
 }
@@ -742,7 +742,7 @@ void ti_query_task_result(ti_query_t *query, ex_t *e)
         /*
          * Set the error to the task which we will read later.
          */
-        ti_val_drop((ti_val_t *) vtask->verr);
+        ti_val_drop((ti_val_t *)vtask->verr);
         vtask->verr = e->nr == 0
                 ? ti_verror_from_code(0)
                 : ti_verror_ensure_from_e(e);
@@ -810,7 +810,7 @@ void ti_query_on_future_result(ti_future_t *future, ex_t *e)
 {
     ti_query_t *query = future->query;
     _Bool result_only = (
-        future == (ti_future_t *) query->rval &&
+        future == (ti_future_t *)query->rval &&
         future->module &&
         future->module->manifest.schema >= TI_MANIFEST_SCHEMA_V2);
 
@@ -827,7 +827,7 @@ void ti_query_on_future_result(ti_future_t *future, ex_t *e)
         {
             ti_verror_t *verror = ti_verror_ensure_from_e(e);
             ti_val_unsafe_drop(vec_set(future->args, verror, 0));
-            future->rval = (ti_val_t *) ti_varr_from_vec_unsafe(future->args);
+            future->rval = (ti_val_t *)ti_varr_from_vec_unsafe(future->args);
             if (future->rval)
             {
                 ex_clear(e);
@@ -842,7 +842,7 @@ void ti_query_on_future_result(ti_future_t *future, ex_t *e)
         }
 
         ti_val_unsafe_drop(query->rval);
-        query->rval = (ti_val_t *) ti_verror_ensure_from_e(e);
+        query->rval = (ti_val_t *)ti_verror_ensure_from_e(e);
         query->flags |= TI_QUERY_FLAG_RAISE_ERR;
         goto done;
     }
@@ -857,7 +857,7 @@ then:
         if (!then_query)
         {
             ti_val_unsafe_drop(query->rval);
-            query->rval = (ti_val_t *) ti_verror_from_code(EX_MEMORY);
+            query->rval = (ti_val_t *)ti_verror_from_code(EX_MEMORY);
             query->flags |= TI_QUERY_FLAG_RAISE_ERR;
             goto done;
         }
@@ -888,22 +888,22 @@ then:
 
 done:
     /* drop the future first since it might require the query */
-    ti_val_unsafe_drop((ti_val_t *) future);
+    ti_val_unsafe_drop((ti_val_t *)future);
 
     if (!--query->qbind.fut_count)
     {
         if (query->flags & TI_QUERY_FLAG_RAISE_ERR)
-            ti_verror_to_e((ti_verror_t *) query->rval, e);
+            ti_verror_to_e((ti_verror_t *)query->rval, e);
         else if (result_only)
         {
             /* For Schema Version 2 Modules or higher, we no longer return
              * the array as a result as this is never what you want. If, in
              * some rare case you do want the arguments, use .then(|..| [..])
              */
-            ti_varr_t *varr = (ti_varr_t *) future->rval;
+            ti_varr_t *varr = (ti_varr_t *)future->rval;
             future->rval = VEC_first(varr->vec);
             ti_incref(future->rval);
-            ti_val_unsafe_drop((ti_val_t *) varr);
+            ti_val_unsafe_drop((ti_val_t *)varr);
         }
 
         ti_query_response(query, e);
@@ -926,7 +926,7 @@ void ti_query_run_parseres(ti_query_t *query)
 
     if (!child)
     {
-        query->rval = (ti_val_t *) ti_nil_get();
+        query->rval = (ti_val_t *)ti_nil_get();
         goto stop;
     }
 
@@ -1038,7 +1038,7 @@ void query__task_finish(ti_query_t *query, const ex_t *e, _Bool set_err)
                  * the argument `set_err` should be false as there is no point
                  * in removing and re-creating the same error.
                  */
-                ti_val_drop((ti_val_t *) vtask->verr);
+                ti_val_drop((ti_val_t *)vtask->verr);
                 vtask->verr = e->nr == 0
                         ? ti_verror_from_code(0)
                         : ti_verror_ensure_from_e(e);
@@ -1177,9 +1177,9 @@ response_err:
 
 static void query__future_mpdata(ti_query_t *query)
 {
-    ti_future_t *future = (ti_future_t *) query->rval;
-    ti_raw_t *mpdata = (ti_raw_t *) future->rval;
-    ti_mpkg_t *mpkg = (ti_mpkg_t *) mpdata;
+    ti_future_t *future = (ti_future_t *)query->rval;
+    ti_raw_t *mpdata = (ti_raw_t *)future->rval;
+    ti_mpkg_t *mpkg = (ti_mpkg_t *)mpdata;
     size_t n = mpdata->n;
 
     mpkg_init(mpkg, query->pkg_id, TI_PROTO_CLIENT_RES_DATA, n);
@@ -1197,8 +1197,8 @@ static void query__future_mpdata(ti_query_t *query)
 
 static void query__mpdata(ti_query_t *query)
 {
-    ti_raw_t *mpdata = (ti_raw_t *) query->rval;
-    ti_mpkg_t *mpkg = (ti_mpkg_t *) mpdata;
+    ti_raw_t *mpdata = (ti_raw_t *)query->rval;
+    ti_mpkg_t *mpkg = (ti_mpkg_t *)mpdata;
     size_t n = mpdata->n;
 
     mpkg_init(mpkg, query->pkg_id, TI_PROTO_CLIENT_RES_DATA, n);
@@ -1221,7 +1221,7 @@ static int query__response_pkg(ti_query_t *query, ex_t *e)
 
     /* avoid re-allocating/packing for mpdata; write as mpkg directly */
     if (ti_val_is_future(query->rval) &&
-        ti_future_own_mpdata((ti_future_t *) query->rval))
+        ti_future_own_mpdata((ti_future_t *)query->rval))
         return query__future_mpdata(query), 0;
 
     if (ti_val_is_mpdata(query->rval) && query->rval->ref == 1)
@@ -1241,7 +1241,7 @@ static int query__response_pkg(ti_query_t *query, ex_t *e)
     if (query__pack_response(query, &buffer, e))
         goto pkg_err;
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, query->pkg_id, TI_PROTO_CLIENT_RES_DATA, buffer.size);
 
     if (ti_stream_write_pkg(query->via.stream, pkg))
@@ -1372,7 +1372,7 @@ ti_thing_t *ti_query_thing_from_id(
         ex_set(e, EX_LOOKUP_ERROR,
                 "collection `%.*s` has no `thing` with id %"PRId64,
                 query->collection->name->n,
-                (char *) query->collection->name->data,
+                (char *)query->collection->name->data,
                 thing_id);
         return NULL;
     }
@@ -1407,7 +1407,7 @@ ti_room_t *ti_query_room_from_id(
         ex_set(e, EX_LOOKUP_ERROR,
                 "collection `%.*s` has no `room` with id %"PRId64,
                 query->collection->name->n,
-                (char *) query->collection->name->data,
+                (char *)query->collection->name->data,
                 room_id);
         return NULL;
     }
@@ -1447,7 +1447,7 @@ ti_room_t *ti_query_room_from_strn(
         ex_set(e, EX_LOOKUP_ERROR,
                 "collection `%.*s` has no `room` with name `%.*s`",
                 (int) query->collection->name->n,
-                (char *) query->collection->name->data,
+                (char *)query->collection->name->data,
                 (int) n,
                 str);
         return NULL;
@@ -1511,9 +1511,9 @@ static int query__get_things(ti_val_t *val, imap_t *imap)
     case TI_VAL_REGEX:
         break;
     case TI_VAL_THING:
-        return query__var_walk_thing((ti_thing_t *) val, imap);
+        return query__var_walk_thing((ti_thing_t *)val, imap);
     case TI_VAL_WRAP:
-        return query__var_walk_thing(((ti_wrap_t *) val)->thing, imap);
+        return query__var_walk_thing(((ti_wrap_t *)val)->thing, imap);
     case TI_VAL_ROOM:
     case TI_VAL_TASK: /* do not check task arguments as tasks are checked */
         break;
@@ -1527,7 +1527,7 @@ static int query__get_things(ti_val_t *val, imap_t *imap)
         return imap_walk(VSET(val), (imap_cb) query__var_walk_thing, imap);
     case TI_VAL_DICT:
         if (ti_val_mht(val))
-            return ti_dict_walk((ti_dict_t *) val,
+            return ti_dict_walk((ti_dict_t *)val,
                                 (ti_dict_cb) query__get_things,
                                 imap);
     case TI_VAL_ERROR:
@@ -1537,7 +1537,7 @@ static int query__get_things(ti_val_t *val, imap_t *imap)
     case TI_VAL_ANO:
         break;
     case TI_VAL_WANO:
-        return query__var_walk_thing(((ti_wano_t *) val)->thing, imap);
+        return query__var_walk_thing(((ti_wano_t *)val)->thing, imap);
     case TI_VAL_UUID:
     case TI_VAL_TEMPLATE:
         break;

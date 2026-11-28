@@ -33,7 +33,7 @@ struct ti_verror_s
 static inline ti_verror_t *ti_verror_from_raw(int8_t code, ti_raw_t *raw)
 {
     return (raw)
-            ? ti_verror_create((const char *) raw->data, raw->n, code)
+            ? ti_verror_create((const char *)raw->data, raw->n, code)
             : ti_verror_from_code(code);
 }
 

@@ -135,7 +135,7 @@ void ti_changes_stop(void)
         return;
 
     if (changes->is_started)
-        uv_close((uv_handle_t *) changes->changeloop, changes__destroy);
+        uv_close((uv_handle_t *)changes->changeloop, changes__destroy);
     else
         changes__destroy(NULL);
 }
@@ -481,7 +481,7 @@ static int changes__req_change_id(ti_change_t *change, ex_t *e)
 
     msgpack_pack_uint64(&pk, change->id);
 
-    pkg = (ti_pkg_t *) buffer.data;
+    pkg = (ti_pkg_t *)buffer.data;
     pkg_init(pkg, 0, TI_PROTO_NODE_REQ_CHANGE_ID, buffer.size);
 
     /* we have space so this function always succeeds */

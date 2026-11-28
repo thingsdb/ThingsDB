@@ -82,7 +82,7 @@ static inline vec_t **ti_query_commits(ti_query_t *query)
 
 static inline int ti_query_test_vset_operation(ti_query_t *query, ex_t *e)
 {
-    if (!query->change && ti_vset_is_stored((ti_vset_t *) query->rval))
+    if (!query->change && ti_vset_is_stored((ti_vset_t *)query->rval))
         ex_set(e, EX_OPERATION,
                 "operation on a stored set; "
                 "%s(...)` to enforce a change",
@@ -94,7 +94,7 @@ static inline int ti_query_test_vset_operation(ti_query_t *query, ex_t *e)
 
 static inline int ti_query_test_varr_operation(ti_query_t *query, ex_t *e)
 {
-    if (!query->change && ti_varr_is_stored((ti_varr_t *) query->rval))
+    if (!query->change && ti_varr_is_stored((ti_varr_t *)query->rval))
         ex_set(e, EX_OPERATION,
                 "operation on a stored list; "
                 "%s(...)` to enforce a change",
@@ -106,7 +106,7 @@ static inline int ti_query_test_varr_operation(ti_query_t *query, ex_t *e)
 
 static inline int ti_query_test_thing_operation(ti_query_t *query, ex_t *e)
 {
-    if (!query->change && ((ti_thing_t *) query->rval)->id)
+    if (!query->change && ((ti_thing_t *)query->rval)->id)
         ex_set(e, EX_OPERATION,
                 "operation on a stored thing; "
                 "%s(...)` to enforce a change",
@@ -118,7 +118,7 @@ static inline int ti_query_test_thing_operation(ti_query_t *query, ex_t *e)
 
 static inline int ti_query_test_dict_operation(ti_query_t *query, ex_t *e)
 {
-    if (!query->change && ti_dict_is_stored((ti_dict_t *) query->rval))
+    if (!query->change && ti_dict_is_stored((ti_dict_t *)query->rval))
         ex_set(e, EX_OPERATION,
                 "operation on a stored dict; "
                 "%s(...)` to enforce a change",

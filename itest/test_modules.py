@@ -42,7 +42,7 @@ class TestModules(TestBase):
                 r"cannot store a `module` in a `thing`, `dict`, `list` "
                 r"or `tuple`"):
             await client.query("""//ti
-                new_module("M", "m", nil);
+                new_module("M", "m");
                 m = M;
                 d = dict();
                 d[0] = m;
@@ -78,15 +78,13 @@ class TestModules(TestBase):
         client.set_default_scope('/t')
         with self.assertRaisesRegex(
                 NumArgumentsError,
-                'function `new_module` requires at least 2 arguments '
-                'but 1 was given'):
+                r"function `new_module` takes 2 arguments but 1 was given"):
             await client.query('new_module(1234);')
 
         with self.assertRaisesRegex(
                 NumArgumentsError,
-                'function `new_module` takes at most 3 arguments '
-                'but 4 were given'):
-            await client.query('new_module(1, 2, 3, 4);')
+                r"function `new_module` takes 2 arguments but 3 were given"):
+            await client.query('new_module(1, 2, 3);')
 
         with self.assertRaisesRegex(
                 TypeError,
@@ -115,13 +113,10 @@ class TestModules(TestBase):
                 r'source argument contains illegal characters'):
             await client.query('new_module("X", "\n");')
 
-        res = await client.query('new_module("X", "x", nil);')
-        self.assertIs(res, None)
-
         res = await client.query('new_module("Y", "y");')
         self.assertIs(res, None)
 
-        res = await client.query('["X", "Y"].each(|m| del_module(m));')
+        res = await client.query('["Y"].each(|m| del_module(m));')
         self.assertIs(res, None)
 
     async def test_module_info(self, client):
@@ -187,9 +182,10 @@ class TestModules(TestBase):
 
     async def test_modules_info(self, client):
         res = await client.query(r'''
-            new_module("X", "bin", nil);
+            new_module("X", "bin");
             set_module_scope("X", '//stuff');
-            new_module("Y", "bin", "conf:123");
+            new_module("Y", "bin");
+            set_module_conf("Y", {conf:123});
         ''', scope='/t')
 
         with self.assertRaisesRegex(

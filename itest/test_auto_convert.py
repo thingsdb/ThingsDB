@@ -380,7 +380,8 @@ class TestAutoConvert(TestBase):
         with self.assertRaisesRegex(
                     SyntaxError,
                     r"mismatch in type `T`; conversion error for "
-                    r"property `func`: invalid syntax in closure"):
+                    r"property `func`: invalid closure syntax: "
+                    r"error at line 1, position 10"):
             await q("""//ti
                 T({func: '|a, b| a +'});
             """)

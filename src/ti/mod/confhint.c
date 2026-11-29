@@ -26,7 +26,6 @@ int ti_mod_confhint_info_to_vp(
     if (mp_pack_strn(pk, key, n) ||
         msgpack_pack_map(pk, sz))
         return -1;
-    LOGC("%.*s", (int)n, key);
 
     if (confhint->doc && *confhint->doc && (
         mp_pack_str(pk, "doc") ||

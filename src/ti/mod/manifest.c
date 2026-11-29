@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <ti/item.h>
 #include <ti/item.t.h>
+#include <ti/mod/confhint.h>
 #include <ti/mod/expose.h>
 #include <ti/mod/expose.t.h>
 #include <ti/mod/manifest.h>
@@ -23,6 +24,7 @@
 #include <ti/vfloat.h>
 #include <ti/vint.h>
 #include <util/logger.h>
+#include <util/mpack.h>
 #include <util/mpjson.h>
 #include <util/osarch.h>
 #include <util/strx.h>
@@ -65,6 +67,14 @@ typedef enum
     MF__X_DEFAULTS_PACK,
     MF__X_ARGMAP,
     MF__X_ARGMAP_ARR,
+    MF__CONFHINT,
+    MF__CONFHINT_MAP,
+    MF__C,
+    MF__C_MAP,
+    MF__C_DOC,
+    MF__C_TYPE,
+    MF__C_DEFAULT,
+    MF__C_HIDDEN,
     MF__REQUIREMENTS,
     MF__REQUIREMENTS_ARR,
 } manifest__ctx_mode_t;
@@ -292,6 +302,18 @@ static ti_item_t *manifest__make_item(
     manifest__set_err(__ctx, "expecting a string as `doc` in "TI_MANIFEST", "__notv);
 
 
+#define manifest__err_type(__ctx, __notv) \
+    manifest__set_err(__ctx, "expecting a string as `type` in "TI_MANIFEST", "__notv);
+
+
+#define manifest__err_hidden(__ctx, __notv) \
+    manifest__set_err(__ctx, "expecting a boolean as `hidden` in "TI_MANIFEST", "__notv);
+
+
+#define manifest__err_default(__ctx, __notv) \
+    manifest__set_err(__ctx, "expecting a boolean, string or number as `default` in "TI_MANIFEST", "__notv);
+
+
 #define manifest__err_defaults(__ctx, __notv) \
     manifest__set_err(__ctx, "expecting a map with `defaults` in "TI_MANIFEST", "__notv);
 
@@ -313,11 +335,19 @@ static ti_item_t *manifest__make_item(
 
 
 #define manifest__err_exposes(__ctx, __notv) \
-    manifest__set_err(__ctx, "expecting a map with functions to expose in "TI_MANIFEST", "__notv);
+    manifest__set_err(__ctx, "expecting a map as `expose` value in "TI_MANIFEST", "__notv);
+
+
+#define manifest__err_confhint(__ctx, __notv) \
+    manifest__set_err(__ctx, "expecting a map as `conf_hint` value in "TI_MANIFEST", "__notv);
 
 
 #define manifest__err_x(__ctx, __notv) \
-    manifest__set_err(__ctx, "expecting a map as `expose` value in "TI_MANIFEST", "__notv);
+    manifest__set_err(__ctx, "expecting a map for each function to expose in "TI_MANIFEST", "__notv);
+
+
+#define manifest__err_c(__ctx, __notv) \
+    manifest__set_err(__ctx, "expecting a map for each configuration hint in "TI_MANIFEST", "__notv);
 
 
 #define manifest__err_argmap(__ctx, __notv) \
@@ -367,6 +397,7 @@ static int manifest__json_null(void *data)
     case MF__INCLUDES_NO_OSARCH:
                                 return manifest__err_osarch(ctx, TI_NNULL);
     case MF__EXPOSES:           return manifest__err_exposes(ctx, TI_NNULL);
+    case MF__CONFHINT:          return manifest__err_confhint(ctx, TI_NNULL);
     case MF__X:                 return manifest__err_x(ctx, TI_NNULL);
     case MF__X_DOC:             return manifest__set_mode(ctx, MF__X_MAP);
     case MF__X_DEFAULTS:        return manifest__err_defaults(ctx, TI_NNULL);
@@ -378,6 +409,11 @@ static int manifest__json_null(void *data)
         return reformat_null(&((manifest__up_t *)ctx->data)->ctx);
     case MF__X_ARGMAP:          return manifest__set_mode(ctx, MF__X_MAP);
     case MF__X_ARGMAP_ARR:      return manifest__err_am_arr(ctx, TI_NNULL);
+    case MF__C:                 return manifest__err_c(ctx, TI_NNULL);
+    case MF__C_DOC:             return manifest__set_mode(ctx, MF__C_MAP);
+    case MF__C_TYPE:            return manifest__set_mode(ctx, MF__C_MAP);
+    case MF__C_DEFAULT:         return manifest__err_default(ctx, TI_NNULL);
+    case MF__C_HIDDEN:          return manifest__set_mode(ctx, MF__C_MAP);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NNULL);
     case MF__REQUIREMENTS_ARR:  return manifest__err_reqm_arr(ctx, TI_NNULL);
     default:                    return manifest__err_unexpected(ctx);
@@ -418,6 +454,7 @@ static int manifest__json_boolean(void *data, int boolean)
     case MF__INCLUDES_NO_OSARCH:
                                 return manifest__err_osarch(ctx, TI_NBOOL);
     case MF__EXPOSES:           return manifest__err_exposes(ctx, TI_NBOOL);
+    case MF__CONFHINT:          return manifest__err_confhint(ctx, TI_NBOOL);
     case MF__X:                 return manifest__err_x(ctx, TI_NBOOL);
     case MF__X_DOC:             return manifest__err_doc(ctx, TI_NBOOL);
     case MF__X_DEFAULTS:        return manifest__err_defaults(ctx, TI_NBOOL);
@@ -439,6 +476,29 @@ static int manifest__json_boolean(void *data, int boolean)
         return reformat_boolean(&((manifest__up_t *)ctx->data)->ctx, boolean);
     case MF__X_ARGMAP:          return manifest__err_argmap(ctx, TI_NBOOL);
     case MF__X_ARGMAP_ARR:      return manifest__err_am_arr(ctx, TI_NBOOL);
+    case MF__C:                 return manifest__err_c(ctx, TI_NBOOL);
+    case MF__C_DOC:             return manifest__err_doc(ctx, TI_NBOOL);
+    case MF__C_TYPE:            return manifest__err_type(ctx, TI_NBOOL);
+    case MF__C_DEFAULT:
+    {
+        ti_mod_confhint_t *confhint = ctx->data;
+        msgpack_packer pk;
+        msgpack_sbuffer buffer;
+        msgpack_sbuffer_init(&buffer);
+        msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+        if (mp_pack_bool(&pk, boolean) == 0)
+        {
+            confhint->def = buffer.data;
+            confhint->def_n = buffer.size;
+        }
+        return manifest__set_mode(ctx, MF__C_MAP);
+    }
+    case MF__C_HIDDEN:
+    {
+        ti_mod_confhint_t *confhint = ctx->data;
+        confhint->hidden = boolean;
+        return manifest__set_mode(ctx, MF__C_MAP);
+    }
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NBOOL);
     case MF__REQUIREMENTS_ARR:  return manifest__err_reqm_arr(ctx, TI_NBOOL);
     default:                    return manifest__err_unexpected(ctx);
@@ -462,10 +522,10 @@ static int manifest__json_integer(void *data, long long i)
                 return manifest__set_err(ctx, manifest__err_alloc);
         return manifest__set_mode(ctx, MF__ROOT_MAP);
     case MF__SCHEMA:
-        if (i < TI_MANIFEST_SCHEMA_V1 || i > TI_MANIFEST_SCHEMA_V2)
+        if (i < TI_MANIFEST_SCHEMA_V1 || i > TI_MANIFEST_SCHEMA_V3)
             return manifest__set_err(
                     ctx,
-                    "expecting a `schema` version 1 or 2 "
+                    "expecting a `schema` version 1, 2 or 3 "
                     "in "TI_MANIFEST", not %lld; a newer version of "
                     "ThingsDB is most likely required to install this module",
                     i);
@@ -498,6 +558,7 @@ static int manifest__json_integer(void *data, long long i)
     case MF__INCLUDES_NO_OSARCH:
                                 return manifest__err_osarch(ctx, TI_NNUM);
     case MF__EXPOSES:           return manifest__err_exposes(ctx, TI_NNUM);
+    case MF__CONFHINT:          return manifest__err_confhint(ctx, TI_NNUM);
     case MF__X:                 return manifest__err_x(ctx, TI_NNUM);
     case MF__X_DOC:             return manifest__err_doc(ctx, TI_NNUM);
     case MF__X_DEFAULTS:        return manifest__err_defaults(ctx, TI_NNUM);
@@ -525,6 +586,24 @@ static int manifest__json_integer(void *data, long long i)
         return reformat_integer(&((manifest__up_t *)ctx->data)->ctx, i);
     case MF__X_ARGMAP:          return manifest__err_argmap(ctx, TI_NNUM);
     case MF__X_ARGMAP_ARR:      return manifest__err_am_arr(ctx, TI_NNUM);
+    case MF__C:                 return manifest__err_c(ctx, TI_NNUM);
+    case MF__C_DOC:             return manifest__err_doc(ctx, TI_NNUM);
+    case MF__C_TYPE:            return manifest__err_type(ctx, TI_NNUM);
+    case MF__C_DEFAULT:
+    {
+        ti_mod_confhint_t *confhint = ctx->data;
+        msgpack_packer pk;
+        msgpack_sbuffer buffer;
+        msgpack_sbuffer_init(&buffer);
+        msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+        if (msgpack_pack_int64(&pk, i) == 0)
+        {
+            confhint->def = buffer.data;
+            confhint->def_n = buffer.size;
+        }
+        return manifest__set_mode(ctx, MF__C_MAP);
+    }
+    case MF__C_HIDDEN:          return manifest__err_hidden(ctx, TI_NNUM);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NNUM);
     case MF__REQUIREMENTS_ARR:  return manifest__err_reqm_arr(ctx, TI_NNUM);
     default:                    return manifest__err_unexpected(ctx);
@@ -546,11 +625,11 @@ static int manifest__json_double(void *data, double d)
                 return manifest__set_err(ctx, manifest__err_alloc);
         return manifest__set_mode(ctx, MF__ROOT_MAP);
     case MF__SCHEMA:
-        if (!(d >= TI_MANIFEST_SCHEMA_V1 && d <= TI_MANIFEST_SCHEMA_V2) ||
+        if (!(d >= TI_MANIFEST_SCHEMA_V1 && d <= TI_MANIFEST_SCHEMA_V3) ||
             trunc(d) != d)
             return manifest__set_err(
                     ctx,
-                    "expecting a `schema` version 1 or 2 "
+                    "expecting a `schema` version 1, 2 or 3 "
                     "in "TI_MANIFEST", not %f; a newer version of "
                     "ThingsDB is most likely required to install this module",
                     d);
@@ -583,6 +662,7 @@ static int manifest__json_double(void *data, double d)
     case MF__INCLUDES_NO_OSARCH:
                                 return manifest__err_osarch(ctx, TI_NNUM);
     case MF__EXPOSES:           return manifest__err_exposes(ctx, TI_NNUM);
+    case MF__CONFHINT:          return manifest__err_confhint(ctx, TI_NNUM);
     case MF__X:                 return manifest__err_x(ctx, TI_NNUM);
     case MF__X_DOC:             return manifest__err_doc(ctx, TI_NNUM);
     case MF__X_DEFAULTS:        return manifest__err_defaults(ctx, TI_NNUM);
@@ -610,6 +690,24 @@ static int manifest__json_double(void *data, double d)
         return reformat_double(&((manifest__up_t *)ctx->data)->ctx, d);
     case MF__X_ARGMAP:          return manifest__err_argmap(ctx, TI_NNUM);
     case MF__X_ARGMAP_ARR:      return manifest__err_am_arr(ctx, TI_NNUM);
+    case MF__C:                 return manifest__err_c(ctx, TI_NNUM);
+    case MF__C_DOC:             return manifest__err_doc(ctx, TI_NNUM);
+    case MF__C_TYPE:            return manifest__err_type(ctx, TI_NNUM);
+    case MF__C_DEFAULT:
+    {
+        ti_mod_confhint_t *confhint = ctx->data;
+        msgpack_packer pk;
+        msgpack_sbuffer buffer;
+        msgpack_sbuffer_init(&buffer);
+        msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+        if (msgpack_pack_double(&pk, d) == 0)
+        {
+            confhint->def = buffer.data;
+            confhint->def_n = buffer.size;
+        }
+        return manifest__set_mode(ctx, MF__C_MAP);
+    }
+    case MF__C_HIDDEN:          return manifest__err_hidden(ctx, TI_NNUM);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NNUM);
     case MF__REQUIREMENTS_ARR:  return manifest__err_reqm_arr(ctx, TI_NNUM);
     default:                    return manifest__err_unexpected(ctx);
@@ -664,6 +762,7 @@ static int manifest__json_string(
     case MF__INCLUDES_NO_OSARCH:
         return manifest__set_mode(ctx, MF__INCLUDES_MAP);
     case MF__EXPOSES:           return manifest__err_exposes(ctx, TI_NSTR);
+    case MF__CONFHINT:          return manifest__err_confhint(ctx, TI_NSTR);
     case MF__X:
     {
         ex_t e = {0};
@@ -754,7 +853,37 @@ static int manifest__json_string(
 
         return item->key && 0 == vec_push(&expose->argmap, item);
     }
-    case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NNUM);
+    case MF__C:                 return manifest__err_c(ctx, TI_NSTR);
+    case MF__C_DOC:
+    {
+        ti_mod_confhint_t *confhint = ctx->data;
+        if (!confhint->doc)
+            confhint->doc = strndup((const char *)s, n);
+        return manifest__set_mode(ctx, MF__C_MAP);
+    }
+    case MF__C_TYPE:
+    {
+        ti_mod_confhint_t *confhint = ctx->data;
+        if (!confhint->tp)
+            confhint->tp = strndup((const char *)s, n);
+        return manifest__set_mode(ctx, MF__C_MAP);
+    }
+    case MF__C_DEFAULT:
+    {
+        ti_mod_confhint_t *confhint = ctx->data;
+        msgpack_packer pk;
+        msgpack_sbuffer buffer;
+        msgpack_sbuffer_init(&buffer);
+        msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+        if (mp_pack_strn(&pk, s, n) == 0)
+        {
+            confhint->def = buffer.data;
+            confhint->def_n = buffer.size;
+        }
+        return manifest__set_mode(ctx, MF__C_MAP);
+    }
+    case MF__C_HIDDEN:          return manifest__err_hidden(ctx, TI_NSTR);
+    case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NSTR);
     case MF__REQUIREMENTS_ARR:
     {
         const char *str = (const char *)s;
@@ -819,6 +948,15 @@ static int manifest__json_start_map(void *data)
         return reformat_start_map(&((manifest__up_t *)ctx->data)->ctx);
     case MF__X_ARGMAP:          return manifest__err_argmap(ctx, TI_NOMAP);
     case MF__X_ARGMAP_ARR:      return manifest__err_am_arr(ctx, TI_NOMAP);
+    case MF__CONFHINT:
+        return ctx->manifest->conf_hint || (ctx->manifest->conf_hint = smap_create())
+            ? manifest__set_mode(ctx, MF__CONFHINT_MAP)
+            : manifest__set_err(ctx, manifest__err_alloc);
+    case MF__C:                 return manifest__set_mode(ctx, MF__C_MAP);
+    case MF__C_DOC:             return manifest__err_doc(ctx, TI_NOMAP);
+    case MF__C_TYPE:            return manifest__err_type(ctx, TI_NOMAP);
+    case MF__C_DEFAULT:         return manifest__err_default(ctx, TI_NOMAP);
+    case MF__C_HIDDEN:          return manifest__err_hidden(ctx, TI_NOMAP);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NOMAP);
     case MF__REQUIREMENTS_ARR:  return manifest__err_reqm_arr(ctx, TI_NOMAP);
     default:                    return manifest__err_unexpected(ctx);
@@ -848,6 +986,8 @@ static int manifest__json_map_key(
             return manifest__set_mode(ctx, MF__INCLUDES);
         if (manifest__key_equals(s, n, "exposes", 7))
             return manifest__set_mode(ctx, MF__EXPOSES);
+        if (manifest__key_equals(s, n, "conf_hint", 9))
+            return manifest__set_mode(ctx, MF__CONFHINT);
         if (manifest__key_equals(s, n, "requirements", 12))
             return manifest__set_mode(ctx, MF__REQUIREMENTS);
 
@@ -892,18 +1032,20 @@ static int manifest__json_map_key(
     }
     case MF__EXPOSES_MAP:
     {
-        ti_mod_expose_t *expose = ti_mod_expose_create();
-
         if (!ti_name_is_valid_strn((const char *)s, n))
             return manifest__set_err(
                     ctx,
                     "invalid expose function name in "TI_MANIFEST);
 
+        ti_mod_expose_t *expose = ti_mod_expose_create();
         if (!expose ||
             smap_addn(ctx->manifest->exposes, (const char *)s, n, expose))
+        {
+            free(expose);
             return manifest__set_err(
                     ctx,
                     "double expose function in "TI_MANIFEST);
+        }
         ctx->data = expose;
         return manifest__set_mode(ctx, MF__X);
     }
@@ -935,6 +1077,39 @@ static int manifest__json_map_key(
         }
     case MF__X_DEFAULTS_PACK:
         return reformat_map_key(&((manifest__up_t *)ctx->data)->ctx, s, n);
+    case MF__CONFHINT_MAP:
+    {
+        if (!ti_name_is_valid_strn((const char *)s, n))
+            return manifest__set_err(
+                    ctx,
+                    "invalid configuration hint property name in "TI_MANIFEST);
+
+        ti_mod_confhint_t *confhint = ti_mod_confhint_create();
+        if (!confhint ||
+            smap_addn(ctx->manifest->conf_hint, (const char *)s, n, confhint))
+        {
+            free(confhint);
+            return manifest__set_err(
+                    ctx,
+                    "double configuration hint property in "TI_MANIFEST);
+        }
+        ctx->data = confhint;
+        return manifest__set_mode(ctx, MF__C);
+    }
+    case MF__C_MAP:
+        if (manifest__key_equals(s, n, "doc", 3))
+            return manifest__set_mode(ctx, MF__C_DOC);
+        if (manifest__key_equals(s, n, "type", 4))
+            return manifest__set_mode(ctx, MF__C_TYPE);
+        if (manifest__key_equals(s, n, "default", 7))
+            return manifest__set_mode(ctx, MF__C_DEFAULT);
+        if (manifest__key_equals(s, n, "hidden", 6))
+            return manifest__set_mode(ctx, MF__C_HIDDEN);
+        return manifest__set_err(
+                ctx,
+                "unsupported key `%.*s` used as configuration hint "
+                "in "TI_MANIFEST,
+                n, s);
     default:
         return manifest__err_unexpected(ctx);
     }
@@ -956,6 +1131,8 @@ static int manifest__json_end_map(void *data)
                             return manifest__set_mode(ctx, MF__X_MAP);
     case MF__X_DEFAULTS_PACK:
                             return manifest__x_end_pack(ctx, reformat_end_map);
+    case MF__CONFHINT_MAP:  return manifest__set_mode(ctx, MF__ROOT_MAP);
+    case MF__C_MAP:         return manifest__set_mode(ctx, MF__CONFHINT_MAP);
     default:                return manifest__err_unexpected(ctx);
     }
 }
@@ -989,6 +1166,7 @@ static int manifest__json_start_array(void *data)
     case MF__INCLUDES_NO_OSARCH:
                                 return manifest__err_osarch(ctx, NOARRAY);
     case MF__EXPOSES:           return manifest__err_exposes(ctx, NOARRAY);
+    case MF__CONFHINT:          return manifest__err_exposes(ctx, NOARRAY);
     case MF__X:                 return manifest__err_x(ctx, NOARRAY);
     case MF__X_DOC:             return manifest__err_doc(ctx, NOARRAY);
     case MF__X_DEFAULTS:        return manifest__err_defaults(ctx, NOARRAY);
@@ -1009,6 +1187,11 @@ static int manifest__json_start_array(void *data)
                 : manifest__set_err(ctx, manifest__err_alloc);
     }
     case MF__X_ARGMAP_ARR:      return manifest__err_am_arr(ctx, NOARRAY);
+    case MF__C:                 return manifest__err_c(ctx, NOARRAY);
+    case MF__C_DOC:             return manifest__err_doc(ctx, NOARRAY);
+    case MF__C_TYPE:            return manifest__err_type(ctx, NOARRAY);
+    case MF__C_DEFAULT:         return manifest__err_default(ctx, NOARRAY);
+    case MF__C_HIDDEN:          return manifest__err_hidden(ctx, NOARRAY);
     case MF__REQUIREMENTS:
         if (!ctx->manifest->requirements)
         {
@@ -1360,7 +1543,7 @@ int ti_mod_manifest_local(ti_mod_manifest_t *manifest, ti_module_t *module)
         log_warning("failed to read local "TI_MANIFEST" (%s)", tmp_err);
         goto fail;
     }
-
+    ti_module_make_conf(module);
     rc = 0;
 fail:
     free(data);
@@ -1424,6 +1607,7 @@ void ti_mod_manifest_clear(ti_mod_manifest_t *manifest)
     vec_destroy(manifest->includes, (vec_destroy_cb) free);
     vec_destroy(manifest->requirements, (vec_destroy_cb) free);
     smap_destroy(manifest->exposes, (smap_destroy_cb) ti_mod_expose_destroy);
+    smap_destroy(manifest->conf_hint, (smap_destroy_cb) ti_mod_confhint_destroy);
     memset(manifest, 0, sizeof(ti_mod_manifest_t));
     manifest->schema = TI_MANIFEST_SCHEMA_V1;
 }

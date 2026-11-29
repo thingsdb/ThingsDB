@@ -1413,6 +1413,7 @@ static int ttask__set_module_conf(mp_unp_t *up)
     else
         module->conf_pkg = NULL;
 
+    ti_module_make_conf(module);
     ti_module_update_conf(module);
     return 0;
 }

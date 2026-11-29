@@ -47,6 +47,7 @@ static int do__f_set_module_conf(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     module->conf_pkg = pkg;
     pkg = NULL;
 
+    ti_module_make_conf(module);
     ti_module_update_conf(module);
 
     task = ti_task_get_task(query->change, ti.thing0);

@@ -12,7 +12,7 @@
 int ti_store_access_store(const vec_t *access, const char *fn)
 {
     msgpack_packer pk;
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, fn);

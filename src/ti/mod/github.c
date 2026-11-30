@@ -545,7 +545,7 @@ static CURLcode gh__download_file(
 {
     ti_mod_github_t *gh = module->source.github;
     CURLcode curle_code;
-    FILE * fp;
+    FILE *fp;
     size_t n,
            path_n = strlen(module->path);
     int ok, fd;

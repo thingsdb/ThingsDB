@@ -362,7 +362,7 @@ int ti_write_node_id(uint32_t *node_id)
     assert(ti.node_fn);
 
     int rc = -1;
-    FILE * f = fopen(ti.node_fn, "w");
+    FILE *f = fopen(ti.node_fn, "w");
     if (!f)
         goto finish;
 
@@ -382,7 +382,7 @@ int ti_read_node_id(uint32_t *node_id)
 
     unsigned int unode_id = 0;
     int rc = -1;
-    FILE * f = fopen(ti.node_fn, "r");
+    FILE *f = fopen(ti.node_fn, "r");
     if (!f)
         goto finish;
 
@@ -774,7 +774,7 @@ void ti_stop(void)
 int ti_save(void)
 {
     msgpack_packer pk;
-    FILE * f = fopen(ti.fn, "w");
+    FILE *f = fopen(ti.fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, ti.fn);

@@ -9,7 +9,7 @@
 int ti_store_status_store(const char *fn)
 {
     msgpack_packer pk;
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, fn);

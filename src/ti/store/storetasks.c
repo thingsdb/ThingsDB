@@ -17,7 +17,7 @@
 int ti_store_tasks_store(vec_t *vtasks, const char *fn)
 {
     msgpack_packer pk;
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, fn);

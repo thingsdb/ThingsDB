@@ -47,7 +47,7 @@ typedef struct logger_s logger_t;
 #include <stdio.h>
 #include <uv.h>
 
-void logger_init(struct _LOGGER_IO_FILE * ostream, int log_level);
+void logger_init(struct _LOGGER_IO_FILE *ostream, int log_level);
 void logger_set_level(int log_level);
 const char *logger_level_name(int log_level);
 
@@ -107,7 +107,7 @@ extern logger_t Logger;
 
 struct logger_s
 {
-    struct _LOGGER_IO_FILE * ostream;
+    struct _LOGGER_IO_FILE *ostream;
     int level;
     const char *level_name;
     int flags;

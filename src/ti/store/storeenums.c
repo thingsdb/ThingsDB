@@ -52,7 +52,7 @@ static int mkenum_cb(ti_enum_t *enum_, msgpack_packer *pk)
 int ti_store_enums_store(ti_enums_t *enums, const char *fn)
 {
     msgpack_packer pk;
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, fn);

@@ -27,7 +27,7 @@ static int store__gcollect_cb(ti_gc_t *gc, msgpack_packer *pk)
 int ti_store_gcollect_store(queue_t *queue, const char *fn)
 {
     msgpack_packer pk;
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, fn);
@@ -110,7 +110,7 @@ static int store__walk_data(ti_thing_t *thing, msgpack_packer *pk)
 int ti_store_gcollect_store_data(queue_t *queue, const char *fn)
 {
     msgpack_packer pk;
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, fn);

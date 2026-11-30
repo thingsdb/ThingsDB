@@ -21,7 +21,7 @@ static int backups__gcd_rm(ti_raw_t *fn)
 {
     int rc = -1;
     char buffer[512];
-    FILE * fp;
+    FILE *fp;
     buf_t buf;
     buf_init(&buf);
 
@@ -279,7 +279,7 @@ static void backups__run(uint64_t backup_id, const char *backup_task)
 {
     char buffer[512];
     int rc = -1;
-    FILE * fp;
+    FILE *fp;
     buf_t buf;
     buf_init(&buf);
 
@@ -327,7 +327,7 @@ static int backups__store(void)
 {
     omap_iter_t iter;
     msgpack_packer pk;
-    FILE * f = fopen(backups->fn, "w");
+    FILE *f = fopen(backups->fn, "w");
     static char empty[1] = "";
     char *result_msg;
     if (!f)

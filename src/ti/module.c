@@ -535,7 +535,7 @@ static void module__py_requirements_work(uv_work_t *work)
 
     int rc = -1;
     char ch;
-    FILE * fp;
+    FILE *fp;
     buf_t buf;
     buf_init(&buf);
 

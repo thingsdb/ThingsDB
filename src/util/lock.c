@@ -38,7 +38,7 @@ lock_t lock_lock(const char *path, int flags)
     char *pproc_name = NULL;
     char strpid[10] = {0};
     int is_locked;
-    FILE * fp;
+    FILE *fp;
     lock_t lock_rc;
 
     if (asprintf(&lock_fn, "%s%s", path, ".lock") < 0)
@@ -181,7 +181,7 @@ static lock_t LOCK_create(const char *lock_fn, pid_t pid)
     lock_t rc_success = (!fx_file_exist(lock_fn)) ?
             LOCK_NEW : LOCK_OVERWRITE;
 
-    FILE * fp = fopen(lock_fn, "w");
+    FILE *fp = fopen(lock_fn, "w");
     if (fp == NULL)
     {
         return LOCK_WRITE_ERR;
@@ -246,7 +246,7 @@ static int LOCK_get_process_name(char **name, pid_t pid)
     else
     {
         sprintf(*name, "/proc/%d/comm", pid);
-        FILE * fp = fopen(*name, "r");
+        FILE *fp = fopen(*name, "r");
         if (fp == NULL)
         {
             /* most likely the file does not exist */

@@ -48,7 +48,7 @@ static int store__things_cb(ti_thing_t *thing, msgpack_packer *pk)
 int ti_store_things_store(imap_t *things, const char *fn)
 {
     msgpack_packer pk;
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, fn);
@@ -127,7 +127,7 @@ static int store__walk_data(ti_thing_t *thing, msgpack_packer *pk)
 int ti_store_things_store_data(imap_t *things, const char *fn)
 {
     msgpack_packer pk;
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, fn);

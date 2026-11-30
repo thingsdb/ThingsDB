@@ -130,7 +130,7 @@ int ti_store_types_store(ti_types_t *types, const char *fn)
 {
     msgpack_packer pk;
     char namebuf[TI_NAME_MAX];
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     size_t n = 0;
 
     if (!f)

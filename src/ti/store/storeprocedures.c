@@ -25,7 +25,7 @@ static int procedure__store_cb(ti_procedure_t *procedure, msgpack_packer *pk)
 int ti_store_procedures_store(smap_t *procedures, const char *fn)
 {
     msgpack_packer pk;
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, fn);

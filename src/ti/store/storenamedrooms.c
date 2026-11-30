@@ -25,7 +25,7 @@ static int named_room__store_cb(ti_room_t *room, msgpack_packer *pk)
 int ti_store_named_rooms_store(smap_t *named_rooms, const char *fn)
 {
     msgpack_packer pk;
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, fn);

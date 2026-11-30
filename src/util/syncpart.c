@@ -19,7 +19,7 @@ int syncpart_to_pk(msgpack_packer *pk, const char *fn, off_t offset)
     size_t sz;
     off_t restsz;
     unsigned char *buff;
-    FILE * fp = fopen(fn, "r");
+    FILE *fp = fopen(fn, "r");
     if (!fp)
     {
         log_errno_file("cannot open file", errno, fn);
@@ -87,7 +87,7 @@ int syncpart_write(
         ex_t *e)
 {
     off_t sz;
-    FILE * fp;
+    FILE *fp;
 
     fp = fopen(fn, offset ? "a" : "w");
     if (!fp)

@@ -59,7 +59,7 @@ int ti_restore_chk(const char *fn, size_t n, ex_t *e)
     int rc;
     _Bool firstline = true;
     buf_t buf;
-    FILE * fp;
+    FILE *fp;
 
     buf_init(&buf);
 
@@ -128,7 +128,7 @@ int ti_restore_unp(const char *restore_task, ex_t *e)
 {
     char buffer[512];
     int rc;
-    FILE * fp;
+    FILE *fp;
     buf_t buf;
     buf_init(&buf);
 

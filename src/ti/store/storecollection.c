@@ -98,7 +98,7 @@ void ti_store_collection_destroy(ti_store_collection_t *store_collection)
 int ti_store_collection_store(ti_collection_t *collection, const char *fn)
 {
     int rc = 0;
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, fn);

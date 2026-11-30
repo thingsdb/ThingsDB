@@ -125,7 +125,7 @@ static int archive__to_disk(void)
 {
     assert(archive->queue->n);
     int rc = -1;
-    FILE * f;
+    FILE *f;
     msgpack_packer pk;
     ti_cpkg_t *cpkg;
     ti_cpkg_t *last_cpkg = queue_last(archive->queue);

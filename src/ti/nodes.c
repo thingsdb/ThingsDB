@@ -1274,7 +1274,7 @@ int ti_nodes_read_sccid(void)
     int rc = -1;
     uint64_t ccid, scid;
     const char *fn = nodes__get_status_fn();
-    FILE * f;
+    FILE *f;
 
     if (!fn)
     {
@@ -1322,7 +1322,7 @@ int ti_nodes_write_global_status(void)
     uint64_t ccid = ti_nodes_ccid();
     uint64_t scid = ti_nodes_scid();
     const char *fn = nodes__get_status_fn();
-    FILE * f;
+    FILE *f;
 
     if (!fn)
     {

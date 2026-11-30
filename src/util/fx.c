@@ -19,7 +19,7 @@
 int fx_write(const char *fn, const void *data, size_t n)
 {
     int rc = 0;
-    FILE * fp = fopen(fn, "w");
+    FILE *fp = fopen(fn, "w");
     if (!fp)
     {
         log_errno_file("cannot open file", errno, fn);
@@ -44,7 +44,7 @@ int fx_write(const char *fn, const void *data, size_t n)
 unsigned char *fx_read(const char *fn, ssize_t *size)
 {
     unsigned char *data = NULL;
-    FILE * fp = fopen(fn, "r");
+    FILE *fp = fopen(fn, "r");
     if (!fp)
     {
         log_errno_file("cannot open file", errno, fn);
@@ -315,7 +315,7 @@ int fx_starts_with(const char *fn, const char *starts_with)
 {
     const size_t sz = strlen(starts_with);
     char *buf = malloc(sz);
-    FILE * fp = fopen(fn, "r");
+    FILE *fp = fopen(fn, "r");
     int is_true = 0;
     if (!fp || !buf)
         goto done;

@@ -687,7 +687,7 @@ static _Bool __attribute__((unused))mp_skip_nil(mp_unp_t *up)
     return false;
 }
 
-static void __attribute__((unused))mp_print_up(FILE * out, mp_unp_t *up)
+static void __attribute__((unused))mp_print_up(FILE *out, mp_unp_t *up)
 {
     mp_obj_t obj;
     switch (mp_next(up, &obj))
@@ -775,7 +775,7 @@ static void __attribute__((unused))mp_print_up(FILE * out, mp_unp_t *up)
     }
 }
 
-static void __attribute__((unused))mp_print(FILE * out, const void *data, size_t n)
+static void __attribute__((unused))mp_print(FILE *out, const void *data, size_t n)
 {
     mp_unp_t up;
     mp_unp_init(&up, data, n);

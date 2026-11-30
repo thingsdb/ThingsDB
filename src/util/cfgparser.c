@@ -42,7 +42,7 @@ cfgparser_t *cfgparser_create(void)
  */
 cfgparser_return_t cfgparser_read(cfgparser_t *cfgparser, const char *fn)
 {
-    FILE * fp;
+    FILE *fp;
     char line[MAXLINE];
     char *pt;
     const char *name;

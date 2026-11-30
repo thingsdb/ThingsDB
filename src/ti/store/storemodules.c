@@ -35,7 +35,7 @@ static int store_modules__store_cb(ti_module_t *module, msgpack_packer *pk)
 int ti_store_modules_store(const char *fn)
 {
     msgpack_packer pk;
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, fn);

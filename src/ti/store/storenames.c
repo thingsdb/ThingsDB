@@ -14,7 +14,7 @@ static inline int names__write_cb(ti_name_t *name, msgpack_packer *pk);
 int ti_store_names_store(const char *fn)
 {
     msgpack_packer pk;
-    FILE * f = fopen(fn, "w");
+    FILE *f = fopen(fn, "w");
     if (!f)
     {
         log_errno_file("cannot open file", errno, fn);

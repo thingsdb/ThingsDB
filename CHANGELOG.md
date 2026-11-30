@@ -1,6 +1,6 @@
-# v1.13.0-alpha0
+# v1.13.1-alpha0
 
-* Added `nro` action to `mod_type()` to temporarily modify read-only properties, pr #.
+* Added `nro` action to `mod_type()` to temporarily modify read-only properties, pr #493.
 
 # v1.13.0
 

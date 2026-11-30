@@ -591,6 +591,7 @@ static CURLcode gh__download_file(
         goto cleanup;
     }
 
+    /* bug #491, pr #492 */
     fd = open(dest, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, mode);
     fp = fd >= 0 ? fdopen(fd, is_bin?"wb":"w") : NULL;
     if (!fp)

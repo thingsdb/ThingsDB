@@ -685,11 +685,11 @@ class TestModules(TestBase):
         res = await client.query(r"""//ti
             requests.get('http://localhost:8080/status');
         """)
-        self.assertEqual(res, [{
+        self.assertEqual(res, {
             'body': b'READY\n',
             'status': '200 OK',
             'status_code': 200
-        }])
+        })
 
     async def test_demo_py_module(self, client):
         await client.query(r"""//ti

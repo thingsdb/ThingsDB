@@ -687,7 +687,6 @@ static void module__manifest_finish(uv_work_t *work, int status)
             *module->source_err = '\0';
             goto done;
         }
-
         module->status = TI_MODULE_STAT_SOURCE_ERR;
         goto error;
     }
@@ -796,7 +795,6 @@ void ti_module_load(ti_module_t *module)
             .manifest_cb = ti_mod_github_manifest,
             .download_cb = ti_mod_github_download,
     };
-
     if (module->flags & TI_MODULE_FLAG_IN_USE)
     {
         log_debug(
@@ -845,7 +843,6 @@ void ti_module_load(ti_module_t *module)
                 module->name->str, ti_module_status_str(module));
         return;
     }
-
     module->flags |= TI_MODULE_FLAG_WAIT_CONF;
     module->status = ti_proc_load(&module->proc);
 

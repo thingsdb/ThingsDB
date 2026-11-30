@@ -19,6 +19,7 @@
 #include <ti/args.h>
 #include <ti/cfg.h>
 #include <ti/evars.h>
+#include <ti/mod/github.h>
 #include <ti/store.h>
 #include <ti/tz.h>
 #include <ti/user.h>
@@ -83,6 +84,9 @@ int main(int argc, char *argv[])
 
     /* initialize time-zone information */
     ti_tz_init();
+
+    /* gh init */
+    ti_mod_github_global_init();
 
     printf(
 "   _____ _   _             ____  _____    \n"
@@ -299,6 +303,9 @@ stop:
 
     /* cleanup global curl */
     curl_global_cleanup();
+
+    /* gh destroy */
+    ti_mod_github_global_destroy();
 
     if (rc)
         log_error("exit with error code %d", rc);

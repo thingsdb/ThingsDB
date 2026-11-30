@@ -654,12 +654,25 @@ class TestModules(TestBase):
         ''')
         self.assertEqual(res, 'Got this message back: Hi ThingsDB!')
 
-    async def test_requests_module(self, client):
+    async def test_requests_and_ridder_module(self, client):
         await client.query(r"""//ti
-            new_module('requests', 'github.com/thingsdb/module-go-requests');
+            new_module(
+                'requests',
+                'github.com/thingsdb/module-go-requests@v3.0.0');
+            new_module('ridder',
+                'github.com/thingsdb/module-go-ridder');
+
+            token = new_token('admin');
+
+            set_module_conf('ridder', {
+                ridder_base_url: 'https://api.dummy/company/v2',
+                ridder_api_key: '12345678-1234-1234-1234-123456789012',
+                thingsdb_token: token,
+            });
         """, scope='/t')
 
         await self.wait_for_module(client, 'requests')
+        await self.wait_for_module(client, 'ridder')
 
         res = await client.query(r"""//ti
             requests.get('http://localhost:8080/status').then(|resp| {

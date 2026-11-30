@@ -29,6 +29,21 @@
 static const char *gh__str = "github.com";
 static const size_t gh__strn = 10;  /*  "github.com"         */
 static const size_t gh__minn = 14;  /*  "github.com/o/r"     */
+static uv_mutex_t gh__lock;
+
+
+/*  once at startup  */
+void ti_mod_github_global_init(void)
+{
+    uv_mutex_init(&gh__lock);
+}
+
+/* at shutdown */
+void ti_mod_github_global_destroy(void)
+{
+    uv_mutex_destroy(&gh__lock);
+}
+
 
 _Bool ti_mod_github_test(const char *s, size_t n)
 {
@@ -433,43 +448,60 @@ static CURLcode gh__download_url(
         const char *option)  /* option = raw/json */
 {
     CURLcode curle_code = CURLE_FAILED_INIT;
-    CURL * curl = curl_easy_init();
-    struct curl_slist * chunk = NULL;
-    long http_code;
+    CURL *curl = NULL;
+    struct curl_slist *chunk = NULL;
+    struct curl_slist *tmp;
+    long http_code = 0;
+
+    uv_mutex_lock(&gh__lock);
+
+    curl = curl_easy_init();
+    if (!curl)
+        goto cleanup;
 
     if (token)
-        chunk = curl_slist_append(chunk, token);
+    {
+        tmp = curl_slist_append(chunk, token);
+        if (!tmp)
+            goto cleanup;
+        chunk = tmp;
+    }
 
-    chunk = curl_slist_append(chunk, *option == 'r'
+    tmp = curl_slist_append(chunk, *option == 'r'
             ? "Accept: application/vnd.github.v3.raw"
             : "Accept: application/vnd.github.v3+json");
-    if(!curl || !chunk)
-        goto cleanup;  /* CURLE_FAILED_INIT */
+    if (!tmp)
+        goto cleanup;
+    chunk = tmp;
 
-    /* set our custom set of headers */
+    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, chunk);
     curl_easy_setopt(curl, CURLOPT_URL, url);
-
-    /* enable verbose logging when log level is debug */
     curl_easy_setopt(curl, CURLOPT_VERBOSE, (long) (Logger.level == LOGGER_DEBUG));
-
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_cb);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, data);
     curl_easy_setopt(curl, CURLOPT_USERAGENT, "libcurl-agent/1.0");
 
     curle_code = curl_easy_perform(curl);
 
-    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &http_code);
-
-    if (http_code < 200 || http_code > 299)
+    if (curle_code == CURLE_OK)
     {
-        log_error("failed downloading %s (%ld)", url, http_code);
-        curle_code = CURLE_HTTP_RETURNED_ERROR;
+        curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &http_code);
+        if (http_code < 200 || http_code > 299)
+        {
+            log_error("failed downloading %s (%ld)", url, http_code);
+            curle_code = CURLE_HTTP_RETURNED_ERROR;
+        }
+    }
+    else
+    {
+        log_error("failed downloading %s (%s)", url, curl_easy_strerror(curle_code));
     }
 
 cleanup:
     curl_easy_cleanup(curl);
     curl_slist_free_all(chunk);
+    uv_mutex_unlock(&gh__lock);
     return curle_code;
 }
 
@@ -508,14 +540,15 @@ static char *gh__get_blob_url(ti_mod_github_t *gh, const char *fn)
 static CURLcode gh__download_file(
         ti_module_t *module,
         const char *fn,
-        mode_t mode)
+        mode_t mode,
+        _Bool is_bin)
 {
     ti_mod_github_t *gh = module->source.github;
     CURLcode curle_code;
     FILE * fp;
     size_t n,
            path_n = strlen(module->path);
-    int ok;
+    int ok, fd;
     const char *pt;
     char *dest, *url = NULL;
 
@@ -558,9 +591,12 @@ static CURLcode gh__download_file(
         goto cleanup;
     }
 
-    fp = fopen(dest, "w");
+    fd = open(dest, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, mode);
+    fp = fd >= 0 ? fdopen(fd, is_bin?"wb":"w") : NULL;
     if (!fp)
     {
+        if (fd >= 0)
+            close(fd);
         log_errno_file("cannot open file", errno, dest);
         curle_code = CURLE_WRITE_ERROR;
     }
@@ -600,8 +636,11 @@ void ti_mod_github_download(uv_work_t *work)
      * - Python files:   Read / Write, only by owner.
      * - Binaries:       Read / Write / Execute, only by owner.
      */
-
-    curle_code = gh__download_file(module, manifest->main, mode);
+    curle_code = gh__download_file(
+            module,
+            manifest->main,
+            mode,
+            !manifest->is_py);
     if (curle_code != CURLE_OK)
     {
         ti_module_set_source_err(
@@ -616,7 +655,7 @@ void ti_mod_github_download(uv_work_t *work)
      */
     if (manifest->includes) for (vec_each(manifest->includes, char, fn))
     {
-        curle_code = gh__download_file(module, fn, S_IRUSR|S_IWUSR);
+        curle_code = gh__download_file(module, fn, S_IRUSR|S_IWUSR, false);
         if (curle_code != CURLE_OK)
         {
             ti_module_set_source_err(
@@ -636,7 +675,7 @@ void ti_mod_github_download(uv_work_t *work)
 
     if (manifest->is_py && !manifest->requirements)
     {
-        curle_code = gh__download_file(module, rtxt, S_IRUSR|S_IWUSR);
+        curle_code = gh__download_file(module, rtxt, S_IRUSR|S_IWUSR, false);
         if (curle_code == CURLE_OK)
             data->rtxt = true;
         else

@@ -1,4 +1,4 @@
-# v1.13.0-rc2
+# v1.13.0
 
 * Standardized C pointer formatting across the codebase, pr #484.
 * Added authenticated encryption and decryption support for `bytes`, pr #485.

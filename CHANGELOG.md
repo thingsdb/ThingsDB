@@ -1,4 +1,4 @@
-# v1.13.0-rc0
+# v1.13.0-rc1
 
 * Standardized C pointer formatting across the codebase, pr #484.
 * Added authenticated encryption and decryption support for `bytes`, pr #485.
@@ -13,6 +13,7 @@
 * Added `has_var()` function to check whether a variable is defined, pr #488.
   - `has_var()`: https://docs.thingsdb.io/v1/collection-api/has_var/
 * Removed the optional third `config` argument from `new_module()`, pr #489.
+* Added `conf_hint` support for modules (schema version `3`), pr #490.
 
 # v1.12.0
 

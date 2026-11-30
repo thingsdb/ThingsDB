@@ -28,6 +28,7 @@ ti_module_t *ti_module_create(
 int ti_module_set_file(ti_module_t *module, const char *file, size_t n);
 int ti_module_deploy(ti_module_t *module, const void *data, size_t n);
 void ti_module_destroy(ti_module_t *module);
+void ti_module_make_conf(ti_module_t *module);
 void ti_module_on_exit(ti_module_t *module);
 int ti_module_stop(ti_module_t *module);
 void ti_module_stop_and_destroy(ti_module_t *module);

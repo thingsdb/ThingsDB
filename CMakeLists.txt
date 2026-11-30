@@ -244,6 +244,7 @@ set(SOURCES
     src/ti/wrap.c
     src/ti/write.c
     src/ti/ws.c
+    src/ti/mod/confhint.c
     src/ti/mod/expose.c
     src/ti/mod/github.c
     src/ti/mod/manifest.c

@@ -136,7 +136,8 @@ int ti_task_add_thing_clear(ti_task_t *task)
     msgpack_packer pk;
     msgpack_sbuffer buffer;
 
-    mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t));
+    if (mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t)))
+        return -1;
     msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
 
     msgpack_pack_array(&pk, 2);
@@ -165,7 +166,8 @@ int ti_task_add_arr_clear(ti_task_t *task, ti_raw_t *key)
     msgpack_packer pk;
     msgpack_sbuffer buffer;
 
-    mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t));
+    if (mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t)))
+        return -1;
     msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
 
     msgpack_pack_array(&pk, 2);
@@ -194,7 +196,8 @@ int ti_task_add_set_clear(ti_task_t *task, ti_raw_t *key)
     msgpack_packer pk;
     msgpack_sbuffer buffer;
 
-    mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t));
+    if (mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t)))
+        return -1;
     msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
 
     msgpack_pack_array(&pk, 2);

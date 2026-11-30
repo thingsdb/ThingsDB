@@ -10,6 +10,7 @@
 #include <ti/fn/fn.h>
 #include <ti/future.h>
 #include <ti/future.inline.h>
+#include <ti/mod/confhint.h>
 #include <ti/mod/github.h>
 #include <ti/mod/manifest.h>
 #include <ti/mod/work.h>
@@ -1363,6 +1364,7 @@ const char *ti_module_status_str(ti_module_t *module)
 
 static int module__info_to_vp(ti_module_t *module, ti_vp_t *vp, int flags)
 {
+    static char namebuf[TI_NAME_MAX];
     msgpack_packer *pk = &vp->pk;
     ti_mod_manifest_t *manifest = &module->manifest;
     size_t defaults_n = \
@@ -1379,6 +1381,7 @@ static int module__info_to_vp(ti_module_t *module, ti_vp_t *vp, int flags)
             !!(manifest->version) + \
             !!(manifest->doc) + \
             !!(manifest->exposes) + \
+            !!(manifest->conf_hint) + \
             !!defaults_n;
 
     if (msgpack_pack_map(pk, sz) ||
@@ -1401,19 +1404,21 @@ static int module__info_to_vp(ti_module_t *module, ti_vp_t *vp, int flags)
                 : msgpack_pack_nil(pk)) ||
 
         (module->file && (
-            mp_pack_str(pk, "file") ||
-            mp_pack_str(pk, module->file))) ||
+                mp_pack_str(pk, "file") ||
+                mp_pack_str(pk, module->file))) ||
 
         (module->conf_error && (
-            mp_pack_str(pk, "conf_error") ||
-            mp_pack_str(pk, module->conf_error))) ||
+                mp_pack_str(pk, "conf_error") ||
+                mp_pack_str(pk, module->conf_error))) ||
 
         ((flags & TI_MODULE_FLAG_WITH_CONF) && (
                 mp_pack_str(pk, "conf") ||
-                (module->conf_pkg
+                (module->conf
+                    ? mp_pack_append(pk, module->conf->data, module->conf->n)
+                    : module->conf_pkg
                         ? mp_pack_append(
                             pk,
-                            module->conf_pkg + sizeof(ti_pkg_t),
+                            module->conf_pkg->data,
                             module->conf_pkg->n)
                         : msgpack_pack_nil(pk)))) ||
 
@@ -1476,15 +1481,28 @@ static int module__info_to_vp(ti_module_t *module, ti_vp_t *vp, int flags)
 
     if (manifest->exposes)
     {
-        char namebuf[TI_NAME_MAX];
-        smap_t *exposes = manifest->exposes;
-
+        smap_t *map = manifest->exposes;
         if (mp_pack_str(pk, "exposes") ||
-            msgpack_pack_map(pk, exposes->n) ||
+            msgpack_pack_map(pk, map->n) ||
             smap_items(
-                    exposes,
+                    map,
                     namebuf,
                     (smap_item_cb) ti_mod_expose_info_to_vp,
+                    vp))
+            return -1;
+    }
+
+    /* make sure to explicit show empty conf_hint {} as well so we can detect
+     * when no configuration is required. */
+    if (manifest->conf_hint)
+    {
+        smap_t *map = manifest->conf_hint;
+        if (mp_pack_str(pk, "conf_hint") ||
+            msgpack_pack_map(pk, map->n) ||
+            smap_items(
+                    map,
+                    namebuf,
+                    (smap_item_cb) ti_mod_confhint_info_to_vp,
                     vp))
             return -1;
     }
@@ -1731,6 +1749,7 @@ void ti_module_destroy(ti_module_t *module)
         log_warning("cannot remove directory: `%s`", module->path);
 
     ti_val_drop((ti_val_t *)module->name);
+    ti_val_drop((ti_val_t *)module->conf);
     free(module->orig);
     free(module->path);
     free(module->file);
@@ -1749,4 +1768,63 @@ void ti_module_destroy(ti_module_t *module)
 
     ti_mod_manifest_clear(&module->manifest);
     free(module);
+}
+
+void ti_module_make_conf(ti_module_t *module)
+{
+    msgpack_sbuffer buffer;
+    msgpack_packer pk;
+    mp_unp_t up;
+    mp_obj_t mp_obj;
+    size_t i;
+    smap_t *map = module->manifest.conf_hint;
+    ti_mod_confhint_t *conf_hint;
+
+    /* reset the current config */
+    ti_val_drop((ti_val_t *)module->conf);
+    module->conf = NULL;
+
+    /* check if we can make the config */
+    if (!module->conf_pkg || !map ||
+        module->manifest.schema < TI_MANIFEST_SCHEMA_V3)
+        return;
+
+    /* init and load the map */
+    mp_unp_init(&up, module->conf_pkg->data, module->conf_pkg->n);
+    if (mp_next(&up, &mp_obj) != MP_MAP)
+        return;
+
+    mp_sbuffer_alloc_init(&buffer, sizeof(ti_raw_t), sizeof(ti_raw_t));
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    if (msgpack_pack_map(&pk, mp_obj.via.sz))
+        goto fail;
+
+    for (i = mp_obj.via.sz; i--;)
+    {
+        if (mp_next(&up, &mp_obj) != MP_STR ||
+            mp_pack_strn(&pk, mp_obj.via.str.data, mp_obj.via.str.n))
+            goto fail;
+
+        conf_hint = smap_getn(map, mp_obj.via.str.data, mp_obj.via.str.n);
+        if (conf_hint && conf_hint->hidden)
+        {
+            if (mp_pack_str(&pk, "***"))
+                goto fail;
+            mp_skip(&up);
+        }
+        else
+        {
+            const char *pt = up.pt;
+            mp_skip(&up);
+            if (mp_pack_append(&pk, pt, up.pt-pt))
+                goto fail;
+        }
+    }
+
+    module->conf = (ti_raw_t *)buffer.data;
+    ti_raw_init(module->conf, TI_VAL_MPDATA, buffer.size);
+    return;
+fail:
+    msgpack_sbuffer_destroy(&buffer);
 }

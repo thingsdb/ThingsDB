@@ -34,7 +34,6 @@ class Package(object):
         return '<id: {0.pid} size: {0.length} tp: {0.tp}>'.format(self)
 
 
-
 def make_pkg(pid, tp, data=None, is_bin=False):
     data = data if is_bin else b'' if data is None else \
         msgpack.packb(data, use_bin_type=True)
@@ -48,11 +47,9 @@ def make_pkg(pid, tp, data=None, is_bin=False):
     return header + data
 
 
-
 if __name__ == '__main__':
     pkg = make_pkg(0, PROTO_EXT_CLOSE)
 
     # write pkg to stdout
     os.sys.stdout.buffer.write(pkg)
     os.sys.stdout.buffer.flush()
-

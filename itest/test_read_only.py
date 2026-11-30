@@ -177,10 +177,11 @@ class TestReadOnly(TestBase):
             """)
 
         await client.query("""//ti
-            mod_type('T', 'nro', 'ver', |x| {
+            res = mod_type('T', 'nro', 'ver', |x| {
                 assert(is_nil(x));
                 .ver = 4;
             });
+            assert(is_nil(res));
             assert(is_err(try(.ver = 5)));  // this should error
         """)
 
@@ -243,9 +244,21 @@ class TestReadOnly(TestBase):
                 mod_type('T', 'nro', 'ver', ||nil, nil);
             """)
 
+        with self.assertRaisesRegex(
+                ZeroDivisionError,
+                r"division or modulo by zero"):
+            await client2.query("""//ti
+                mod_type('T', 'nro', 'ver', || {
+                    .ver = 5;
+                    1/0;
+                });
+            """)
 
-
-
+        for cl in [client, client2]:
+            await cl.query("""//ti
+                assert(.ver == 5);
+                assert(is_err(try(.ver = 6)));  // must be read-only on both
+            """)
 
 
 if __name__ == '__main__':

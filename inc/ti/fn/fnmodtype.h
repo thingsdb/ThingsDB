@@ -1010,6 +1010,87 @@ fail:
         fnname, ti_val_str(query->rval));
 }
 
+static void type__nro(
+        ti_query_t *query,
+        ti_type_t *type,
+        ti_name_t *name,
+        cleri_node_t *nd,
+        ex_t *e)
+{
+    static const char *fnname = "mod_type` with task `nro";
+    const int nargs = fn_get_nargs(nd);
+    ti_field_t *field = ti_field_by_name(type, name);
+    ti_method_t *method = field ? NULL : ti_type_get_method(type, name);
+    cleri_node_t *child;
+
+    if (fn_nargs(fnname, DOC_MOD_TYPE_NRO, 4, nargs, e))
+        return;
+
+    if (type->idname == name)
+    {
+        ex_set(e, EX_TYPE_ERROR,
+                "cannot apply no-read-only (`nro`) to an Id ('#') definition");
+        return;
+    }
+
+    if (method)
+    {
+        ex_set(e, EX_TYPE_ERROR,
+                "cannot apply no-read-only (`nro`) to a method");
+        return;
+    }
+
+    if (!field)
+    {
+        ex_set(e, EX_LOOKUP_ERROR,
+                "type `%s` has no read-only property `%s`",
+                type->name, name->str);
+        return;
+    }
+
+    if (~field->flags & TI_FIELD_FLAG_RO)
+    {
+        ex_set(e, EX_VALUE_ERROR,
+                "property `%s` on type `%s` is not read-only`",
+                name->str, type->name);
+        return;
+    }
+
+    child = nd->children->next->next->next->next->next->next;
+
+    if (ti_do_statement(query, child, e))
+        return;
+
+    if (!ti_val_is_closure(query->rval))
+    {
+        ex_set(e, EX_TYPE_ERROR,
+            "function `%s` expects argument 4 to be of "
+            "type `"TI_VAL_CLOSURE_S"` "
+            "but got type `%s` instead"DOC_MOD_TYPE_NRO,
+            fnname, ti_val_str(query->rval));
+        return;
+    }
+
+    ti_task_t *task;
+    task = ti_task_get_task(query->change, query->collection->root);
+    field->flags &= ~TI_FIELD_FLAG_RO;
+    if (!task || ti_task_add_mod_type_nro(task, field))
+    {
+        field->flags |= TI_FIELD_FLAG_RO;
+        ex_set_mem(e);
+        return;
+    }
+    ti_closure_t *closure = (ti_closure_t *)query->rval;
+    query->rval = NULL;
+    ti_closure_call(closure, query, NULL, e);
+    ti_val_gc_drop(query->rval);
+    ti_val_unsafe_drop((ti_val_t *)closure);
+    query->rval = NULL;
+    field->flags |= TI_FIELD_FLAG_RO;
+    if (ti_task_add_mod_type_nro(task, field))
+        ti_panic("failed to create (nro) read-only task");
+}
+
 static void type__ren(
         ti_query_t *query,
         ti_type_t *type,
@@ -1740,6 +1821,7 @@ static int do__f_mod_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!ti_raw_eq_strn(rmod, "add", 3) &&
         !ti_raw_eq_strn(rmod, "del", 3) &&
         !ti_raw_eq_strn(rmod, "mod", 3) &&
+        !ti_raw_eq_strn(rmod, "nro", 3) &&
         !ti_raw_eq_strn(rmod, "ren", 3) &&
         !ti_raw_eq_strn(rmod, "rel", 3))
         goto unknown;
@@ -1776,6 +1858,12 @@ static int do__f_mod_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         goto done;
     }
 
+    if (ti_raw_eq_strn(rmod, "nro", 3))
+    {
+        type__nro(query, type, name, nd, e);
+        goto done;
+    }
+
     if (ti_raw_eq_strn(rmod, "ren", 3))
     {
         type__ren(query, type, name, nd, e);
@@ -1791,7 +1879,7 @@ static int do__f_mod_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 unknown:
     ex_set(e, EX_VALUE_ERROR,
             "function `mod_type` expects argument 2 to be "
-            "`add`, `all`, `del`, `hid`, `idx`, `mod`, "
+            "`add`, `all`, `del`, `hid`, `idx`, `mod`, `nro`, "
             "`rel`, `ren`, `row` or `wpo` "
             "but got `%.*s` instead"
             DOC_MOD_TYPE,

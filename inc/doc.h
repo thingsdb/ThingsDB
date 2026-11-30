@@ -104,6 +104,7 @@
 #define DOC_MOD_TYPE_HID            DOC_SEE("collection-api/mod_type/hid")
 #define DOC_MOD_TYPE_IDX            DOC_SEE("collection-api/mod_type/idx")
 #define DOC_MOD_TYPE_MOD            DOC_SEE("collection-api/mod_type/mod")
+#define DOC_MOD_TYPE_NRO            DOC_SEE("collection-api/mod_type/nro")
 #define DOC_MOD_TYPE_REL            DOC_SEE("collection-api/mod_type/rel")
 #define DOC_MOD_TYPE_REN            DOC_SEE("collection-api/mod_type/ren")
 #define DOC_MOD_TYPE_ROW            DOC_SEE("collection-api/mod_type/row")

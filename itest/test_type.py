@@ -535,7 +535,7 @@ class TestType(TestBase):
         with self.assertRaisesRegex(
                 ValueError,
                 r'function `mod_type` expects argument 2 to be '
-                r'`add`, `all`, `del`, `hid`, `idx`, `mod`, '
+                r'`add`, `all`, `del`, `hid`, `idx`, `mod`, `nro`, '
                 r'`rel`, `ren`, `row` or `wpo` '
                 r'but got `x` instead'):
             await client.query(r'mod_type("Person", "x", "x");')

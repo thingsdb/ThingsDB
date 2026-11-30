@@ -717,12 +717,12 @@ void ti_closure_vars_dict(ti_closure_t *closure, ti_val_t *k, ti_val_t *v)
 int ti_closure_call(
         ti_closure_t *closure,
         ti_query_t *query,
-        vec_t *args,  /* NULL is allowed if the closure accepts no arguments */
+        vec_t *args,  /* NULL is allowed */
         ex_t *e)
 {
     assert(closure);
     assert(closure->vars);
-    assert(closure->vars->n == 0 || args->n >= closure->vars->n);
+    assert(closure->vars->n == 0 || !args || args->n >= closure->vars->n);
 
     size_t idx = 0;
 
@@ -733,7 +733,7 @@ int ti_closure_call(
     for (vec_each(closure->vars, ti_prop_t, prop), ++idx)
     {
         ti_val_unsafe_drop(prop->val);
-        prop->val = args->data[idx];
+        prop->val = args ? VEC_get(args, idx) : ti_nil_weak_get();
         ti_incref(prop->val);
     }
 

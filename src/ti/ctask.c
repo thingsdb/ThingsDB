@@ -2314,6 +2314,69 @@ static int ctask__mod_type_row(ti_thing_t *thing, mp_unp_t *up)
 
 /*
  * Returns 0 on success
+ */
+static int ctask__mod_type_nro(ti_thing_t *thing, mp_unp_t *up)
+{
+    ti_collection_t *collection = thing->collection;
+    ti_type_t *type;
+    ti_name_t *name;
+    ti_field_t *field;
+    mp_obj_t obj, mp_id, mp_ro, mp_name;
+
+    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 3 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_id) != MP_U64 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_ro) != MP_BOOL ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_name) != MP_STR)
+    {
+        log_critical(
+                "task `mod_type_nro` for "TI_COLLECTION_ID" is invalid",
+                collection->id);
+        return -1;
+    }
+
+    type = ti_types_by_id(collection->types, mp_id.via.u64);
+    if (!type)
+    {
+        log_critical(
+                "task `mod_type_nro` for "TI_COLLECTION_ID" is invalid; "
+                "type with id %"PRIu64" not found",
+                collection->id, mp_id.via.u64);
+        return -1;
+    }
+
+    name = ti_names_weak_get_strn(mp_name.via.str.data, mp_name.via.str.n);
+    if (!name)
+    {
+        log_critical(
+                "task `mod_type_nro` for "TI_COLLECTION_ID" is invalid; "
+                "type with id %u; name is missing",
+                collection->id, type->type_id);
+        return -1;
+    }
+
+    field = ti_field_by_name(type, name);
+    if (!field)
+    {
+        log_critical(
+                "task `mod_type_nro` for "TI_COLLECTION_ID" is invalid; "
+                "field on type id %u is missing",
+                collection->id, type->type_id);
+        return -1;
+    }
+
+    if (mp_ro.via.bool_)
+        field->flags |= TI_FIELD_FLAG_RO;
+    else
+        field->flags &= ~TI_FIELD_FLAG_RO;
+
+    return 0;
+}
+
+/*
+ * Returns 0 on success
  * - for example: 'prop'
  */
 static int ctask__del(ti_thing_t *thing, mp_unp_t *up)
@@ -3744,6 +3807,7 @@ int ti_ctask_run(ti_thing_t *thing, mp_unp_t *up)
     case TI_TASK_DICT_DEL:          return ctask__dict_del(thing, up);
     case TI_TASK_DICT_CLEAR:        return ctask__dict_clear(thing, up);
     case TI_TASK_MOD_TYPE_ROW:      return ctask__mod_type_row(thing, up);
+    case TI_TASK_MOD_TYPE_NRO:      return ctask__mod_type_nro(thing, up);
     }
 
     log_critical("unknown collection task: %"PRIu64, mp_task.via.u64);

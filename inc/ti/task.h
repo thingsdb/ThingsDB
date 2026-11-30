@@ -211,4 +211,6 @@ int ti_task_add_dict_clear(
 int ti_task_add_mod_type_row(
         ti_task_t *task,
         ti_type_t *type);
+int ti_task_add_mod_type_nro(ti_task_t *task, ti_field_t *field);
+
 #endif /* TI_TASK_H_ */

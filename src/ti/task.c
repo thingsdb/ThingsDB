@@ -3461,3 +3461,42 @@ fail_pack:
     msgpack_sbuffer_destroy(&buffer);
     return -1;
 }
+
+int ti_task_add_mod_type_nro(ti_task_t *task, ti_field_t *field)
+{
+    size_t alloc = 32 + field->name->n;
+    ti_data_t *data;
+    msgpack_packer pk;
+    msgpack_sbuffer buffer;
+
+    if (mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t)))
+        return -1;
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    msgpack_pack_array(&pk, 2);
+
+    msgpack_pack_uint8(&pk, TI_TASK_MOD_TYPE_NRO);
+    msgpack_pack_map(&pk, 3);
+
+    mp_pack_str(&pk, "type_id");
+    msgpack_pack_uint16(&pk, field->type->type_id);
+
+    mp_pack_str(&pk, "ro");
+    mp_pack_bool(&pk, field->flags & TI_FIELD_FLAG_RO);
+
+    mp_pack_str(&pk, "name");
+    mp_pack_strn(&pk, field->name->str, field->name->n);
+
+    data = (ti_data_t *)buffer.data;
+    ti_data_init(data, buffer.size);
+
+    if (vec_push(&task->list, data))
+        goto fail_data;
+
+    task__upd_approx_sz(task, data);
+    return 0;
+
+fail_data:
+    free(data);
+    return -1;
+}

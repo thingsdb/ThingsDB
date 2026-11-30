@@ -1,3 +1,7 @@
+# v1.13.0-alpha0
+
+* Added `nro` action to `mod_type()` to temporarily modify read-only properties, pr #.
+
 # v1.13.0
 
 * Standardized C pointer formatting across the codebase, pr #484.

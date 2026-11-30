@@ -141,7 +141,10 @@ class TestReadOnly(TestBase):
         # bug #473
         await client.query("""//ti
             set_type('T', {
-                ver: 'pint(ro)'
+                id: '#',
+                ver: 'pint(ro)',
+                not_readonly: 'int',
+                method: ||nil,
             });
             .to_type('T');
         """)
@@ -169,9 +172,80 @@ class TestReadOnly(TestBase):
         with self.assertRaisesRegex(
                 OperationError,
                 r"mismatch in type `T`; property `ver` is read-only"):
-            await client.query("""//ti
+            await client2.query("""//ti
                 .ver = 3;
             """)
+
+        await client.query("""//ti
+            mod_type('T', 'nro', 'ver', |x| {
+                assert(is_nil(x));
+                .ver = 4;
+            });
+            assert(is_err(try(.ver = 5)));  // this should error
+        """)
+
+        for cl in [client, client2]:
+            await cl.query("""//ti
+                assert(.ver == 4);
+                assert(is_err(try(.ver = 5)));  // must be read-only on both
+            """)
+
+        with self.assertRaisesRegex(
+                ValueError,
+                r"function `mod_type` expects argument 3 to follow the "
+                r"naming rules"):
+            await client2.query("""//ti
+                mod_type('T', 'nro', '', ||nil);
+            """)
+
+        with self.assertRaisesRegex(
+                LookupError,
+                r"type `T` has no read-only property `yyy`"):
+            await client2.query("""//ti
+                mod_type('T', 'nro', 'yyy', ||nil);
+            """)
+
+        with self.assertRaisesRegex(
+                ValueError,
+                r"property `not_readonly` on type `T` is not read-only`"):
+            await client2.query("""//ti
+                mod_type('T', 'nro', 'not_readonly', ||nil);
+            """)
+
+        with self.assertRaisesRegex(
+                TypeError,
+                r"cannot apply no-read-only \(`nro`\) to a method"):
+            await client2.query("""//ti
+                mod_type('T', 'nro', 'method', ||nil);
+            """)
+
+        with self.assertRaisesRegex(
+                TypeError,
+                r"cannot apply no-read-only \(`nro`\) to an "
+                r"Id \('#'\) definition"):
+            await client2.query("""//ti
+                mod_type('T', 'nro', 'id', ||nil);
+            """)
+
+        with self.assertRaisesRegex(
+                TypeError,
+                r"function `mod_type` expects argument 3 to be of "
+                r"type `str` but got type `nil` instead"):
+            await client2.query("""//ti
+                mod_type('T', 'nro', nil, nil);
+            """)
+
+        with self.assertRaisesRegex(
+                NumArgumentsError,
+                r"function `mod_type` with task `nro` takes 4 arguments "
+                r"but 5 were given;"):
+            await client2.query("""//ti
+                mod_type('T', 'nro', 'ver', ||nil, nil);
+            """)
+
+
+
+
 
 
 if __name__ == '__main__':

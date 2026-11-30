@@ -2901,8 +2901,9 @@ new_procedure('multiply', |a, b| a * b);
         # bug #407
         with self.assertRaisesRegex(
                 ValueError,
-                r'function `mod_type` expects argument 2 to be `add`, `all`, '
-                r'`del`, `hid`, `idx`, `mod`, `rel`, `ren`, `row` or `wpo` '
+                r'function `mod_type` expects argument 2 to be '
+                r'`add`, `all`, `del`, `hid`, `idx`, `mod`, `nro`, '
+                r'`rel`, `ren`, `row` or `wpo` '
                 r'but got `xxx` instead'):
             await client.query("""//ti
                 set_type('T', {x: 'int'});

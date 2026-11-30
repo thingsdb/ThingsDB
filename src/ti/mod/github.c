@@ -132,9 +132,9 @@ typedef struct
     int level;              /* search at level 1 */
     int flags;
     int key;
-    const char *path;      /* this is what we are looking for */
+    const char *path;       /* this is what we are looking for */
     size_t path_n;
-    const char *sha;       /* this is what want */
+    const char *sha;        /* this is what want */
     size_t sha_n;
 } gh__ctx_t;
 

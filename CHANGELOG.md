@@ -1,3 +1,8 @@
+# v1.13.2-alpha0
+
+* Added `history_enabled()` function to check if commit history is enabled, pr #.
+  - `history_enabled()`: https://docs.thingsdb.io/v1/collection-api/history_enabled/
+
 # v1.13.1
 
 * Added `nro` action to `mod_type()` to temporarily modify read-only properties, pr #493.

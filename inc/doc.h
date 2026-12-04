@@ -38,6 +38,7 @@
 #define DOC_HAS_ENUM                DOC_SEE("collection-api/has_enum")
 #define DOC_HAS_TYPE                DOC_SEE("collection-api/has_type")
 #define DOC_HAS_VAR                 DOC_SEE("collection-api/has_var")
+#define DOC_HISTORY_ENABLED         DOC_SEE("collection-api/history_enabled")
 #define DOC_IMPORT                  DOC_SEE("collection-api/import")
 #define DOC_INT                     DOC_SEE("collection-api/int")
 #define DOC_IS_ARRAY                DOC_SEE("collection-api/is/is_array")

@@ -582,6 +582,143 @@ class TestCommits(TestBase):
                 r'function `commit` is not allowed in a procedure'):
             await c0.run('test_commit', 'test')
 
+    async def test_history_enabled(self, q0, q1, c0):
+        # Default state (disabled) in collection and @thingsdb scopes
+        self.assertIs(await q0("""//ti
+            history_enabled();
+        """), False)
+        self.assertIs(await q0("""//ti
+            history_enabled();
+        """, scope='/t'), False)
+
+        # Enable history on //stuff and check both scopes
+        await q0("""//ti
+            set_history('//stuff', true);
+            set_history('/t', false);
+        """, scope='/t')
+
+        self.assertIs(await q0("""//ti
+            history_enabled();
+        """), True)
+        self.assertIs(await q0("""//ti
+            history_enabled();
+        """, scope='/t'), False)
+
+        # Check target scope argument from @thingsdb
+        # (//stuff, @collection:stuff, /thingsdb)
+        self.assertIs(await q0("""//ti
+            history_enabled('//stuff');
+        """, scope='/t'), True)
+        self.assertIs(await q0("""//ti
+            history_enabled('@collection:stuff');
+        """, scope='/t'), True)
+        self.assertIs(await q0("""//ti
+            history_enabled('/thingsdb');
+        """, scope='/t'), False)
+
+        # Enable history on /thingsdb and verify
+        await q0("""//ti
+            set_history('/t', true);
+        """, scope='/t')
+        self.assertIs(await q0("""//ti
+            history_enabled();
+        """, scope='/t'), True)
+        self.assertIs(await q0("""//ti
+            history_enabled('/thingsdb');
+        """, scope='/t'), True)
+        self.assertIs(await q0("""//ti
+            history_enabled('@thingsdb');
+        """, scope='/t'), True)
+
+        # Node scope is not allowed
+        with self.assertRaisesRegex(
+                LookupError,
+                r'function `history_enabled` is undefined in the `@node` '
+                r'scope; you might want to query the `@thingsdb` or '
+                r'a `@collection` scope\?'):
+            await q0("""//ti
+                history_enabled();
+            """, scope='/n/0')
+
+        # Scope argument is not allowed outside @thingsdb
+        with self.assertRaisesRegex(
+                ForbiddenError,
+                r'function `history_enabled` can only be used in '
+                r'the `@collection` scope without arguments; you might want '
+                r'to query the `@thingsdb` scope\?'):
+            await q0("""//ti
+                history_enabled('//stuff');
+            """)
+
+        # Too many arguments
+        with self.assertRaisesRegex(
+                NumArgumentsError,
+                r'function `history_enabled` takes at most 1 argument '
+                r'but 2 were given;'):
+            await q0("""//ti
+                history_enabled('//stuff', true);
+            """, scope='/t')
+
+        # Invalid argument type
+        with self.assertRaisesRegex(
+                TypeError,
+                r'function `history_enabled` expects argument 1 to be of '
+                r'type `str` but got type `int` instead'):
+            await q0("""//ti
+                history_enabled(123);
+            """, scope='/t')
+
+        # Non-existent collection / invalid scope
+        with self.assertRaisesRegex(
+                LookupError,
+                r'ollection `unknown` not found'):
+            await q0("""//ti
+                history_enabled('//unknown');
+            """, scope='/t')
+
+        # Permissions check: requires at least QUERY on target scope
+        await q0("""//ti
+            new_user('user_no_access');
+            new_user('user_query_only');
+            grant('/t', 'user_no_access', QUERY);
+            grant('/t', 'user_query_only', QUERY);
+            grant('//stuff', 'user_query_only', QUERY);
+        """, scope='/t')
+
+        t_no_access = await q0("""//ti
+            new_token('user_no_access');
+        """, scope='/t')
+        t_query_only = await q0("""//ti
+            new_token('user_query_only');
+        """, scope='/t')
+
+        c_no_access = await get_client(
+            self.node0,
+            auth=[t_no_access],
+            auto_reconnect=False)
+
+        c_query_only = await get_client(
+            self.node0,
+            auth=[t_query_only],
+            auto_reconnect=False)
+
+        # User with only QUERY on //stuff can check history_enabled()
+        self.assertIs(await c_query_only.query("""//ti
+            history_enabled();
+        """), True)
+        self.assertIs(await c_query_only.query("""//ti
+            history_enabled('//stuff');
+        """, scope='/t'), True)
+
+        # User without QUERY on //stuff is denied
+        with self.assertRaisesRegex(
+                ForbiddenError,
+                r'user `user_no_access` is missing the required '
+                r'privileges \(`QUERY`\) on scope `@collection:stuff`'):
+            await c_no_access.query("""//ti
+                history_enabled('//stuff');
+            """, scope='/t')
+
 
 if __name__ == '__main__':
     run_test(TestCommits())

@@ -26,6 +26,14 @@ class TestUserAccess(TestBase):
             await get_client(
                 self.node0, auth=['test1', 'test'], auto_reconnect=False)
 
+        clna = Client(auto_reconnect=False, ssl=self.node0.use_ssl)
+        await clna.connect(*self.node0.address_info)
+
+        with self.assertRaisesRegex(
+                AuthError,
+                r'connection is not authenticated'):
+            await clna.get_user_info()
+
         client: Client = await get_client(self.node0)
 
         await client.query(r'''

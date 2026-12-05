@@ -46,7 +46,7 @@ typedef enum
     TI_PROTO_CLIENT_REQ_LEAVE     =39,   /* [scope, ...room id's]}           */
     TI_PROTO_CLIENT_REQ_EMIT      =40,   /* [scope, room_id, event, ...args] */
     TI_PROTO_CLIENT_REQ_EMIT_PEER =41,   /* [scope, room_id, event, ...args] */
-
+    TI_PROTO_CLIENT_REQ_USER_INFO =42,   /* empty */
 
     /*
      * 64..127 modules range

@@ -21,6 +21,7 @@ typedef enum
     TI_API_STATE_NONE,
     TI_API_STATE_CONTENT_TYPE,
     TI_API_STATE_AUTHORIZATION,
+    TI_API_STATE_ACCEPT,
 } ti_api_state_t;
 
 typedef enum
@@ -31,6 +32,7 @@ typedef enum
     TI_API_FLAG_JSON_BEAUTY     =1<<3,
     TI_API_FLAG_JSON_UTF8       =1<<4,
     TI_API_FLAG_HOME            =1<<5,
+    TI_API_FLAG_USER_INFO       =1<<6,
 } ti_api_flags_t;
 
 #include <ex.h>
@@ -45,6 +47,7 @@ struct ti_api_request_s
     uint32_t id;               /* set to TI_API_IDENTIFIER */
     ti_api_flags_t flags;
     ti_api_content_t content_type;
+    ti_api_content_t accept;
     ti_api_state_t state;
     ti_scope_t scope;
     uv_write_t req;

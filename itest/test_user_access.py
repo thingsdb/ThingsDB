@@ -5,6 +5,7 @@ from lib import run_test
 from lib import default_test_setup
 from lib.testbase import TestBase
 from lib.client import get_client
+from thingsdb.client import Client
 from thingsdb.exceptions import AuthError
 from thingsdb.exceptions import ForbiddenError
 from thingsdb.exceptions import OperationError
@@ -25,7 +26,7 @@ class TestUserAccess(TestBase):
             await get_client(
                 self.node0, auth=['test1', 'test'], auto_reconnect=False)
 
-        client = await get_client(self.node0)
+        client: Client = await get_client(self.node0)
 
         await client.query(r'''
             new_user("test1");
@@ -51,6 +52,9 @@ class TestUserAccess(TestBase):
 
         error_msg = 'user .* is missing the required privileges'
         now = time.time()
+
+        user_info = await client.get_user_info()
+        self.assertTrue(user_info['has_password'])
 
         with self.assertRaisesRegex(ForbiddenError, error_msg):
             await testcl1.query(r'''new_collection('Collection');''')

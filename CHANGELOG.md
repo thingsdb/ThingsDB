@@ -1,7 +1,8 @@
-# v1.13.2-alpha0
+# v1.14.0-alpha0
 
 * Added `history_enabled()` function to check if commit history is enabled, pr #.
   - `history_enabled()`: https://docs.thingsdb.io/v1/collection-api/history_enabled/
+* Added `
 
 # v1.13.1
 

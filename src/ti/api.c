@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 #include <doc.h>
 #include <stdlib.h>
+#include <strings.h>
 #include <ti.h>
 #include <ti/access.h>
 #include <ti/api.h>
@@ -106,6 +107,11 @@ static void api__alloc_cb(
     buf->len = buf->base ? HTTP_MAX_HEADER_SIZE-1 : 0;
 }
 
+static inline ti_api_content_t api__ct(ti_api_request_t *ar)
+{
+    return ar->accept ? ar->accept : ar->content_type;
+}
+
 static void api__reset(ti_api_request_t *ar)
 {
     free(ar->content);
@@ -115,6 +121,7 @@ static void api__reset(ti_api_request_t *ar)
     ar->collection_name = NULL;
     ar->content_n = 0;
     ar->content_type = TI_API_CT_TEXT_PLAIN;
+    ar->accept = TI_API_CT_TEXT_PLAIN;
     ar->state = TI_API_STATE_NONE;
 
     ti_user_drop(ar->user);
@@ -231,6 +238,13 @@ static int api__url_cb(http_parser * parser, const char *at, size_t n)
         ar->flags |= TI_API_FLAG_INVALID_SCOPE|TI_API_FLAG_HOME;
     }
     else if (
+            parser->method == HTTP_GET &&
+            (n == 10 || (n == 11 && at[10] == '/')) &&
+            memcmp(at, "/user-info", 10) == 0)
+    {
+        ar->flags |= TI_API_FLAG_INVALID_SCOPE|TI_API_FLAG_USER_INFO;
+    }
+    else if (
             parser->method == HTTP_POST &&
             ti_scope_init(&ar->scope, at, n, &ar->e))
     {
@@ -267,6 +281,8 @@ static int api__header_field_cb(http_parser * parser, const char *at, size_t n)
             ? TI_API_STATE_CONTENT_TYPE
             : API__ICMP_WITH(at, n, "authorization")
             ? TI_API_STATE_AUTHORIZATION
+            : API__ICMP_WITH(at, n, "accept")
+            ? TI_API_STATE_ACCEPT
             : TI_API_STATE_NONE;
 
     return 0;
@@ -305,6 +321,32 @@ static int api__header_value_cb(http_parser * parser, const char *at, size_t n)
 
         /* invalid content type */
         log_debug("unsupported content-type: %.*s", (int) n, at);
+        break;
+
+    case TI_API_STATE_ACCEPT:
+        if (API__ICMP_WITH(at, n, api__content_type[TI_API_CT_MSGPACK]))
+        {
+            ar->accept = TI_API_CT_MSGPACK;
+            break;
+        }
+        if (API__ICMP_WITH(at, n, api__content_type[TI_API_CT_JSON]))
+        {
+            ar->accept = TI_API_CT_JSON;
+            break;
+        }
+        if (API__ICMP_WITH(at, n, "application/x-msgpack"))
+        {
+            ar->accept = TI_API_CT_MSGPACK;
+            break;
+        }
+        if (API__ICMP_WITH(at, n, "text/json"))
+        {
+            ar->accept = TI_API_CT_JSON;
+            break;
+        }
+
+        /* invalid content type */
+        log_debug("unhandled accept: %.*s", (int) n, at);
         break;
 
     case TI_API_STATE_AUTHORIZATION:
@@ -425,7 +467,7 @@ static int api__close_resp(
     char header[API__HEADER_MAX_SZ];
     int header_size = 0;
 
-    header_size = api__header(header, E200_OK, ar->content_type, size);
+    header_size = api__header(header, E200_OK, api__ct(ar), size);
 
     uv_buf_t uvbufs[2] = {
             uv_buf_init(header, (unsigned int) header_size),
@@ -441,7 +483,7 @@ static int api__close_resp(
 
 int ti_api_close_with_response(ti_api_request_t *ar, void *data, size_t size)
 {
-    if (ar->content_type == TI_API_CT_JSON)
+    if (api__ct(ar) == TI_API_CT_JSON)
     {
         size_t tmp_sz;
         unsigned char *tmp;
@@ -736,7 +778,7 @@ static void api__fwd_cb(ti_req_t *req, ex_enum status)
         goto fail;
 
     case TI_PROTO_CLIENT_RES_DATA:
-        switch (ar->content_type)
+        switch (api__ct(ar))
         {
         case TI_API_CT_TEXT_PLAIN:
         case TI_API_CT_TEXT_HTML:
@@ -1124,6 +1166,27 @@ static int api__plain_response(ti_api_request_t *ar, const api__header_t ht)
     return -1;
 }
 
+static int api__user_info(ti_api_request_t *ar)
+{
+    ex_t e = {0};
+    ti_raw_t *mpdata = (ti_raw_t *)ti_user_as_mpval(ar->user);
+    if (!mpdata)
+        goto fail;
+
+    size_t n = mpdata->n;
+    void *data = malloc(n);
+    if (data)
+        (void) memcpy(data, mpdata->data, n);
+
+    ti_val_unsafe_drop((ti_val_t *)mpdata);
+
+    if (data)
+        return ti_api_close_with_response(ar, data, n);
+fail:
+    ex_set_mem(&e);
+    return ti_api_close_with_err(ar, &e);
+}
+
 static int api__message_complete_cb(http_parser * parser)
 {
     ti_api_request_t *ar = parser->data;
@@ -1168,8 +1231,18 @@ static int api__message_complete_cb(http_parser * parser)
 "</html>\n";
 
         ar->content_type = TI_API_CT_TEXT_HTML;
+        ar->accept = TI_API_CT_TEXT_HTML;
         return api__close_resp(ar, home, strlen(home), api__write_cb);
     }
+
+    if (ar->flags & TI_API_FLAG_USER_INFO)
+    {
+        if (!ar->user)
+            return api__plain_response(ar, E401_UNAUTHORIZED);
+
+        return api__user_info(ar);
+    }
+
     if (parser->method != HTTP_POST)
         return api__plain_response(ar, E405_METHOD_NOT_ALLOWED);
 

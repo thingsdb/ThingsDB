@@ -347,6 +347,26 @@ class TestHTTPAPI(TestBase):
         self.assertEqual(x.status_code, 200)
         self.assertEqual(x.json(), 8)
 
+    async def test_user_info(self, api0, api1, token):
+        x = requests.get(
+            f'{api0}/user-info',
+            headers={'Accept': 'application/json'},
+            auth=('admin', 'pass'))
+        self.assertEqual(x.status_code, 200)
+        data = x.json()
+        self.assertIs(data['has_password'], True)
+
+        x = requests.get(
+            f'{api0}/user-info/',
+            headers={'Authorization': f'BEARER {token}'})
+        self.assertEqual(x.status_code, 200)
+        data = msgpack.unpackb(x.content, raw=False)
+        self.assertIs(data['has_password'], False)
+
+        x = requests.get(f'{api0}/user-info')
+        self.assertEqual(x.status_code, 401)
+        self.assertEqual(x.text, 'UNAUTHORIZED\r\n')
+
 
 if __name__ == '__main__':
     run_test(TestHTTPAPI())

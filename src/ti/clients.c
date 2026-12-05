@@ -473,6 +473,37 @@ done:
     }
 }
 
+static void clients__on_user_info(ti_stream_t *stream, ti_pkg_t *pkg)
+{
+    ex_t e = {0};
+    ti_user_t *user = stream->via.user;
+    ti_raw_t *mpdata = (ti_raw_t *)ti_user_as_mpval(user);
+    if (!mpdata)
+    {
+        ex_set_mem(&e);
+        ti_pkg_t *resp = ti_pkg_client_err(pkg->id, &e);
+        if (!resp)
+        {
+            log_error(EX_MEMORY_S);
+            return;
+        }
+        if (ti_stream_write_pkg(stream, resp))
+        {
+            free(resp);
+            log_error(EX_MEMORY_S);
+        }
+        return;
+    }
+
+    ti_mpkg_t *mpkg = (ti_mpkg_t *)mpdata;
+    mpkg_init(mpkg, pkg->id, TI_PROTO_CLIENT_RES_DATA, mpdata->n);
+    if (ti_stream_write_mpkg(stream, mpkg))
+    {
+        free(mpkg);
+        log_critical(EX_MEMORY_S);
+    }
+}
+
 static void clients__on_run(ti_stream_t *stream, ti_pkg_t *pkg)
 {
     ex_t e = {0};
@@ -581,6 +612,9 @@ void ti_clients_pkg_cb(ti_stream_t *stream, ti_pkg_t *pkg)
         break;
     case TI_PROTO_CLIENT_REQ_EMIT_PEER:
         clients__on_emit(stream, stream, pkg);
+        break;
+    case TI_PROTO_CLIENT_REQ_USER_INFO:
+        clients__on_user_info(stream, pkg);
         break;
     case _TI_PROTO_CLIENT_DEP_35:  /* deprecated watch request */
     case _TI_PROTO_CLIENT_DEP_36:  /* deprecated watch request */

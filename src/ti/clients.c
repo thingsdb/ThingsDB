@@ -488,7 +488,8 @@ static void clients__on_user_info(ti_stream_t *stream, ti_pkg_t *pkg)
     }
 
     ti_mpkg_t *mpkg = (ti_mpkg_t *)mpdata;
-    mpkg_init(mpkg, pkg->id, TI_PROTO_CLIENT_RES_DATA, mpdata->n);
+    size_t n = mpdata->n;
+    mpkg_init(mpkg, pkg->id, TI_PROTO_CLIENT_RES_DATA, n);
     if (ti_stream_write_mpkg(stream, mpkg))
     {
         free(mpkg);

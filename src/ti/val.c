@@ -1161,17 +1161,18 @@ int ti_val_convert_to_bytes(ti_val_t **val, ex_t *e)
 
     switch((ti_val_enum) (*val)->tp)
     {
-    case TI_VAL_NAME:
     case TI_VAL_STR:
     case TI_VAL_MPDATA:  /* allow mpdata, issue #427 */
-    {
-        ti_raw_t *r = (ti_raw_t *)(*val);
-        if (r->ref == 1 && r->tp != TI_VAL_NAME)
+        if ((*val)->ref == 1)
         {
             /* only one reference left we can just change the type */
-            r->tp = TI_VAL_BYTES;
+            (*val)->tp = TI_VAL_BYTES;
             return e->nr;
         }
+        /* fall through */
+    case TI_VAL_NAME:
+    {
+        ti_raw_t *r = (ti_raw_t *)(*val);
         v = (ti_val_t *)ti_bin_create(r->data, r->n);
         if (!v)
         {

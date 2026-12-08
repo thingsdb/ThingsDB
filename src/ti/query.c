@@ -58,8 +58,6 @@ ti_query_run_cb ti_query_run_map[] = {
         &ti_query_run_task_finish,
 };
 
-static void query__send_response(ti_query_t *query, ex_t *e);
-
 /*
  *  tasks are ordered for low to high thing ids
  *   { [0, 0]: {0: [ {'task':...} ] } }
@@ -199,13 +197,6 @@ void ti_query_destroy(ti_query_t *query)
 
     assert(query->futures.n == 0);
 
-    if (query->vars)
-    {
-        while(query->vars->n)
-            ti_prop_destroy(VEC_pop(query->vars));
-        free(query->vars);
-    }
-
     switch((ti_query_with_enum) query->with_tp)
     {
     case TI_QUERY_WITH_PARSERES:
@@ -216,6 +207,8 @@ void ti_query_destroy(ti_query_t *query)
         }
         break;
     case TI_QUERY_WITH_PROCEDURE:
+        while (query->with.closure->depth)
+            ti_closure_dec(query->with.closure, query);
         ti_closure_drop(query->with.closure);
         break;
     case TI_QUERY_WITH_FUTURE:
@@ -225,6 +218,14 @@ void ti_query_destroy(ti_query_t *query)
     case TI_QUERY_WITH_TASK_FINISH:
         ti_vtask_drop(query->with.vtask);
         break;
+    }
+
+    /* must be after with.closure as vars might be owned by closure */
+    if (query->vars)
+    {
+        while(query->vars->n)
+            ti_prop_destroy(VEC_pop(query->vars));
+        free(query->vars);
     }
 
     ti_collection_drop(query->collection);
@@ -968,7 +969,7 @@ stop:
         }
         query__change_handle(query);  /* errors will be logged only */
     }
-    (void) ti_query_done(query, &e, &ti_query_send_response);
+    ti_query_done(query, &e, &ti_query_send_response);
 }
 
 void ti_query_run_procedure(ti_query_t *query)
@@ -983,7 +984,7 @@ void ti_query_run_procedure(ti_query_t *query)
 
     /* this can never set `e->nr` to EX_RETURN */
     /* evaluate wrap methods with scope intact, issue #497, pr #498*/
-    int mccd = ti_closure_call_no_dec(
+    (void) ti_closure_call_no_dec(
             query->with.closure,
             query,
             query->immutable_cache,
@@ -992,12 +993,7 @@ void ti_query_run_procedure(ti_query_t *query)
     if (query->change)
         query__change_handle(query);  /* errors will be logged only */
 
-    int cbc = ti_query_done(query, &e, &query__send_response);
-
-    if (mccd)
-        ti_closure_dec(query->with.closure, query);
-    if (cbc)
-        ti_query_destroy_or_return(query);
+    ti_query_done(query, &e, &ti_query_send_response);
 }
 
 void ti_query_run_future(ti_query_t *query)
@@ -1013,7 +1009,7 @@ void ti_query_run_future(ti_query_t *query)
     if (query->change)
         query__change_handle(query);  /* errors will be logged only */
 
-    (void) ti_query_done(query, &e, &ti_query_on_then_result);
+    ti_query_done(query, &e, &ti_query_on_then_result);
 }
 
 void query__task_finish(ti_query_t *query, const ex_t *e, _Bool set_err)
@@ -1122,7 +1118,7 @@ void ti_query_run_task(ti_query_t *query)
     else
         vtask->flags |= TI_QUERY_FLAG_TASK_CHANGES;
 
-    (void) ti_query_done(query, &e, &ti_query_task_result);
+    ti_query_done(query, &e, &ti_query_task_result);
 }
 
 static inline int query__pack_response(
@@ -1271,13 +1267,11 @@ pkg_err:
 
 typedef int (*query__cb)(ti_query_t *, ex_t *);
 
-static void query__send_response(ti_query_t *query, ex_t *e)
+void ti_query_send_response(ti_query_t *query, ex_t *e)
 {
-    double duration, warn = ti.cfg->query_duration_warn;
     query__cb cb = query->flags & TI_QUERY_FLAG_API
             ? query__response_api
             : query__response_pkg;
-
     if (cb(query, e))
     {
         switch((ti_query_with_enum) query->with_tp)
@@ -1302,29 +1296,26 @@ static void query__send_response(ti_query_t *query, ex_t *e)
         }
 
         ++ti.counters->queries_with_error;
-        return;
     }
-
-    duration = ti_counters_upd_success_query(&query->time);
-    if (warn && duration > warn)
+    else
     {
-        double derror = ti.cfg->query_duration_error;
-        query__duration_log(
-                query,
-                duration,
-                derror && duration > derror ? LOGGER_ERROR : LOGGER_WARNING
-        );
+        double duration, warn = ti.cfg->query_duration_warn;
+        duration = ti_counters_upd_success_query(&query->time);
+        if (warn && duration > warn)
+        {
+            double derror = ti.cfg->query_duration_error;
+            query__duration_log(
+                    query,
+                    duration,
+                    derror && duration > derror ? LOGGER_ERROR : LOGGER_WARNING
+            );
+        }
     }
-}
-
-void ti_query_send_response(ti_query_t *query, ex_t *e)
-{
-    query__send_response(query, e);
     ti_query_destroy_or_return(query);
 }
 
 /* return 0 if callback isn't called, 1 when it is */
-int ti_query_done(ti_query_t *query, ex_t *e, ti_query_done_cb cb)
+void ti_query_done(ti_query_t *query, ex_t *e, ti_query_done_cb cb)
 {
     if (query->futures.n)
     {
@@ -1342,13 +1333,12 @@ int ti_query_done(ti_query_t *query, ex_t *e, ti_query_done_cb cb)
             query->qbind.fut_count = query->futures.n;
 
             link_clear(&query->futures, (link_destroy_cb) query__future_cb);
-            return 0;
+            return;
         }
         /* futures might exist but in this case they are not "running" */
         link_clear(&query->futures, (link_destroy_cb) ti_val_unsafe_drop);
     }
     cb(query, e);
-    return 1;
 }
 
 ti_prop_t *ti_query_var_get(ti_query_t *query, ti_name_t *name)

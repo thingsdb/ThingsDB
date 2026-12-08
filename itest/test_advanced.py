@@ -3241,5 +3241,19 @@ mod_enum('E', 'mod', 'A', {
         """, add = 21)
         self.assertEqual(res, {'val': 27})
 
+        # Test when wrap used in procedure + future
+        await client.query("""//ti
+            new_procedure('wrap_f_add', |add| {
+                future(|add| {
+                    .wrap(&{
+                        val: || 6 + add,
+                    });
+                });
+            });
+        """)
+        res = await client.run('wrap_f_add', 100)
+        self.assertEqual(res, {'val': 106})
+
+
 if __name__ == '__main__':
     run_test(TestAdvanced())

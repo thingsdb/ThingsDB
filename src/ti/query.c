@@ -209,8 +209,9 @@ void ti_query_destroy(ti_query_t *query)
     case TI_QUERY_WITH_PROCEDURE:
         /* closue has been called without ti_closure_dec to keep context
          * alive for computing wrapped type properties */
-        while (query->with.closure->depth)
-            ti_closure_dec(query->with.closure, query);
+        if (query->with.closure)
+            while (query->with.closure->depth)
+                ti_closure_dec(query->with.closure, query);
         ti_closure_drop(query->with.closure);
         break;
     case TI_QUERY_WITH_FUTURE:

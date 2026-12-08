@@ -414,6 +414,7 @@ static int manifest__json_null(void *data)
     case MF__C_TYPE:            return manifest__set_mode(ctx, MF__C_MAP);
     case MF__C_DEFAULT:
     {
+        /* pr #496 */
         ti_mod_confhint_t *confhint = ctx->data;
         msgpack_packer pk;
         msgpack_sbuffer buffer;

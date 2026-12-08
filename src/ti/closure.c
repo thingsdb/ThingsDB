@@ -744,6 +744,36 @@ int ti_closure_call(
 }
 
 /*
+ * In case of a procedure, we want to keep the context alive so we do not call
+ * the function ti_closure_dec() until the query has finished.
+ */
+void ti_closure_call_no_dec(
+        ti_closure_t *closure,
+        ti_query_t *query,
+        vec_t *args,  /* NULL is allowed */
+        ex_t *e)
+{
+    assert(closure);
+    assert(closure->vars);
+    assert(closure->vars->n == 0 || !args || args->n >= closure->vars->n);
+
+    size_t idx = 0;
+
+    if (ti_closure_try_wse(closure, query, e) ||
+        ti_closure_inc(closure, query, e))
+        return;
+
+    for (vec_each(closure->vars, ti_prop_t, prop), ++idx)
+    {
+        ti_val_unsafe_drop(prop->val);
+        prop->val = args ? VEC_get(args, idx) : ti_nil_weak_get();
+        ti_incref(prop->val);
+    }
+
+    (void) ti_closure_do_statement(closure, query, e);
+}
+
+/*
  * When success, a call must be made to ti_closure_dec(closure, query);
  * This is because this function is used by wrap(..) which might be called
  * recursive *after* the closure is called;

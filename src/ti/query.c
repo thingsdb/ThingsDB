@@ -197,13 +197,6 @@ void ti_query_destroy(ti_query_t *query)
 
     assert(query->futures.n == 0);
 
-    if (query->vars)
-    {
-        while(query->vars->n)
-            ti_prop_destroy(VEC_pop(query->vars));
-        free(query->vars);
-    }
-
     switch((ti_query_with_enum) query->with_tp)
     {
     case TI_QUERY_WITH_PARSERES:
@@ -214,6 +207,11 @@ void ti_query_destroy(ti_query_t *query)
         }
         break;
     case TI_QUERY_WITH_PROCEDURE:
+        /* closue has been called without ti_closure_dec to keep context
+         * alive for computing wrapped type properties */
+        if (query->with.closure)
+            while (query->with.closure->depth)
+                ti_closure_dec(query->with.closure, query);
         ti_closure_drop(query->with.closure);
         break;
     case TI_QUERY_WITH_FUTURE:
@@ -223,6 +221,14 @@ void ti_query_destroy(ti_query_t *query)
     case TI_QUERY_WITH_TASK_FINISH:
         ti_vtask_drop(query->with.vtask);
         break;
+    }
+
+    /* must be after with.closure as vars might be owned by closure */
+    if (query->vars)
+    {
+        while(query->vars->n)
+            ti_prop_destroy(VEC_pop(query->vars));
+        free(query->vars);
     }
 
     ti_collection_drop(query->collection);
@@ -980,7 +986,8 @@ void ti_query_run_procedure(ti_query_t *query)
 #endif
 
     /* this can never set `e->nr` to EX_RETURN */
-    (void) ti_closure_call(
+    /* evaluate wrap methods with scope intact, issue #497, pr #498*/
+    ti_closure_call_no_dec(
             query->with.closure,
             query,
             query->immutable_cache,
@@ -1265,11 +1272,9 @@ typedef int (*query__cb)(ti_query_t *, ex_t *);
 
 void ti_query_send_response(ti_query_t *query, ex_t *e)
 {
-    double duration, warn = ti.cfg->query_duration_warn;
     query__cb cb = query->flags & TI_QUERY_FLAG_API
             ? query__response_api
             : query__response_pkg;
-
     if (cb(query, e))
     {
         switch((ti_query_with_enum) query->with_tp)
@@ -1294,24 +1299,25 @@ void ti_query_send_response(ti_query_t *query, ex_t *e)
         }
 
         ++ti.counters->queries_with_error;
-        goto done;
     }
-
-    duration = ti_counters_upd_success_query(&query->time);
-    if (warn && duration > warn)
+    else
     {
-        double derror = ti.cfg->query_duration_error;
-        query__duration_log(
-                query,
-                duration,
-                derror && duration > derror ? LOGGER_ERROR : LOGGER_WARNING
-        );
+        double duration, warn = ti.cfg->query_duration_warn;
+        duration = ti_counters_upd_success_query(&query->time);
+        if (warn && duration > warn)
+        {
+            double derror = ti.cfg->query_duration_error;
+            query__duration_log(
+                    query,
+                    duration,
+                    derror && duration > derror ? LOGGER_ERROR : LOGGER_WARNING
+            );
+        }
     }
-
-done:
     ti_query_destroy_or_return(query);
 }
 
+/* return 0 if callback isn't called, 1 when it is */
 void ti_query_done(ti_query_t *query, ex_t *e, ti_query_done_cb cb)
 {
     if (query->futures.n)

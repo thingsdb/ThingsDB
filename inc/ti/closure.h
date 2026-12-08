@@ -55,6 +55,11 @@ int ti_closure_call(
         ti_query_t *query,
         vec_t *args,
         ex_t *e);
+int ti_closure_call_no_dec(
+        ti_closure_t *closure,
+        ti_query_t *query,
+        vec_t *args,  /* NULL is allowed */
+        ex_t *e);
 int ti_closure_call_one_arg(
         ti_closure_t *closure,
         ti_query_t *query,

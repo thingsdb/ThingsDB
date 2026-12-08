@@ -58,6 +58,8 @@ ti_query_run_cb ti_query_run_map[] = {
         &ti_query_run_task_finish,
 };
 
+static void query__send_response(ti_query_t *query, ex_t *e);
+
 /*
  *  tasks are ordered for low to high thing ids
  *   { [0, 0]: {0: [ {'task':...} ] } }
@@ -980,7 +982,8 @@ void ti_query_run_procedure(ti_query_t *query)
 #endif
 
     /* this can never set `e->nr` to EX_RETURN */
-    (void) ti_closure_call(
+    /* allow wrap access to query vars by calling closure_dec later, pr #497*/
+    int mccd = ti_closure_call_no_dec(
             query->with.closure,
             query,
             query->immutable_cache,
@@ -989,7 +992,12 @@ void ti_query_run_procedure(ti_query_t *query)
     if (query->change)
         query__change_handle(query);  /* errors will be logged only */
 
-    ti_query_done(query, &e, &ti_query_send_response);
+    ti_query_done(query, &e, &query__send_response);
+
+    if (mccd)
+        ti_closure_dec(query->with.closure, query);
+
+    ti_query_destroy_or_return(query);
 }
 
 void ti_query_run_future(ti_query_t *query)
@@ -1263,7 +1271,7 @@ pkg_err:
 
 typedef int (*query__cb)(ti_query_t *, ex_t *);
 
-void ti_query_send_response(ti_query_t *query, ex_t *e)
+static void query__send_response(ti_query_t *query, ex_t *e)
 {
     double duration, warn = ti.cfg->query_duration_warn;
     query__cb cb = query->flags & TI_QUERY_FLAG_API
@@ -1294,7 +1302,7 @@ void ti_query_send_response(ti_query_t *query, ex_t *e)
         }
 
         ++ti.counters->queries_with_error;
-        goto done;
+        return;
     }
 
     duration = ti_counters_upd_success_query(&query->time);
@@ -1307,8 +1315,11 @@ void ti_query_send_response(ti_query_t *query, ex_t *e)
                 derror && duration > derror ? LOGGER_ERROR : LOGGER_WARNING
         );
     }
+}
 
-done:
+void ti_query_send_response(ti_query_t *query, ex_t *e)
+{
+    query__send_response(query, e);
     ti_query_destroy_or_return(query);
 }
 

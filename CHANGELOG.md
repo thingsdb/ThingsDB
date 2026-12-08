@@ -1,6 +1,7 @@
-# v1.14.1-alpha0
+# v1.14.1-alpha1
 
-* Allow configuration hint default `null` in modudile.json, pr #.
+* Allow configuration hint default `null` in modudile.json, pr #496.
+* Evaluate wrapped procedure responses before tearing down closure context, pr #497.
 
 # v1.14.0
 

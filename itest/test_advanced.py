@@ -3208,6 +3208,26 @@ mod_enum('E', 'mod', 'A', {
         self.assertEqual(user_info, check)
         self.assertEqual(user_info["name"], "admin")
 
+    async def test_procedure_wrap_type(self, client: Client):
+        # pr #497
+        await client.query("""//ti
+            .x = 6;
+            new_procedure('wrap_add', |add| {
+                .wrap(&{
+                    val: |this| this.x + add,
+                });
+            });
+        """)
+        res = await client.run('wrap_add', 7)
+        self.assertEqual(res, {'val': 13})
+
+        res = await client.query("""//ti
+            .wrap(&{
+                val: |this| this.x + add,
+            });
+        """, add=36)
+        self.assertEqual(res, {'val': 42})
+
 
 if __name__ == '__main__':
     run_test(TestAdvanced())

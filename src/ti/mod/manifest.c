@@ -311,7 +311,7 @@ static ti_item_t *manifest__make_item(
 
 
 #define manifest__err_default(__ctx, __notv) \
-    manifest__set_err(__ctx, "expecting a boolean, string or number as `default` in "TI_MANIFEST", "__notv);
+    manifest__set_err(__ctx, "expecting null, a boolean, string or number as `default` in "TI_MANIFEST", "__notv);
 
 
 #define manifest__err_defaults(__ctx, __notv) \
@@ -412,7 +412,20 @@ static int manifest__json_null(void *data)
     case MF__C:                 return manifest__err_c(ctx, TI_NNULL);
     case MF__C_DOC:             return manifest__set_mode(ctx, MF__C_MAP);
     case MF__C_TYPE:            return manifest__set_mode(ctx, MF__C_MAP);
-    case MF__C_DEFAULT:         return manifest__err_default(ctx, TI_NNULL);
+    case MF__C_DEFAULT:
+    {
+        ti_mod_confhint_t *confhint = ctx->data;
+        msgpack_packer pk;
+        msgpack_sbuffer buffer;
+        msgpack_sbuffer_init(&buffer);
+        msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+        if (msgpack_pack_nil(&pk) == 0)
+        {
+            confhint->def = buffer.data;
+            confhint->def_n = buffer.size;
+        }
+        return manifest__set_mode(ctx, MF__C_MAP);
+    }
     case MF__C_HIDDEN:          return manifest__set_mode(ctx, MF__C_MAP);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NNULL);
     case MF__REQUIREMENTS_ARR:  return manifest__err_reqm_arr(ctx, TI_NNULL);

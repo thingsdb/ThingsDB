@@ -1,3 +1,8 @@
+# v1.14.2-alpha0
+
+* Added `pack()` function, pr #499.
+  - `pack(..)`: https://docs.thingsdb.io/v1/collection-api/pack/
+
 # v1.14.1
 
 * Allow configuration hint default `null` in module.json, pr #496.

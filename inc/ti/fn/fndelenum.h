@@ -50,8 +50,6 @@ static int do__f_del_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
     }
 
-    spec = enum_->enum_id | TI_ENUM_ID_FLAG;
-
     /* this will remove the `enum` so it cannot be used after here */
     ti_enums_del(query->collection->enums, enum_, query->vars);
     ti_enum_destroy(enum_);

@@ -3238,7 +3238,7 @@ mod_enum('E', 'mod', 'A', {
                     val: || 6 + add,
                 });
             });
-        """, add = 21)
+        """, add=21)
         self.assertEqual(res, {'val': 27})
 
         # Test when wrap used in procedure + future

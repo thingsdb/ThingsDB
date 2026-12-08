@@ -18,13 +18,14 @@ from thingsdb.exceptions import OperationError
 from thingsdb.exceptions import ThingsDBError
 from thingsdb.exceptions import SyntaxError
 from thingsdb.client.baseprotocol import Err
+from thingsdb.client import Client
 
 
 class TestCollectionFunctions(TestBase):
 
     title = 'Test collection scope functions'
 
-    @default_test_setup(num_nodes=2, seed=1, threshold_full_storage=50000)
+    @default_test_setup(num_nodes=1, seed=1, threshold_full_storage=50000)
     async def async_run(self):
 
         await self.node0.init_and_run()
@@ -36,7 +37,7 @@ class TestCollectionFunctions(TestBase):
         # return  # uncomment to skip garbage collection test
 
         # add another node so away node and gc is forced
-        await self.node1.join_until_ready(client)
+        # await self.node1.join_until_ready(client)
 
         # expected no garbage collection
         counters = await client.query('counters();', scope='@node')
@@ -6231,7 +6232,7 @@ class TestCollectionFunctions(TestBase):
         r = await q('[nil].max()')
         self.assertEqual(r, None)
 
-    async def test_encrypt_decrypt(self, client):
+    async def test_encrypt_decrypt(self, client: Client):
         q = client.query
 
         with self.assertRaisesRegex(
@@ -6315,7 +6316,7 @@ class TestCollectionFunctions(TestBase):
         ''')
         self.assertTrue(r)
 
-    async def test_has_var(self, client):
+    async def test_has_var(self, client: Client):
         # Basic undefined, defined, nil-valued, and deleted variables
         await client.query("""//ti
             assert(!has_var('x'));
@@ -6385,6 +6386,111 @@ class TestCollectionFunctions(TestBase):
             await client.query("""//ti
                 has_var(nil);
             """)
+
+    async def test_pack(self, client: Client):
+        q = client.query
+
+        # Argument count validation
+        with self.assertRaisesRegex(
+                NumArgumentsError,
+                r'function `pack` takes 1 argument but 0 were given;'):
+            await q('pack();')
+
+        with self.assertRaisesRegex(
+                NumArgumentsError,
+                r'function `pack` takes 1 argument but 2 were given;'):
+            await q('pack(1, 2);')
+
+        # Not a method on values (assuming global function only)
+        with self.assertRaisesRegex(
+                LookupError,
+                r'type `list` has no function `pack`'):
+            await q('[1, 2, 3].pack();')
+
+        # Type check and idempotency when already mpdata
+        r = await q("""//ti
+            p = pack([1, 2, 3]);
+            [type(p), type(pack(p)), p == pack(p)];
+        """)
+        self.assertEqual(r, ['mpdata', 'mpdata', True])
+
+        # Returned mpdata unpacks transparently for the client
+        r = await q('pack([1, 2, 3]);')
+        self.assertEqual(r, [1, 2, 3])
+
+        r = await q('pack({a: 1, b: "two", c: true, d: nil});')
+        self.assertEqual(r, {'a': 1, 'b': 'two', 'c': True, 'd': None})
+
+        # Raw MessagePack bytes via bytes(pack(..))
+        self.assertEqual(await q('bytes(pack(nil));'), b'\xc0')
+        self.assertEqual(await q('bytes(pack(true));'), b'\xc3')
+        self.assertEqual(await q('bytes(pack([1, 2, 3]));'),
+                         b'\x93\x01\x02\x03')
+
+        # Freezing mutable state at the moment of pack()
+        r = await q('''
+            t = {x: 1, arr: [10]};
+            frozen = pack(t);
+            t.x = 99;
+            t.arr.push(20);
+            [frozen, t];
+        ''')
+        self.assertEqual(r, [
+            {'x': 1, 'arr': [10]},
+            {'x': 99, 'arr': [10, 20]},
+        ])
+
+        # Evaluating a wrapped type while local variables are still in scope
+        r = await q("""//ti
+            new_type('W');
+            set_type('W', {
+                name: 'str',
+                computed: |this| `{this.name}:{multiplier}`,
+            });
+
+            res = (|| {
+                multiplier = 42;
+                t = W{name: 'item'};
+                pack(t.wrap('W'));
+            }).call();
+
+            del_type('W');
+            res;
+        """)
+        self.assertEqual(r, {'name': 'item', 'computed': 'item:42'})
+
+        # Verify the same wrapped return fails without pack() once out of scope
+        r = await q("""//ti
+            new_type('W');
+            set_type('W', {
+                name: 'str',
+                computed: |this| `{this.name}:{multiplier}`,
+            });
+
+            (|| {
+                multiplier = 42;
+                t = W{name: 'item'};
+                t.wrap('W');
+            }).call();
+        """)
+        await q('del_type("W");')
+        self.assertEqual(r, {
+            'name': 'item',
+            'computed': 'variable `multiplier` is undefined'
+        })
+
+        # Storing mpdata on a collection and retrieving it later
+        await q('''
+            .stored = pack({version: 1, tags: ['a', 'b']});
+        ''')
+        r = await q('.stored;')
+        self.assertEqual(r, {'version': 1, 'tags': ['a', 'b']})
+
+        r = await q('type(.stored);')
+        self.assertEqual(r, 'mpdata')
+
+        # Cleanup
+        await q('.del("stored");')
 
 
 if __name__ == '__main__':

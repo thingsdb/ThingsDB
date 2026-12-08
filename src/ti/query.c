@@ -115,13 +115,13 @@ static void query__change_handle(ti_query_t *query)
     ti_cpkg_t *cpkg = query__cpkg_change(query);
     if (!cpkg)
     {
-        log_critical(EX_MEMORY_S);
+        ti_panic("failed to make change package");
         return;
     }
 
     /* store change package in archive */
     if (ti_archive_push(cpkg))
-        log_critical(EX_MEMORY_S);
+        ti_panic("failed to push change to archive");
 
     ti_nodes_write_rpkg((ti_rpkg_t *)cpkg);
     ti_cpkg_drop(cpkg);

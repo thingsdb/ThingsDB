@@ -1,3 +1,7 @@
+# v1.14.1-alpha0
+
+* Allow configuration hint default `null` in modudile.json, pr #.
+
 # v1.14.0
 
 * Added `history_enabled()` function to check if commit history is enabled, pr #494.

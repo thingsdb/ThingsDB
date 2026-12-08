@@ -968,7 +968,7 @@ stop:
         }
         query__change_handle(query);  /* errors will be logged only */
     }
-    ti_query_done(query, &e, &ti_query_send_response);
+    (void) ti_query_done(query, &e, &ti_query_send_response);
 }
 
 void ti_query_run_procedure(ti_query_t *query)
@@ -992,12 +992,12 @@ void ti_query_run_procedure(ti_query_t *query)
     if (query->change)
         query__change_handle(query);  /* errors will be logged only */
 
-    ti_query_done(query, &e, &query__send_response);
+    int cbc = ti_query_done(query, &e, &query__send_response);
 
     if (mccd)
         ti_closure_dec(query->with.closure, query);
-
-    ti_query_destroy_or_return(query);
+    if (cbc)
+        ti_query_destroy_or_return(query);
 }
 
 void ti_query_run_future(ti_query_t *query)
@@ -1013,7 +1013,7 @@ void ti_query_run_future(ti_query_t *query)
     if (query->change)
         query__change_handle(query);  /* errors will be logged only */
 
-    ti_query_done(query, &e, &ti_query_on_then_result);
+    (void) ti_query_done(query, &e, &ti_query_on_then_result);
 }
 
 void query__task_finish(ti_query_t *query, const ex_t *e, _Bool set_err)
@@ -1122,7 +1122,7 @@ void ti_query_run_task(ti_query_t *query)
     else
         vtask->flags |= TI_QUERY_FLAG_TASK_CHANGES;
 
-    ti_query_done(query, &e, &ti_query_task_result);
+    (void) ti_query_done(query, &e, &ti_query_task_result);
 }
 
 static inline int query__pack_response(
@@ -1323,7 +1323,8 @@ void ti_query_send_response(ti_query_t *query, ex_t *e)
     ti_query_destroy_or_return(query);
 }
 
-void ti_query_done(ti_query_t *query, ex_t *e, ti_query_done_cb cb)
+/* return 0 if callback isn't called, 1 when it is */
+int ti_query_done(ti_query_t *query, ex_t *e, ti_query_done_cb cb)
 {
     if (query->futures.n)
     {
@@ -1341,12 +1342,13 @@ void ti_query_done(ti_query_t *query, ex_t *e, ti_query_done_cb cb)
             query->qbind.fut_count = query->futures.n;
 
             link_clear(&query->futures, (link_destroy_cb) query__future_cb);
-            return;
+            return 0;
         }
         /* futures might exist but in this case they are not "running" */
         link_clear(&query->futures, (link_destroy_cb) ti_val_unsafe_drop);
     }
     cb(query, e);
+    return 1;
 }
 
 ti_prop_t *ti_query_var_get(ti_query_t *query, ti_name_t *name)

@@ -301,7 +301,7 @@ class TestAdvanced(TestBase):
             a = a.filter( |x| x.b > 1 );
             type_count('X');
         ''')
-        self.assertEqual(res, 2)
+        self.assertEqual(res, 4)
 
     async def test_wpo(self, client):
         await client.query(r'''

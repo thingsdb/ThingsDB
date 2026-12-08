@@ -5,7 +5,6 @@ static int do__f_del_enum(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     const int nargs = fn_get_nargs(nd);
     ti_enum_t *enum_;
     ti_task_t *task;
-    uint16_t spec;
 
     if (fn_not_collection_scope("del_enum", query, e) ||
         fn_nargs("del_enum", DOC_DEL_ENUM, 1, nargs, e) ||

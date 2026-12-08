@@ -744,9 +744,10 @@ int ti_closure_call(
 }
 
 /*
- * Returns 1 if ti_closure_dec(closure, query); must be called. 0 if not.
+ * In case of a procedure, we want to keep the context alive so we do not call
+ * the function ti_closure_dec() until the query has finished.
  */
-int ti_closure_call_no_dec(
+void ti_closure_call_no_dec(
         ti_closure_t *closure,
         ti_query_t *query,
         vec_t *args,  /* NULL is allowed */
@@ -760,7 +761,7 @@ int ti_closure_call_no_dec(
 
     if (ti_closure_try_wse(closure, query, e) ||
         ti_closure_inc(closure, query, e))
-        return 0;
+        return;
 
     for (vec_each(closure->vars, ti_prop_t, prop), ++idx)
     {
@@ -770,7 +771,6 @@ int ti_closure_call_no_dec(
     }
 
     (void) ti_closure_do_statement(closure, query, e);
-    return 1;
 }
 
 /*

@@ -1,4 +1,4 @@
-# v1.14.2-alpha0
+# v1.14.2
 
 * Added `pack()` function, pr #499.
   - `pack(..)`: https://docs.thingsdb.io/v1/collection-api/pack/

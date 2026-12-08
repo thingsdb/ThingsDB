@@ -3209,6 +3209,8 @@ mod_enum('E', 'mod', 'A', {
         self.assertEqual(user_info["name"], "admin")
 
     async def test_procedure_wrap_type(self, client: Client):
+        # Query and Future calls worked as expected, procedure context
+        # before v1.14.1 was broken down before methods were evaluated.
         # issue #497, pr #498
         await client.query("""//ti
             .x = 6;
@@ -3221,6 +3223,7 @@ mod_enum('E', 'mod', 'A', {
         res = await client.run('wrap_add', 7)
         self.assertEqual(res, {'val': 13})
 
+        # Test when wrap used in query
         res = await client.query("""//ti
             .wrap(&{
                 val: |this| this.x + add,
@@ -3228,6 +3231,15 @@ mod_enum('E', 'mod', 'A', {
         """, add=36)
         self.assertEqual(res, {'val': 42})
 
+        # Test when wrap used in future
+        res = await client.query("""//ti
+            future(|add| {
+                .wrap(&{
+                    val: || 6 + add,
+                });
+            });
+        """, add = 21)
+        self.assertEqual(res, {'val': 27})
 
 if __name__ == '__main__':
     run_test(TestAdvanced())

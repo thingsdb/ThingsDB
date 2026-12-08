@@ -114,6 +114,7 @@
 #define DOC_NEW_TYPE                DOC_SEE("collection-api/new_type")
 #define DOC_NOW                     DOC_SEE("collection-api/now")
 #define DOC_NSE                     DOC_SEE("collection-api/nse")
+#define DOC_PACK                    DOC_SEE("collection-api/pack")
 #define DOC_RAISE                   DOC_SEE("collection-api/raise")
 #define DOC_RAND                    DOC_SEE("collection-api/rand")
 #define DOC_RANDINT                 DOC_SEE("collection-api/randint")

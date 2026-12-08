@@ -1,7 +1,7 @@
 # v1.14.1-alpha1
 
 * Allow configuration hint default `null` in modudile.json, pr #496.
-* Evaluate wrapped procedure responses before tearing down closure context, pr #497.
+* Evaluate wrapped procedure before tearing down closure context, issue #497, pr #498.
 
 # v1.14.0
 

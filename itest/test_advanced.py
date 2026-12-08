@@ -3209,7 +3209,7 @@ mod_enum('E', 'mod', 'A', {
         self.assertEqual(user_info["name"], "admin")
 
     async def test_procedure_wrap_type(self, client: Client):
-        # pr #497
+        # issue #497, pr #498
         await client.query("""//ti
             .x = 6;
             new_procedure('wrap_add', |add| {

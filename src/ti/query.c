@@ -982,7 +982,7 @@ void ti_query_run_procedure(ti_query_t *query)
 #endif
 
     /* this can never set `e->nr` to EX_RETURN */
-    /* allow wrap access to query vars by calling closure_dec later, pr #497*/
+    /* evaluate wrap methods with scope intact, issue #497, pr #498*/
     int mccd = ti_closure_call_no_dec(
             query->with.closure,
             query,

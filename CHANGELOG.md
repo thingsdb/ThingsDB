@@ -1,4 +1,4 @@
-# v1.14.1-alpha1
+# v1.14.1
 
 * Allow configuration hint default `null` in module.json, pr #496.
 * Evaluate wrapped procedure before tearing down closure context, issue #497, pr #498.

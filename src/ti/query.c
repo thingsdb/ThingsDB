@@ -1631,7 +1631,8 @@ int ti_query_vars_walk(
                 goto fail;
 
     for (vec_each(ti_thing_gc_vec, ti_thing_t, thing))
-        cb(thing, args);
+        if (thing->collection == collection)
+            cb(thing, args);
 
     rc = imap_walk(imap, cb, args);
 

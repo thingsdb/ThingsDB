@@ -38,6 +38,36 @@
 #include <ti/wrap.inline.h>
 #include <util/strx.h>
 
+#define TI_VAL_FREELIST_MAX 4096
+
+extern void *ti_val__freelist;
+extern size_t ti_val__freelist_n;
+
+static inline void *ti_val_alloc16(void)
+{
+    void *p = ti_val__freelist;
+    if (p)
+    {
+        ti_val__freelist = *(void **) p;
+        ti_val__freelist_n--;
+        return p;
+    }
+    return malloc(16);
+}
+
+static inline void ti_val_free16(void *p)
+{
+    if (ti_val__freelist_n < TI_VAL_FREELIST_MAX)
+    {
+        *(void **) p = ti_val__freelist;
+        ti_val__freelist = p;
+        ti_val__freelist_n++;
+        return;
+    }
+    free(p);
+}
+void ti_val_clean_freelist(void);
+
 static inline int val__str_to_str(ti_val_t **UNUSED(v), ex_t *UNUSED(e));
 static inline int val__str_to_uuid(ti_val_t **UNUSED(v), ex_t *UNUSED(e));
 static inline int val__uuid_to_uuid(ti_val_t **UNUSED(v), ex_t *UNUSED(e));
@@ -425,7 +455,7 @@ static ti_val_type_t ti_val_type_props[26] = {
     },
     /* TI_VAL_INT */
     {
-        .destroy = (ti_val_destroy_cb) ti_vint_destroy,
+        .destroy = (ti_val_destroy_cb) ti_val_free16,
         .to_str = ti_val_int_to_str,
         .to_uuid = val__no_to_uuid,
         .to_nested = val__to_nested,
@@ -438,7 +468,7 @@ static ti_val_type_t ti_val_type_props[26] = {
     },
     /* TI_VAL_FLOAT */
     {
-        .destroy = (ti_val_destroy_cb) free,
+        .destroy = (ti_val_destroy_cb) ti_val_free16,
         .to_str = ti_val_float_to_str,
         .to_uuid = val__no_to_uuid,
         .to_nested = val__to_nested,

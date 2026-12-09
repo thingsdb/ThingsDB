@@ -114,9 +114,28 @@ ti_val_t *val__re_email;
 ti_val_t *val__re_url;
 ti_val_t *val__re_tel;
 
-
 #define VAL__BUF_SZ 128
 static char val__buf[VAL__BUF_SZ];
+
+/* guard ensuring sizeof matches the 16-byte pool */
+_Static_assert(sizeof(ti_vint_t) == 16, "ti_vint_t must be 16 bytes");
+_Static_assert(sizeof(ti_vfloat_t) == 16, "ti_vfloat_t must be 16 bytes");
+_Static_assert(sizeof(ti_wrap_t) == 16, "ti_wrap_t must be 16 bytes");
+
+void *ti_val__freelist;
+size_t ti_val__freelist_n;
+
+void ti_val_clean_freelist(void)
+{
+    void *next;
+    while (ti_val__freelist)
+    {
+        next = *(void **) ti_val__freelist;
+        free(ti_val__freelist);
+        ti_val__freelist = next;
+    }
+    ti_val__freelist_n = 0;
+}
 
 static ti_val_t *val__unp_map(ti_vup_t *vup, size_t sz, ex_t *e)
 {

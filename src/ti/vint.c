@@ -4,12 +4,8 @@
 #include <tiinc.h>
 #include <stdlib.h>
 #include <ti/val.h>
+#include <ti/val.inline.h>
 #include <ti/vint.h>
-
-#define VINT_FREELIST_MAX 1024
-
-static void *vint__freelist = NULL;
-static size_t vint__freelist_n = 0;
 
 #define VX(x) \
     {.ref = 1, .tp = TI_VAL_INT, .int_ = x }
@@ -114,18 +110,9 @@ ti_vint_t *ti_vint_create(int64_t i)
         return vint;
     }
 
-    if (vint__freelist)
-    {
-        vint = vint__freelist;
-        vint__freelist = *(void **) vint;
-        vint__freelist_n--;
-    }
-    else
-    {
-        vint = malloc(sizeof(ti_vint_t));
-        if (!vint)
-            return NULL;
-    }
+    vint = ti_val_alloc16();
+    if (!vint)
+        return NULL;
 
     vint->ref = 1;
     vint->tp = TI_VAL_INT;
@@ -134,34 +121,10 @@ ti_vint_t *ti_vint_create(int64_t i)
     return vint;
 }
 
-void ti_vint_destroy(ti_vint_t *vint)
-{
-    if (vint__freelist_n < VINT_FREELIST_MAX)
-    {
-        *(void **) vint = vint__freelist;
-        vint__freelist = vint;
-        vint__freelist_n++;
-        return;
-    }
-    free(vint);
-}
-
 _Bool ti_vint_no_ref(void)
 {
     for (size_t i = 0; i < 256; ++i)
         if (vint__cache[i].ref != 1)
             return false;
     return true;
-}
-
-void ti_vint_clean_freelist(void)
-{
-    void *next;
-    while (vint__freelist)
-    {
-        next = *(void **) vint__freelist;
-        free(vint__freelist);
-        vint__freelist = next;
-    }
-    vint__freelist_n = 0;
 }

@@ -216,6 +216,7 @@ int ti_proc_load(ti_proc_t *proc)
     else if (!fx_file_exist(proc->options.file))
         return UV_ENOENT;  /* no such file or directory */
 
+    proc->closed_flags = 0;
     rc = uv_pipe_init(ti.loop, &proc->child_stdin, 1);
     if (rc)
         goto fail0;

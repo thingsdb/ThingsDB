@@ -19,6 +19,7 @@ struct ti_proc_s
     uv_pipe_t child_stdout;
     ti_module_t *module;
     buf_t buf;
+    int closed_flags;
 };
 
 #endif  /* TI_PROC_T_H_ */

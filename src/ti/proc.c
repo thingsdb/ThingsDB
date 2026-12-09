@@ -225,7 +225,7 @@ int ti_proc_load(ti_proc_t *proc)
     if (rc)
         goto fail1;
 
-rc = uv_spawn(ti.loop, &proc->process, &proc->options);
+    rc = uv_spawn(ti.loop, &proc->process, &proc->options);
     if (rc)
         goto fail2;
 

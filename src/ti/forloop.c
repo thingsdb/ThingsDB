@@ -120,10 +120,7 @@ static int forloop__walk_set(ti_thing_t *t, forloop__walk_t *w)
     case 2:
         prop0 = w->vars_nd->children->next->data;
         ti_val_unsafe_gc_drop(prop0->val);
-        prop0->val = t->id
-                ? (ti_val_t *)ti_vint_create((int64_t) t->id)
-                : (ti_val_t *)ti_nil_get();
-
+        prop0->val = ti_thing_get_id(t);
         if (!prop0->val)
             return ex_set_mem(w->e), w->e->nr;
         /* fall through */

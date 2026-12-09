@@ -673,9 +673,7 @@ int ti_closure_vars_vset(ti_closure_t *closure, ti_thing_t *t)
     case 2:
         prop = VEC_get(closure->vars, 1);
         ti_val_unsafe_drop(prop->val);
-        prop->val = t->id
-                ? (ti_val_t *)ti_vint_create((int64_t) t->id)
-                : (ti_val_t *)ti_nil_get();
+        prop->val = ti_thing_get_id(t);
         if (!prop->val)
             return -1;
         /* fall through */

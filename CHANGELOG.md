@@ -1,3 +1,7 @@
+# v1.14.3-alpha0
+
+* Prevent memory allocations for Thing Id's by keeping a cache, pr #500.
+
 # v1.14.2
 
 * Added `pack()` function, pr #499.

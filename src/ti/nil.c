@@ -8,3 +8,5 @@ ti_nil_t nil__val = {
         .tp = TI_VAL_NIL,
         .nil = NULL,
 };
+
+ti_nil_t *nil__ptr = &nil__val;

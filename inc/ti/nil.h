@@ -18,16 +18,22 @@ struct ti_nil_s
 };
 
 extern ti_nil_t nil__val;
+extern ti_nil_t *nil__ptr;
 
 static inline ti_nil_t *ti_nil_get(void)
 {
-    ti_incref(&nil__val);
-    return &nil__val;
+    ti_incref(nil__ptr);
+    return nil__ptr;
 }
 
 static inline ti_nil_t *ti_nil_weak_get(void)
 {
-    return &nil__val;
+    return nil__ptr;
+}
+
+static inline ti_nil_t **ti_nil_weak_get_addr(void)
+{
+    return &nil__ptr;
 }
 
 static inline _Bool ti_nil_no_ref(void)

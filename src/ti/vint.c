@@ -128,4 +128,3 @@ _Bool ti_vint_no_ref(void)
             return false;
     return true;
 }
-

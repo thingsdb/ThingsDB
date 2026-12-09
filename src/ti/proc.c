@@ -6,6 +6,11 @@
 #include <ti.h>
 #include <util/fx.h>
 
+enum {
+    PROC_CLOSED_PROCESS = 1 << 0,
+    PROC_CLOSED_STDOUT  = 1 << 1,
+    PROC_CLOSED_ALL     = PROC_CLOSED_PROCESS | PROC_CLOSED_STDOUT,
+};
 
 static void proc__alloc_buf(
         uv_handle_t *handle,
@@ -34,12 +39,47 @@ static void proc__alloc_buf(
     uv_buf->len = buf->cap - buf->len;
 }
 
+static void proc__maybe_finish(ti_proc_t *proc)
+{
+    if (proc->closed_flags != PROC_CLOSED_ALL)
+        return;
+
+    /* Both the child process and stdout pipe are completely done */
+    free(proc->buf.data);
+    buf_init(&proc->buf);
+
+    ti_module_on_exit(proc->module);
+}
+
+static void proc__on_child_stdout_close(uv_handle_t *handle)
+{
+    ti_proc_t *proc = handle->data;
+    proc->closed_flags |= PROC_CLOSED_STDOUT;
+    proc__maybe_finish(proc);
+}
+
+static void proc__on_child_stdin_close(uv_handle_t *handle)
+{
+    ti_proc_t *proc = handle->data;
+    proc->closed_flags |= PROC_CLOSED_PROCESS;
+    proc__maybe_finish(proc);
+}
+
+static void proc__on_process_close(uv_process_t *process)
+{
+    ti_proc_t *proc = process->data;
+    /* Only close stdin here; stdout stays open until UV_EOF */
+    uv_close((uv_handle_t *)&proc->child_stdin, proc__on_child_stdin_close);
+}
+
 void proc__on_data(uv_stream_t *uvstream, ssize_t n, const uv_buf_t *uv_buf)
 {
     ti_proc_t *proc = uvstream->data;
     buf_t *buf = &proc->buf;
     ti_pkg_t *pkg;
+    size_t offset = 0;
     size_t total_sz;
+    (void) uv_buf;
 
     if (n < 0)
     {
@@ -53,73 +93,53 @@ void proc__on_data(uv_stream_t *uvstream, ssize_t n, const uv_buf_t *uv_buf)
                     "module `%s` on data: %s",
                     proc->module->name->str,
                     uv_strerror(n));
+        uv_close((uv_handle_t *)uvstream, proc__on_child_stdout_close);
         return;
     }
 
-    buf->len += n;
-    if (buf->len < sizeof(ti_pkg_t))
+    if (n == 0)
         return;
 
-    pkg = (ti_pkg_t *)buf->data;
-    if (!ti_pkg_check(pkg))
-    {
-        log_error(
-                "invalid package (type=%u invert=%u size=%u) "
-                "from module `%s`",
-                pkg->tp, pkg->ntp, pkg->n, proc->module->name->str);
-        return;
-    }
+    buf->len += (size_t) n;
 
-    total_sz = sizeof(ti_pkg_t) + pkg->n;
-
-    if (buf->len < total_sz)
+    while (buf->len - offset >= sizeof(ti_pkg_t))
     {
-        if (buf->cap < total_sz)
+        pkg = (ti_pkg_t *)(buf->data + offset);
+        if (!ti_pkg_check(pkg))
         {
-            char *tmp = realloc(buf->data, total_sz);
-            if (!tmp)
-            {
-                log_error(EX_MEMORY_S);
-                return;
-            }
-            buf->data = tmp;
-            buf->cap = total_sz;
+            log_error(
+                    "invalid package (type=%u invert=%u size=%u) "
+                    "from module `%s`",
+                    pkg->tp, pkg->ntp, pkg->n, proc->module->name->str);
+            buf->len = 0;
+            return;
         }
-        return;
+
+        total_sz = sizeof(ti_pkg_t) + pkg->n;
+        if (buf->len - offset < total_sz)
+        {
+            size_t needed = offset + total_sz;
+            if (buf->cap < needed)
+            {
+                char *tmp = realloc(buf->data, needed);
+                if (!tmp)
+                {
+                    log_error(EX_MEMORY_S);
+                    return;
+                }
+                buf->data = tmp;
+                buf->cap = needed;
+            }
+            break;
+        }
+
+        ti_module_on_pkg(proc->module, pkg);
+        offset += total_sz;
     }
 
-    ti_module_on_pkg(proc->module, pkg);
-
-    buf->len -= total_sz;
-    if (buf->len > 0)
-    {
-        /* move data and call ti_stream_on_data() again */
-        memmove(buf->data, buf->data + total_sz, buf->len);
-        proc__on_data(uvstream, 0, uv_buf);
-    }
-}
-
-static void proc__on_child_stdout_close(uv_handle_t *handle)
-{
-    ti_proc_t *proc = handle->data;
-
-    /* clear buffer */
-    free(proc->buf.data);
-    buf_init(&proc->buf);
-
-    ti_module_on_exit(proc->module);
-}
-
-static void proc__on_child_stdin_close(uv_handle_t *handle)
-{
-    ti_proc_t *proc = handle->data;
-    uv_close((uv_handle_t *)&proc->child_stdout, proc__on_child_stdout_close);
-}
-
-static void proc__on_process_close(uv_process_t *process)
-{
-    ti_proc_t *proc = process->data;
-    uv_close((uv_handle_t *)&proc->child_stdin, proc__on_child_stdin_close);
+    buf->len -= offset;
+    if (offset > 0 && buf->len > 0)
+        memmove(buf->data, buf->data + offset, buf->len);
 }
 
 static void proc__on_exit(
@@ -165,7 +185,7 @@ void ti_proc_init(ti_proc_t *proc, ti_module_t *module)
     proc->child_stdio[2].flags = UV_INHERIT_FD;
     proc->child_stdio[2].data.fd = 2;
 
-    proc->options.file = module->manifest.is_py
+    proc->options.file = ti_module_is_py(module)
             ? ti.cfg->python_interpreter
             : module->file;
 
@@ -196,6 +216,7 @@ int ti_proc_load(ti_proc_t *proc)
     else if (!fx_file_exist(proc->options.file))
         return UV_ENOENT;  /* no such file or directory */
 
+    proc->closed_flags = 0;
     rc = uv_pipe_init(ti.loop, &proc->child_stdin, 1);
     if (rc)
         goto fail0;
@@ -206,27 +227,26 @@ int ti_proc_load(ti_proc_t *proc)
 
     rc = uv_spawn(ti.loop, &proc->process, &proc->options);
     if (rc)
-        goto fail3;
+        goto fail2;
 
     rc = uv_read_start(
             (uv_stream_t *)&proc->child_stdout,
             (uv_alloc_cb) proc__alloc_buf,
             (uv_read_cb) proc__on_data);
     if (rc)
-        goto fail4;
+    {
+        /* Process is already spawned; exit_cb will clean up handles,
+           or prevent ti_module_on_exit from firing on a failed load */
+        proc->process.exit_cb = NULL;
+        (void) uv_kill(proc->process.pid, SIGTERM);
+        uv_close((uv_handle_t *)&proc->process, NULL);
+        goto fail2;
+    }
 
     proc->module->status = TI_MODULE_STAT_RUNNING;
     proc->module->flags |= TI_MODULE_FLAG_IN_USE;
     return 0;
 
-fail4:
-    if (proc->process.pid)
-    {
-        (void) uv_kill(proc->process.pid, SIGTERM);
-        goto fail2;
-    }
-fail3:
-    uv_close((uv_handle_t *)&proc->process, NULL);
 fail2:
     uv_close((uv_handle_t *)&proc->child_stdout, NULL);
 fail1:
@@ -234,5 +254,3 @@ fail1:
 fail0:
     return rc;
 }
-
-

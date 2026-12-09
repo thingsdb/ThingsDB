@@ -100,7 +100,7 @@ static int module__write_req(ti_future_t *future)
 
 static void module__write_conf_cb(uv_write_t *req, int status)
 {
-    if (status)
+    if (status && status != UV_ECANCELED)
     {
         log_error("%s", uv_strerror(status));
         ((ti_module_t *)req->data)->status = status;
@@ -952,7 +952,7 @@ static int module__wait_deploy(
 
     if (data)
     {
-        mdata = malloc(sizeof(n));
+        mdata = malloc(n);
         if (!mdata)
             goto fail0;
         memcpy(mdata, data, n);

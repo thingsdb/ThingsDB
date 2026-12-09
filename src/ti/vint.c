@@ -154,3 +154,14 @@ _Bool ti_vint_no_ref(void)
     return true;
 }
 
+void ti_vint_clean_freelist(void)
+{
+    void *next;
+    while (vint__freelist)
+    {
+        next = *(void **) vint__freelist;
+        free(vint__freelist);
+        vint__freelist = next;
+    }
+    vint__freelist_n = 0;
+}

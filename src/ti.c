@@ -188,6 +188,9 @@ void ti_destroy(void)
     ti_val_drop_common();
     ti_do_drop();
 
+    /* chean vint freelist */
+    ti_vint_clean_freelist();
+
     /* sanity check to see if all references are removed as expected; */
     assert(ti_vbool_no_ref());
     assert(ti_nil_no_ref());

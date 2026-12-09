@@ -4,6 +4,7 @@
 #include <tiinc.h>
 #include <stdlib.h>
 #include <ti/val.h>
+#include <ti/val.inline.h>
 #include <ti/vint.h>
 
 #define VX(x) \
@@ -109,9 +110,10 @@ ti_vint_t *ti_vint_create(int64_t i)
         return vint;
     }
 
-    vint = malloc(sizeof(ti_vint_t));
+    vint = ti_val_alloc16();
     if (!vint)
         return NULL;
+
     vint->ref = 1;
     vint->tp = TI_VAL_INT;
     vint->int_ = i;

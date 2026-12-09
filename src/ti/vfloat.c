@@ -4,6 +4,7 @@
 #include <tiinc.h>
 #include <stdlib.h>
 #include <ti/val.h>
+#include <ti/val.inline.h>
 #include <ti/vfloat.h>
 
 static ti_vfloat_t vfloat__0 = {
@@ -22,7 +23,7 @@ ti_vfloat_t *ti_vfloat_create(double d)
         return vfloat;
     }
 
-    vfloat = malloc(sizeof(ti_vfloat_t));
+    vfloat = ti_val_alloc16();
     if (!vfloat)
         return NULL;
 

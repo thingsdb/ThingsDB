@@ -42,7 +42,7 @@ static int wrap__field_val(
 
 ti_wrap_t *ti_wrap_create(ti_thing_t *thing, uint16_t type_id)
 {
-    ti_wrap_t *wrap = malloc(sizeof(ti_wrap_t));
+    ti_wrap_t *wrap = ti_val_alloc16();
     if (!wrap)
         return NULL;
 
@@ -59,7 +59,7 @@ ti_wrap_t *ti_wrap_create(ti_thing_t *thing, uint16_t type_id)
 void ti_wrap_destroy(ti_wrap_t *wrap)
 {
     ti_val_unsafe_gc_drop((ti_val_t *)wrap->thing);
-    free(wrap);
+    ti_val_free16(wrap);
 }
 
 typedef struct

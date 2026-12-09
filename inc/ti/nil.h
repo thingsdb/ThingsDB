@@ -18,7 +18,7 @@ struct ti_nil_s
 };
 
 extern ti_nil_t nil__val;
-extern ti_nil_t * const nil__ptr;
+extern ti_nil_t *nil__ptr;
 
 static inline ti_nil_t *ti_nil_get(void)
 {

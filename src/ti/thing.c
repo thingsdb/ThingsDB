@@ -2281,7 +2281,7 @@ ti_val_t *ti_thing_get_weak_id(ti_thing_t *thing)
     }
     return (ti_val_t *)ti_nil_weak_get();
 }
-ti_val_t **ti_thing_get_weak_id_addr(ti_thing_t *thing);
+ti_val_t **ti_thing_get_weak_id_addr(ti_thing_t *thing)
 {
     if (thing->id)
     {

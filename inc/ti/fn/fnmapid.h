@@ -44,7 +44,7 @@ static int do__f_map_id(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                     goto fail0;
                 }
                 VEC_push(varr->vec, val);
-                continue
+                continue;
             }
 
             uint64_t id;

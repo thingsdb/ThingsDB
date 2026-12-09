@@ -1,7 +1,7 @@
 # v1.14.3-alpha1
 
 * Prevent memory allocations for Thing Id's by keeping a cache, pr #500.
-* Implement free-list for `float` and `int` values, pr #501.
+* Implement free-list for `float`, `int` and `wrap` values, pr #501.
 
 # v1.14.2
 

@@ -1893,8 +1893,8 @@ int ti_thing_dup(ti_thing_t **thing, uint8_t deep)
 
 int ti_thing_init_gc(void)
 {
-    thing__gc_swp = vec_new(8);
-    ti_thing_gc_vec = vec_new(8);
+    thing__gc_swp = vec_new(16);
+    ti_thing_gc_vec = vec_new(16);
 
     if (!thing__gc_swp || !ti_thing_gc_vec)
     {
@@ -1920,11 +1920,7 @@ void ti_thing_resize_gc(void)
         return;
     }
 
-    if (ti_thing_gc_vec->sz > 2047)
-    {
-        (void) vec_resize(&ti_thing_gc_vec, 2047);
-    }
-    else if (ti_thing_gc_vec->sz > thing__gc_swp->sz)
+    if (ti_thing_gc_vec->sz > thing__gc_swp->sz)
     {
         (void) vec_resize(&ti_thing_gc_vec, thing__gc_swp->sz);
         return;

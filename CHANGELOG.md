@@ -2,7 +2,7 @@
 
 * Prevent memory allocations for Thing Id's by keeping a cache, pr #500.
 * Implement free-list for `float`, `int` and `wrap` values, pr #501.
-* Fixed module spawn handling
+* Fix module process lifecycle, pipe drain race, and package buffering, pr #502.
 
 # v1.14.2
 

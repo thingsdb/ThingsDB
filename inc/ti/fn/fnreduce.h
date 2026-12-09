@@ -24,9 +24,7 @@ static int reduce__walk_set(ti_thing_t *t, reduce__walk_t *w)
     case 3:
         prop = VEC_get(w->closure->vars, 2);
         ti_val_unsafe_drop(prop->val);
-        prop->val = t->id
-                ? (ti_val_t *)ti_vint_create((int64_t) t->id)
-                : (ti_val_t *)ti_nil_get();
+        prop->val = ti_thing_get_id(t);
         if (!prop->val)
         {
             ex_set_mem(w->e);

@@ -39,6 +39,7 @@ typedef union ti_thing_via ti_thing_via_t;
 #include <ti/field.t.h>
 #include <ti/type.t.h>
 #include <ti/spec.t.h>
+#include <ti/vint.h>
 #include <util/vec.h>
 
 extern vec_t *ti_thing_gc_vec;
@@ -102,6 +103,7 @@ struct ti_thing_s
                                      * object strict,  with free keys, or
                                      * instance of a type */
     ti_thing_via_t via;             /* type, maybe future restriction? */
+    ti_vint_t * _id;                /* vint cache, may be NULL */
 };
 
 

@@ -58,6 +58,7 @@ ti_thing_t *ti_thing_o_create(
         ti_thing_destroy(thing);
         return NULL;
     }
+    thing->_id = NULL;
     return thing;
 }
 
@@ -82,6 +83,7 @@ ti_thing_t *ti_thing_i_create(uint64_t id, ti_collection_t *collection)
         ti_thing_destroy(thing);
         return NULL;
     }
+    thing->_id = NULL;
     return thing;
 }
 
@@ -109,6 +111,7 @@ ti_thing_t *ti_thing_t_create(
         return NULL;
     }
     ti_thing_t_vache_add(thing);
+    thing->_id = NULL;
     return thing;
 }
 
@@ -201,6 +204,7 @@ void ti_thing_destroy(ti_thing_t *thing)
                 ? (vec_destroy_cb) ti_prop_unassign_destroy
                 : (vec_destroy_cb) ti_val_unassign_drop);
 
+    ti_val_drop((ti_val_t *)thing->_id);
     free(thing);
 }
 
@@ -2250,4 +2254,42 @@ int ti_thing_walk(ti_thing_t *thing, ti_thing_item_cb cb, void *data)
                 return rc;
         return 0;
     }
+}
+
+ti_val_t *ti_thing_get_id(ti_thing_t *thing)
+{
+    if (thing->id)
+    {
+        if (!thing->_id)
+            thing->_id = ti_vint_create(thing->id);
+        if (!thing->_id)
+            return NULL;
+        ti_incref(thing->_id);
+        return (ti_val_t *)thing->_id;
+    }
+    return (ti_val_t *)ti_nil_get();
+}
+ti_val_t *ti_thing_get_weak_id(ti_thing_t *thing)
+{
+    if (thing->id)
+    {
+        if (!thing->_id)
+            thing->_id = ti_vint_create(thing->id);
+        if (!thing->_id)
+            return NULL;
+        return (ti_val_t *)thing->_id;
+    }
+    return (ti_val_t *)ti_nil_weak_get();
+}
+ti_val_t **ti_thing_get_weak_id_addr(ti_thing_t *thing);
+{
+    if (thing->id)
+    {
+        if (!thing->_id)
+            thing->_id = ti_vint_create(thing->id);
+        if (!thing->_id)
+            return NULL;
+        return (ti_val_t **)&thing->_id;
+    }
+    return (ti_val_t **)ti_nil_weak_get_addr();
 }

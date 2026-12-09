@@ -10,10 +10,7 @@ static int do__f_id_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     thing = (ti_thing_t *)query->rval;
-    query->rval = thing->id
-            ? (ti_val_t *)ti_vint_create((int64_t) thing->id)
-            : (ti_val_t *)ti_nil_get();
-
+    query->rval = ti_thing_get_id(thing);
     if (!query->rval)
         ex_set_mem(e);
 
@@ -50,10 +47,7 @@ static int do__f_id_wrap(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     wtype = (ti_wrap_t *)query->rval;
-    query->rval = wtype->thing->id
-            ? (ti_val_t *)ti_vint_create((int64_t) wtype->thing->id)
-            : (ti_val_t *)ti_nil_get();
-
+    query->rval = ti_thing_get_id(wtype->thing);
     if (!query->rval)
         ex_set_mem(e);
 
@@ -70,10 +64,7 @@ static int do__f_id_wano(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     wtype = (ti_wano_t *)query->rval;
-    query->rval = wtype->thing->id
-            ? (ti_val_t *)ti_vint_create((int64_t) wtype->thing->id)
-            : (ti_val_t *)ti_nil_get();
-
+    query->rval = ti_thing_get_id(wtype->thing);
     if (!query->rval)
         ex_set_mem(e);
 

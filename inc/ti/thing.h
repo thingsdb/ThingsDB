@@ -147,6 +147,9 @@ int ti_thing_o_ren(
         size_t nn,
         ex_t *e);
 int ti_thing_id_to_client_pk(ti_thing_t *thing, msgpack_packer *pk);
+ti_val_t *ti_thing_get_id(ti_thing_t *thing);
+ti_val_t *ti_thing_get_weak_id(ti_thing_t *thing);
+ti_val_t **ti_thing_get_weak_id_addr(ti_thing_t *thing);
 
 #if TI_IS64BIT
 #define THING__KEY_SHIFT 3

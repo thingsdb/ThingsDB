@@ -425,7 +425,7 @@ static ti_val_type_t ti_val_type_props[26] = {
     },
     /* TI_VAL_INT */
     {
-        .destroy = (ti_val_destroy_cb) free,
+        .destroy = (ti_val_destroy_cb) ti_vint_destroy,
         .to_str = ti_val_int_to_str,
         .to_uuid = val__no_to_uuid,
         .to_nested = val__to_nested,

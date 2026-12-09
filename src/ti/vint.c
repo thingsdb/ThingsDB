@@ -6,6 +6,11 @@
 #include <ti/val.h>
 #include <ti/vint.h>
 
+#define VINT_FREELIST_MAX 1024
+
+static void *vint__freelist = NULL;
+static size_t vint__freelist_n = 0;
+
 #define VX(x) \
     {.ref = 1, .tp = TI_VAL_INT, .int_ = x }
 
@@ -109,14 +114,36 @@ ti_vint_t *ti_vint_create(int64_t i)
         return vint;
     }
 
-    vint = malloc(sizeof(ti_vint_t));
-    if (!vint)
-        return NULL;
+    if (vint__freelist)
+    {
+        vint = vint__freelist;
+        vint__freelist = *(void **) vint;
+        vint__freelist_n--;
+    }
+    else
+    {
+        vint = malloc(sizeof(ti_vint_t));
+        if (!vint)
+            return NULL;
+    }
+
     vint->ref = 1;
     vint->tp = TI_VAL_INT;
     vint->int_ = i;
 
     return vint;
+}
+
+void ti_vint_destroy(ti_vint_t *vint)
+{
+    if (vint__freelist_n < VINT_FREELIST_MAX)
+    {
+        *(void **) vint = vint__freelist;
+        vint__freelist = vint;
+        vint__freelist_n++;
+        return;
+    }
+    free(vint);
 }
 
 _Bool ti_vint_no_ref(void)

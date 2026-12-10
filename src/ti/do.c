@@ -139,6 +139,18 @@ static inline int do__t_get_wprop(
         ti_field_t *field;
         ti_method_t *method;
 
+        if (type->idname == name)
+        {
+            wprop->val = ti_thing_get_weak_id_addr(thing);
+            if (!wprop->val)
+            {
+                ex_set_mem(e);
+                return e->nr;
+            }
+            wprop->name = name;
+            return 0;
+        }
+
         if ((field = ti_field_by_name(type, name)))
         {
             wprop->name = name;

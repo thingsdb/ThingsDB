@@ -172,13 +172,12 @@ void ti_stream_alloc_buf(uv_handle_t *handle, size_t sugsz, uv_buf_t *buf)
     buf->len = stream->sz - stream->n;
 }
 
-void ti_stream_on_data(uv_stream_t *uvstream, ssize_t n, const uv_buf_t *buf)
+void ti_stream_on_data(uv_stream_t *uvstream, ssize_t n, const uv_buf_t *UNUSED(buf))
 {
     ti_stream_t *stream = uvstream->data;
     ti_pkg_t *pkg;
     size_t offset = 0;
     size_t total_sz;
-    (void) buf;
 
     if (stream->flags & TI_STREAM_FLAG_CLOSED)
     {

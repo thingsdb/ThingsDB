@@ -488,7 +488,7 @@ int ti_forloop_thing(
     forloop__props_t props = {0};
     ti_thing_t *thing = (ti_thing_t *)query->rval;
 
-    if (!ti_thing_n(thing))
+    if (!ti_thing_len(thing))
         return 0;
 
     nargs = ti_do_prepare_for_loop(query, vars_nd);
@@ -499,14 +499,42 @@ int ti_forloop_thing(
 
     if (!ti_thing_is_object(thing))
     {
-        ti_name_t *name;
+        ti_name_t *name = thing->via.type->idname;
         ti_val_t *val;
+        if (name)
+        {
+            int rc;
+            query->rval = NULL;
+            if (!(val = ti_thing_get_weak_id(thing)))
+                goto fail0;
+
+            forloop__set_prop(nargs, vars_nd, name, val, &props);
+
+            rc = ti_do_statement(query, code_nd, e);
+            forloop__unset_prop(nargs, vars_nd, &props);
+            switch (rc)
+            {
+            case EX_SUCCESS:
+                ti_val_unsafe_drop(query->rval);
+                break;
+            case EX_CONTINUE:
+                ti_val_drop(query->rval);  /* may be NULL */
+                e->nr = 0;
+                break;
+            case EX_BREAK:
+                ti_val_drop(query->rval);  /* may be NULL */
+                e->nr = 0;
+                goto done;  /* success, but stop the loop */
+            default:
+                goto fail0;  /* EX_RETURN must leave the value alone */
+            }
+        }
         for (thing_t_each(thing, name, val))
         {
             int rc;
+            query->rval = NULL;
             forloop__set_prop(nargs, vars_nd, name, val, &props);
 
-            query->rval = NULL;
             rc = ti_do_statement(query, code_nd, e);
             forloop__unset_prop(nargs, vars_nd, &props);
             switch (rc)

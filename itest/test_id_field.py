@@ -213,7 +213,7 @@ class TestIdField(TestBase):
         """)
         self.assertEqual(res, [True, True, True, True, True])
 
-    async def test_id_field_type_mutations_and_replication(self, client: Client):
+    async def test_id_field_type_mutations_and_repl(self, client: Client):
         # Verify adding/removing '#' via mod_type updates property behavior
         # and replicates properly to node1
         await client.query("""//ti
@@ -258,6 +258,61 @@ class TestIdField(TestBase):
 
         client2.close()
         await client2.wait_closed()
+
+    async def test_id_field_for_loop(self, client: Client):
+        await client.query("""//ti
+            set_type('Item', {
+                id: '#',
+                name: 'str',
+            });
+            set_type('NoId', {
+                name: 'str',
+            });
+
+            .item = Item{name: 'Book'};
+            .no_id = NoId{name: 'Pen'};
+        """)
+
+        res = await client.query("""//ti
+            pairs = [];
+            for (k, v in .item) {
+                pairs.push([k, v]);
+            };
+
+            keys_only = [];
+            for (k in .item) {
+                keys_only.push(k);
+            };
+
+            no_id_pairs = [];
+            for (k, v in .no_id) {
+                no_id_pairs.push([k, v]);
+            };
+
+            [
+                pairs == [['id', .item.id()], ['name', 'Book']],
+                keys_only == ['id', 'name'],
+                no_id_pairs == [['name', 'Pen']],
+            ];
+        """)
+        self.assertEqual(res, [True, True, True])
+
+    async def test_id_field_template_render(self, client: Client):
+        await client.query("""//ti
+            set_type('Article', {
+                id: '#',
+                title: 'str',
+            });
+
+            .article = Article{title: 'Hello World'};
+        """)
+
+        res = await client.query("""//ti
+            tpl = template('Article #{ id }: { title }');
+            rendered_article = tpl.render(.article);
+            rendered_article == `Article #{.article.id()}: Hello World`;
+        """)
+        self.assertIs(res, True)
 
 
 if __name__ == '__main__':

@@ -505,8 +505,9 @@ static void away__trigger_cb(uv_timer_t *UNUSED(repeat))
 
     if (ti.nodes->vec->n == 1)
     {
-        if (ti_backups_require_away() ||
-            ti.archive->queue->n >= ti.cfg->threshold_full_storage)
+        if (ti.futures_count == 0 && (  /* bug #503 */
+            ti_backups_require_away() ||
+            ti.archive->queue->n >= ti.cfg->threshold_full_storage))
         {
                 log_debug("start single node away loop (blocking)");
 

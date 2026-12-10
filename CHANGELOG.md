@@ -1,3 +1,7 @@
+# v1.14.4
+
+* Fix single node away mode, prevent when future count not zero, issue #503.
+
 # v1.14.3
 
 * Prevent memory allocations for Thing Id's by keeping a cache, pr #500.

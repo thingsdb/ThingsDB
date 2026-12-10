@@ -2,9 +2,7 @@
 
 * No recursion while handling stream data with many packages, pr #504.
 * Fix field check for typed things when assignment operators are used, issue #505.
-* Added id field as proper property, pr #506.
-  - functions (`has`, `keys`, `values`, `len`, `bool`, `filter`, `each`, `map`, `vmap`) behave like it is a regular read-only property
-  - get and set work like a read-only property (`t.id` and `t.get('id')` return the id; setters like `t.id = ...`, `t.set(...)`, and `t.assign(...)` raise a read-only error)
+* Added ID fields as first-class properties, pr #506.
 
 # v1.14.4
 

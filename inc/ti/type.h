@@ -203,6 +203,14 @@ static inline ti_method_t *ti_type_get_method(
     return NULL;
 }
 
+static inline int ti_type_set_id_err(ti_type_t *type, ex_t *e)
+{
+    ex_set(e, EX_OPERATION,
+        "mismatch in type `%s`; property `%s` is read-only",
+        type->name, type->idname->str);
+    return e->nr;
+}
+
 
 #endif  /* TI_TYPE_H_ */
 

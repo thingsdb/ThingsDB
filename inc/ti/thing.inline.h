@@ -132,7 +132,9 @@ static inline ti_val_t *ti_thing_t_val_weak_get(
     for (thing_t_each(thing, n, v))
         if (n == name)
             return v;
-    return NULL;
+    return (name == thing->via.type->idname)
+        ? ti_thing_get_weak_id(thing)
+        : NULL;
 }
 
 static inline ti_val_t *ti_thing_val_weak_by_name(

@@ -3698,29 +3698,6 @@ ti_raw_t *ti_field_nested_to_mpdata(ti_field_t *field)
     return raw;
 }
 
-ti_field_t *ti_field_by_strn_e(
-        ti_type_t *type,
-        const char *str,
-        size_t n,
-        ex_t *e)
-{
-    ti_name_t *name = ti_names_weak_get_strn(str, n);
-    if (name)
-        for (vec_each(type->fields, ti_field_t, field))
-            if (field->name == name)
-                return field;
-
-    if (ti_name_is_valid_strn(str, n))
-        ex_set(e, EX_LOOKUP_ERROR, "type `%s` has no property `%.*s`",
-                type->name,
-                (int) n, str);
-    else
-        ex_set(e, EX_VALUE_ERROR,
-                "property name must follow the naming rules"DOC_NAMES);
-
-    return NULL;
-}
-
 typedef struct
 {
     ti_field_t *field;

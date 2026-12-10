@@ -136,9 +136,19 @@ static inline int do__t_get_wprop(
 
     if (name)
     {
-        ti_field_t *field;
-        ti_method_t *method;
+        if (type->idname == name)
+        {
+            wprop->val = ti_thing_get_weak_id_addr(thing);
+            if (!wprop->val)
+            {
+                ex_set_mem(e);
+                return e->nr;
+            }
+            wprop->name = name;
+            return 0;
+        }
 
+        ti_field_t *field;
         if ((field = ti_field_by_name(type, name)))
         {
             wprop->name = name;
@@ -148,6 +158,7 @@ static inline int do__t_get_wprop(
             return 0;
         }
 
+        ti_method_t *method;
         if ((method = ti_type_get_method(type, name)))
         {
             wprop->name = name;
@@ -206,6 +217,9 @@ static inline int do__t_upd_prop(
 
     if (name)
     {
+        if (type->idname == name)
+            return ti_type_set_id_err(type, e);
+
         ti_field_t *field;
         if ((field = ti_field_by_name(type, name)))
         {

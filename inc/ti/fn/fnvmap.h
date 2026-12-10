@@ -89,7 +89,7 @@ static int do__f_vmap_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     else
     {
-        nthing = ti_thing_o_create(0, ti_thing_n(othing), query->collection);
+        nthing = ti_thing_o_create(0, ti_thing_len(othing), query->collection);
         if (!nthing)
             goto fail2;
 
@@ -111,8 +111,22 @@ static int do__f_vmap_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         else
         {
             /* the original thing is an instance */
-            ti_name_t *name;
+            ti_name_t *name = othing->via.type->idname;
             ti_val_t *val;
+            if (name)
+            {
+                if (!(val = ti_thing_get_weak_id(othing)))
+                    goto fail2;
+
+                ti_closure_vars_val(closure, val);
+                if (ti_closure_do_statement(closure, query, e) ||
+                    ti_val_make_assignable(&query->rval, nthing, name, e) ||
+                    !ti_thing_p_prop_add(nthing, name, query->rval))
+                    goto fail2;
+
+                ti_incref(name);
+                query->rval = NULL;
+            }
             for (thing_t_each(othing, name, val))
             {
                 ti_closure_vars_val(closure, val);

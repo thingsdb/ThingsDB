@@ -35,7 +35,7 @@ static int render__scoped(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
     }
 
-    vec = vec_new(ti_thing_n(thing));
+    vec = vec_new(ti_thing_len(thing));
     if (!vec)
     {
         ex_set_mem(e);
@@ -57,8 +57,25 @@ static int render__scoped(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     else
     {
-        ti_name_t *name;
+        ti_name_t *name = thing->via.type->idname;
         ti_val_t *val;
+        if (name)
+        {
+            if (!(val = ti_thing_get_weak_id(thing)))
+            {
+                ex_set_mem(e);
+                goto fail2;
+            }
+            ti_prop_t * p = ti_prop_create(name, val);
+            if (!p)
+            {
+                ex_set_mem(e);
+                goto fail2;
+            }
+            ti_incref(name);
+            ti_incref(val);
+            VEC_push(vec, p);
+        }
         for (thing_t_each(thing, name, val))
         {
             ti_prop_t * p = ti_prop_create(name, val);

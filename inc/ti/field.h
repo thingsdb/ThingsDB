@@ -52,11 +52,6 @@ int ti_field_make_assignable(
 _Bool ti_field_maps_to_val(ti_field_t *field, ti_val_t *val);
 _Bool ti_field_maps_to_field(ti_field_t *t_field, ti_field_t *f_field);
 ti_raw_t *ti_field_nested_to_mpdata(ti_field_t *field);
-ti_field_t *ti_field_by_strn_e(
-        ti_type_t *type,
-        const char *str,
-        size_t n,
-        ex_t *e);
 int ti_field_init_things(ti_field_t *field, ti_val_t **vaddr);
 int ti_field_relation_check(
         ti_field_t *field,

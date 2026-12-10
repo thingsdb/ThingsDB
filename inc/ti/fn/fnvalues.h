@@ -24,7 +24,7 @@ static int do__f_values_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     thing = (ti_thing_t *)query->rval;
-    varr = ti_varr_create(ti_thing_n(thing));
+    varr = ti_varr_create(ti_thing_len(thing));
     if (!varr)
     {
         ex_set_mem(e);
@@ -51,6 +51,17 @@ static int do__f_values_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     else
     {
+        if (thing->via.type->idname)
+        {
+            ti_val_t *val = ti_thing_get_id(thing);
+            if (!val)
+            {
+                ex_set_mem(e);
+                ti_val_unsafe_drop((ti_val_t *)varr);
+                return e->nr;
+            }
+            VEC_push(varr->vec, val);
+        }
         for (vec_each(thing->items.vec, ti_val_t, val))
         {
             VEC_push(varr->vec, val);

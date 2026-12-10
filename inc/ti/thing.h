@@ -203,6 +203,12 @@ static inline uint32_t ti_thing_n(ti_thing_t *thing)
     /* both smap_t and vec_t have the `n` counter on top */
     return thing->items.vec->n;
 }
+static inline uint32_t ti_thing_len(ti_thing_t *thing)
+{
+    return thing->items.vec->n + !!(
+        ti_thing_is_instance(thing) &&
+        thing->via.type->idname);
+}
 
 static inline ti_prop_t *ti_thing_o_prop_weak_get(
         ti_thing_t *thing,

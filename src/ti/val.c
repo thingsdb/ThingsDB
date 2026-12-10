@@ -1593,9 +1593,9 @@ size_t ti_val_get_len(ti_val_t *val)
     case TI_VAL_REGEX:
         break;
     case TI_VAL_THING:
-        return ti_thing_n((ti_thing_t *)val);
+        return ti_thing_len((ti_thing_t *)val);
     case TI_VAL_WRAP:
-        return ti_thing_n(((ti_wrap_t *)val)->thing);
+        return ti_thing_len(((ti_wrap_t *)val)->thing);
     case TI_VAL_ARR:
         return VARR(val)->n;
     case TI_VAL_SET:
@@ -1610,7 +1610,7 @@ size_t ti_val_get_len(ti_val_t *val)
             ((ti_ano_t *)val)->type->methods->n +
             !!((ti_ano_t *)val)->type->idname);
     case TI_VAL_WANO:
-        return ti_thing_n(((ti_wano_t *)val)->thing);
+        return ti_thing_len(((ti_wano_t *)val)->thing);
     case TI_VAL_UUID:
         return sizeof(((ti_uuid_t *)val)->id);
     case TI_VAL_TEMPLATE:

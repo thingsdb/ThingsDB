@@ -127,15 +127,15 @@ static inline _Bool val__as_bool_dict(ti_val_t *val)
 }
 static inline _Bool val__as_bool_thing(ti_val_t *val)
 {
-    return !!ti_thing_n((ti_thing_t *)val);
+    return !!ti_thing_len((ti_thing_t *)val);
 }
 static inline _Bool val__as_bool_wrap(ti_val_t *val)
 {
-    return !!ti_thing_n(((ti_wrap_t *)val)->thing);
+    return !!ti_thing_len(((ti_wrap_t *)val)->thing);
 }
 static inline _Bool val__as_bool_wano(ti_val_t *val)
 {
-    return !!ti_thing_n(((ti_wano_t *)val)->thing);
+    return !!ti_thing_len(((ti_wano_t *)val)->thing);
 }
 static inline _Bool val__as_bool_room(ti_val_t *val)
 {

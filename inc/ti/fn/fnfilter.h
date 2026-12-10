@@ -146,7 +146,7 @@ static int do__f_filter(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             break;
         }
 
-        thing = ti_thing_o_create(0, ti_thing_n(t), query->collection);
+        thing = ti_thing_o_create(0, ti_thing_len(t), query->collection);
         if (!thing)
             goto fail2;
 
@@ -170,8 +170,24 @@ static int do__f_filter(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
         else
         {
-            ti_name_t *name;
+            ti_name_t *name = t->via.type->idname;
             ti_val_t *val;
+            if (name)
+            {
+                if (!(val = ti_thing_get_weak_id(t)))
+                    goto fail2;
+
+                ti_closure_vars_nameval(closure, (ti_val_t *)name, val);
+                if (ti_closure_do_statement(closure, query, e))
+                    goto fail2;
+
+                if (ti_val_as_bool(query->rval) &&
+                    ti_thing_p_prop_add_assign(thing, name, val, e))
+                    goto fail2;
+
+                ti_val_unsafe_drop(query->rval);
+                query->rval = NULL;
+            }
             for (thing_t_each(t, name, val))
             {
                 ti_closure_vars_nameval(closure, (ti_val_t *)name, val);

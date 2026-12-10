@@ -892,12 +892,33 @@ int ti_thing_t_set_val_from_strn(
         ti_val_t **val,
         ex_t *e)
 {
-    ti_val_t **vaddr;
-    ti_field_t *field = ti_field_by_strn_e(thing->via.type, str, n, e);
-    if (!field)
+    ti_type_t *type = thing->via.type;
+    ti_name_t *name = ti_names_weak_get_strn(str, n);
+    if (!name)
+    {
+        if (ti_name_is_valid_strn(str, n))
+            ex_set(e, EX_LOOKUP_ERROR, "type `%s` has no property `%.*s`",
+                    type->name,
+                    (int) n, str);
+        else
+            ex_set(e, EX_VALUE_ERROR,
+                    "property name must follow the naming rules"DOC_NAMES);
         return e->nr;
+    }
 
-    vaddr = (ti_val_t **) vec_get_addr(thing->items.vec, field->idx);
+    if (type->idname == name)
+        return ti_type_set_id_err(type, e);
+
+    ti_field_t *field = ti_field_by_name(type, name);
+    if (!field)
+    {
+        ex_set(e, EX_LOOKUP_ERROR, "type `%s` has no property `%s`",
+                type->name,
+                name->str);
+        return e->nr;
+    }
+
+    ti_val_t **vaddr = (ti_val_t **)vec_get_addr(thing->items.vec, field->idx);
     if (ti_val_tlocked(*vaddr, thing, field->name, e) ||
         ti_field_make_assignable(field, val, thing, e))
         return e->nr;
@@ -1119,23 +1140,29 @@ static _Bool thing_t__get_by_name(
         ti_thing_t *thing,
         ti_name_t *name)
 {
+    ti_type_t *type = thing->via.type;
+    if (type->idname == name)
+    {
+        wprop->val = ti_thing_get_weak_id_addr(thing);
+        if (!wprop->val)
+            return false;  /* this is very unlikely to happen but safe */
+        wprop->name = name;
+        return true;
+    }
     ti_field_t *field;
-    ti_method_t *method;
-
-    if ((field = ti_field_by_name(thing->via.type, name)))
+    if ((field = ti_field_by_name(type, name)))
     {
         wprop->name = name;
         wprop->val = (ti_val_t **) vec_get_addr(thing->items.vec, field->idx);
         return true;
     }
-
-    if ((method = ti_type_get_method(thing->via.type, name)))
+    ti_method_t *method;
+    if ((method = ti_type_get_method(type, name)))
     {
         wprop->name = name;
         wprop->val = (ti_val_t **) (&method->closure);
         return true;
     }
-
     return false;
 }
 
@@ -2118,6 +2145,11 @@ int ti_thing_assign(
 
             for(vec_each(tsrc->items.vec, ti_prop_t, p))
             {
+                if (p->name == type->idname)
+                {
+                    ti_type_set_id_err(type, e);
+                    goto fail;
+                }
                 ti_val_t *val = p->val;
                 ti_field_t *field = ti_field_by_name(type, p->name);
                 if (!field)

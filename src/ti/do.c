@@ -136,9 +136,6 @@ static inline int do__t_get_wprop(
 
     if (name)
     {
-        ti_field_t *field;
-        ti_method_t *method;
-
         if (type->idname == name)
         {
             wprop->val = ti_thing_get_weak_id_addr(thing);
@@ -151,6 +148,7 @@ static inline int do__t_get_wprop(
             return 0;
         }
 
+        ti_field_t *field;
         if ((field = ti_field_by_name(type, name)))
         {
             wprop->name = name;
@@ -160,6 +158,7 @@ static inline int do__t_get_wprop(
             return 0;
         }
 
+        ti_method_t *method;
         if ((method = ti_type_get_method(type, name)))
         {
             wprop->name = name;
@@ -211,24 +210,35 @@ static inline int do__t_upd_prop(
         cleri_node_t *tokens_nd,
         ex_t *e)
 {
-    ti_field_t *field;
+    ti_type_t *type = thing->via.type;
     ti_name_t *name = name_nd->data
             ? name_nd->data
             : do__cache_name(query, name_nd);
 
-    if (name && (field = ti_field_by_name(thing->via.type, name)))
+    if (name)
     {
-        wprop->name = field->name;
-        wprop->val = (ti_val_t **) vec_get_addr(
-                thing->items.vec,
-                field->idx);
+        if (type->idname == name)
+            return ti_type_set_id_err(type, e);
 
-        return ti_opr_a_to_b(*wprop->val, tokens_nd, &query->rval, e);
+        ti_field_t *field;
+        if ((field = ti_field_by_name(type, name)))
+        {
+            wprop->name = name;
+            wprop->val = (ti_val_t **) vec_get_addr(
+                    thing->items.vec,
+                    field->idx);
+
+            if (ti_opr_a_to_b(*wprop->val, tokens_nd, &query->rval, e))
+                return e->nr;
+
+            /* bug #<REPLACE_ISSUE> */
+            return ti_field_make_assignable(field, &query->rval, thing, e);
+        }
     }
 
     ex_set(e, EX_LOOKUP_ERROR,
             "type `%s` has no property `%.*s`",
-            thing->via.type->name, name_nd->len, name_nd->str);
+            type->name, name_nd->len, name_nd->str);
     return e->nr;
 }
 

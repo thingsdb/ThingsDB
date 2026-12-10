@@ -3254,6 +3254,24 @@ mod_enum('E', 'mod', 'A', {
         res = await client.run('wrap_f_add', 100)
         self.assertEqual(res, {'val': 106})
 
+    async def test_assignment_with_restriction(self, client: Client):
+        # bug #505
+        with self.assertRaisesRegex(
+                ValueError,
+                r"mismatch in type `T`; property `pint` only accepts "
+                r"positive integer values"):
+            await client.query("""//ti
+                set_type('T', {
+                    pint: 'pint'
+                });
+                T{}.pint -= 1;
+            """)
+
+        res = await client.query("""//ti
+            T{}.pint += 1;
+        """)
+        self.assertEqual(res, 2)
+
 
 if __name__ == '__main__':
     run_test(TestAdvanced())

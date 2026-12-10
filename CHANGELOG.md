@@ -1,21 +1,10 @@
-# v1.15.0-alpha0
+# v1.15.0-alpha1
 
 * No recursion while handling stream data with many packages, pr #504.
-* Add ThingID `#` field as a proper property.
-  - t.get('id')
-  - t.id
-  - t.id = 123  // read-only
-  - t.set('id', 123)
-  - t.filter(...)
-  - t.each(...)
-  - t.map(...)
-  - t.vmap(...)
-  - t.has('id')
-  - t.keys()
-  - t.values()
-  - bool(t)   (only id field should yield true, not empty)
-  - t.len()   (must be included)
-* Fix field check for typed things on assignment operator, issue #<REPLACE_ISSUE>, pr #
+* Fix field check for typed things when assignment operators are used, issue #505.
+* Added id field as proper property, pr #506.
+  - functions (`has`, `keys`, `values`, `len`, `bool`, `filter`, `each`, `map`, `vmap`) behave like it is a regular read-only property
+  - get and set work like a read-only property (`t.id` and `t.get('id')` return the id; setters like `t.id = ...`, `t.set(...)`, and `t.assign(...)` raise a read-only error)
 
 # v1.14.4
 

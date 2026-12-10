@@ -231,7 +231,7 @@ static inline int do__t_upd_prop(
             if (ti_opr_a_to_b(*wprop->val, tokens_nd, &query->rval, e))
                 return e->nr;
 
-            /* bug #<REPLACE_ISSUE> */
+            /* issue #505 */
             return ti_field_make_assignable(field, &query->rval, thing, e);
         }
     }

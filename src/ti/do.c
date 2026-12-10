@@ -199,24 +199,32 @@ static inline int do__t_upd_prop(
         cleri_node_t *tokens_nd,
         ex_t *e)
 {
-    ti_field_t *field;
+    ti_type_t *type = thing->via.type;
     ti_name_t *name = name_nd->data
             ? name_nd->data
             : do__cache_name(query, name_nd);
 
-    if (name && (field = ti_field_by_name(thing->via.type, name)))
+    if (name)
     {
-        wprop->name = field->name;
-        wprop->val = (ti_val_t **) vec_get_addr(
-                thing->items.vec,
-                field->idx);
+        ti_field_t *field;
+        if ((field = ti_field_by_name(type, name)))
+        {
+            wprop->name = name;
+            wprop->val = (ti_val_t **) vec_get_addr(
+                    thing->items.vec,
+                    field->idx);
 
-        return ti_opr_a_to_b(*wprop->val, tokens_nd, &query->rval, e);
+            if (ti_opr_a_to_b(*wprop->val, tokens_nd, &query->rval, e))
+                return e->nr;
+
+            /* issue #505 */
+            return ti_field_make_assignable(field, &query->rval, thing, e);
+        }
     }
 
     ex_set(e, EX_LOOKUP_ERROR,
             "type `%s` has no property `%.*s`",
-            thing->via.type->name, name_nd->len, name_nd->str);
+            type->name, name_nd->len, name_nd->str);
     return e->nr;
 }
 

@@ -1,6 +1,7 @@
-# v1.14.5-alpha0
+# v1.14.5-alpha1
 
 * No recursion while handling stream data with many packages, pr #504.
+* Fix ignored field restrictions with assignment operators, issue #505.
 
 # v1.14.4
 

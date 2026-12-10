@@ -18,6 +18,7 @@ from test_enum import TestEnum
 from test_future import TestFuture
 from test_gc import TestGC
 from test_http_api import TestHTTPAPI
+from test_id_field import TestIdField
 from test_import import TestImport
 from test_index_slice import TestIndexSlice
 from test_math import TestMath
@@ -99,6 +100,7 @@ if __name__ == '__main__':
     run_test(TestFuture(), hide_version=hide_version())
     run_test(TestGC(), hide_version=hide_version())
     run_test(TestHTTPAPI(), hide_version=hide_version())
+    run_test(TestIdField(), hide_version=hide_version())
     run_test(TestImport(), hide_version=hide_version())
     run_test(TestIndexSlice(), hide_version=hide_version())
     run_test(TestMath(), hide_version=hide_version())

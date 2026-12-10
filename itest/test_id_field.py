@@ -97,8 +97,7 @@ class TestIdField(TestBase):
         # Direct assignment must fail (read-only)
         with self.assertRaisesRegex(
                 OperationError,
-                r"property `id` on type `T` represents the internal "
-                r"Id \(`#`\) and is read-only"):
+                r"mismatch in type `T`; property `id` is read-only"):
             await client.query("""//ti
                 .t.id = 123;
             """)
@@ -106,8 +105,7 @@ class TestIdField(TestBase):
         # .set() must fail
         with self.assertRaisesRegex(
                 OperationError,
-                r"property `id` on type `T` represents the internal "
-                r"Id \(`#`\) and is read-only"):
+                r"mismatch in type `T`; property `id` is read-only"):
             await client.query("""//ti
                 .t.set('id', 123);
             """)
@@ -115,8 +113,7 @@ class TestIdField(TestBase):
         # .assign() must fail when id is included
         with self.assertRaisesRegex(
                 OperationError,
-                r"property `id` on type `T` represents the internal "
-                r"Id \(`#`\) and is read-only"):
+                r"mismatch in type `T`; property `id` is read-only"):
             await client.query("""//ti
                 .t.assign({id: 123});
             """)
@@ -246,8 +243,7 @@ class TestIdField(TestBase):
 
             with self.assertRaisesRegex(
                     OperationError,
-                    r"property `id` on type `T` represents the internal "
-                    r"Id \(`#`\) and is read-only"):
+                    r"mismatch in type `T`; property `id` is read-only"):
                 await cl.query("""//ti
                     .t.id = 999;
                 """)

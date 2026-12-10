@@ -13,7 +13,7 @@ static int do__f_template(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (fn_nargs("template", DOC_TEMPLATE, 1, nargs, e) ||
         ti_do_statement(query, nd->children, e) ||
-        fn_arg_str_slow("template", DOC_TEMPLATE, 1, query->rval, e))
+        fn_arg_str("template", DOC_TEMPLATE, 1, query->rval, e))
         return e->nr;
 
     str = (ti_str_t *)query->rval;

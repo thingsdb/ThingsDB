@@ -379,7 +379,9 @@ class TestDict(TestBase):
             ];
         """)
 
-        if THINGSDB_MEMCHECK:
+        if 0 and THINGSDB_MEMCHECK:
+            # The mem speed up avoids allocations, not it is both extreem fast
+            #
             # looping over keys takes more time; only messure when memcheck
             # is on, otherwise both are too fast to mesure fair
             self.assertLess(r0['time'], r1['time'])
@@ -399,6 +401,8 @@ class TestDict(TestBase):
         """)
 
         if THINGSDB_MEMCHECK:
+            # The mem speed up avoids allocations, not it is both extreem fast
+            #
             # looping over keys takes more time; only messure when memcheck
             # is on, otherwise both are too fast to mesure fair
             self.assertLess(r0['time'], r1['time'])

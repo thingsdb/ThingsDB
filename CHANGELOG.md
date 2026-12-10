@@ -1,3 +1,7 @@
+# v1.14.5-alpha0
+
+* No recursion while handling stream data with many packages.
+
 # v1.14.4
 
 * Fix single node away mode, prevent when future count not zero, issue #503.

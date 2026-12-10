@@ -176,7 +176,9 @@ void ti_stream_on_data(uv_stream_t *uvstream, ssize_t n, const uv_buf_t *buf)
 {
     ti_stream_t *stream = uvstream->data;
     ti_pkg_t *pkg;
+    size_t offset = 0;
     size_t total_sz;
+    (void) buf;
 
     if (stream->flags & TI_STREAM_FLAG_CLOSED)
     {
@@ -194,49 +196,54 @@ void ti_stream_on_data(uv_stream_t *uvstream, ssize_t n, const uv_buf_t *buf)
         return;
     }
 
-    stream->n += n;
-    if (stream->n < sizeof(ti_pkg_t))
+    if (n == 0)
         return;
 
-    pkg = (ti_pkg_t *)stream->buf;
-    if (!ti_pkg_check(pkg))
-    {
-        log_error(
-                "invalid package (type=%u invert=%u size=%u) from `%s`, "
-                "closing connection",
-                pkg->tp, pkg->ntp, pkg->n, ti_stream_name(stream));
-        ti_stream_close(stream);
-        return;
-    }
+    stream->n += (size_t) n;
 
-    total_sz = sizeof(ti_pkg_t) + pkg->n;
-
-    if (stream->n < total_sz)
+    while (stream->n - offset >= sizeof(ti_pkg_t))
     {
-        if (stream->sz < total_sz)
+        pkg = (ti_pkg_t *)(stream->buf + offset);
+        if (!ti_pkg_check(pkg))
         {
-            char *tmp = realloc(stream->buf, total_sz);
-            if (!tmp)
-            {
-                log_error(EX_MEMORY_S);
-                ti_stream_close(stream);
-                return;
-            }
-            stream->buf = tmp;
-            stream->sz = total_sz;
+            log_error(
+                    "invalid package (type=%u invert=%u size=%u) from `%s`, "
+                    "closing connection",
+                    pkg->tp, pkg->ntp, pkg->n, ti_stream_name(stream));
+            ti_stream_close(stream);
+            return;
         }
-        return;
+
+        total_sz = sizeof(ti_pkg_t) + pkg->n;
+        if (stream->n - offset < total_sz)
+        {
+            size_t needed = offset + total_sz;
+            if (stream->sz < needed)
+            {
+                char *tmp = realloc(stream->buf, needed);
+                if (!tmp)
+                {
+                    log_error(EX_MEMORY_S);
+                    ti_stream_close(stream);
+                    return;
+                }
+                stream->buf = tmp;
+                stream->sz = needed;
+            }
+            break;
+        }
+
+        stream->pkg_cb(stream, pkg);
+        offset += total_sz;
+
+        /* pkg_cb may have closed the stream (e.g. auth failure or disconnect) */
+        if (stream->flags & TI_STREAM_FLAG_CLOSED)
+            return;
     }
 
-    stream->pkg_cb(stream, pkg);
-
-    stream->n -= total_sz;
-    if (stream->n > 0)
-    {
-        /* move data and call ti_stream_on_data() again */
-        memmove(stream->buf, stream->buf + total_sz, stream->n);
-        ti_stream_on_data(uvstream, 0, buf);
-    }
+    stream->n -= offset;
+    if (offset > 0 && stream->n > 0)
+        memmove(stream->buf, stream->buf + offset, stream->n);
 }
 
 const char *ti_stream_name(ti_stream_t *stream)

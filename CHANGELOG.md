@@ -1,6 +1,6 @@
 # v1.14.5-alpha0
 
-* No recursion while handling stream data with many packages.
+* No recursion while handling stream data with many packages, pr #504.
 
 # v1.14.4
 

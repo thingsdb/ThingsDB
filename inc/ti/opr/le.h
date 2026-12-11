@@ -4,7 +4,7 @@ static int opr__le(ti_val_t *a, ti_val_t **b, ex_t *e)
 {
     _Bool bool_ = false;
     ti_opr_perm_t perm = TI_OPR_PERM(a, *b);
-    switch(perm)
+    switch (perm)
     {
     default:
         ex_set(e, EX_TYPE_ERROR,

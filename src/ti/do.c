@@ -1851,9 +1851,10 @@ int ti_do_prepare_for_loop(ti_query_t *query, cleri_node_t *vars_nd)
     ti_nil_t *nil = ti_nil_get();
     cleri_node_t *child = vars_nd->children;
     int nargs = 1;  /* one argument is guaranteed */
-
     do
     {
+        uint32_t idx;
+
         name = child->data
                 ? child->data
                 : do__ensure_name_cache(query, child);
@@ -1862,23 +1863,25 @@ int ti_do_prepare_for_loop(ti_query_t *query, cleri_node_t *vars_nd)
 
         /*
          * Check if the `prop` already is available in this scope on the
-         * stack, and if * this is the case, then update the `prop` value with
+         * stack, and if this is the case, then update the `prop` value with
          * the new value.
          */
         prop = do__prop_scope(query, name);
         if (prop)
         {
             ti_val_unsafe_gc_drop(prop->val);
-            prop->val = (ti_val_t *)nil;
+            prop->val = (ti_val_t *) nil;
+            idx = (uint32_t) (prop - (ti_prop_t *) query->va16->data);
         }
         else
         {
+            idx = query->va16->n;
             if (vec16_push(&query->va16, name, nil))
                 goto failed;
             ti_incref(name);
         }
 
-        vars_nd->data = prop;
+        vars_nd->data = (void *) (uintptr_t) idx;
 
         if (!child->next)
             return nargs;  /* done */
@@ -1889,7 +1892,7 @@ int ti_do_prepare_for_loop(ti_query_t *query, cleri_node_t *vars_nd)
         ++nargs;
         ti_incref(nil);  /* we need at least one more nil value */
     }
-    while(1);
+    while (1);
 
 failed:
     ti_decref(nil);

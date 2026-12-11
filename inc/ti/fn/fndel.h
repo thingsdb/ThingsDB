@@ -79,9 +79,8 @@ static int do__f_del_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_panic("task del");
     }
 
-    ti_val_unsafe_drop((ti_val_t *)rname);
-
 fail0:
+    ti_val_unsafe_drop((ti_val_t *)rname);
     ti_val_unlock((ti_val_t *)thing, true  /* lock was set */);
     ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;

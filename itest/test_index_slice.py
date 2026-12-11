@@ -4,6 +4,7 @@ from lib import run_test
 from lib import default_test_setup
 from lib.testbase import TestBase
 from lib.client import get_client
+from thingsdb.client import Client
 from thingsdb.exceptions import ValueError
 from thingsdb.exceptions import TypeError
 from thingsdb.exceptions import LookupError
@@ -347,6 +348,54 @@ class TestIndexSlice(TestBase):
         await asyncio.sleep(0.2)
         for client in (client0, client1, client2):
             self.assertEqual(await client.query('.list'), [0, 1, 2, 3])
+
+    async def test_restricted_slices(self, client: Client, c1, c2):
+        await client.query("""//ti
+            set_type('T', {
+                arr: '[pint]',
+            });
+            .t = T{
+                arr: [1, 2, 3, 4, 5],
+            };
+        """)
+        with self.assertRaisesRegex(
+                ValueError,
+                r'mismatch in type `T`; property `arr` requires an array '
+                r'with positive integer values'):
+            await client.query("""//ti
+                .t.arr = [0];
+            """)
+
+        with self.assertRaisesRegex(
+                ValueError,
+                'array is restricted to positive integer values'):
+            await client.query("""//ti
+                .t.arr[0] -= 10;
+            """)
+
+        with self.assertRaisesRegex(
+                ValueError,
+                'array is restricted to positive integer values'):
+            await client.query("""//ti
+                .t.arr[1:1] = [-10];
+            """)
+
+        with self.assertRaisesRegex(
+                ValueError,
+                'array is restricted to positive integer values'):
+            await client.query("""//ti
+                .t.arr.splice(1, 2, 10, -10);
+            """)
+
+        with self.assertRaisesRegex(
+                ValueError,
+                'array is restricted to positive integer values'):
+            await client.query("""//ti
+                .t.arr.extend([-10]);
+            """)
+
+        res = await client.query('.t.arr;')
+        self.assertEqual(res, [1, 2, 3, 4, 5])
 
 
 if __name__ == '__main__':

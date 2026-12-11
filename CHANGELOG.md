@@ -1,3 +1,7 @@
+# v1.15.1-alpha0
+
+* Fix assign operation on indexed lists,
+
 # v1.15.0
 
 * No recursion while handling stream data with many packages, pr #504.

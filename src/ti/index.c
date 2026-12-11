@@ -207,6 +207,7 @@ static int index__slice_ass(ti_query_t *query, cleri_node_t *inode, ex_t *e)
     ssize_t c, n;
     ssize_t start = 0, stop = (ssize_t) varr->vec->n, step = 1;
     uint32_t current_n, new_n;
+    uint16_t spec;
 
     if (ass_tokens->len == 2)
     {
@@ -248,6 +249,20 @@ static int index__slice_ass(ti_query_t *query, cleri_node_t *inode, ex_t *e)
 
     current_n = varr->vec->n;
     evarr = (ti_varr_t *)query->rval;
+    spec = ti_varr_spec(varr);
+    if (spec != TI_SPEC_ANY)
+    {
+        for (vec_each(evarr->vec, ti_val_t, v))
+        {
+            if (!ti_val_is_spec(v, spec))
+            {
+                ti_varr_nested_spec_err(varr, v, e);
+                goto fail1;
+            }
+        }
+    }
+
+    varr->flags |= (evarr->flags & (TI_VFLAG_MHT|TI_VFLAG_MHR));
 
     c = stop > start ? stop - start : 0;
     n = evarr->vec->n;
@@ -422,7 +437,8 @@ static int index__array_ass(ti_query_t *query, cleri_node_t *inode, ex_t *e)
     if (ass_tokens->len == 2)
     {
         ti_val_t *val = VEC_get(varr->vec, idx);
-        if (ti_opr_a_to_b(val, ass_tokens, &query->rval, e))
+        if (ti_opr_a_to_b(val, ass_tokens, &query->rval, e) ||
+            ti_val_varr_prepare(&query->rval, varr, e))
             goto fail1;
 
         ti_val_unsafe_drop(val);

@@ -3274,6 +3274,7 @@ mod_enum('E', 'mod', 'A', {
         self.assertEqual(res, 2)
 
     async def test_multi_future(self, client: Client):
+        # tests for bug #509
         await client.query("""//ti
             set_type('R', {
                 id: 'int',

@@ -743,9 +743,10 @@ int ti_closure_call(
 
 /*
  * In case of a procedure, we want to keep the context alive so we do not call
- * the function ti_closure_dec() until the query has finished.
+ * the normal function ti_closure_dec() but duplicate the final props to
+ * the query vars.
  */
-void ti_closure_call_no_dec(
+void ti_closure_call_keep_scope(
         ti_closure_t *closure,
         ti_query_t *query,
         vec_t *args,  /* NULL is allowed */
@@ -769,6 +770,26 @@ void ti_closure_call_no_dec(
     }
 
     (void) ti_closure_do_statement(closure, query, e);
+
+    /* this is only reached outside, so we must reach depth 0 here */
+    assert (closure->depth == 1);
+
+    --closure->depth;
+
+    query->vars->n -= closure->vars->n;
+
+    for (vec_each(closure->vars, ti_prop_t, p))
+    {
+        ti_prop_t *dup = ti_prop_dup(p);
+        if (!dup)
+            /* may overwrite e with memory error */
+            ex_set_mem(e);
+        else
+            VEC_push(query->vars, dup);
+
+        ti_val_unsafe_gc_drop(p->val);
+        p->val = (ti_val_t *)ti_nil_get();
+    }
 }
 
 /*

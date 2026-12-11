@@ -207,11 +207,6 @@ void ti_query_destroy(ti_query_t *query)
         }
         break;
     case TI_QUERY_WITH_PROCEDURE:
-        /* closue has been called without ti_closure_dec to keep context
-         * alive for computing wrapped type properties */
-        if (query->with.closure)
-            while (query->with.closure->depth)
-                ti_closure_dec(query->with.closure, query);
         ti_closure_drop(query->with.closure);
         break;
     case TI_QUERY_WITH_FUTURE:
@@ -987,7 +982,7 @@ void ti_query_run_procedure(ti_query_t *query)
 
     /* this can never set `e->nr` to EX_RETURN */
     /* evaluate wrap methods with scope intact, issue #497, pr #498*/
-    ti_closure_call_no_dec(
+    ti_closure_call_keep_scope(
             query->with.closure,
             query,
             query->immutable_cache,

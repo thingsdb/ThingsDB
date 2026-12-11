@@ -1938,6 +1938,13 @@ int ti_thing_init_gc(void)
 
 void ti_thing_resize_gc(void)
 {
+    if (ti.futures_count)
+    {
+        log_warning(
+                "resize gc ignored; %zu future(s) pending",
+                ti.futures_count);
+        return;
+    }
     assert(thing__gc_swp->n == 0);
     assert(ti_thing_gc_vec->n == 0);
 

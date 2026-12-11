@@ -514,9 +514,16 @@ static void away__trigger_cb(uv_timer_t *UNUSED(repeat))
                 /* set the global stored change Id (bug #438) */
                 ti.global_stored_change_id = ti_nodes_scid();
 
+                away->status = AWAY__STATUS_WORKING;
+                ti_set_and_broadcast_node_status(TI_NODE_STAT_AWAY);
                 ti_flag_set(TI_FLAG_NO_SLEEP);
+
                 away__work(NULL);
+
                 ti_flag_rm(TI_FLAG_NO_SLEEP);
+                ti_set_and_broadcast_node_status(TI_NODE_STAT_READY);
+                away->status = AWAY__STATUS_IDLE;
+
                 log_debug("finished single node away loop");
                 return;
         }

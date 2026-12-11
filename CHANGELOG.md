@@ -1,4 +1,4 @@
-# v1.15.1-alpha2
+# v1.15.1
 
 * Fix assign operation on indexed lists, issue #507, pr #508.
 * Fix parallel procedure calls with futures, issue #509, pr #510.

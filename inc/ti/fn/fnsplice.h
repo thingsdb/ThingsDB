@@ -75,6 +75,7 @@ static int do__f_splice(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         child = child->next->next;
 
+
         if (ti_do_statement(query, child, e) ||
             ti_val_varr_append(varr, &query->rval, e))
             goto fail2;
@@ -115,8 +116,8 @@ fail2:
         ti_val_unsafe_drop(vec_pop(varr->vec));
 
     memmove(
-        varr->vec->data + i + n,
         varr->vec->data + i + c,
+        varr->vec->data + i + n,
         (current_n - i - c) * sizeof(void*));
 
     for (x = 0; x < c; ++x)

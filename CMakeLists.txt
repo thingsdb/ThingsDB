@@ -188,7 +188,6 @@ set(SOURCES
     src/ti/proc.c
     src/ti/procedure.c
     src/ti/procedures.c
-    src/ti/prop.c
     src/ti/proto.c
     src/ti/qbind.c
     src/ti/qcache.c
@@ -284,6 +283,7 @@ set(SOURCES
     src/util/umap.c
     src/util/util.c
     src/util/vec.c
+    src/util/vec16.c
     inc/lib/http_parser.c
 )
 

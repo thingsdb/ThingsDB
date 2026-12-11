@@ -44,7 +44,7 @@ int ti_mod_closure_call(
     cleri_node_t *child = nd->children;        /* first in argument list */
     ti_closure_t *closure = expose->closure;
     vec_t *args = NULL;
-    uint32_t n = closure->vars->n;
+    uint32_t n = closure->va16->n;
     ti_module_t *module = (ti_module_t *)query->rval;
 
     ti_incref(expose->closure);

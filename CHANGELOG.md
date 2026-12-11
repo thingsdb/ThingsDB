@@ -1,3 +1,8 @@
+# v1.15.2-alpha0
+
+- remove -> return int instead of removed values on thing.
+- test thing(dict).remove(|..) > 10 values (this forces resize vec16)
+
 # v1.15.1
 
 * Fix assign operation on indexed lists, issue #507, pr #508.

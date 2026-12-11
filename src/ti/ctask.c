@@ -121,9 +121,9 @@ static int ctask__thing_clear(ti_thing_t *thing, mp_unp_t *up)
                 thing->items.smap,
                 (smap_destroy_cb) ti_item_unassign_destroy);
     else
-        vec_clear_cb(
-                thing->items.vec,
-                (vec_destroy_cb) ti_prop_unassign_destroy);
+        vec16_clear_cb(
+                thing->items.props,
+                (vec16_destroy_cb) ti_prop_unassign);
 
     return 0;
 }

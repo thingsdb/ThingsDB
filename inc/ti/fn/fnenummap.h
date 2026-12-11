@@ -22,7 +22,7 @@ static int do__f_enum_map(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     for (vec_each(enum_->members, ti_member_t, member))
     {
-        if (!ti_thing_p_prop_add(thing, member->name, member->val))
+        if (ti_thing_p_prop_add(thing, member->name, member->val))
             goto alloc_error;
         ti_incref(member->name);
         ti_incref(member->val);

@@ -13,7 +13,7 @@ static int do__f_has_var(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     needle = ti_names_weak_from_raw((ti_raw_t *)query->rval);
-    if (needle) for (vec_each(query->vars, ti_prop_t, prop))
+    if (needle) for (vec16_each(query->va16, ti_prop_t, prop))
     {
         if (prop->name == needle)
         {

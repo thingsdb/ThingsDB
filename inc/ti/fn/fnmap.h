@@ -111,7 +111,7 @@ static int do__f_map(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             }
             else
             {
-                for (vec_each(thing->items.vec, ti_prop_t, p))
+                for (vec16_each(thing->items.props, ti_prop_t, p))
                 {
                     ti_closure_vars_prop(closure, p);
                     if (ti_closure_do_statement(closure, query, e) ||

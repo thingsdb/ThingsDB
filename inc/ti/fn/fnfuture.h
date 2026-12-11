@@ -13,7 +13,7 @@ static ti_varr_t *future__args(
         goto fail;
 
     varr = (ti_varr_t *)query->rval;
-    if (varr->vec->n != closure->vars->n)
+    if (varr->vec->n != closure->va16->n)
     {
         ex_set(e, EX_NUM_ARGUMENTS,
                 "number of future closure arguments must match the "
@@ -119,7 +119,7 @@ static int do__f_future(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (ti_closure_unbound((ti_closure_t *)query->rval, e) ||
             ti_closure_inc_future((ti_closure_t *)query->rval, e))
             goto fail0;
-        num_args = ((ti_closure_t *)query->rval)->vars->n;
+        num_args = ((ti_closure_t *)query->rval)->va16->n;
         /* fall through */
     case TI_VAL_NIL:
         module = ti_async_get_module();
@@ -167,7 +167,7 @@ static int do__f_future(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_val_unsafe_drop((ti_val_t *)varr);
             varr = NULL;
         }
-        else for(vec_each(((ti_closure_t *)query->rval)->vars, ti_prop_t, prop))
+        else for(vec16_each(((ti_closure_t *)query->rval)->va16, ti_prop_t, prop))
         {
             ti_prop_t *p = ti_query_var_get(query, prop->name);
             if (!p)

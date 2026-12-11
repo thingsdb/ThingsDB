@@ -16,7 +16,7 @@ static int do__f_set_args(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     query->rval = NULL;
 
-    m = vtask->closure->vars->n;
+    m = vtask->closure->va16->n;
 
     if (fn_not_thingsdb_or_collection_scope("set_args", query, e) ||
         fn_nargs("set_args", DOC_TASK_SET_ARGS, 1, nargs, e) ||

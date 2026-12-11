@@ -88,6 +88,8 @@
 #include <util/rbuf.h>
 #include <util/strx.h>
 #include <util/util.h>
+#include <util/vec.h>
+#include <util/vec16.h>
 #include <uv.h>
 
 typedef int (*fn_cb) (ti_query_t *, cleri_node_t *, ex_t *);
@@ -563,9 +565,9 @@ static int fn_call(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
-    if (closure->vars->n)
+    if (closure->va16->n)
     {
-        uint32_t n = closure->vars->n;
+        uint32_t n = closure->va16->n;
 
         args = vec_new(n);
         if (!args)

@@ -33,6 +33,7 @@ enum
 #include <cleri/cleri.h>
 #include <inttypes.h>
 #include <util/vec.h>
+#include <util/vec16.h>
 
 /*
  * Reserve 1024 bytes for a closure
@@ -48,8 +49,8 @@ struct ti_closure_s
                                    counter goes up.
                                    max defined by TI_CLOSURE_MAX_FUTURE_COUNT
                                  */
-    vec_t *vars;               /* ti_prop_t - arguments */
-    vec_t *stacked;            /* ti_val_t - stacked values */
+    vec16_t *va16;              /* ti_prop_t - arguments */
+    vec_t *stacked;             /* ti_val_t - stacked values */
     cleri_node_t *node;
     uint32_t stack_pos[TI_CLOSURE_MAX_RECURSION_DEPTH];
 };

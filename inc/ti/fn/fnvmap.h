@@ -96,12 +96,12 @@ static int do__f_vmap_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (ti_thing_is_object(othing))
         {
             /* the original thing is an object */
-            for (vec_each(othing->items.vec, ti_prop_t, prop))
+            for (vec16_each(othing->items.props, ti_prop_t, prop))
             {
                 ti_closure_vars_val(closure, prop->val);
                 if (ti_closure_do_statement(closure, query, e) ||
                     ti_val_make_assignable(&query->rval, nthing, prop->name, e) ||
-                    !ti_thing_p_prop_add(nthing, prop->name, query->rval))
+                    ti_thing_p_prop_add(nthing, prop->name, query->rval))
                     goto fail2;
 
                 ti_incref(prop->name);
@@ -121,7 +121,7 @@ static int do__f_vmap_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 ti_closure_vars_val(closure, val);
                 if (ti_closure_do_statement(closure, query, e) ||
                     ti_val_make_assignable(&query->rval, nthing, name, e) ||
-                    !ti_thing_p_prop_add(nthing, name, query->rval))
+                    ti_thing_p_prop_add(nthing, name, query->rval))
                     goto fail2;
 
                 ti_incref(name);
@@ -132,7 +132,7 @@ static int do__f_vmap_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 ti_closure_vars_val(closure, val);
                 if (ti_closure_do_statement(closure, query, e) ||
                     ti_val_make_assignable(&query->rval, nthing, name, e) ||
-                    !ti_thing_p_prop_add(nthing, name, query->rval))
+                    ti_thing_p_prop_add(nthing, name, query->rval))
                     goto fail2;
 
                 ti_incref(name);

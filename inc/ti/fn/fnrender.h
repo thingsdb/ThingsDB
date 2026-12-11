@@ -3,7 +3,7 @@
 
 static int render__scoped(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
-    vec_t *vec;
+    vec16_t *vec16;
     ti_thing_t *thing;
     ti_template_t *tpl = (ti_template_t *)query->rval;
 
@@ -35,8 +35,8 @@ static int render__scoped(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
     }
 
-    vec = vec_new(ti_thing_len(thing));
-    if (!vec)
+    vec16 = vec16_new(ti_thing_len(thing));
+    if (!vec16)
     {
         ex_set_mem(e);
         goto fail1;
@@ -44,15 +44,11 @@ static int render__scoped(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (ti_thing_is_object(thing))
     {
-        for (vec_each(thing->items.vec, ti_prop_t, prop))
+        for (vec16_each(thing->items.props, ti_prop_t, prop))
         {
-            ti_prop_t *p = ti_prop_dup(prop);
-            if (!p)
-            {
-                ex_set_mem(e);
-                goto fail2;
-            }
-            VEC_push(vec, p);
+            ti_incref(prop->name);
+            ti_incref(prop->val);
+            VEC16_push(vec16, prop->name, prop->val);
         }
     }
     else
@@ -66,36 +62,24 @@ static int render__scoped(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 ex_set_mem(e);
                 goto fail2;
             }
-            ti_prop_t * p = ti_prop_create(name, val);
-            if (!p)
-            {
-                ex_set_mem(e);
-                goto fail2;
-            }
             ti_incref(name);
             ti_incref(val);
-            VEC_push(vec, p);
+            VEC16_push(vec16, name, val);
         }
         for (thing_t_each(thing, name, val))
         {
-            ti_prop_t * p = ti_prop_create(name, val);
-            if (!p)
-            {
-                ex_set_mem(e);
-                goto fail2;
-            }
             ti_incref(name);
             ti_incref(val);
-            VEC_push(vec, p);
+            VEC16_push(vec16, name, val);
         }
     }
-    if (vec_extend(&query->vars, vec->data, vec->n))
+    if (vec16_extend(&query->va16, vec16->data, vec16->n))
         goto fail2;
 
     (void) ti_template_compile(tpl, query, e);
-    query->vars->n -= vec->n;
+    query->va16->n -= vec16->n;
 fail2:
-    vec_destroy(vec, (vec_destroy_cb) ti_prop_destroy);
+    vec16_destroy(vec16, (vec16_destroy_cb) ti_prop_destroy_cb);
 fail1:
     ti_val_unsafe_gc_drop((ti_val_t *)thing);
 fail0:

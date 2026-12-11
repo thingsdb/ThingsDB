@@ -18,6 +18,7 @@
 #include <ti/val.t.h>
 #include <util/mpack.h>
 #include <util/vec.h>
+#include <util/vec16.h>
 #include <util/imap.h>
 
 ti_type_t *ti_type_create(
@@ -43,7 +44,7 @@ imap_t *ti_type_collect_things(ti_query_t *query, ti_type_t *type);
 _Bool ti_type_has_property(ti_type_t *type, ti_name_t *name);
 void ti_type_drop(ti_type_t *type);
 void ti_type_drop_anonymous(ti_type_t *type);
-void ti_type_del(ti_type_t *type, vec_t *vars);
+void ti_type_del(ti_type_t *type, vec16_t *vars);
 void ti_type_destroy(ti_type_t *type);
 void ti_type_map_cleanup(ti_type_t *type);
 void ti_type_map_cleanup_for_row(ti_type_t *type);

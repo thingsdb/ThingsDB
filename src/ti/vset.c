@@ -313,7 +313,7 @@ int ti_vset_add_val(ti_vset_t *vset, ti_val_t *val, ex_t *e)
             }
             else
             {
-                ti_thing_t *othing = VEC_get(thing->items.vec, ofield->idx);
+                ti_thing_t *othing = VEC_get(thing->items.values, ofield->idx);
                 if (othing->tp == TI_VAL_THING)
                     field->condition.rel->del_cb(field, othing, thing);
 

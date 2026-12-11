@@ -49,12 +49,12 @@ static int do__f_timeit(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!t)
         goto fail1;
 
-    if (!ti_thing_p_prop_add(t, (ti_name_t *)ti_val_data_name(), query->rval))
+    if (ti_thing_p_prop_add(t, (ti_name_t *)ti_val_data_name(), query->rval))
         goto fail2;  /* leaks data name reference */
 
     query->rval = (ti_val_t *)t;
 
-    if (!ti_thing_p_prop_add(t, (ti_name_t *)ti_val_time_name(), f))
+    if (ti_thing_p_prop_add(t, (ti_name_t *)ti_val_time_name(), f))
         goto fail1;  /* skip fail2 now, leaks time name reference */
 
     return e->nr;

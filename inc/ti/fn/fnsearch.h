@@ -93,22 +93,22 @@ static int search__add_result(
     parent_type = ti_val_strv((ti_val_t *)parent);
     key_type = ti_val_strv(root);
 
-    if (ti_thing_p_prop_add(thing, parent_name, (ti_val_t *)parent))
+    if (ti_thing_p_prop_add(thing, parent_name, (ti_val_t *)parent) == 0)
     {
         ti_incref(parent_name);
         ti_incref(parent);
     }
-    if (ti_thing_p_prop_add(thing, parent_type_name, parent_type))
+    if (ti_thing_p_prop_add(thing, parent_type_name, parent_type) == 0)
         ti_incref(parent_type_name);
     else
         ti_val_drop(parent_type);
 
-    if (ti_thing_p_prop_add(thing, key_name, (ti_val_t *)key))
+    if (ti_thing_p_prop_add(thing, key_name, (ti_val_t *)key) == 0)
     {
         ti_incref(key_name);
         ti_incref(key);
     }
-    if (ti_thing_p_prop_add(thing, key_type_name, key_type))
+    if (ti_thing_p_prop_add(thing, key_type_name, key_type) == 0)
         ti_incref(key_type_name);
     else
         ti_val_drop(key_type);

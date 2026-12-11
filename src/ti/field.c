@@ -1317,7 +1317,7 @@ int ti_field_del(ti_field_t *field)
     for (vec_each(vec, ti_thing_t, thing))
     {
         if (thing->type_id == type_id)
-            ti_val_unsafe_drop(vec_swap_remove(thing->items.vec, field->idx));
+            ti_val_unsafe_drop(vec_swap_remove(thing->items.values, field->idx));
 
         ti_val_unsafe_drop((ti_val_t *)thing);
     }
@@ -1330,7 +1330,7 @@ int ti_field_del(ti_field_t *field)
     {
         if (gc->thing->type_id == type_id)
             ti_val_unsafe_drop(vec_swap_remove(
-                    gc->thing->items.vec,
+                    gc->thing->items.values,
                     field->idx));
     }
 
@@ -1419,7 +1419,7 @@ static int field__walk_tset_cb(ti_thing_t *thing, field__walk_set_t *w)
         return 0;
     }
 
-    other = VEC_get(thing->items.vec, w->field->idx);
+    other = VEC_get(thing->items.values, w->field->idx);
     if (other->tp == TI_VAL_THING)
     {
         ti_field_t *ofield = w->field->condition.rel->field;
@@ -1474,7 +1474,7 @@ int ti_field_vset_pre_assign(
 done:
     if (with_relation)
     {
-        oset = VEC_get(parent->items.vec, field->idx);
+        oset = VEC_get(parent->items.values, field->idx);
         field__walk_set_t w = {
                 .field = field->condition.rel->field,
                 .relation = parent,
@@ -1544,7 +1544,7 @@ done:
 
     if (with_relation)
     {
-        oset = vec_get(parent->items.vec, field->idx);
+        oset = vec_get(parent->items.values, field->idx);
 
         field__walk_set_t w = {
                 .field = field->condition.rel->field,
@@ -1855,7 +1855,7 @@ static int field__thing_assign(
                 (smap_val_cb) field__restrict_cb,
                 field);
     }
-    else for (vec_each(thing->items.vec, ti_prop_t, prop))
+    else for (vec16_each(thing->items.props, ti_prop_t, prop))
         if ((rc = ti_spec_check_nested_val(field->nested_spec, prop->val)))
             break;
 
@@ -2036,7 +2036,7 @@ static _Bool field__maps_restricted(ti_field_t *field, ti_thing_t *thing)
                 (smap_val_cb) field__map_restrict_cb,
                 field);
 
-    for (vec_each(thing->items.vec, ti_prop_t, prop))
+    for (vec16_each(thing->items.props, ti_prop_t, prop))
         if (!ti_spec_maps_to_nested_val(field, prop->val))
             return false;
 
@@ -2223,7 +2223,7 @@ static _Bool field__object_require_convert(ti_thing_t *thing, uint16_t spec)
                 (smap_val_cb) field__object_convert_wall,
                 &spec);
 
-    for (vec_each(thing->items.vec, ti_prop_t, prop))
+    for (vec16_each(thing->items.props, ti_prop_t, prop))
         if (field__test_object_convert(prop->val, spec))
             return true;
     return false;
@@ -2299,7 +2299,7 @@ static int field__auto_convert_thing(
                         return e->nr;
                     }
                 }
-                else for (vec_each(thing->items.vec, ti_prop_t, prop))
+                else for (vec16_each(thing->items.props, ti_prop_t, prop))
                 {
                     if (field__auto_convert(
                             &prop->val,
@@ -2740,7 +2740,7 @@ int ti_field_make_assignable(
 
     if ((field->flags & TI_FIELD_FLAG_RO) &&
         parent &&
-        vec_get(parent->items.vec, field->idx))
+        vec_get(parent->items.values, field->idx))
         goto read_only_error;
 
     if (spec < TI_SPEC_ANY)
@@ -2751,7 +2751,7 @@ int ti_field_make_assignable(
          */
         if (parent && field->condition.rel)
         {
-            ti_thing_t *relation = vec_get(parent->items.vec, field->idx);
+            ti_thing_t *relation = vec_get(parent->items.values, field->idx);
             ti_field_t *rfield = field->condition.rel->field;
 
             if (!ti_val_is_nil(*val) && (!ti_val_is_thing(*val) ||
@@ -2770,7 +2770,7 @@ int ti_field_make_assignable(
                 if (rfield->spec != TI_SPEC_SET)
                 {
                     ti_thing_t *prev = \
-                            VEC_get(relation->items.vec, rfield->idx);
+                            VEC_get(relation->items.values, rfield->idx);
                     if (prev->tp == TI_VAL_THING)
                         field->condition.rel->del_cb(field, prev, relation);
                 }
@@ -3713,7 +3713,7 @@ static int field__add(ti_thing_t *thing, field__add_t *w)
 
     /* closure is already unbound, so only a memory exception can occur */
     if (ti_val_make_assignable(w->vaddr, thing, w->field, &w->e) ||
-        vec_push(&thing->items.vec, *w->vaddr))
+        vec_push(&thing->items.values, *w->vaddr))
         return 1;
 
     ti_incref(*w->vaddr);
@@ -3763,11 +3763,11 @@ static int field__type_rel_chk(
         ti_field_t *ofield,
         ex_t *e)
 {
-    ti_thing_t *me, *othing = VEC_get(thing->items.vec, field->idx);
+    ti_thing_t *me, *othing = VEC_get(thing->items.values, field->idx);
     if (othing->tp == TI_VAL_NIL)
         return 0;
 
-    me = VEC_get(othing->items.vec, ofield->idx);
+    me = VEC_get(othing->items.values, ofield->idx);
     if (me->tp == TI_VAL_NIL || me == thing)
         return 0;
 
@@ -3817,7 +3817,7 @@ typedef struct
 
 static int field__set_rel_cb(ti_thing_t *thing, field__set_rel_chk_t *w)
 {
-    ti_thing_t *other = VEC_get(thing->items.vec, w->field->idx);
+    ti_thing_t *other = VEC_get(thing->items.values, w->field->idx);
     if (other->tp == TI_VAL_THING && other != w->parent)
     {
         if (thing->id)
@@ -3866,14 +3866,14 @@ static int field__set_rel_chk_cb(ti_thing_t *thing, field__set_rel_chk_t *w)
     if (thing->type_id == w->ofield->type->type_id)
     {
         w->parent = thing;
-        ti_vset_t *vset = VEC_get(thing->items.vec, w->ofield->idx);
+        ti_vset_t *vset = VEC_get(thing->items.values, w->ofield->idx);
         return imap_walk(vset->imap, (imap_cb) field__set_rel_cb, w);
     }
     return 0;
 }
 
 static int field__walk_things(
-        vec_t *vars,
+        vec16_t *vars,
         ti_collection_t *collection,
         imap_cb cb,
         void *w)
@@ -3900,7 +3900,7 @@ static int field__non_id_chk(ti_thing_t *thing, field__set_rel_chk_t *w)
 int ti_field_relation_check(
         ti_field_t *field,
         ti_field_t *ofield,
-        vec_t *vars,
+        vec16_t *vars,
         ex_t *e)
 {
     ti_collection_t *collection = field->type->types->collection;
@@ -3994,7 +3994,7 @@ static int field__rel_set_cb(ti_thing_t *thing, field__rel_t *w)
 {
     if (thing->type_id == w->field->type->type_id)
     {
-        ti_vset_t *vset = VEC_get(thing->items.vec, w->field->idx);
+        ti_vset_t *vset = VEC_get(thing->items.values, w->field->idx);
         field__rel_set_t r = {
                 .field = w->ofield,
                 .relation = thing,
@@ -4007,7 +4007,7 @@ static int field__rel_set_cb(ti_thing_t *thing, field__rel_t *w)
 
     if (thing->type_id == w->ofield->type->type_id)
     {
-        ti_vset_t *vset = VEC_get(thing->items.vec, w->ofield->idx);
+        ti_vset_t *vset = VEC_get(thing->items.values, w->ofield->idx);
         field__rel_set_t r = {
                 .field = w->field,
                 .relation = thing,
@@ -4022,7 +4022,7 @@ static int field__rel_type_cb(ti_thing_t *thing, field__rel_t *w)
 {
     if (thing->type_id == w->field->type->type_id)
     {
-        ti_thing_t *relation = VEC_get(thing->items.vec, w->field->idx);
+        ti_thing_t *relation = VEC_get(thing->items.values, w->field->idx);
         if (relation->tp == TI_VAL_THING)
             w->ofield->condition.rel->add_cb(w->ofield, relation, thing);
         /* the fields may be different but of the same type, therefore
@@ -4032,7 +4032,7 @@ static int field__rel_type_cb(ti_thing_t *thing, field__rel_t *w)
 
     if (thing->type_id == w->ofield->type->type_id)
     {
-        ti_thing_t *relation = VEC_get(thing->items.vec, w->ofield->idx);
+        ti_thing_t *relation = VEC_get(thing->items.values, w->ofield->idx);
         if (relation->tp == TI_VAL_THING)
             w->field->condition.rel->add_cb(w->field, relation, thing);
     }
@@ -4043,7 +4043,7 @@ static int field__rel_st_cb(ti_thing_t *thing, field__rel_t *w)
 {
     if (thing->type_id == w->field->type->type_id)
     {
-        ti_thing_t *relation = VEC_get(thing->items.vec, w->field->idx);
+        ti_thing_t *relation = VEC_get(thing->items.values, w->field->idx);
         if (relation->tp == TI_VAL_THING)
             w->ofield->condition.rel->add_cb(w->ofield, relation, thing);
         /* the fields may be different but of the same type, therefore
@@ -4053,7 +4053,7 @@ static int field__rel_st_cb(ti_thing_t *thing, field__rel_t *w)
 
     if (thing->type_id == w->ofield->type->type_id)
     {
-        ti_vset_t *vset = VEC_get(thing->items.vec, w->ofield->idx);
+        ti_vset_t *vset = VEC_get(thing->items.values, w->ofield->idx);
         field__rel_set_t r = {
                 .field = w->field,
                 .relation = thing,
@@ -4066,7 +4066,7 @@ static int field__rel_st_cb(ti_thing_t *thing, field__rel_t *w)
 int ti_field_relation_make(
         ti_field_t *field,
         ti_field_t *ofield,
-        vec_t *vars)   /* may be NULL */
+        vec16_t *vars)   /* may be NULL */
 {
     ti_collection_t *collection = field->type->types->collection;
     field__rel_t w = {

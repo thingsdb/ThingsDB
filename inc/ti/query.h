@@ -58,7 +58,7 @@ ti_room_t *ti_query_room_from_strn(
         ex_t *e);
 ssize_t ti_query_count_type(ti_query_t *query, ti_type_t *type);
 int ti_query_vars_walk(
-        vec_t *vars,
+        vec16_t *vars,
         ti_collection_t *collection,
         imap_cb cb,
         void *args);

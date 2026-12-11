@@ -574,7 +574,7 @@ int ti_forloop_thing(
         goto fail0;
     }
 
-    for (vec_each(thing->items.vec, ti_prop_t, p))
+    for (vec16_each(thing->items.props, ti_prop_t, p))
     {
         int rc;
         forloop__set_prop(nargs, vars_nd, p->name, p->val, &props);

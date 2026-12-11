@@ -289,7 +289,7 @@ int ti_vtask_check_args(vec_t *args, size_t m, _Bool ti_scope, ex_t *e)
 
 int ti_vtask_set_closure(ti_vtask_t *vtask, ti_closure_t *closure)
 {
-    uint32_t m = closure->vars->n;
+    uint32_t m = closure->va16->n;
 
     if (m > vtask->args->n)
     {

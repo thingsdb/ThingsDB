@@ -154,7 +154,7 @@ static int do__f_filter(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
         if (ti_thing_is_object(t))
         {
-            for (vec_each(t->items.vec, ti_prop_t, p))
+            for (vec16_each(t->items.props, ti_prop_t, p))
             {
                 ti_closure_vars_prop(closure, p);
                 if (ti_closure_do_statement(closure, query, e))

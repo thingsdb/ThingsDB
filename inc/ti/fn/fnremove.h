@@ -363,7 +363,7 @@ typedef struct
     ex_t *e;
     ti_closure_t *closure;
     ti_query_t *query;
-    vec_t **removed;
+    vec16_t **removed;
     ti_thing_t *thing;
     int64_t limit;
     size_t *alloc_sz;
@@ -384,7 +384,7 @@ static int remove__walk_i(ti_item_t *item, remove__walk_i_t *w)
                 w->e))
             return -1;
 
-        if (vec_push(w->removed, item))
+        if (vec16_push(w->removed, item->key, item->val))
         {
             ex_set_mem(w->e);
             return -1;
@@ -404,7 +404,7 @@ static int do__f_remove_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     int64_t limit;
     ti_closure_t *closure;
     ti_thing_t *thing;
-    vec_t *vec;
+    vec16_t *vec16;
     size_t alloc_sz = 0;
 
     if (fn_nargs_range("remove", DOC_THING_REMOVE, 1, 2, nargs, e) ||
@@ -438,8 +438,8 @@ static int do__f_remove_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_closure_inc(closure, query, e))
         goto fail2;
 
-    vec = vec_new(1);
-    if (!vec)
+    vec16 = vec16_new(4);
+    if (!vec16)
     {
         ex_set_mem(e);
         goto fail3;
@@ -451,7 +451,7 @@ static int do__f_remove_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 .e = e,
                 .closure = closure,
                 .query = query,
-                .removed = &vec,
+                .removed = &vec16,
                 .thing = thing,
                 .limit = limit,
                 .alloc_sz = &alloc_sz,
@@ -465,9 +465,9 @@ static int do__f_remove_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     else
     {
-        for (vec_each(thing->items.vec, ti_prop_t, prop))
+        for (vec16_each(thing->items.props, ti_prop_t, prop))
         {
-            if (vec->n == limit)
+            if (vec16->n == limit)
                 break;
 
             ti_closure_vars_prop(closure, prop);
@@ -479,7 +479,7 @@ static int do__f_remove_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 if (ti_val_tlocked(prop->val, thing, prop->name, e))
                     goto fail3;
 
-                if (vec_push(&vec, prop))
+                if (vec16_push(&vec16, prop->name, prop->val))
                 {
                     ex_set_mem(e);
                     goto fail3;
@@ -492,33 +492,34 @@ static int do__f_remove_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
     }
 
+    /* TODO: maybe break this and just return the number of removed values */
+    ti_varr_t *varr = ti_varr_create(vec16->n);
+    if (!varr)
+        goto fail3;
 
-    if (vec->n && thing->id)
+    if (vec16->n && thing->id)
     {
         ti_task_t *task;
         task = ti_task_get_task(query->change, thing);
-        if (!task || ti_task_add_thing_remove(task, vec, alloc_sz))
+        if (!task || ti_task_add_thing_remove(task, vec16, alloc_sz))
         {
             ex_set_mem(e);
             goto fail3;
         }
     }
 
-    for (vec_each(vec, ti_prop_t, prop))
+    for (vec16_each(vec16, ti_prop_t, prop))
     {
-        *v__ = (void *)prop->val;
-        ti_incref(prop->val);
+        ti_val_t *v = prop->val;
+        ti_incref(v);
+        (void) ti_val_varr_append(varr, &v, e);
         ti_thing_o_del(thing, prop->name->str, prop->name->n);
     }
 
-    query->rval = (ti_val_t *)ti_varr_from_vec(vec);
-    if (query->rval)
-        vec = NULL;
-    else
-        ex_set_mem(e);
+    query->rval = (ti_val_t *)varr;
 
 fail3:
-    free(vec);
+    free(vec16);
     ti_closure_dec(closure, query);
 
 fail2:

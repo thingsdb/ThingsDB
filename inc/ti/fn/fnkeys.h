@@ -42,7 +42,7 @@ static int do__f_keys_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
         else
         {
-            for (vec_each(thing->items.vec, ti_prop_t, prop))
+            for (vec16_each(thing->items.props, ti_prop_t, prop))
             {
                 VEC_push(varr->vec, prop->name);
                 ti_incref(prop->name);

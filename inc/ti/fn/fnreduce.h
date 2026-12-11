@@ -18,11 +18,11 @@ static int reduce__walk_set(ti_thing_t *t, reduce__walk_t *w)
         return 0;
     }
 
-    switch(w->closure->vars->n)
+    switch(w->closure->va16->n)
     {
     default:
     case 3:
-        prop = VEC_get(w->closure->vars, 2);
+        prop = (ti_prop_t *)VEC16_get(w->closure->va16, 2);
         ti_val_unsafe_drop(prop->val);
         prop->val = ti_thing_get_id(t);
         if (!prop->val)
@@ -32,13 +32,13 @@ static int reduce__walk_set(ti_thing_t *t, reduce__walk_t *w)
         }
         /* fall through */
     case 2:
-        prop = VEC_get(w->closure->vars, 1);
+        prop = (ti_prop_t *)VEC16_get(w->closure->va16, 1);
         ti_incref(t);
         ti_val_unsafe_drop(prop->val);
         prop->val = (ti_val_t *)t;
         /* fall through */
     case 1:
-        prop = VEC_get(w->closure->vars, 0);
+        prop = (ti_prop_t *)VEC16_get(w->closure->va16, 0);
         ti_val_unsafe_drop(prop->val);
         prop->val = w->query->rval;
         w->query->rval = NULL;
@@ -109,11 +109,11 @@ static int do__f_reduce(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         {
             ti_val_t *v;
             ti_prop_t *prop;
-            switch(closure->vars->n)
+            switch(closure->va16->n)
             {
             default:
             case 3:
-                prop = VEC_get(closure->vars, 2);
+                prop = (ti_prop_t *)VEC16_get(closure->va16, 2);
                 ti_val_unsafe_drop(prop->val);
                 prop->val = (ti_val_t *)ti_vint_create(idx);
                 if (!prop->val)
@@ -123,14 +123,14 @@ static int do__f_reduce(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 }
                 /* fall through */
             case 2:
-                prop = VEC_get(closure->vars, 1);
+                prop = (ti_prop_t *)VEC16_get(closure->va16, 1);
                 v = VEC_get(vec, idx);
                 ti_incref(v);
                 ti_val_unsafe_drop(prop->val);
                 prop->val = v;
                 /* fall through */
             case 1:
-                prop = VEC_get(closure->vars, 0);
+                prop = (ti_prop_t *)VEC16_get(closure->va16, 0);
                 ti_val_unsafe_drop(prop->val);
                 prop->val = query->rval;
                 query->rval = NULL;

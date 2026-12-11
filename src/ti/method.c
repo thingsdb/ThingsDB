@@ -66,7 +66,7 @@ int ti_method_call(
 {
     cleri_node_t *child = nd->children;        /* first in argument list */
     vec_t *args = NULL;
-    uint32_t n = method->closure->vars->n;
+    uint32_t n = method->closure->va16->n;
     ti_ref_t *thing_or_member = (ti_ref_t *)query->rval;
     _Bool lock_was_set = ti_type_ensure_lock(type_or_enum);
 

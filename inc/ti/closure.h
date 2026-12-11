@@ -55,7 +55,7 @@ int ti_closure_call(
         ti_query_t *query,
         vec_t *args,
         ex_t *e);
-void ti_closure_call_no_dec(
+void ti_closure_call_keep_scope(
         ti_closure_t *closure,
         ti_query_t *query,
         vec_t *args,  /* NULL is allowed */

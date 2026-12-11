@@ -1,9 +1,11 @@
 #!/usr/bin/env python
 import sys
+import asyncio
 from lib import run_test
 from lib import default_test_setup
 from lib.testbase import TestBase
 from lib.client import get_client
+from thingsdb.client import Client
 from thingsdb.exceptions import ValueError
 from thingsdb.exceptions import TypeError
 from thingsdb.exceptions import NumArgumentsError
@@ -733,6 +735,7 @@ if __name__ == '__main__':
             }).then(|x| x);
         """, scope='//stuff')
         self.assertEqual(res, 42)
+
 
 
 if __name__ == '__main__':

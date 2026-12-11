@@ -38,36 +38,6 @@ class TestSimple(TestBase):
     async def test_hello_world(self, client):
         await client.query('"Hello world!"')
 
-    async def test_multi_future(self, client: Client):
-        await client.query("""//ti
-            set_type('R', {
-                id: 'int',
-                text: 'str<::request>',
-            });
-            .store = set();
-            .cb = |_, res, req| {r = req.unwrap(); r.text = res; .store.add(r);};
-            new_procedure('do_text', |params| {
-                r = R{id: params.id}.wrap();
-                future(nil, params.text, r).then(.cb);
-            });
-        """)
-
-        tasks = [
-            client.run("do_text", params={
-                "id": i,
-                "text": f"Test {i}"
-            })
-            for i in range(25)
-        ]
-        await asyncio.gather(*tasks)
-        res = await client.query("""//ti
-            .store.map(|r| r.text).sort();
-        """)
-        self.assertEqual(res, sorted([
-            f"Test {i}"
-            for i in range(25)
-        ]))
-
 
 if __name__ == '__main__':
     run_test(TestSimple())

@@ -16,11 +16,11 @@ static int reduce__walk_set(ti_thing_t *t, reduce__walk_t *w)
         return 0;
     }
 
-    uint32_t n = w->closure->va16->n;
+    uint32_t n = w->closure->vars->n;
     if (n)
     {
         uint32_t pos = w->closure->stack_pos[w->closure->depth - 1];
-        ti_prop_t *vars = (ti_prop_t *)VEC16_get(w->query->va16, pos);
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(w->query->vars, pos);
 
         switch(n)
         {
@@ -110,11 +110,11 @@ static int do__f_reduce(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         for (size_t idx = nargs & 1, m = vec->n; idx < m; ++idx)
         {
             ti_val_t *v;
-            uint32_t n = closure->va16->n;
+            uint32_t n = closure->vars->n;
             if (n)
             {
                 uint32_t pos = closure->stack_pos[closure->depth - 1];
-                ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->va16, pos);
+                ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
                 switch(n)
                 {
                 default:

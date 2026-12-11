@@ -59,10 +59,10 @@ static int modtype__add_cb(ti_thing_t *thing, modtype__add_t *w)
 
     assert(thing->type_id == w->field->type->type_id);
 
-    if (w->closure->va16->n)
+    if (w->closure->vars->n)
     {
         uint32_t pos = w->closure->stack_pos[w->closure->depth - 1];
-        ti_prop_t *vars = (ti_prop_t *)VEC16_get(w->query->va16, pos);
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(w->query->vars, pos);
         ti_incref(thing);
         ti_val_unsafe_drop(vars[0].val);
         vars[0].val = (ti_val_t *)thing;
@@ -124,10 +124,10 @@ static int modtype__mod_cb(ti_thing_t *thing, modtype__mod_t *w)
 
     assert(thing->type_id == w->field->type->type_id);
 
-    if (w->closure->va16->n)
+    if (w->closure->vars->n)
     {
         uint32_t pos = w->closure->stack_pos[w->closure->depth - 1];
-        ti_prop_t *vars = (ti_prop_t *)VEC16_get(w->query->va16, pos);
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(w->query->vars, pos);
         ti_incref(thing);
         ti_val_unsafe_drop(vars[0].val);
         vars[0].val = (ti_val_t *)thing;
@@ -277,10 +277,10 @@ typedef struct
 
 static int modtype__all_cb(ti_thing_t *thing, modtype__all_t *w)
 {
-    if (w->closure->va16->n)
+    if (w->closure->vars->n)
     {
         uint32_t pos = w->closure->stack_pos[w->closure->depth - 1];
-        ti_prop_t *vars = (ti_prop_t *)VEC16_get(w->query->va16, pos);
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(w->query->vars, pos);
         ti_incref(thing);
         ti_val_unsafe_drop(vars[0].val);
         vars[0].val = (ti_val_t *)thing;
@@ -527,7 +527,7 @@ static void type__add(
     };
 
     if (ti_query_vars_walk(
-            query->va16,
+            query->vars,
             query->collection,
             (imap_cb) modtype__addv_cb,
             &addvjob))
@@ -676,7 +676,7 @@ static void type__del(
 
     /* check for variable to update */
     if (ti_query_vars_walk(
-            query->va16,
+            query->vars,
             query->collection,
             (imap_cb) modtype__delv_cb,
             field))
@@ -1191,7 +1191,7 @@ done:
 static int modtype__has_lock(ti_query_t *query, ti_type_t *type, ex_t *e)
 {
     int rc = ti_query_vars_walk(
-            query->va16,
+            query->vars,
             query->collection,
             (imap_cb) modtype__is_locked_cb,
             type);
@@ -1310,7 +1310,7 @@ static void type__rel_add(
         modtype__has_lock(query, otype, e) || ti_type_try_lock(otype, e)))
         return;
 
-    if (ti_field_relation_check(field, ofield, query->va16, e))
+    if (ti_field_relation_check(field, ofield, query->vars, e))
         goto fail0;
 
     task = ti_task_get_task(query->change, query->collection->root);
@@ -1323,7 +1323,7 @@ static void type__rel_add(
     if (ti_condition_field_rel_init(field, ofield, e))
         goto fail0;
 
-    if (ti_field_relation_make(field, ofield, query->va16))
+    if (ti_field_relation_make(field, ofield, query->vars))
     {
         ti_panic("unrecoverable error");
         ex_set_mem(e);

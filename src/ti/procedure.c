@@ -120,10 +120,10 @@ int ti_procedure_info_to_pk(
         mp_pack_bool(pk, procedure->closure->flags & TI_CLOSURE_FLAG_WSE) ||
 
         mp_pack_str(pk, "arguments") ||
-        msgpack_pack_array(pk, procedure->closure->va16->n))
+        msgpack_pack_array(pk, procedure->closure->vars->n))
         return -1;
 
-    for (vec16_each(procedure->closure->va16, ti_prop_t, prop))
+    for (vec16_each(procedure->closure->vars, ti_prop_t, prop))
         if (mp_pack_str(pk, prop->name->str))
             return -1;
     return 0;

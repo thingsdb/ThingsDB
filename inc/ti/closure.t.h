@@ -49,7 +49,7 @@ struct ti_closure_s
                                    counter goes up.
                                    max defined by TI_CLOSURE_MAX_FUTURE_COUNT
                                  */
-    vec16_t *va16;              /* ti_prop_t - arguments */
+    vec16_t *vars;              /* ti_prop_t - arguments */
     cleri_node_t *node;
     uint32_t stack_pos[TI_CLOSURE_MAX_RECURSION_DEPTH];
 };

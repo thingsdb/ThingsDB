@@ -19,7 +19,7 @@ static int ti_closure_cmp(ti_val_t *va, ti_val_t *vb, closure_cmp_t *cc)
     ti_incref(vb);
 
     uint32_t pos = cc->closure->stack_pos[cc->closure->depth - 1];
-    ti_prop_t *vars = (ti_prop_t *)VEC16_get(cc->query->va16, pos);
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(cc->query->vars, pos);
 
     ti_val_unsafe_drop(vars[0].val);
     ti_val_unsafe_drop(vars[1].val);
@@ -55,7 +55,7 @@ static int ti_closure_pick(ti_val_t *va, ti_val_t *vb, closure_cmp_t *cc)
         return 0;
 
     uint32_t pos = cc->closure->stack_pos[cc->closure->depth - 1];
-    ti_prop_t *vars = (ti_prop_t *)VEC16_get(cc->query->va16, pos);
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(cc->query->vars, pos);
 
     ti_incref(va);
     ti_val_unsafe_drop(vars[0].val);
@@ -160,7 +160,7 @@ static int do__f_sort(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
-    if (closure->va16->n != 1 && closure->va16->n != 2)
+    if (closure->vars->n != 1 && closure->vars->n != 2)
     {
         ex_set(e, EX_NUM_ARGUMENTS,
                 "function `sort` requires a closure which "
@@ -179,7 +179,7 @@ static int do__f_sort(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_val_unsafe_drop(query->rval);
         query->rval = NULL;
 
-        if (closure->va16->n == 2)
+        if (closure->vars->n == 2)
         {
             ex_set(e, EX_NUM_ARGUMENTS,
                 "cannot specify an order with a closure which takes two "
@@ -206,7 +206,7 @@ static int do__f_sort(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     vec_sort_r(
             varr->vec,
             (vec_sort_r_cb) (
-                    closure->va16->n == 1
+                    closure->vars->n == 1
                     ? ti_closure_pick
                     : ti_closure_cmp
             ),

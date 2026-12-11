@@ -21,7 +21,7 @@ static int do__f_run(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!procedure)
         return ti_raw_err_not_found((ti_raw_t *)query->rval, "procedure", e);
     closure = procedure->closure;
-    n = closure->va16->n;
+    n = closure->vars->n;
 
     args = vec_new(n);
     if (!args)

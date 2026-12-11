@@ -17,12 +17,12 @@ static inline int ti_closure_do_statement(
         ex_t *e)
 {
     uint32_t prev_local_stack = query->local_stack;
-    uint32_t n = query->va16->n;
+    uint32_t n = query->vars->n;
     /*
      * Keep the "position" in the variable stack so we can later break down
      * all used variable inside the closure body.
      *
-     * bug #259, we used to decrement the local stack with `closure->va16->n`
+     * bug #259, we used to decrement the local stack with `closure->vars->n`
      * but this would require a GC drop on each iteration of the closure vars.
      * Instead, we can adjust the local_stack and do not count the closure
      * vars as local scope.
@@ -36,8 +36,8 @@ static inline int ti_closure_do_statement(
      * Break down all used variables inside the closure body. Make sure we mark
      * things for garbage collection if their reference has not reached zero.
      */
-    while (query->va16->n > n)
-        ti_prop_destroy((ti_prop_t *)VEC16_pop(query->va16));
+    while (query->vars->n > n)
+        ti_prop_destroy((ti_prop_t *)VEC16_pop(query->vars));
 
     /*
      * Restore the previous stack "position" so the optional parent body

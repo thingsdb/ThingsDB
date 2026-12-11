@@ -70,7 +70,7 @@ static int do__f_del_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     query->rval = ti_thing_o_del_e(thing, rname, e);
     if (!query->rval)
-        goto fail0;  /* error is set, rname is still bound to query */
+        goto fail1;  /* error is set, rname is still bound to query */
 
     if (thing->id)
     {
@@ -79,8 +79,10 @@ static int do__f_del_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_panic("task del");
     }
 
-fail0:
+fail1:
     ti_val_unsafe_drop((ti_val_t *)rname);
+
+fail0:
     ti_val_unlock((ti_val_t *)thing, true  /* lock was set */);
     ti_val_unsafe_drop((ti_val_t *)thing);
     return e->nr;

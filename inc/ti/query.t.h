@@ -89,7 +89,7 @@ struct ti_query_s
     ti_query_via_t via;         /* with reference */
     ti_user_t *user;            /* with reference, required in case stream
                                    is a node stream */
-    vec16_t *va16;            /* ti_prop_t - variable */
+    vec16_t *vars;            /* ti_prop_t - variable */
     ti_change_t *change;        /* with reference, only when a change is
                                    required otherwise NULL
                                 */

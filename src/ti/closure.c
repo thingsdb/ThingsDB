@@ -261,8 +261,8 @@ ti_closure_t *ti_closure_from_node(cleri_node_t *node, uint8_t flags)
     closure->depth = 0;
     closure->future_count = 0;
     closure->node = node;
-    closure->va16 = closure__create_vars(closure);
-    if (!closure->va16)
+    closure->vars = closure__create_vars(closure);
+    if (!closure->vars)
     {
         ti_closure_destroy(closure);
         return NULL;
@@ -288,9 +288,9 @@ ti_closure_t *ti_closure_from_strn(
     closure->flags = syntax->flags & TI_QBIND_FLAG_WSE
             ? TI_CLOSURE_FLAG_WSE
             : 0;
-    closure->va16 = closure->node ? closure__create_vars(closure) : NULL;
+    closure->vars = closure->node ? closure__create_vars(closure) : NULL;
 
-    if (!closure->node || !closure->va16)
+    if (!closure->node || !closure->vars)
     {
         ti_closure_destroy(closure);
         return NULL;
@@ -310,7 +310,7 @@ void ti_closure_destroy(ti_closure_t *closure)
         cleri__node_free(closure->node);
     }
 
-    vec16_destroy(closure->va16, (vec16_destroy_cb) ti_prop_destroy_cb);
+    vec16_destroy(closure->vars, (vec16_destroy_cb) ti_prop_destroy_cb);
     free(closure);
 }
 
@@ -400,7 +400,7 @@ int ti_closure_to_store_pk(ti_closure_t *closure, msgpack_packer *pk)
 
 int ti_closure_inc(ti_closure_t *closure, ti_query_t *query, ex_t *e)
 {
-    uint32_t n = closure->va16->n;
+    uint32_t n = closure->vars->n;
 
     if (closure->depth == TI_CLOSURE_MAX_RECURSION_DEPTH)
     {
@@ -409,18 +409,18 @@ int ti_closure_inc(ti_closure_t *closure, ti_query_t *query, ex_t *e)
         return -1;
     }
 
-    uint32_t pos = query->va16->n;
+    uint32_t pos = query->vars->n;
 
     if (n)
     {
-        if (vec16_extend(&query->va16, closure->va16->data, n))
+        if (vec16_extend(&query->vars, closure->vars->data, n))
         {
             ex_set_mem(e);
             return -1;
         }
         for (uint32_t i = 0; i < n; ++i)
         {
-            ti_prop_t *prop = (ti_prop_t *)VEC16_get(query->va16, pos + i);
+            ti_prop_t *prop = (ti_prop_t *)VEC16_get(query->vars, pos + i);
             ti_incref(prop->val);
         }
     }
@@ -432,30 +432,30 @@ int ti_closure_inc(ti_closure_t *closure, ti_query_t *query, ex_t *e)
 /* Unlock use, resets all variable to `nil` */
 void ti_closure_dec(ti_closure_t *closure, ti_query_t *query)
 {
-    uint32_t n = closure->va16->n;
+    uint32_t n = closure->vars->n;
     uint32_t pos = closure->stack_pos[--closure->depth];
 
-    assert(query->va16->n == pos + n);
+    assert(query->vars->n == pos + n);
     (void) pos;
 
     while (n--)
     {
-        ti_prop_t *p = (ti_prop_t *)VEC16_pop(query->va16);
+        ti_prop_t *p = (ti_prop_t *)VEC16_pop(query->vars);
         ti_val_unsafe_gc_drop(p->val);
     }
 }
 
 void closure__dec_keep_scope(ti_closure_t *closure, ti_query_t *query)
 {
-    uint32_t n = closure->va16->n;
+    uint32_t n = closure->vars->n;
     uint32_t pos = closure->stack_pos[--closure->depth];
 
-    assert(query->va16->n == pos + n);
+    assert(query->vars->n == pos + n);
     (void) pos;
 
     while (n--)
     {
-        ti_prop_t *p = (ti_prop_t *)VEC16_get(query->va16, n);
+        ti_prop_t *p = (ti_prop_t *)VEC16_get(query->vars, n);
         ti_incref(p->name);
     }
 }
@@ -465,12 +465,12 @@ void ti_closure_vars_val(
         ti_query_t *query,
         ti_val_t *val)
 {
-    uint32_t n = closure->va16->n;
+    uint32_t n = closure->vars->n;
     if (!n)
         return;
 
     uint32_t pos = closure->stack_pos[closure->depth - 1];
-    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->va16, pos);
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
 
     switch(n)
     {
@@ -491,12 +491,12 @@ void ti_closure_vars_nameval(
         ti_val_t *name,
         ti_val_t *val)
 {
-    uint32_t n = closure->va16->n;
+    uint32_t n = closure->vars->n;
     if (!n)
         return;
 
     uint32_t pos = closure->stack_pos[closure->depth - 1];
-    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->va16, pos);
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
 
     switch (n)
     {
@@ -522,12 +522,12 @@ int ti_closure_vars_val_idx(
         ti_val_t *v,
         int64_t i)
 {
-    uint32_t n = closure->va16->n;
+    uint32_t n = closure->vars->n;
     if (!n)
         return 0;
 
     uint32_t pos = closure->stack_pos[closure->depth - 1];
-    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->va16, pos);
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
 
     switch(n)
     {
@@ -556,12 +556,12 @@ int ti_closure_vars_replace_str(
         size_t nn,
         ti_raw_t *vstr)
 {
-    uint32_t n = closure->va16->n;
+    uint32_t n = closure->vars->n;
     if (!n)
         return 0;
 
     uint32_t pos = closure->stack_pos[closure->depth - 1];
-    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->va16, pos);
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
 
     switch(n)
     {
@@ -596,12 +596,12 @@ int ti_closure_vars_replace_regex(
         PCRE2_SIZE * ovector,
         uint32_t sz)
 {
-    uint32_t n = closure->va16->n;
+    uint32_t n = closure->vars->n;
     if (!n)
         return 0;
 
     uint32_t pos = closure->stack_pos[closure->depth - 1];
-    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->va16, pos);
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
 
     uint32_t i = 1, j = 0;
 
@@ -666,12 +666,12 @@ int ti_closure_vars_vset(
         ti_query_t *query,
         ti_thing_t *t)
 {
-    uint32_t n = closure->va16->n;
+    uint32_t n = closure->vars->n;
     if (!n)
         return 0;
 
     uint32_t pos = closure->stack_pos[closure->depth - 1];
-    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->va16, pos);
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
 
     switch(n)
     {
@@ -699,12 +699,12 @@ void ti_closure_vars_dict(
         ti_val_t *k,
         ti_val_t *v)
 {
-    uint32_t n = closure->va16->n;
+    uint32_t n = closure->vars->n;
     if (!n)
         return;
 
     uint32_t pos = closure->stack_pos[closure->depth - 1];
-    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->va16, pos);
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
 
     switch(n)
     {
@@ -731,18 +731,18 @@ int ti_closure_call(
         ex_t *e)
 {
     assert(closure);
-    assert(closure->va16);
-    assert(closure->va16->n == 0 || !args || args->n >= closure->va16->n);
+    assert(closure->vars);
+    assert(closure->vars->n == 0 || !args || args->n >= closure->vars->n);
 
     if (ti_closure_try_wse(closure, query, e) ||
         ti_closure_inc(closure, query, e))
         return e->nr;
 
-    uint32_t n = closure->va16->n;
+    uint32_t n = closure->vars->n;
     if (n)
     {
         uint32_t pos = closure->stack_pos[closure->depth - 1];
-        ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->va16, pos);
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
 
         for (uint32_t idx = 0; idx < n; ++idx)
         {
@@ -770,18 +770,18 @@ void ti_closure_call_keep_scope(
         ex_t *e)
 {
     assert(closure);
-    assert(closure->va16);
-    assert(closure->va16->n == 0 || !args || args->n >= closure->va16->n);
+    assert(closure->vars);
+    assert(closure->vars->n == 0 || !args || args->n >= closure->vars->n);
 
     if (ti_closure_try_wse(closure, query, e) ||
         ti_closure_inc(closure, query, e))
         return;
 
-    uint32_t n = closure->va16->n;
+    uint32_t n = closure->vars->n;
     if (n)
     {
         uint32_t pos = closure->stack_pos[closure->depth - 1];
-        ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->va16, pos);
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
 
         for (uint32_t idx = 0; idx < n; ++idx)
         {
@@ -809,16 +809,16 @@ int ti_closure_call_one_arg(
         ex_t *e)
 {
     assert(closure);
-    assert(closure->va16);
+    assert(closure->vars);
 
     if (ti_closure_try_wse(closure, query, e) ||
         ti_closure_inc(closure, query, e))
         return e->nr;
 
-    if (closure->va16->n)
+    if (closure->vars->n)
     {
         uint32_t pos = closure->stack_pos[closure->depth - 1];
-        ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->va16, pos);
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
         ti_incref(arg);
         ti_val_unsafe_drop(vars[0].val);
         vars[0].val = arg;
@@ -880,7 +880,7 @@ _Bool ti_closure_arg_used(ti_closure_t *closure, size_t n)
                         ->children->next            /* list */
                         ->children;                 /* first child */
 
-    if (n >= closure->va16->n)
+    if (n >= closure->vars->n)
         return false;
 
     for (; n; n--)

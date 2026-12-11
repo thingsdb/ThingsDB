@@ -92,7 +92,7 @@ static int do__f_task(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (ti_closure_unbound(closure, e))
             goto fail1;
 
-        mm = m = closure->va16->n;
+        mm = m = closure->vars->n;
 
         if (!(args = vec_new(m)))
         {

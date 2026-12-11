@@ -166,12 +166,12 @@ ti_query_t *ti_query_create(uint8_t flags)
         return NULL;
 
     query->flags = flags;
-    query->va16 = vec16_new(7);/* with some initial size; we could find the
+    query->vars = vec16_new(7);/* with some initial size; we could find the
                                 * exact number in the syntax (maybe), but then
                                 * we also must allow closures to still grow
                                 * this vector, so a fixed size may be the best
                                 */
-    if (!query->va16)
+    if (!query->vars)
     {
         free(query);
         return NULL;
@@ -219,7 +219,7 @@ void ti_query_destroy(ti_query_t *query)
     }
 
     /* TODO: VEC16, this used to be backwards (reverse using pops), why? */
-    vec16_destroy(query->va16, (vec16_destroy_cb) ti_prop_destroy_cb);
+    vec16_destroy(query->vars, (vec16_destroy_cb) ti_prop_destroy_cb);
     ti_collection_drop(query->collection);
 
     /*
@@ -282,7 +282,7 @@ int ti_query_unpack_args(ti_query_t *query, mp_unp_t *up, ex_t *e)
             return e->nr;
         }
 
-        if (vec16_push(&query->va16, name, argval))
+        if (vec16_push(&query->vars, name, argval))
         {
             ti_name_unsafe_drop(name);
             ti_val_unsafe_drop(argval);
@@ -301,7 +301,7 @@ static int query__run_arr_props(
         size_t nargs,
         ex_t *e)
 {
-    size_t n = procedure->closure->va16->n;
+    size_t n = procedure->closure->vars->n;
     n = nargs < n ? nargs : n;
 
     for (size_t idx = 0; idx < n; ++idx)
@@ -329,7 +329,7 @@ static int query__run_map_props(
 {
     mp_obj_t arg_name;
     ti_val_t *val;
-    vec16_t *vars = procedure->closure->va16;
+    vec16_t *vars = procedure->closure->vars;
 
     while (nargs--)
     {
@@ -453,14 +453,14 @@ int ti_query_unp_run(
     query->with.closure = procedure->closure;
     ti_incref(query->with.closure);
 
-    query->immutable_cache = vec_new(procedure->closure->va16->n);
+    query->immutable_cache = vec_new(procedure->closure->vars->n);
     if (!query->immutable_cache)
     {
         ex_set_mem(e);
         return e->nr;
     }
 
-    for (vec16_each(procedure->closure->va16, ti_prop_t, _))
+    for (vec16_each(procedure->closure->vars, ti_prop_t, _))
         VEC_push(query->immutable_cache, ti_nil_get());
 
     mp_next(&up, &obj);
@@ -665,7 +665,7 @@ void ti_query_on_then_result(ti_query_t *query, ex_t *e)
     ti_stream_drop(query->via.stream);
 
     /* TODO: VEC16, this used to be backwards (reverse using pops), why? */
-    vec16_destroy(query->va16, (vec16_destroy_cb) ti_prop_destroy_cb);
+    vec16_destroy(query->vars, (vec16_destroy_cb) ti_prop_destroy_cb);
     ti_collection_drop(query->collection);
 
     free(query);
@@ -755,7 +755,7 @@ static void query__then(ti_query_t *query, ex_t *e)
         query->qbind.flags |= TI_QBIND_FLAG_WSE;
 
     vecaddr = &VARR(future->rval);
-    while ((*vecaddr)->n < future->then->va16->n)
+    while ((*vecaddr)->n < future->then->vars->n)
     {
         if (vec_push(vecaddr, ti_nil_get()))
         {
@@ -1324,7 +1324,7 @@ void ti_query_done(ti_query_t *query, ex_t *e, ti_query_done_cb cb)
 
 ti_prop_t *ti_query_var_get(ti_query_t *query, ti_name_t *name)
 {
-    for (vec16_each_rev(query->va16, ti_prop_t, prop))
+    for (vec16_each_rev(query->vars, ti_prop_t, prop))
         if (prop->name == name)
             return prop;
     return NULL;
@@ -1464,7 +1464,7 @@ ssize_t ti_query_count_type(ti_query_t *query, ti_type_t *type)
         return 0;
 
     if (ti_query_vars_walk(
-            query->va16,
+            query->vars,
             query->collection,
             (imap_cb) query__count,
             &c))
@@ -1697,7 +1697,7 @@ _Bool ti_query_thing_can_change_spec(ti_query_t *query, ti_thing_t *thing)
     if (rc == 0 && w.fields_to_check)
         rc = (
             ti_query_vars_walk(
-                    query->va16, collection, (imap_cb) query__spec_cb, &w) ||
+                    query->vars, collection, (imap_cb) query__spec_cb, &w) ||
             imap_walk(collection->things, (imap_cb) query__spec_cb, &w) ||
             ti_gc_walk(collection->gc, (queue_cb) query__spec_cb, &w));
 

@@ -213,7 +213,7 @@ imap_t *ti_type_collect_things(ti_query_t *query, ti_type_t *type)
         return NULL;
 
     if (ti_query_vars_walk(
-            query->va16,
+            query->vars,
             query->collection,
             (imap_cb) type__collect_cb,
             &collect) ||
@@ -1319,10 +1319,10 @@ int ti_type_methods_info_to_pk(
             mp_pack_bool(pk, method->closure->flags & TI_CLOSURE_FLAG_WSE) ||
 
             mp_pack_str(pk, "arguments") ||
-            msgpack_pack_array(pk, method->closure->va16->n))
+            msgpack_pack_array(pk, method->closure->vars->n))
             return -1;
 
-        for (vec16_each(method->closure->va16, ti_prop_t, prop))
+        for (vec16_each(method->closure->vars, ti_prop_t, prop))
             if (mp_pack_str(pk, prop->name->str))
                 return -1;
     }

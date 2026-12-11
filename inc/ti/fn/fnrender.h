@@ -73,11 +73,11 @@ static int render__scoped(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             VEC16_push(vec16, name, val);
         }
     }
-    if (vec16_extend(&query->va16, vec16->data, vec16->n))
+    if (vec16_extend(&query->vars, vec16->data, vec16->n))
         goto fail2;
 
     (void) ti_template_compile(tpl, query, e);
-    query->va16->n -= vec16->n;
+    query->vars->n -= vec16->n;
 fail2:
     vec16_destroy(vec16, (vec16_destroy_cb) ti_prop_destroy_cb);
 fail1:

@@ -59,13 +59,13 @@ static inline void forloop__set_prop(
     {
     default:
     case 2:
-        prop = (ti_prop_t *) VEC16_get(query->va16, idx0);
+        prop = (ti_prop_t *) VEC16_get(query->vars, idx0);
         ti_incref(val);
         ti_val_unsafe_gc_drop(prop->val);
         prop->val = val;
         /* fall through */
     case 1:
-        prop = (ti_prop_t *) VEC16_get(query->va16, idx1);
+        prop = (ti_prop_t *) VEC16_get(query->vars, idx1);
         ti_incref(name);
         ti_val_unsafe_gc_drop(prop->val);
         prop->val = (ti_val_t *) name;
@@ -121,13 +121,13 @@ static int forloop__walk_set(ti_thing_t *t, forloop__walk_t *w)
             ex_set_mem(w->e);
             return -1;
         }
-        prop = (ti_prop_t *) VEC16_get(w->query->va16, w->idx0);
+        prop = (ti_prop_t *) VEC16_get(w->query->vars, w->idx0);
         ti_val_unsafe_gc_drop(prop->val);
         prop->val = thingid;
     }
     /* fall through */
     case 1:
-        prop = (ti_prop_t *) VEC16_get(w->query->va16, w->idx1);
+        prop = (ti_prop_t *) VEC16_get(w->query->vars, w->idx1);
         ti_incref(t);
         ti_val_unsafe_gc_drop(prop->val);
         prop->val = (ti_val_t *) t;
@@ -166,13 +166,13 @@ static int forloop__walk_dict_items(ti_val_t *key,
     {
     default:
     case 2:
-        prop = (ti_prop_t *) VEC16_get(w->query->va16, w->idx0);
+        prop = (ti_prop_t *) VEC16_get(w->query->vars, w->idx0);
         ti_incref(val);
         ti_val_unsafe_gc_drop(prop->val);
         prop->val = val;
         /* fall through */
     case 1:
-        prop = (ti_prop_t *) VEC16_get(w->query->va16, w->idx1);
+        prop = (ti_prop_t *) VEC16_get(w->query->vars, w->idx1);
         ti_incref(key);
         ti_val_unsafe_gc_drop(prop->val);
         prop->val = key;
@@ -210,7 +210,7 @@ static int forloop__walk_dict_values(ti_val_t *val,
     {
     default:
     case 2:
-        prop = (ti_prop_t *) VEC16_get(w->query->va16, w->idx0);
+        prop = (ti_prop_t *) VEC16_get(w->query->vars, w->idx0);
         ti_incref(val);
         ti_val_unsafe_gc_drop(prop->val);
         prop->val = val;
@@ -283,7 +283,7 @@ int ti_forloop_arr(
         {
         default:
         case 2:
-            prop = (ti_prop_t *) VEC16_get(query->va16, idx0);
+            prop = (ti_prop_t *) VEC16_get(query->vars, idx0);
             ti_val_unsafe_gc_drop(prop->val);
             prop->val = (ti_val_t *) ti_vint_create(idx);
             if (!prop->val)
@@ -293,7 +293,7 @@ int ti_forloop_arr(
             }
             /* fall through */
         case 1:
-            prop = (ti_prop_t *) VEC16_get(query->va16, idx1);
+            prop = (ti_prop_t *) VEC16_get(query->vars, idx1);
             ti_incref(v);
             ti_val_unsafe_gc_drop(prop->val);
             prop->val = v;

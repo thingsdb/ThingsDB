@@ -565,9 +565,9 @@ static int fn_call(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
-    if (closure->va16->n)
+    if (closure->vars->n)
     {
-        uint32_t n = closure->va16->n;
+        uint32_t n = closure->vars->n;
 
         args = vec_new(n);
         if (!args)

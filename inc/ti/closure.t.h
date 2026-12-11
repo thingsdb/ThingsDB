@@ -50,7 +50,6 @@ struct ti_closure_s
                                    max defined by TI_CLOSURE_MAX_FUTURE_COUNT
                                  */
     vec16_t *va16;              /* ti_prop_t - arguments */
-    vec_t *stacked;             /* ti_val_t - stacked values */
     cleri_node_t *node;
     uint32_t stack_pos[TI_CLOSURE_MAX_RECURSION_DEPTH];
 };

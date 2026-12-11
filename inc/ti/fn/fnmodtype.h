@@ -55,17 +55,17 @@ typedef struct
 static int modtype__add_cb(ti_thing_t *thing, modtype__add_t *w)
 {
     ti_task_t *task;
-    ti_prop_t *prop;
     ex_t ex = {0};
 
     assert(thing->type_id == w->field->type->type_id);
 
     if (w->closure->va16->n)
     {
+        uint32_t pos = w->closure->stack_pos[w->closure->depth - 1];
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(w->query->va16, pos);
         ti_incref(thing);
-        prop = (ti_prop_t *)VEC16_get(w->closure->va16, 0);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *)thing;
+        ti_val_unsafe_drop(vars[0].val);
+        vars[0].val = (ti_val_t *)thing;
     }
 
     if (ti_closure_do_statement(w->closure, w->query, &ex) ||
@@ -120,17 +120,17 @@ typedef struct
 static int modtype__mod_cb(ti_thing_t *thing, modtype__mod_t *w)
 {
     ti_task_t *task;
-    ti_prop_t *prop;
     ex_t ex = {0};
 
     assert(thing->type_id == w->field->type->type_id);
 
     if (w->closure->va16->n)
     {
+        uint32_t pos = w->closure->stack_pos[w->closure->depth - 1];
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(w->query->va16, pos);
         ti_incref(thing);
-        prop = (ti_prop_t *)VEC16_get(w->closure->va16, 0);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *)thing;
+        ti_val_unsafe_drop(vars[0].val);
+        vars[0].val = (ti_val_t *)thing;
     }
 
     if (ti_closure_do_statement(w->closure, w->query, &ex) ||
@@ -279,10 +279,11 @@ static int modtype__all_cb(ti_thing_t *thing, modtype__all_t *w)
 {
     if (w->closure->va16->n)
     {
-        ti_prop_t *prop = (ti_prop_t *)VEC16_get(w->closure->va16, 0);
+        uint32_t pos = w->closure->stack_pos[w->closure->depth - 1];
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(w->query->va16, pos);
         ti_incref(thing);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *)thing;
+        ti_val_unsafe_drop(vars[0].val);
+        vars[0].val = (ti_val_t *)thing;
     }
 
     (void) ti_closure_do_statement(w->closure, w->query, w->e);

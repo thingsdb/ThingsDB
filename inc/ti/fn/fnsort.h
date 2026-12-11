@@ -12,22 +12,20 @@ typedef struct
 static int ti_closure_cmp(ti_val_t *va, ti_val_t *vb, closure_cmp_t *cc)
 {
     int64_t i;
-    ti_prop_t *pa, *pb;
-
     if (cc->e->nr)
         return 0;
 
     ti_incref(va);
     ti_incref(vb);
 
-    pa = (ti_prop_t *)VEC16_get(cc->closure->va16, 0);
-    pb = (ti_prop_t *)VEC16_get(cc->closure->va16, 1);
+    uint32_t pos = cc->closure->stack_pos[cc->closure->depth - 1];
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(cc->query->va16, pos);
 
-    ti_val_unsafe_drop(pa->val);
-    ti_val_unsafe_drop(pb->val);
+    ti_val_unsafe_drop(vars[0].val);
+    ti_val_unsafe_drop(vars[1].val);
 
-    pa->val = va;
-    pb->val = vb;
+    vars[0].val = va;
+    vars[1].val = vb;
 
     if (ti_closure_do_statement(cc->closure, cc->query, cc->e))
         return 0;
@@ -52,15 +50,16 @@ static int ti_closure_cmp(ti_val_t *va, ti_val_t *vb, closure_cmp_t *cc)
 static int ti_closure_pick(ti_val_t *va, ti_val_t *vb, closure_cmp_t *cc)
 {
     int i;
-    ti_prop_t *p;
 
     if (cc->e->nr)
         return 0;
 
+    uint32_t pos = cc->closure->stack_pos[cc->closure->depth - 1];
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(cc->query->va16, pos);
+
     ti_incref(va);
-    p = (ti_prop_t *)VEC16_get(cc->closure->va16, 0);
-    ti_val_unsafe_drop(p->val);
-    p->val = va;
+    ti_val_unsafe_drop(vars[0].val);
+    vars[0].val = va;
 
     if (ti_closure_do_statement(cc->closure, cc->query, cc->e))
         return 0;
@@ -69,9 +68,8 @@ static int ti_closure_pick(ti_val_t *va, ti_val_t *vb, closure_cmp_t *cc)
     cc->query->rval = NULL;
 
     ti_incref(vb);
-    p = (ti_prop_t *)VEC16_get(cc->closure->va16, 0);
-    ti_val_unsafe_drop(p->val);
-    p->val = vb;
+    ti_val_unsafe_drop(vars[0].val);
+    vars[0].val = vb;
 
     if (ti_closure_do_statement(cc->closure, cc->query, cc->e))
     {

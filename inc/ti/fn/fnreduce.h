@@ -9,8 +9,6 @@ typedef struct
 
 static int reduce__walk_set(ti_thing_t *t, reduce__walk_t *w)
 {
-    ti_prop_t *prop;
-
     if (!w->query->rval)
     {
         ti_incref(t);
@@ -18,37 +16,41 @@ static int reduce__walk_set(ti_thing_t *t, reduce__walk_t *w)
         return 0;
     }
 
-    switch(w->closure->va16->n)
+    uint32_t n = w->closure->va16->n;
+    if (n)
     {
-    default:
-    case 3:
-        prop = (ti_prop_t *)VEC16_get(w->closure->va16, 2);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = ti_thing_get_id(t);
-        if (!prop->val)
+        uint32_t pos = w->closure->stack_pos[w->closure->depth - 1];
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(w->query->va16, pos);
+
+        switch(n)
         {
-            ex_set_mem(w->e);
-            return w->e->nr;
+        default:
+        case 3:
+            ti_val_unsafe_drop(vars[2].val);
+            vars[2].val = ti_thing_get_id(t);
+            if (!vars[2].val)
+            {
+                ex_set_mem(w->e);
+                return w->e->nr;
+            }
+            /* fall through */
+        case 2:
+            ti_incref(t);
+            ti_val_unsafe_drop(vars[1].val);
+            vars[1].val = (ti_val_t *)t;
+            /* fall through */
+        case 1:
+            ti_val_unsafe_drop(vars[0].val);
+            vars[0].val = w->query->rval;
+            w->query->rval = NULL;
+            break;
         }
-        /* fall through */
-    case 2:
-        prop = (ti_prop_t *)VEC16_get(w->closure->va16, 1);
-        ti_incref(t);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *)t;
-        /* fall through */
-    case 1:
-        prop = (ti_prop_t *)VEC16_get(w->closure->va16, 0);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = w->query->rval;
-        w->query->rval = NULL;
-        break;
-    case 0:
+    }
+    else
+    {
         ti_val_unsafe_drop(w->query->rval);
         w->query->rval = NULL;
-        break;
     }
-
     return ti_closure_do_statement(w->closure, w->query, w->e);
 }
 
@@ -108,37 +110,40 @@ static int do__f_reduce(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         for (size_t idx = nargs & 1, m = vec->n; idx < m; ++idx)
         {
             ti_val_t *v;
-            ti_prop_t *prop;
-            switch(closure->va16->n)
+            uint32_t n = closure->va16->n;
+            if (n)
             {
-            default:
-            case 3:
-                prop = (ti_prop_t *)VEC16_get(closure->va16, 2);
-                ti_val_unsafe_drop(prop->val);
-                prop->val = (ti_val_t *)ti_vint_create(idx);
-                if (!prop->val)
+                uint32_t pos = closure->stack_pos[closure->depth - 1];
+                ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->va16, pos);
+                switch(n)
                 {
-                    ex_set_mem(e);
-                    goto fail2;
+                default:
+                case 3:
+                    ti_val_unsafe_drop(vars[2].val);
+                    vars[2].val = (ti_val_t *)ti_vint_create(idx);
+                    if (!vars[2].val)
+                    {
+                        ex_set_mem(e);
+                        goto fail2;
+                    }
+                    /* fall through */
+                case 2:
+                    v = VEC_get(vec, idx);
+                    ti_incref(v);
+                    ti_val_unsafe_drop(vars[1].val);
+                    vars[1].val = v;
+                    /* fall through */
+                case 1:
+                    ti_val_unsafe_drop(vars[0].val);
+                    vars[0].val = query->rval;
+                    query->rval = NULL;
+                    break;
                 }
-                /* fall through */
-            case 2:
-                prop = (ti_prop_t *)VEC16_get(closure->va16, 1);
-                v = VEC_get(vec, idx);
-                ti_incref(v);
-                ti_val_unsafe_drop(prop->val);
-                prop->val = v;
-                /* fall through */
-            case 1:
-                prop = (ti_prop_t *)VEC16_get(closure->va16, 0);
-                ti_val_unsafe_drop(prop->val);
-                prop->val = query->rval;
-                query->rval = NULL;
-                break;
-            case 0:
+            }
+            else
+            {
                 ti_val_unsafe_drop(query->rval);
                 query->rval = NULL;
-                break;
             }
             if (ti_closure_do_statement(closure, query, e))
                 goto fail2;

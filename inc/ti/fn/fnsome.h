@@ -10,7 +10,7 @@ typedef struct
 static int some__walk_set(ti_thing_t *t, some__walk_t *w)
 {
     _Bool some;
-    if (ti_closure_vars_vset(w->closure, t) ||
+    if (ti_closure_vars_vset(w->closure, w->query, t) ||
         ti_closure_do_statement(w->closure, w->query, w->e))
         return -1;
 
@@ -64,7 +64,7 @@ static int do__f_some(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
         for (vec_each(vec, ti_val_t, v), ++idx)
         {
-            if (ti_closure_vars_val_idx(closure, v, idx))
+            if (ti_closure_vars_val_idx(closure, query, v, idx))
             {
                 ex_set_mem(e);
                 goto fail2;

@@ -32,24 +32,41 @@ int ti_closure_to_client_pk(ti_closure_t *closure, msgpack_packer *pk);
 int ti_closure_to_store_pk(ti_closure_t *closure, msgpack_packer *pk);
 int ti_closure_inc(ti_closure_t *closure, ti_query_t *query, ex_t *e);
 void ti_closure_dec(ti_closure_t *closure, ti_query_t *query);
-void ti_closure_vars_val(ti_closure_t *closure, ti_val_t *val);
+void ti_closure_vars_val(
+        ti_closure_t *closure,
+        ti_query_t *query,
+        ti_val_t *val);
 void ti_closure_vars_nameval(
         ti_closure_t *closure,
+        ti_query_t *query,
         ti_val_t *name,
         ti_val_t *val);
-int ti_closure_vars_val_idx(ti_closure_t *closure, ti_val_t *v, int64_t i);
+int ti_closure_vars_val_idx(
+        ti_closure_t *closure,
+        ti_query_t *query,
+        ti_val_t *v,
+        int64_t i);
 int ti_closure_vars_replace_str(
         ti_closure_t *closure,
-        size_t pos,
-        size_t n,
+        ti_query_t *query,
+        size_t ppos,
+        size_t nn,
         ti_raw_t *vstr);
 int ti_closure_vars_replace_regex(
         ti_closure_t *closure,
+        ti_query_t *query,
         ti_raw_t *vstr,
         PCRE2_SIZE * ovector,
         uint32_t sz);
-int ti_closure_vars_vset(ti_closure_t *closure, ti_thing_t *t);
-void ti_closure_vars_dict(ti_closure_t *closure, ti_val_t *k, ti_val_t *v);
+int ti_closure_vars_vset(
+        ti_closure_t *closure,
+        ti_query_t *query,
+        ti_thing_t *t);
+void ti_closure_vars_dict(
+        ti_closure_t *closure,
+        ti_query_t *query,
+        ti_val_t *k,
+        ti_val_t *v);
 int ti_closure_call(
         ti_closure_t *closure,
         ti_query_t *query,
@@ -71,16 +88,18 @@ _Bool ti_closure_arg_used(ti_closure_t *closure, size_t n);
 
 static inline void ti_closure_vars_prop(
         ti_closure_t *closure,
+        ti_query_t *query,
         ti_prop_t *prop)
 {
-    ti_closure_vars_nameval(closure, (ti_val_t *)prop->name, prop->val);
+    ti_closure_vars_nameval(closure, query, (ti_val_t *)prop->name, prop->val);
 }
 
 static inline void ti_closure_vars_item(
         ti_closure_t *closure,
+        ti_query_t *query,
         ti_item_t *item)
 {
-    ti_closure_vars_nameval(closure, (ti_val_t *)item->key, item->val);
+    ti_closure_vars_nameval(closure, query, (ti_val_t *)item->key, item->val);
 }
 
 static inline cleri_node_t *ti_closure_statement(ti_closure_t *closure)

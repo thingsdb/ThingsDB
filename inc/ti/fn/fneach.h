@@ -9,7 +9,7 @@ typedef struct
 
 static int each__walk_set(ti_thing_t *t, each__walk_t *w)
 {
-    if (ti_closure_vars_vset(w->closure, t) ||
+    if (ti_closure_vars_vset(w->closure, w->query, t) ||
         ti_closure_do_statement(w->closure, w->query, w->e))
         return -1;
     ti_val_unsafe_drop(w->query->rval);
@@ -19,7 +19,7 @@ static int each__walk_set(ti_thing_t *t, each__walk_t *w)
 
 static int each__walk_dict_items(ti_val_t *k, ti_val_t *v, each__walk_t *w)
 {
-    ti_closure_vars_dict(w->closure, k, v);
+    ti_closure_vars_dict(w->closure, w->query, k, v);
     if (ti_closure_do_statement(w->closure, w->query, w->e))
         return -1;
     ti_val_unsafe_drop(w->query->rval);
@@ -29,7 +29,7 @@ static int each__walk_dict_items(ti_val_t *k, ti_val_t *v, each__walk_t *w)
 
 static int each__walk_dict_values(ti_val_t *v, each__walk_t *w)
 {
-    ti_closure_vars_dict(w->closure, (ti_val_t *)ti_nil_weak_get(), v);
+    ti_closure_vars_dict(w->closure, w->query, (ti_val_t *)ti_nil_weak_get(), v);
     if (ti_closure_do_statement(w->closure, w->query, w->e))
         return -1;
     ti_val_unsafe_drop(w->query->rval);
@@ -39,7 +39,7 @@ static int each__walk_dict_values(ti_val_t *v, each__walk_t *w)
 
 static int each__walk_i(ti_item_t *item, each__walk_t *w)
 {
-    ti_closure_vars_item(w->closure, item);
+    ti_closure_vars_item(w->closure, w->query, item);
     if (ti_closure_do_statement(w->closure, w->query, w->e))
         return -1;
     ti_val_unsafe_drop(w->query->rval);
@@ -102,7 +102,7 @@ static int do__f_each(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             {
                 for (vec_each(thing->items.props, ti_prop_t, p))
                 {
-                    ti_closure_vars_prop(closure, p);
+                    ti_closure_vars_prop(closure, query, p);
                     if (ti_closure_do_statement(closure, query, e))
                         goto fail2;
                     ti_val_unsafe_drop(query->rval);
@@ -119,7 +119,7 @@ static int do__f_each(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 if (!(val = ti_thing_get_weak_id(thing)))
                     goto fail2;
 
-                ti_closure_vars_nameval(closure, (ti_val_t *)name, val);
+                ti_closure_vars_nameval(closure, query, (ti_val_t *)name, val);
                 if (ti_closure_do_statement(closure, query, e))
                     goto fail2;
                 ti_val_unsafe_drop(query->rval);
@@ -127,7 +127,7 @@ static int do__f_each(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             }
             for (thing_t_each(thing, name, val))
             {
-                ti_closure_vars_nameval(closure, (ti_val_t *)name, val);
+                ti_closure_vars_nameval(closure, query, (ti_val_t *)name, val);
                 if (ti_closure_do_statement(closure, query, e))
                     goto fail2;
                 ti_val_unsafe_drop(query->rval);
@@ -141,7 +141,7 @@ static int do__f_each(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         int64_t idx = 0;
         for (vec_each(VARR(iterval), ti_val_t, v), ++idx)
         {
-            if (ti_closure_vars_val_idx(closure, v, idx))
+            if (ti_closure_vars_val_idx(closure, query, v, idx))
                 goto fail2;
 
             if (ti_closure_do_statement(closure, query, e))

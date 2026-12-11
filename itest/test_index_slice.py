@@ -350,6 +350,7 @@ class TestIndexSlice(TestBase):
             self.assertEqual(await client.query('.list'), [0, 1, 2, 3])
 
     async def test_restricted_slices(self, client: Client, c1, c2):
+        # test fixes for bug #507
         await client.query("""//ti
             set_type('T', {
                 arr: '[pint]',

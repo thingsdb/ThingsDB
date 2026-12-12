@@ -1853,8 +1853,8 @@ int ti_do_prepare_for_loop(ti_query_t *query, cleri_node_t *vars_nd)
         if (prop)
         {
             ti_val_unsafe_gc_drop(prop->val);
-            prop->val = (ti_val_t *) nil;
-            idx = (uint32_t) (prop - (ti_prop_t *) query->vars->data);
+            prop->val = (ti_val_t *)nil;
+            idx = (uint32_t) (prop - (ti_prop_t *)query->vars->data);
         }
         else
         {

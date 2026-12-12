@@ -67,7 +67,7 @@ int ti_method_call(
     cleri_node_t *child = nd->children;        /* first in argument list */
     vec_t *args = NULL;
     uint32_t n = method->closure->vars->n;
-    ti_ref_t *thing_or_member = (ti_ref_t *) query->rval;
+    ti_ref_t *thing_or_member = (ti_ref_t *)query->rval;
     _Bool lock_was_set = ti_type_ensure_lock(type_or_enum);
 
     query->rval = NULL;
@@ -83,7 +83,7 @@ int ti_method_call(
         if (ti_closure_call_one_arg(
                 method->closure,
                 query,
-                (ti_val_t *) thing_or_member,
+                (ti_val_t *)thing_or_member,
                 e) == 0)
             ti_closure_dec(method->closure, query);
         goto exit0;
@@ -122,7 +122,7 @@ fail1:
 
 exit0:
     ti_type_unlock(type_or_enum, lock_was_set);
-    ti_val_unsafe_drop((ti_val_t *) thing_or_member);
+    ti_val_unsafe_drop((ti_val_t *)thing_or_member);
 
     return e->nr;
 }

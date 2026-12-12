@@ -66,12 +66,12 @@ struct vec16_s
 
 static inline vec16_item_t *VEC16_get(const vec16_t *vec, uint32_t i)
 {
-    return (vec16_item_t *) &vec->data[i];
+    return (vec16_item_t *)&vec->data[i];
 }
 
 static inline vec16_item_t *vec16_get(const vec16_t *vec, uint32_t i)
 {
-    return i < vec->n ? (vec16_item_t *) &vec->data[i] : NULL;
+    return i < vec->n ? (vec16_item_t *)&vec->data[i] : NULL;
 }
 
 static inline vec16_item_t *vec16_pop(vec16_t *vec)

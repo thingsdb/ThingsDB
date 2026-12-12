@@ -45,7 +45,7 @@ int ti_mod_closure_call(
     ti_closure_t *closure = expose->closure;
     vec_t *args = NULL;
     uint32_t n = closure->vars->n;
-    ti_module_t *module = (ti_module_t *) query->rval;
+    ti_module_t *module = (ti_module_t *)query->rval;
 
     ti_incref(expose->closure);
 
@@ -62,7 +62,7 @@ int ti_mod_closure_call(
         if (ti_closure_call_one_arg(
                 closure,
                 query,
-                (ti_val_t *) module,
+                (ti_val_t *)module,
                 e) == 0)
             ti_closure_dec(closure, query);
         goto exit0;
@@ -100,8 +100,8 @@ fail1:
     vec_destroy(args, (vec_destroy_cb) ti_val_unsafe_drop);
 
 exit0:
-    ti_val_unsafe_drop((ti_val_t *) closure);
-    ti_val_unsafe_drop((ti_val_t *) module);
+    ti_val_unsafe_drop((ti_val_t *)closure);
+    ti_val_unsafe_drop((ti_val_t *)module);
 
     return e->nr;
 }

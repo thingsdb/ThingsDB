@@ -23,7 +23,7 @@ static int do__f_run(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     closure = procedure->closure;
     n = closure->vars->n;
 
-    ti_val_unsafe_drop((ti_val_t *) query->rval);
+    ti_val_unsafe_drop((ti_val_t *)query->rval);
     query->rval = NULL;
     ti_incref(closure);  /* take a reference */
 

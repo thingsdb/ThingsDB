@@ -10,7 +10,7 @@ typedef struct
 
 static int vmap__walk_i(ti_item_t *item, vmap__walk_i_t *w)
 {
-    ti_closure_vars_val(w->closure, item->val);
+    ti_closure_vars_val(w->closure, w->query, item->val);
     if (ti_closure_do_statement(w->closure, w->query, w->e) ||
         ti_val_make_assignable(&w->query->rval, w->thing, item->key, w->e) ||
         !ti_thing_i_item_add(w->thing, item->key, w->query->rval))
@@ -31,7 +31,7 @@ typedef struct
 
 static int vmap__pair(ti_dict_key_t *key, ti_val_t *val, vmap__pair_t *w)
 {
-    ti_closure_vars_val(w->closure, val);
+    ti_closure_vars_val(w->closure, w->query, val);
     if (ti_closure_do_statement(w->closure, w->query, w->e) ||
         ti_val(w->query->rval)->to_nested(
             &w->query->rval,
@@ -96,12 +96,12 @@ static int do__f_vmap_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (ti_thing_is_object(othing))
         {
             /* the original thing is an object */
-            for (vec_each(othing->items.vec, ti_prop_t, prop))
+            for (vec16_each(othing->items.props, ti_prop_t, prop))
             {
-                ti_closure_vars_val(closure, prop->val);
+                ti_closure_vars_val(closure, query, prop->val);
                 if (ti_closure_do_statement(closure, query, e) ||
                     ti_val_make_assignable(&query->rval, nthing, prop->name, e) ||
-                    !ti_thing_p_prop_add(nthing, prop->name, query->rval))
+                    ti_thing_p_prop_add(nthing, prop->name, query->rval))
                     goto fail2;
 
                 ti_incref(prop->name);
@@ -118,10 +118,10 @@ static int do__f_vmap_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 if (!(val = ti_thing_get_weak_id(othing)))
                     goto fail2;
 
-                ti_closure_vars_val(closure, val);
+                ti_closure_vars_val(closure, query, val);
                 if (ti_closure_do_statement(closure, query, e) ||
                     ti_val_make_assignable(&query->rval, nthing, name, e) ||
-                    !ti_thing_p_prop_add(nthing, name, query->rval))
+                    ti_thing_p_prop_add(nthing, name, query->rval))
                     goto fail2;
 
                 ti_incref(name);
@@ -129,10 +129,10 @@ static int do__f_vmap_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             }
             for (thing_t_each(othing, name, val))
             {
-                ti_closure_vars_val(closure, val);
+                ti_closure_vars_val(closure, query, val);
                 if (ti_closure_do_statement(closure, query, e) ||
                     ti_val_make_assignable(&query->rval, nthing, name, e) ||
-                    !ti_thing_p_prop_add(nthing, name, query->rval))
+                    ti_thing_p_prop_add(nthing, name, query->rval))
                     goto fail2;
 
                 ti_incref(name);

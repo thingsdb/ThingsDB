@@ -370,7 +370,7 @@ static int export__thing(ti_fmt_t *fmt, ti_thing_t *thing)
         }
         else
         {
-            for (vec_each(thing->items.vec, ti_prop_t, prop))
+            for (vec16_each(thing->items.props, ti_prop_t, prop))
             {
                 if (ti_fmt_indent(fmt) ||
                     buf_append(buf, prop->name->str, prop->name->n) ||

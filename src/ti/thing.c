@@ -50,10 +50,10 @@ ti_thing_t *ti_thing_o_create(
 
     thing->id = id;
     thing->collection = collection;
-    thing->items.vec = vec_new(init_sz);
+    thing->items.props = vec16_new(init_sz);
     thing->via.spec = TI_SPEC_ANY;
 
-    if (!thing->items.vec)
+    if (!thing->items.props)
     {
         ti_thing_destroy(thing);
         return NULL;
@@ -103,9 +103,9 @@ ti_thing_t *ti_thing_t_create(
 
     thing->id = id;
     thing->collection = collection;
-    thing->items.vec = vec_new(type->fields->n);
+    thing->items.values = vec_new(type->fields->n);
     thing->via.type = type;
-    if (!thing->items.vec)
+    if (!thing->items.values)
     {
         ti_thing_destroy(thing);
         return NULL;
@@ -143,7 +143,7 @@ void ti_thing_cancel(ti_thing_t *thing)
             {
                 /* bug #309, use vec_get instead of VEC_get */
                 ti_field_t *ofield = field->condition.rel->field;
-                ti_vset_t *vset = vec_get(thing->items.vec, field->idx);
+                ti_vset_t *vset = vec_get(thing->items.values, field->idx);
                 if (!vset)
                     continue;
                 thing__clear_rel_t w = {
@@ -156,7 +156,7 @@ void ti_thing_cancel(ti_thing_t *thing)
             {
                 /* bug #309, use vec_get instead of VEC_get */
                 ti_field_t *ofield = field->condition.rel->field;
-                ti_thing_t *other = vec_get(thing->items.vec, field->idx);
+                ti_thing_t *other = vec_get(thing->items.values, field->idx);
 
                 if (!other || ti_val_is_nil((ti_val_t *)other))
                     continue;
@@ -185,9 +185,6 @@ void ti_thing_destroy(ti_thing_t *thing)
          */
     }
 
-    if (ti_thing_is_instance(thing))
-        ti_thing_t_vcache_drop(thing);
-
     /*
      * While dropping, mutable variable must clear the parent; for example
      *
@@ -195,14 +192,17 @@ void ti_thing_destroy(ti_thing_t *thing)
      *
      * In this case the `thing` will be removed while the list stays alive.
      */
-    if (ti_thing_is_dict(thing))
+    if (ti_thing_is_instance(thing))
+    {
+        ti_thing_t_vcache_drop(thing);
+        vec_destroy(thing->items.values, (vec_destroy_cb) ti_val_unassign_drop);
+    }
+    else if (ti_thing_is_dict(thing))
         smap_destroy(
                 thing->items.smap,
                 (smap_destroy_cb) ti_item_unassign_destroy);
     else
-        vec_destroy(thing->items.vec, ti_thing_is_object(thing)
-                ? (vec_destroy_cb) ti_prop_unassign_destroy
-                : (vec_destroy_cb) ti_val_unassign_drop);
+        vec16_destroy(thing->items.props, (vec16_destroy_cb) ti_prop_unassign);
 
     ti_val_drop((ti_val_t *)thing->_id);
     free(thing);
@@ -217,14 +217,14 @@ void ti_thing_clear(ti_thing_t *thing)
                     thing->items.smap,
                     (smap_destroy_cb) ti_item_unassign_destroy);
         else
-            vec_clear_cb(
-                    thing->items.vec,
-                    (vec_destroy_cb) ti_prop_unassign_destroy);
+            vec16_clear_cb(
+                    thing->items.props,
+                    (vec16_destroy_cb) ti_prop_unassign);
     }
     else
     {
         vec_clear_cb(
-                thing->items.vec,
+                thing->items.values,
                 (vec_destroy_cb) ti_val_unassign_unsafe_drop);
 
         /* convert to a simple object since the thing is not type
@@ -243,13 +243,13 @@ void ti_thing_o_items_destroy(ti_thing_t *thing)
     {
         smap_destroy(
                 thing->items.smap,
-                (smap_destroy_cb) ti_prop_unsafe_vdestroy);
+                (smap_destroy_cb) ti_item_unsafe_vdestroy);
     }
     else
     {
-        vec_destroy(
-                thing->items.vec,
-                (vec_destroy_cb) ti_prop_unsafe_vdestroy);
+        vec16_destroy(
+                thing->items.props,
+                (vec16_destroy_cb) ti_prop_unsafe_vdestroy);
     }
 }
 
@@ -259,12 +259,14 @@ int ti_thing_to_dict(ti_thing_t *thing)
     if (!smap)
         return -1;
 
-    for (vec_each(thing->items.vec, ti_prop_t, prop))
-        if (smap_add(smap, prop->name->str, prop))
+    for (vec16_each(thing->items.props, ti_prop_t, prop))
+    {
+        ti_item_t *item = ti_item_create((ti_raw_t *)prop->name, prop->val);
+        if (!item || smap_add(smap, prop->name->str, item))
             goto fail0;
-
+    }
     thing->flags |= TI_THING_FLAG_DICT;
-    free(thing->items.vec);
+    free(thing->items.props);
     thing->items.smap = smap;
     return 0;
 
@@ -276,14 +278,14 @@ fail0:
 typedef struct
 {
     ti_raw_t **incompatible;
-    vec_t *vec;
+    vec16_t *vec16;
 } thing__to_stric_t;
 
 static int thing__i_to_p_cb(ti_item_t *item, thing__to_stric_t *w)
 {
     if (ti_raw_is_name(item->key))
     {
-        VEC_push(w->vec, item);
+        VEC16_push(w->vec16, item->key, item->val);
         return 0;
     }
     *w->incompatible = item->key;
@@ -292,27 +294,27 @@ static int thing__i_to_p_cb(ti_item_t *item, thing__to_stric_t *w)
 
 int ti_thing_i_to_p(ti_thing_t *thing, ti_raw_t **incompatible)
 {
-    vec_t *vec = vec_new(ti_thing_n(thing));
-    if (!vec)
+    vec16_t *vec16 = vec16_new(ti_thing_n(thing));
+    if (!vec16)
     {
         *incompatible = NULL;
         return -1;
     }
     thing__to_stric_t w = {
             .incompatible = incompatible,
-            .vec = vec,
+            .vec16 = vec16,
     };
     if (smap_values(
             thing->items.smap,
             (smap_val_cb) thing__i_to_p_cb,
             &w))
     {
-        free(vec);
+        free(vec16);
         return -1;
     }
 
-    smap_destroy(thing->items.smap, NULL);
-    thing->items.vec = vec;
+    smap_destroy(thing->items.smap, free);
+    thing->items.props = vec16;
     thing->flags &= ~TI_THING_FLAG_DICT;
     return 0;
 }
@@ -387,24 +389,6 @@ ti_thing_t *ti_thing_new_from_vup(ti_vup_t *vup, size_t sz, ex_t *e)
 }
 
 /*
- * Does not increment the `name` and `val` reference counters.
- * Use only when you are sure the property does not yet exist.
- */
-ti_prop_t *ti_thing_p_prop_add(
-        ti_thing_t *thing,
-        ti_name_t *name,
-        ti_val_t *val)
-{
-    ti_prop_t *prop = ti_prop_create(name, val);
-    if (!prop || vec_push(&thing->items.vec, prop))
-    {
-        free(prop);
-        return NULL;
-    }
-    return prop;
-}
-
-/*
  * Increments the `key` and `val` reference counters on success.
  * Use only when you are sure the property does not yet exist.
  */
@@ -414,8 +398,6 @@ int ti_thing_p_prop_add_assign(
         ti_val_t *val,
         ex_t *e)
 {
-    ti_prop_t *prop;
-
     switch ((ti_val_enum) val->tp)
     {
     case TI_VAL_NIL:
@@ -483,15 +465,12 @@ int ti_thing_p_prop_add_assign(
         return e->nr;
     }
 
-    prop = ti_prop_create(name, val);
-    if (!prop || vec_push(&thing->items.vec, prop))
+    if (vec16_push(&thing->items.props, name, val))
     {
         ti_val_unsafe_drop(val);
-        free(prop);
         ex_set_mem(e);
         return e->nr;
     }
-
     ti_incref(name);
     return 0;
 }
@@ -622,9 +601,7 @@ static int thing_p__prop_set_e(
         ti_val_t *val,
         ex_t *e)
 {
-    ti_prop_t *prop;
-
-    for (vec_each(thing->items.vec, ti_prop_t, p))
+    for (vec16_each(thing->items.props, ti_prop_t, p))
     {
         if (p->name == name)
         {
@@ -634,18 +611,12 @@ static int thing_p__prop_set_e(
             ti_decref(name);
             ti_val_replace_drop(p->val, val);
             p->val = val;
-
             return e->nr;
         }
     }
 
-    prop = ti_prop_create(name, val);
-    if (!prop || vec_push(&thing->items.vec, prop))
-    {
-        free(prop);
+    if (vec16_push(&thing->items.props, name, val))
         ex_set_mem(e);
-    }
-
     return e->nr;
 }
 
@@ -687,35 +658,28 @@ static int thing_i__item_set_e(
 /*
  * Does not increment the `name` and `val` reference counters.
  */
-ti_prop_t *ti_thing_p_prop_set(
+int ti_thing_p_prop_set(
         ti_thing_t *thing,
         ti_name_t *name,
         ti_val_t *val)
 {
-    ti_prop_t *prop;
-
-    for (vec_each(thing->items.vec, ti_prop_t, p))
+    for (vec16_each(thing->items.props, ti_prop_t, p))
     {
         if (p->name == name)
         {
             ti_decref(name);
             ti_val_replace_drop(p->val, val);
             p->val = val;
-            return p;
+            return 0;
         }
     }
-
-    prop = ti_prop_create(name, val);
-    if (!prop || vec_push(&thing->items.vec, prop))
-        return free(prop), NULL;
-
-    return prop;
+    return vec16_push(&thing->items.props, name, val);
 }
 
 /*
  * Does not increment the `name` and `val` reference counters.
  */
-ti_item_t* ti_thing_i_item_set(
+int ti_thing_i_item_set(
         ti_thing_t *thing,
         ti_raw_t *key,
         ti_val_t *val)
@@ -735,14 +699,14 @@ ti_item_t* ti_thing_i_item_set(
 
         ti_val_replace_drop(item->val, val);
         item->val = val;
-        return item;
+        return 0;
     }
 
     item = ti_item_create(key, val);
     if (smap_addn(thing->items.smap, (const char *)key->data, key->n, item))
-        return free(item), NULL;
+        return free(item), -1;
 
-    return item;
+    return 0;
 }
 
 /*
@@ -754,7 +718,7 @@ void ti_thing_t_prop_set(
         ti_val_t *val)
 {
     ti_val_t **vaddr = (ti_val_t **) vec_get_addr(
-            thing->items.vec,
+            thing->items.values,
             field->idx);
     ti_val_replace_drop(*vaddr, val);
     *vaddr = val;
@@ -918,7 +882,9 @@ int ti_thing_t_set_val_from_strn(
         return e->nr;
     }
 
-    ti_val_t **vaddr = (ti_val_t **)vec_get_addr(thing->items.vec, field->idx);
+    ti_val_t **vaddr = (ti_val_t **)vec_get_addr(
+            thing->items.values,
+            field->idx);
     if (ti_val_tlocked(*vaddr, thing, field->name, e) ||
         ti_field_make_assignable(field, val, thing, e))
         return e->nr;
@@ -949,21 +915,22 @@ void ti_thing_o_del(ti_thing_t *thing, const char *str, size_t n)
         if (!name)
             return;
 
-        for (vec_each(thing->items.vec, ti_prop_t, prop), ++idx)
+        for (vec16_each(thing->items.props, ti_prop_t, prop), ++idx)
         {
             if (prop->name == name)
             {
-                ti_prop_unassign_destroy(
-                        vec_swap_remove(thing->items.vec, idx));
+                vec16_item_t item = vec16_swap_remove(thing->items.props, idx);
+                ti_prop_unassign(item.a, item.b);
                 return;
             }
         }
     }
 }
 
-/* Returns the removed property or NULL in case of an error */
-ti_item_t *ti_thing_o_del_e(ti_thing_t *thing, ti_raw_t *rname, ex_t *e)
+/* Returns the removed value or NULL in case of an error */
+ti_val_t *ti_thing_o_del_e(ti_thing_t *thing, ti_raw_t *rname, ex_t *e)
 {
+    ti_val_t *val;
     if (ti_thing_is_dict(thing))
     {
         ti_item_t *item = smap_popn(
@@ -983,7 +950,11 @@ ti_item_t *ti_thing_o_del_e(ti_thing_t *thing, ti_raw_t *rname, ex_t *e)
                 log_critical("failed to restore item");
             return NULL;
         }
-        return item;
+        val = item->val;
+        ti_incref(val);
+
+        ti_item_unassign_destroy(item);
+        return val;
     }
     else
     {
@@ -992,12 +963,19 @@ ti_item_t *ti_thing_o_del_e(ti_thing_t *thing, ti_raw_t *rname, ex_t *e)
 
         if (name)
         {
-            for (vec_each(thing->items.vec, ti_prop_t, prop), ++i)
+            for (vec16_each(thing->items.props, ti_prop_t, prop), ++i)
             {
                 if (prop->name == name)
-                    return ti_val_tlocked(prop->val, thing, prop->name, e)
-                        ? NULL
-                        : vec_swap_remove(thing->items.vec, i);
+                {
+                    if (ti_val_tlocked(prop->val, thing, prop->name, e))
+                        return NULL;
+                    val = prop->val;
+                    ti_incref(val);
+
+                    vec16_item_t item = vec16_swap_remove(thing->items.props, i);
+                    ti_prop_unassign(item.a, item.b);
+                    return val;
+                }
             }
         }
     }
@@ -1063,13 +1041,13 @@ int ti_thing_o_ren(
         if (!name)
             goto not_found;
 
-        for (vec_each(thing->items.vec, ti_prop_t, prop), ++idx)
+        for (vec16_each(thing->items.props, ti_prop_t, prop), ++idx)
         {
             if (prop->name == name)
             {
-                vec_swap_remove(thing->items.vec, idx);
                 val = prop->val;
-                ti_prop_unsafe_vdestroy(prop);
+                ti_name_unsafe_drop(prop->name);
+                (void) vec16_swap_remove(thing->items.props, idx);
                 break;
             }
         }
@@ -1123,7 +1101,7 @@ static _Bool thing_p__get_by_name(
         ti_thing_t *thing,
         ti_name_t *name)
 {
-    for (vec_each(thing->items.vec, ti_prop_t, prop))
+    for (vec16_each(thing->items.props, ti_prop_t, prop))
     {
         if (prop->name == name)
         {
@@ -1153,7 +1131,7 @@ static _Bool thing_t__get_by_name(
     if ((field = ti_field_by_name(type, name)))
     {
         wprop->name = name;
-        wprop->val = (ti_val_t **) vec_get_addr(thing->items.vec, field->idx);
+        wprop->val = (ti_val_t **) vec_get_addr(thing->items.values, field->idx);
         return true;
     }
     ti_method_t *method;
@@ -1260,14 +1238,14 @@ int ti_thing_gen_id(ti_thing_t *thing)
                     (smap_val_cb) thing__gen_id_i_cb,
                     NULL);
 
-        for (vec_each(thing->items.vec, ti_prop_t, prop))
+        for (vec16_each(thing->items.props, ti_prop_t, prop))
             if (ti_val_gen_ids(prop->val))
                 return -1;
         return 0;
     }
 
     /* type */
-    for (vec_each(thing->items.vec, ti_val_t, val))
+    for (vec_each(thing->items.values, ti_val_t, val))
         if (ti_val_gen_ids(val))
             return -1;
     return 0;
@@ -1294,14 +1272,14 @@ _Bool ti_thing_has_id(ti_thing_t *thing)
             goto ret_false;
         }
 
-        for (vec_each(thing->items.vec, ti_prop_t, prop))
+        for (vec16_each(thing->items.props, ti_prop_t, prop))
             if (ti_val_has_ids(prop->val))
                 goto ret_true;
         goto ret_false;
     }
 
     /* type */
-    for (vec_each(thing->items.vec, ti_val_t, val))
+    for (vec_each(thing->items.values, ti_val_t, val))
         if (ti_val_has_ids(val))
             goto ret_true;
 
@@ -1317,24 +1295,24 @@ void ti_thing_t_to_object(ti_thing_t *thing)
 {
     assert(!ti_thing_is_object(thing));
     ti_name_t *name;
-    ti_val_t **val;
-    ti_prop_t *prop;
-    for (thing_t_each_addr(thing, name, val))
+    ti_val_t *val;
+    vec16_t *vec16 = vec16_new(ti_thing_n(thing));
+    if (!vec16)
+        ti_panic("cannot recover from a state between object and instance");
+
+    for (thing_t_each(thing, name, val))
     {
-        prop = ti_prop_create(name, *val);
-        if (!prop)
-            ti_panic("cannot recover from a state between object and instance");
-
-        if (ti_val_has_parent(*val))
-            ((ti_varr_t *)*val)->key_ = name;
-
+        VEC16_push(vec16, name, val);
+        if (ti_val_has_parent(val))
+            ((ti_parent_t *)val)->key_ = name;
         ti_incref(name);
-        *val = (ti_val_t *)prop;
     }
 
     ti_thing_t_vcache_drop(thing);
     thing->type_id = TI_SPEC_OBJECT;
     thing->via.spec = TI_SPEC_ANY;  /* fixes bug #277 */
+    free(thing->items.values);
+    thing->items.props = vec16;
 }
 
 typedef struct
@@ -1396,7 +1374,7 @@ int ti_thing__to_client_pk(
         }
         else
         {
-            for (vec_each(thing->items.vec, ti_prop_t, prop))
+            for (vec16_each(thing->items.props, ti_prop_t, prop))
             {
                 if (mp_pack_strn(&vp->pk, prop->name->str, prop->name->n) ||
                     ti_val_to_client_pk(prop->val, vp, deep, flags)
@@ -1462,7 +1440,7 @@ int ti_thing_o_to_pk(ti_thing_t *thing, msgpack_packer *pk)
                 (smap_val_cb) thing__store_pk_cb,
                 pk);
 
-    for (vec_each(thing->items.vec, ti_prop_t, prop))
+    for (vec16_each(thing->items.props, ti_prop_t, prop))
         if (mp_pack_strn(pk, prop->name->str, prop->name->n) ||
             ti_val_to_store_pk(prop->val, pk))
             return -1;
@@ -1483,7 +1461,7 @@ int ti_thing_t_to_pk(ti_thing_t *thing, msgpack_packer *pk)
         msgpack_pack_array(pk, ti_thing_n(thing)))
         return -1;
 
-    for (vec_each(thing->items.vec, ti_val_t, val))
+    for (vec_each(thing->items.values, ti_val_t, val))
         if (ti_val_to_store_pk(val, pk))
             return -1;
 
@@ -1582,7 +1560,7 @@ _Bool ti_thing_equals(ti_thing_t *thing, ti_val_t *otherv, uint8_t deep)
                     : (smap_val_cb) thing__equals_i_t_cb;
             return !smap_values(thing->items.smap, cb, &w);
         }
-        for (vec_each(thing->items.vec, ti_prop_t, prop))
+        for (vec16_each(thing->items.props, ti_prop_t, prop))
         {
             ti_val_t *b = ti_thing_val_weak_by_name(other, prop->name);
             if (!b || !thing__val_equals(prop->val, b, deep))
@@ -1592,9 +1570,9 @@ _Bool ti_thing_equals(ti_thing_t *thing, ti_val_t *otherv, uint8_t deep)
     else if (thing->type_id == other->type_id)
     {
         size_t idx = 0;
-        for (vec_each(thing->items.vec, ti_val_t, a), ++idx)
+        for (vec_each(thing->items.values, ti_val_t, a), ++idx)
         {
-            ti_val_t *b = VEC_get(other->items.vec, idx);
+            ti_val_t *b = VEC_get(other->items.values, idx);
             if (!thing__val_equals(a, b, deep))
                 return false;
         }
@@ -1653,17 +1631,18 @@ static int thing__copy_p(ti_thing_t **taddr, uint8_t deep)
         return -1;
 
     thing__deep_set(thing, other);
-    for (vec_each(thing->items.vec, ti_prop_t, prop))
+    for (vec16_each(thing->items.props, ti_prop_t, prop))
     {
-        ti_prop_t *p = ti_prop_dup(prop);
-
-        if (!p || ti_val_copy(&p->val, other, p->name, deep))
+        ti_val_t *v = prop->val;
+        ti_incref(v);
+        if (ti_val_copy(&v, other, prop->name, deep))
         {
-            ti_prop_unassign_destroy(p);
+            ti_val_unsafe_drop(v);
             goto fail;
         }
 
-        VEC_push(other->items.vec, p);
+        ti_incref(prop->name);
+        VEC16_push(other->items.props, prop->name, v);
     }
 
     thing__deep_unset(thing, collection);
@@ -1692,17 +1671,18 @@ static int thing__dup_p(ti_thing_t **taddr, uint8_t deep)
     other->via.spec = thing->via.spec;
     thing__deep_set(thing, other);
 
-    for (vec_each(thing->items.vec, ti_prop_t, prop))
+    for (vec16_each(thing->items.props, ti_prop_t, prop))
     {
-        ti_prop_t *p = ti_prop_dup(prop);
-
-        if (!p || ti_val_dup(&p->val, other, p->name, deep))
+        ti_val_t *v = prop->val;
+        ti_incref(v);
+        if (ti_val_dup(&v, other, prop->name, deep))
         {
-            ti_prop_unassign_destroy(p);
+            ti_val_unsafe_drop(v);
             goto fail;
         }
 
-        VEC_push(other->items.vec, p);
+        ti_incref(prop->name);
+        VEC16_push(other->items.props, prop->name, v);
     }
 
     thing__deep_unset(thing, collection);
@@ -1836,20 +1816,17 @@ static int thing__copy_t(ti_thing_t **taddr, uint8_t deep)
 
     for(thing_t_each(thing, name, val))
     {
-        ti_prop_t *p = ti_prop_create(name, val);
-        if (!p)
-            goto fail;
+        ti_val_t *v = val;
+        ti_incref(v);
 
-        ti_incref(name);
-        ti_incref(val);
-
-        if (ti_val_copy(&p->val, other, p->name, deep))
+        if (ti_val_copy(&v, other, name, deep))
         {
-            ti_prop_unassign_destroy(p);
+            ti_val_unsafe_drop(v);
             goto fail;
         }
 
-        VEC_push(other->items.vec, p);
+        ti_incref(name);
+        VEC16_push(other->items.props, name, v);
     }
     thing__deep_unset(thing, collection);
     ti_val_unsafe_gc_drop((ti_val_t *)thing);
@@ -1876,14 +1853,14 @@ static int thing__dup_t(ti_thing_t **taddr, uint8_t deep)
 
     for (vec_each(type->fields, ti_field_t, field))
     {
-        val = VEC_get(thing->items.vec, field->idx);
+        val = VEC_get(thing->items.values, field->idx);
         ti_incref(val);
         if (ti_val_dup(&val, other, field, deep))
         {
             ti_decref(val);
             goto fail;
         }
-        VEC_push(other->items.vec, val);
+        VEC_push(other->items.values, val);
     }
     thing__deep_unset(thing, collection);
     ti_val_unsafe_gc_drop((ti_val_t *)thing);
@@ -2086,11 +2063,11 @@ int ti_thing_assign(
             else
             {
                 if (thing->via.spec != TI_SPEC_ANY)
-                    for(vec_each(tsrc->items.vec, ti_prop_t, p))
+                    for(vec16_each(tsrc->items.props, ti_prop_t, p))
                         if (!ti_val_is_spec(p->val, thing->via.spec))
                             goto mismatch;
 
-                for(vec_each(tsrc->items.vec, ti_prop_t, p))
+                for(vec16_each(tsrc->items.props, ti_prop_t, p))
                     if (thing__assign_set_o(
                             thing,
                             (ti_raw_t *)p->name,
@@ -2150,7 +2127,7 @@ int ti_thing_assign(
                 return e->nr;
             }
 
-            for(vec_each(tsrc->items.vec, ti_prop_t, p))
+            for(vec16_each(tsrc->items.props, ti_prop_t, p))
             {
                 if (p->name == type->idname)
                 {
@@ -2192,7 +2169,7 @@ int ti_thing_assign(
                 VEC_push(vec, val);
             }
 
-            for(vec_each_rev(tsrc->items.vec, ti_prop_t, p))
+            for(vec16_each_rev(tsrc->items.props, ti_prop_t, p))
             {
                 ti_field_t *field = ti_field_by_name(type, p->name);
                 ti_val_t *val = VEC_pop(vec);
@@ -2221,7 +2198,7 @@ int ti_thing_assign(
 
             for (vec_each(type->fields, ti_field_t, field))
             {
-                ti_val_t *val = VEC_get(tsrc->items.vec, field->idx);
+                ti_val_t *val = VEC_get(tsrc->items.values, field->idx);
 
                 /* must increase the reference here, even if the value is no
                  * longer required after this function, it might break the
@@ -2279,7 +2256,7 @@ int ti_thing_walk(ti_thing_t *thing, ti_thing_item_cb cb, void *data)
                     (smap_val_cb) thing__walk_i,
                     &w);
         }
-        for (vec_each(thing->items.vec, ti_prop_t, p))
+        for (vec16_each(thing->items.props, ti_prop_t, p))
             if ((rc = cb((ti_raw_t *)p->name, p->val, data)))
                 return rc;
         return 0;

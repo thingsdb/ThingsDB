@@ -41,6 +41,7 @@ typedef union ti_thing_via ti_thing_via_t;
 #include <ti/spec.t.h>
 #include <ti/vint.h>
 #include <util/vec.h>
+#include <util/vec16.h>
 
 extern vec_t *ti_thing_gc_vec;
 
@@ -62,15 +63,15 @@ enum
 
 union ti_thing_via_items
 {
-    vec_t *vec;                /* contains:
-                                 *  - ti_prop_t :
+    vec_t *values;              /* contains ti_val_t:
+                                 *          When thing is an instance of
+                                 *          a type.
+                                 */
+    vec16_t *props;             /* contains ti_prop_t :
                                  *          When thing is an object with
                                  *          only valid name properties.
-                                 *  - ti_val_t :
-                                 *          When thing is an instance of
-                                 *               a type.
                                  */
-    smap_t *smap;              /* contains ti_item_t :
+    smap_t *smap;               /* contains ti_item_t :
                                  *          In an item the `key` value is of
                                  *          type ti_raw_t, but valid names
                                  *          must still be of type ti_name_t

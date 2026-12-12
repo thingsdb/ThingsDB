@@ -37,7 +37,7 @@ static inline int ti_closure_do_statement(
      * things for garbage collection if their reference has not reached zero.
      */
     while (query->vars->n > n)
-        ti_prop_destroy(VEC_pop(query->vars));
+        ti_prop_destroy((ti_prop_t *)VEC16_pop(query->vars));
 
     /*
      * Restore the previous stack "position" so the optional parent body

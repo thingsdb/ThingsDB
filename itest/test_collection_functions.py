@@ -3577,6 +3577,8 @@ class TestCollectionFunctions(TestBase):
                 c: 3,
                 d: 4,
             };
+            .d = {};
+            range(50).each(|i| .d[`item: {i}`] = i);
         """)
 
         removed = await client.query('.t.remove(|k| k == "a");')
@@ -3627,6 +3629,15 @@ class TestCollectionFunctions(TestBase):
                 'function `remove` expects argument 2 to be of type `int` '
                 'but got type `nil` instead'):
             await client.query('.t.remove(||nil, nil);')
+
+        res = await client.query("""//ti
+            .d.remove(|_, v| v >= 10 && v < 30);
+        """)
+        self.assertEqual(res, list(range(10, 30)))
+        res = await client.query("""//ti
+            .d.len();
+        """)
+        self.assertEqual(res, 30)
 
     async def test_range(self, client):
         with self.assertRaisesRegex(

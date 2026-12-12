@@ -123,7 +123,7 @@ int ti_procedure_info_to_pk(
         msgpack_pack_array(pk, procedure->closure->vars->n))
         return -1;
 
-    for (vec_each(procedure->closure->vars, ti_prop_t, prop))
+    for (vec16_each(procedure->closure->vars, ti_prop_t, prop))
         if (mp_pack_str(pk, prop->name->str))
             return -1;
     return 0;

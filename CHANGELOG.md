@@ -1,3 +1,7 @@
+# v1.15.2-rc0
+
+* Replace heap-allocated `ti_prop_t` pointers with `vec16_t` storage, pr #511.
+
 # v1.15.1
 
 * Fix assign operation on indexed lists, issue #507, pr #508.

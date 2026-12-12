@@ -630,7 +630,7 @@ static int wrap__as_row(
                         ? wrap__field_val(
                             t_field,
                             &t_field->spec,
-                            VEC_get(thing->items.vec, mapping->f_field->idx),
+                            VEC_get(thing->items.values, mapping->f_field->idx),
                             vp,
                             ti_field_deep(t_field, deep),
                             flags | ti_field_ret_flags(t_field))
@@ -797,12 +797,12 @@ static int wrap__field_thing(
                 skip += (
                     (mapping->t_field->flags & TI_FIELD_FLAG_SKIP_FALSE) &&
                     !ti_val_as_bool(
-                        VEC_get(thing->items.vec, mapping->f_field->idx)
+                        VEC_get(thing->items.values, mapping->f_field->idx)
                     )
                 ) || (
                     (mapping->t_field->flags & TI_FIELD_FLAG_SKIP_NIL) &&
                     ti_val_is_nil(
-                        VEC_get(thing->items.vec, mapping->f_field->idx)
+                        VEC_get(thing->items.values, mapping->f_field->idx)
                     )
                 );
 
@@ -816,7 +816,7 @@ static int wrap__field_thing(
 
             for (vec_each(map->mappings, ti_mapping_t, mapping))
             {
-                val = VEC_get(thing->items.vec, mapping->f_field->idx);
+                val = VEC_get(thing->items.values, mapping->f_field->idx);
 
                 if ((
                     (mapping->t_field->flags & TI_FIELD_FLAG_SKIP_FALSE) &&
@@ -859,7 +859,7 @@ static int wrap__field_thing(
                         wrap__field_val(
                             mapping->t_field,
                             &mapping->t_field->spec,
-                            VEC_get(thing->items.vec, mapping->f_field->idx),
+                            VEC_get(thing->items.values, mapping->f_field->idx),
                             vp,
                             ti_field_deep(mapping->t_field, deep),
                             flags | ti_field_ret_flags(mapping->t_field))

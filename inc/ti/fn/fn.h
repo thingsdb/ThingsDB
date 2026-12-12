@@ -88,6 +88,8 @@
 #include <util/rbuf.h>
 #include <util/strx.h>
 #include <util/util.h>
+#include <util/vec.h>
+#include <util/vec16.h>
 #include <uv.h>
 
 typedef int (*fn_cb) (ti_query_t *, cleri_node_t *, ex_t *);
@@ -563,15 +565,29 @@ static int fn_call(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     closure = (ti_closure_t *)query->rval;
     query->rval = NULL;
 
-    if (closure->vars->n)
+    if (closure->vars->n && child)
     {
-        uint32_t n = closure->vars->n;
+        if (!child->next)
+        {
+            ti_val_t *arg;
+            if (ti_do_statement(query, child, e))
+                goto exit0;
 
+            arg = query->rval;
+            query->rval = NULL;
+
+            if (ti_closure_call_one_arg(closure, query, arg, e) == 0)
+                ti_closure_dec(closure, query);
+            ti_val_unsafe_drop(arg);
+            goto exit0;
+        }
+
+        uint32_t n = closure->vars->n;
         args = vec_new(n);
         if (!args)
         {
             ex_set_mem(e);
-            goto fail0;
+            goto exit0;
         }
 
         while (child && n)
@@ -589,16 +605,12 @@ static int fn_call(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
             child = child->next->next;
         }
-
-        while (n--)
-            VEC_push(args, ti_nil_get());
     }
 
     (void) ti_closure_call(closure, query, args, e);
-
 fail1:
     vec_destroy(args, (vec_destroy_cb) ti_val_unsafe_drop);
-fail0:
+exit0:
     ti_val_unsafe_drop((ti_val_t *)closure);
     return e->nr;
 }

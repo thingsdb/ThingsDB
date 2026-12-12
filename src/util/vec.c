@@ -28,7 +28,6 @@ void vec_destroy(vec_t *vec, vec_destroy_cb cb)
         for (vec_each(vec, void, obj), (*cb)(obj));
     free(vec);
 }
-#include <util/logger.h>
 
 static inline uint32_t vec__gcd(uint32_t a, uint32_t b)
 {

@@ -443,10 +443,10 @@ static void collection__gc_mark_thing(ti_thing_t *thing)
                     (smap_val_cb) collection__gc_i_cb,
                     NULL);
         else
-            for (vec_each(thing->items.vec, ti_prop_t, prop))
+            for (vec16_each(thing->items.props, ti_prop_t, prop))
                 collection__gc_val(prop->val);
     else
-        for (vec_each(thing->items.vec, ti_val_t, val))
+        for (vec_each(thing->items.values, ti_val_t, val))
             collection__gc_val(val);
 }
 

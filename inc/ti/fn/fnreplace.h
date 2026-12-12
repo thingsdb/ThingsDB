@@ -123,7 +123,7 @@ ti_raw_t *replacescr(
         {
             ti_raw_t *new;
 
-            if (ti_closure_vars_replace_str(closure, pt - s, vold->n, vstr))
+            if (ti_closure_vars_replace_str(closure, query, pt-s, vold->n, vstr))
             {
                 ex_set_mem(e);
                 goto fail1;
@@ -215,7 +215,7 @@ int replacescn(
         {
             ti_raw_t *new;
 
-            if (ti_closure_vars_replace_str(closure, pt - s, vold->n, vstr))
+            if (ti_closure_vars_replace_str(closure, query, pt-s, vold->n, vstr))
             {
                 ex_set_mem(e);
                 goto fail1;
@@ -362,7 +362,7 @@ int replacercn(
         PCRE2_SIZE * ovector = pcre2_get_ovector_pointer(regex->match_data);
 
         if (buf_append(&buf, s + pos, ovector[0] - pos) ||
-            ti_closure_vars_replace_regex(closure, vstr, ovector, rc))
+            ti_closure_vars_replace_regex(closure, query, vstr, ovector, rc))
         {
             ex_set_mem(e);
             goto fail1;

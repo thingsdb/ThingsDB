@@ -166,7 +166,7 @@ ti_query_t *ti_query_create(uint8_t flags)
         return NULL;
 
     query->flags = flags;
-    query->vars = vec_new(7);  /* with some initial size; we could find the
+    query->vars = vec16_new(7);/* with some initial size; we could find the
                                 * exact number in the syntax (maybe), but then
                                 * we also must allow closures to still grow
                                 * this vector, so a fixed size may be the best
@@ -218,14 +218,7 @@ void ti_query_destroy(ti_query_t *query)
         break;
     }
 
-    /* must be after with.closure as vars might be owned by closure */
-    if (query->vars)
-    {
-        while(query->vars->n)
-            ti_prop_destroy(VEC_pop(query->vars));
-        free(query->vars);
-    }
-
+    vec16_destroy(query->vars, (vec16_destroy_cb) ti_prop_destroy_cb);
     ti_collection_drop(query->collection);
 
     /*
@@ -241,7 +234,6 @@ int ti_query_unpack_args(ti_query_t *query, mp_unp_t *up, ex_t *e)
     size_t i, n;
     mp_obj_t obj, mp_key;
     ti_name_t *name;
-    ti_prop_t *prop;
     ti_val_t *argval;
     ti_vup_t vup = {
             .isclient = true,
@@ -289,18 +281,10 @@ int ti_query_unpack_args(ti_query_t *query, mp_unp_t *up, ex_t *e)
             return e->nr;
         }
 
-        prop = ti_prop_create(name, argval);
-        if (!prop)
+        if (vec16_push(&query->vars, name, argval))
         {
             ti_name_unsafe_drop(name);
             ti_val_unsafe_drop(argval);
-            ex_set_mem(e);
-            return e->nr;
-        }
-
-        if (vec_push(&query->vars, prop))
-        {
-            ti_prop_destroy(prop);
             ex_set_mem(e);
             return e->nr;
         }
@@ -344,7 +328,7 @@ static int query__run_map_props(
 {
     mp_obj_t arg_name;
     ti_val_t *val;
-    vec_t *vars = procedure->closure->vars;
+    vec16_t *vars = procedure->closure->vars;
 
     while (nargs--)
     {
@@ -357,7 +341,7 @@ static int query__run_map_props(
             return e->nr;
         }
 
-        for (vec_each(vars, ti_prop_t, prop), ++idx)
+        for (vec16_each(vars, ti_prop_t, prop), ++idx)
             if (mp_strn_eq(&arg_name, prop->name->str, prop->name->n))
                 break;
 
@@ -475,7 +459,7 @@ int ti_query_unp_run(
         return e->nr;
     }
 
-    for (vec_each(procedure->closure->vars, ti_prop_t, _))
+    for (vec16_each(procedure->closure->vars, ti_prop_t, _))
         VEC_push(query->immutable_cache, ti_nil_get());
 
     mp_next(&up, &obj);
@@ -676,13 +660,10 @@ void ti_query_on_then_result(ti_query_t *query, ex_t *e)
 
     assert(query->futures.n == 0);
 
-    while(query->vars->n)
-        ti_prop_destroy(VEC_pop(query->vars));
-
     /* Drop the stream. This is never an API request (API is not copied) */
     ti_stream_drop(query->via.stream);
 
-    free(query->vars);
+    vec16_destroy(query->vars, (vec16_destroy_cb) ti_prop_destroy_cb);
     ti_collection_drop(query->collection);
 
     free(query);
@@ -1341,7 +1322,7 @@ void ti_query_done(ti_query_t *query, ex_t *e, ti_query_done_cb cb)
 
 ti_prop_t *ti_query_var_get(ti_query_t *query, ti_name_t *name)
 {
-    for (vec_each_rev(query->vars, ti_prop_t, prop))
+    for (vec16_each_rev(query->vars, ti_prop_t, prop))
         if (prop->name == name)
             return prop;
     return NULL;
@@ -1581,13 +1562,13 @@ static int query__var_walk_thing(ti_thing_t *thing, imap_t *imap)
                     (smap_val_cb) query__val_walk_i_cb,
                     imap);
 
-        for (vec_each(thing->items.vec, ti_prop_t, prop))
+        for (vec16_each(thing->items.props, ti_prop_t, prop))
             if (query__get_things(prop->val, imap))
                 return -1;
         return 0;
     }
 
-    for (vec_each(thing->items.vec, ti_val_t, val))
+    for (vec_each(thing->items.values, ti_val_t, val))
         if (query__get_things(val, imap))
             return -1;
 
@@ -1601,7 +1582,7 @@ static int query__var_walk_thing(ti_thing_t *thing, imap_t *imap)
  * The callback will only be called on things without an ID.
  */
 int ti_query_vars_walk(
-        vec_t *vars,
+        vec16_t *vars,
         ti_collection_t *collection,
         imap_cb cb,
         void *args)
@@ -1611,7 +1592,7 @@ int ti_query_vars_walk(
     if (!imap)
         return -1;
 
-    for (vec_each(vars, ti_prop_t, prop))
+    for (vec16_each(vars, ti_prop_t, prop))
         if ((rc = query__get_things(prop->val, imap)))
             goto fail;
 
@@ -1678,7 +1659,7 @@ static int query__spec_cb(ti_thing_t *thing, query__thing_spec_cb_t *w)
 {
     for (vec_each(w->fields_to_check, ti_field_t, field))
         if (thing->type_id == field->type->type_id &&
-            VEC_get(thing->items.vec, field->idx) == w->thing)
+            VEC_get(thing->items.values, field->idx) == w->thing)
             return -1;
     return 0;
 }

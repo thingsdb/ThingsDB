@@ -555,7 +555,7 @@ static inline int index__t_upd_prop(
     if (name && (field = ti_field_by_name(thing->via.type, name)))
     {
         wprop->name = field->name;
-        wprop->val = (ti_val_t **) vec_get_addr(thing->items.vec, field->idx);
+        wprop->val = (ti_val_t **) vec_get_addr(thing->items.values, field->idx);
 
         return ti_opr_a_to_b(*wprop->val, tokens_nd, &query->rval, e);
     }

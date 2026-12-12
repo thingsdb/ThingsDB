@@ -625,7 +625,7 @@ static void condition__del_type_cb(
         ti_thing_t *UNUSED(relation))
 {
     ti_val_t **vaddr = \
-            (ti_val_t **) vec_get_addr(thing->items.vec, field->idx);
+            (ti_val_t **) vec_get_addr(thing->items.values, field->idx);
     ti_val_unsafe_gc_drop(*vaddr);
     *vaddr = (ti_val_t *)ti_nil_get();
 }
@@ -636,7 +636,7 @@ static void condition__add_type_cb(
         ti_thing_t *relation)
 {
     ti_val_t **vaddr = \
-            (ti_val_t **) vec_get_addr(thing->items.vec, field->idx);
+            (ti_val_t **) vec_get_addr(thing->items.values, field->idx);
     ti_incref(relation);  /* must increment before drop (pr #357) */
     ti_val_unsafe_gc_drop(*vaddr);
     *vaddr = (ti_val_t *)relation;
@@ -647,7 +647,7 @@ static void condition__del_set_cb(
         ti_thing_t *thing,
         ti_thing_t *relation)
 {
-    ti_vset_t *vset = VEC_get(thing->items.vec, field->idx);
+    ti_vset_t *vset = VEC_get(thing->items.values, field->idx);
     ti_val_gc_drop(imap_pop(vset->imap, ti_thing_key(relation)));
 }
 
@@ -671,7 +671,7 @@ static void condition__del_same_set_cb(
 {
     if (thing != relation)
     {
-        ti_vset_t *vset = VEC_get(thing->items.vec, field->idx);
+        ti_vset_t *vset = VEC_get(thing->items.values, field->idx);
         ti_val_gc_drop(imap_pop(vset->imap, ti_thing_key(relation)));
     }
 }
@@ -681,7 +681,7 @@ static void condition__add_set_cb(
         ti_thing_t *thing,
         ti_thing_t *relation)
 {
-    ti_vset_t *vset = VEC_get(thing->items.vec, field->idx);
+    ti_vset_t *vset = VEC_get(thing->items.values, field->idx);
 
     switch(imap_add(vset->imap, ti_thing_key(relation), relation))
     {
@@ -858,7 +858,7 @@ int ti_condition_init_type(ti_field_t *field, ex_t *e)
             goto fail0;
         }
     }
-    else if (ti_val_is_object(val))
+    else if (ti_val_is_object_p(val))
     {
         /* val is thing */
         field->spec = TI_SPEC_TYPE | TI_SPEC_NILLABLE;
@@ -872,7 +872,7 @@ int ti_condition_init_type(ti_field_t *field, ex_t *e)
 
     field->flags = TI_FIELD_FLAG_SAME_DEEP | TI_FIELD_FLAG_SKIP_NIL;
 
-    for (vec_each(thing->items.vec, ti_prop_t, prop))
+    for (vec16_each(thing->items.props, ti_prop_t, prop))
     {
         ti_raw_t *spec_raw = (ti_raw_t *)prop->val;
         if (ti_val_is_raw(prop->val) && spec_raw->n)

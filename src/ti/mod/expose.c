@@ -45,42 +45,53 @@ int ti_mod_closure_call(
     ti_closure_t *closure = expose->closure;
     vec_t *args = NULL;
     uint32_t n = closure->vars->n;
-    ti_module_t *module = (ti_module_t *)query->rval;
+    ti_module_t *module = (ti_module_t *) query->rval;
 
     ti_incref(expose->closure);
 
     query->rval = NULL;
 
-    if (n)
+    if (!n)
     {
-        args = vec_new(n--);
-        if (!args)
-        {
-            ex_set_mem(e);
-            goto fail0;
-        }
+        (void) ti_closure_call(closure, query, NULL, e);
+        goto exit0;
+    }
 
-        VEC_push(args, module);
-        ti_incref(module);
+    if (n == 1 || !child)
+    {
+        if (ti_closure_call_one_arg(
+                closure,
+                query,
+                (ti_val_t *) module,
+                e) == 0)
+            ti_closure_dec(closure, query);
+        goto exit0;
+    }
 
-        while (child && n)
-        {
-            --n;  // outside `while` so we do not go below zero
+    args = vec_new(n--);
+    if (!args)
+    {
+        ex_set_mem(e);
+        goto exit0;
+    }
 
-            if (ti_do_statement(query, child, e))
-                goto fail1;
+    VEC_push(args, module);
+    ti_incref(module);
 
-            VEC_push(args, query->rval);
-            query->rval = NULL;
+    while (child && n)
+    {
+        --n;  // outside `while` so we do not go below zero
 
-            if (!child->next)
-                break;
+        if (ti_do_statement(query, child, e))
+            goto fail1;
 
-            child = child->next->next;
-        }
+        VEC_push(args, query->rval);
+        query->rval = NULL;
 
-        while (n--)
-            VEC_push(args, ti_nil_get());
+        if (!child->next)
+            break;
+
+        child = child->next->next;
     }
 
     (void) ti_closure_call(closure, query, args, e);
@@ -88,9 +99,9 @@ int ti_mod_closure_call(
 fail1:
     vec_destroy(args, (vec_destroy_cb) ti_val_unsafe_drop);
 
-fail0:
-    ti_val_unsafe_drop((ti_val_t *)closure);
-    ti_val_unsafe_drop((ti_val_t *)module);
+exit0:
+    ti_val_unsafe_drop((ti_val_t *) closure);
+    ti_val_unsafe_drop((ti_val_t *) module);
 
     return e->nr;
 }

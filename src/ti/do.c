@@ -1577,34 +1577,17 @@ static int do__enum_get(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     case CLERI_GID_CLOSURE:
     {
         ti_closure_t *closure;
-        vec_t *args = NULL;
         ti_raw_t *rname;
 
         if (ti_do_closure(query, nd, e))
             return e->nr;
 
         closure = (ti_closure_t *)query->rval;
-
-        if (closure->vars->n)
-        {
-            uint32_t n = closure->vars->n;
-            args = vec_new(n);
-            if (!args)
-            {
-                ex_set_mem(e);
-                return e->nr;
-            }
-
-            while (n--)
-                VEC_push(args, ti_nil_get());
-        }
-
         query->rval = NULL;
-        (void) ti_closure_call(closure, query, args, e);
+        (void) ti_closure_call(closure, query, NULL, e);
 
         /* cleanup closure and arguments */
         ti_val_unsafe_drop((ti_val_t *)closure);
-        vec_destroy(args, (vec_destroy_cb) ti_val_unsafe_drop);
 
         if (e->nr)
             return e->nr;

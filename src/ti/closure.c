@@ -750,15 +750,11 @@ int ti_closure_call(
         vec_t *args,  /* NULL is allowed */
         ex_t *e)
 {
-    assert(closure);
-    assert(closure->vars);
-    assert(closure->vars->n == 0 || !args || args->n >= closure->vars->n);
-
     if (ti_closure_try_wse(closure, query, e) ||
         ti_closure_inc(closure, query, e))
         return e->nr;
 
-    uint32_t n = closure->vars->n;
+    uint32_t n = args ? ti_min(closure->vars->n, args->n) : 0;
     if (n)
     {
         uint32_t pos = closure->stack_pos[closure->depth - 1];
@@ -767,7 +763,7 @@ int ti_closure_call(
         for (uint32_t idx = 0; idx < n; ++idx)
         {
             ti_val_unsafe_drop(vars[idx].val);
-            vars[idx].val = args ? VEC_get(args, idx) : ti_nil_weak_get();
+            vars[idx].val = VEC_get(args, idx);
             ti_incref(vars[idx].val);
         }
     }
@@ -791,13 +787,12 @@ void ti_closure_call_keep_scope(
 {
     assert(closure);
     assert(closure->vars);
-    assert(closure->vars->n == 0 || !args || args->n >= closure->vars->n);
 
     if (ti_closure_try_wse(closure, query, e) ||
         ti_closure_inc(closure, query, e))
         return;
 
-    uint32_t n = closure->vars->n;
+    uint32_t n = args ? ti_min(closure->vars->n, args->n) : 0;
     if (n)
     {
         uint32_t pos = closure->stack_pos[closure->depth - 1];
@@ -806,7 +801,7 @@ void ti_closure_call_keep_scope(
         for (uint32_t idx = 0; idx < n; ++idx)
         {
             ti_val_unsafe_drop(vars[idx].val);
-            vars[idx].val = args ? VEC_get(args, idx) : ti_nil_weak_get();
+            vars[idx].val = VEC_get(args, idx);
             ti_incref(vars[idx].val);
         }
     }

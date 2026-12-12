@@ -31,7 +31,7 @@ static int do__f_count(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
         for (vec_each(VARR(varr), ti_val_t, v), ++idx)
         {
-            if (ti_closure_vars_val_idx(closure, v, idx))
+            if (ti_closure_vars_val_idx(closure, query, v, idx))
             {
                 ex_set_mem(e);
                 goto fail2;

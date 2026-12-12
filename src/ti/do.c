@@ -153,7 +153,7 @@ static inline int do__t_get_wprop(
         {
             wprop->name = name;
             wprop->val = (ti_val_t **) vec_get_addr(
-                    thing->items.vec,
+                    thing->items.values,
                     field->idx);
             return 0;
         }
@@ -225,7 +225,7 @@ static inline int do__t_upd_prop(
         {
             wprop->name = name;
             wprop->val = (ti_val_t **) vec_get_addr(
-                    thing->items.vec,
+                    thing->items.values,
                     field->idx);
 
             if (ti_opr_a_to_b(*wprop->val, tokens_nd, &query->rval, e))
@@ -1298,7 +1298,7 @@ static int do__thing(
             if (ti_val_make_assignable(&query->rval, thing, prop->name, e))
                 goto failed;
 
-            if (!ti_thing_p_prop_set(thing, prop->name, query->rval))
+            if (ti_thing_p_prop_set(thing, prop->name, query->rval))
                 goto failed_save;
 
             ti_incref(prop->name);
@@ -1314,7 +1314,7 @@ static int do__thing(
             name = ti_names_get(name_nd->str, name_nd->len);
             if (    !name ||
                     ti_val_make_assignable(&query->rval, thing, name, e) ||
-                    !ti_thing_p_prop_set(thing, name, query->rval))
+                    ti_thing_p_prop_set(thing, name, query->rval))
             {
                 ti_name_drop(name);
                 goto failed_save;
@@ -1443,7 +1443,7 @@ static int do__instance(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
     }
 
-    vec_fill_null(thing->items.vec);
+    vec_fill_null(thing->items.values);
 
     lock_was_set = ti_type_ensure_lock(type);
 
@@ -1490,12 +1490,12 @@ static int do__instance(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 goto fail;
         }
 
-        val = VEC_get(thing->items.vec, field->idx);
+        val = VEC_get(thing->items.values, field->idx);
         if (val)
             ti_val_unsafe_gc_drop(val);
         else
             ++n;
-        vec_set(thing->items.vec, query->rval, field->idx);
+        vec_set(thing->items.values, query->rval, field->idx);
 
         query->rval = NULL;
     }
@@ -1505,7 +1505,7 @@ static int do__instance(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         /* fill missing fields */
         for (vec_each(type->fields, ti_field_t, field))
         {
-            if (!VEC_get(thing->items.vec, field->idx))
+            if (!VEC_get(thing->items.values, field->idx))
             {
                 ti_val_t *val = field->dval_cb(field);
                 if (!val)
@@ -1514,7 +1514,7 @@ static int do__instance(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                     goto fail;
                 }
                 ti_val_attach(val, thing, field);
-                vec_set(thing->items.vec, val, field->idx);
+                vec_set(thing->items.values, val, field->idx);
             }
         }
     }
@@ -1577,34 +1577,17 @@ static int do__enum_get(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     case CLERI_GID_CLOSURE:
     {
         ti_closure_t *closure;
-        vec_t *args = NULL;
         ti_raw_t *rname;
 
         if (ti_do_closure(query, nd, e))
             return e->nr;
 
         closure = (ti_closure_t *)query->rval;
-
-        if (closure->vars->n)
-        {
-            uint32_t n = closure->vars->n;
-            args = vec_new(n);
-            if (!args)
-            {
-                ex_set_mem(e);
-                return e->nr;
-            }
-
-            while (n--)
-                VEC_push(args, ti_nil_get());
-        }
-
         query->rval = NULL;
-        (void) ti_closure_call(closure, query, args, e);
+        (void) ti_closure_call(closure, query, NULL, e);
 
         /* cleanup closure and arguments */
         ti_val_unsafe_drop((ti_val_t *)closure);
-        vec_destroy(args, (vec_destroy_cb) ti_val_unsafe_drop);
 
         if (e->nr)
             return e->nr;
@@ -1697,7 +1680,7 @@ static inline ti_prop_t *do__prop_scope(ti_query_t *query, ti_name_t *name)
      */
     while (n-- > end)
     {
-        ti_prop_t *prop = VEC_get(query->vars, n);
+        ti_prop_t *prop = (ti_prop_t *)VEC16_get(query->vars, n);
         if (prop->name == name)
             return prop;
     }
@@ -1831,19 +1814,12 @@ static int do__var_assign(ti_query_t *query, cleri_node_t *nd, ex_t *e)
      * stack. Only allocation errors might screw things up.
      */
     ti_incref(name);
-    prop = ti_prop_create(name, query->rval);
-    if (!prop)
-        goto alloc_err;
 
-    if (vec_push(&query->vars, prop))
-        goto alloc_err_with_prop;
+    if (vec16_push(&query->vars, name, query->rval))
+        goto alloc_err;
 
     ti_incref(query->rval);
     return e->nr;
-
-alloc_err_with_prop:
-    /* prop->name will be dropped and prop->val is still on query->rval */
-    free(prop);
 
 alloc_err:
     ex_set_mem(e);
@@ -1858,9 +1834,10 @@ int ti_do_prepare_for_loop(ti_query_t *query, cleri_node_t *vars_nd)
     ti_nil_t *nil = ti_nil_get();
     cleri_node_t *child = vars_nd->children;
     int nargs = 1;  /* one argument is guaranteed */
-
     do
     {
+        uint32_t idx;
+
         name = child->data
                 ? child->data
                 : do__ensure_name_cache(query, child);
@@ -1869,7 +1846,7 @@ int ti_do_prepare_for_loop(ti_query_t *query, cleri_node_t *vars_nd)
 
         /*
          * Check if the `prop` already is available in this scope on the
-         * stack, and if * this is the case, then update the `prop` value with
+         * stack, and if this is the case, then update the `prop` value with
          * the new value.
          */
         prop = do__prop_scope(query, name);
@@ -1877,19 +1854,17 @@ int ti_do_prepare_for_loop(ti_query_t *query, cleri_node_t *vars_nd)
         {
             ti_val_unsafe_gc_drop(prop->val);
             prop->val = (ti_val_t *)nil;
+            idx = (uint32_t) (prop - (ti_prop_t *)query->vars->data);
         }
         else
         {
-            prop = ti_prop_create(name, (ti_val_t *)nil);
-            if (!prop || vec_push(&query->vars, prop))
-            {
-                free(prop);
+            idx = query->vars->n;
+            if (vec16_push(&query->vars, name, nil))
                 goto failed;
-            }
             ti_incref(name);
         }
 
-        vars_nd->data = prop;
+        vars_nd->data = (void *) (uintptr_t) idx;
 
         if (!child->next)
             return nargs;  /* done */
@@ -1900,7 +1875,7 @@ int ti_do_prepare_for_loop(ti_query_t *query, cleri_node_t *vars_nd)
         ++nargs;
         ti_incref(nil);  /* we need at least one more nil value */
     }
-    while(1);
+    while (1);
 
 failed:
     ti_decref(nil);

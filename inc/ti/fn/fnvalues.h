@@ -42,7 +42,7 @@ static int do__f_values_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
         else
         {
-            for (vec_each(thing->items.vec, ti_prop_t, prop))
+            for (vec16_each(thing->items.props, ti_prop_t, prop))
             {
                 VEC_push(varr->vec, prop->val);
                 ti_incref(prop->val);
@@ -62,7 +62,7 @@ static int do__f_values_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             }
             VEC_push(varr->vec, val);
         }
-        for (vec_each(thing->items.vec, ti_val_t, val))
+        for (vec_each(thing->items.values, ti_val_t, val))
         {
             VEC_push(varr->vec, val);
             ti_incref(val);

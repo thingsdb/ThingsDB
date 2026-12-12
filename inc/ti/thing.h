@@ -48,10 +48,6 @@ int ti_thing_props_from_vup(
         size_t sz,
         ex_t *e);
 ti_thing_t *ti_thing_new_from_vup(ti_vup_t *vup, size_t sz, ex_t *e);
-ti_prop_t *ti_thing_p_prop_add(    /* only when property does not exists */
-        ti_thing_t *thing,
-        ti_name_t *name,
-        ti_val_t *val);
 int ti_thing_p_prop_add_assign(
         ti_thing_t *thing,
         ti_name_t *name,
@@ -66,11 +62,11 @@ int ti_thing_i_item_add_assign(
         ti_raw_t *key,
         ti_val_t *val,
         ex_t *e);
-ti_prop_t *ti_thing_p_prop_set(
+int ti_thing_p_prop_set(
         ti_thing_t *thing,
         ti_name_t *name,
         ti_val_t *val);
-ti_item_t *ti_thing_i_item_set(
+int ti_thing_i_item_set(
         ti_thing_t *thing,
         ti_raw_t *key,
         ti_val_t *val);
@@ -80,7 +76,7 @@ void ti_thing_t_prop_set(
         ti_val_t *val);
 void ti_thing_t_to_object(ti_thing_t *thing);
 void ti_thing_o_del(ti_thing_t *thing, const char *str, size_t n);
-ti_item_t *ti_thing_o_del_e(ti_thing_t *thing, ti_raw_t *rname, ex_t *e);
+ti_val_t *ti_thing_o_del_e(ti_thing_t *thing, ti_raw_t *rname, ex_t *e);
 _Bool ti_thing_get_by_raw(ti_witem_t *witem, ti_thing_t *thing, ti_raw_t *raw);
 int ti_thing_get_by_raw_e(
         ti_witem_t *witem,
@@ -200,12 +196,12 @@ static inline uint64_t ti_thing_key(ti_thing_t *thing)
 }
 static inline uint32_t ti_thing_n(ti_thing_t *thing)
 {
-    /* both smap_t and vec_t have the `n` counter on top */
-    return thing->items.vec->n;
+    /* both smap_t, vec_t and vec16_t have the `n` counter on top */
+    return thing->items.values->n;
 }
 static inline uint32_t ti_thing_len(ti_thing_t *thing)
 {
-    return thing->items.vec->n + !!(
+    return thing->items.values->n + !!(
         ti_thing_is_instance(thing) &&
         thing->via.type->idname);
 }
@@ -217,27 +213,27 @@ static inline ti_prop_t *ti_thing_o_prop_weak_get(
     if (ti_thing_is_dict(thing))
         return smap_get(thing->items.smap, name->str);
 
-    for (vec_each(thing->items.vec, ti_prop_t, prop))
+    for (vec16_each(thing->items.props, ti_prop_t, prop))
         if (prop->name == name)
             return prop;
     return NULL;
 }
 
 #define thing_t_each(t__, name__, val__)                        \
-    void **v__ = t__->items.vec->data,                         \
-    **e__ = v__ + t__->items.vec->n,                           \
-    **n__ = (t__)->via.type->fields->data;                     \
+    void **v__ = t__->items.values->data,                       \
+    **e__ = v__ + t__->items.values->n,                         \
+    **n__ = (t__)->via.type->fields->data;                      \
     v__ < e__ &&                                                \
-    (name__ = ((ti_field_t *)*n__)->name) &&                   \
+    (name__ = ((ti_field_t *)*n__)->name) &&                    \
     (val__ = *v__);                                             \
     ++v__, ++n__
 
 #define thing_t_each_addr(t__, name__, val__)                   \
-    void **v__ = t__->items.vec->data,                         \
-    **e__ = v__ + t__->items.vec->n,                           \
-    **n__ = (t__)->via.type->fields->data;                     \
+    void **v__ = t__->items.values->data,                       \
+    **e__ = v__ + t__->items.values->n,                         \
+    **n__ = (t__)->via.type->fields->data;                      \
     v__ < e__ &&                                                \
-    (name__ = ((ti_field_t *)*n__)->name) &&                   \
+    (name__ = ((ti_field_t *)*n__)->name) &&                    \
     (val__ = (ti_val_t **) v__);                                \
     ++v__, ++n__
 

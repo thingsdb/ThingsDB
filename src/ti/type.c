@@ -317,7 +317,7 @@ static int type__del(ti_thing_t *thing, uint16_t *type_id)
     return 0;
 }
 
-void ti_type_del(ti_type_t *type, vec_t *vars)
+void ti_type_del(ti_type_t *type, vec16_t *vars)
 {
     assert(!type->refcount);
     uint16_t type_id = type->type_id;
@@ -699,7 +699,7 @@ static int type__init_thing_o(ti_type_t *type, ti_thing_t *thing, ex_t *e)
         return smap_values(thing->items.smap, (smap_val_cb) type__init_cb, &w);
     }
 
-    for (vec_each(thing->items.vec, ti_prop_t, prop))
+    for (vec16_each(thing->items.props, ti_prop_t, prop))
         if (type__assign(type, prop->name, prop->val, e))
             return e->nr;
     return 0;
@@ -1322,7 +1322,7 @@ int ti_type_methods_info_to_pk(
             msgpack_pack_array(pk, method->closure->vars->n))
             return -1;
 
-        for (vec_each(method->closure->vars, ti_prop_t, prop))
+        for (vec16_each(method->closure->vars, ti_prop_t, prop))
             if (mp_pack_str(pk, prop->name->str))
                 return -1;
     }
@@ -1451,7 +1451,7 @@ ti_val_t *ti_type_dval(ti_type_t *type)
         }
 
         ti_val_attach(val, thing, field);
-        VEC_push(thing->items.vec, val);
+        VEC_push(thing->items.values, val);
     }
 
     return (ti_val_t *)thing;
@@ -1551,7 +1551,7 @@ int ti_type_convert(
                 &w))
             goto fail0;
     }
-    else for (vec_each(thing->items.vec, ti_prop_t, prop))
+    else for (vec16_each(thing->items.props, ti_prop_t, prop))
         if (type__convert_cb(prop, &w))
             goto fail0;
 
@@ -1591,7 +1591,7 @@ int ti_type_convert(
     thing->flags &= ~TI_THING_FLAG_DICT;
     thing->type_id = type->type_id;
     thing->via.type = type;
-    thing->items.vec = w.vec;
+    thing->items.values = w.vec;
     ti_thing_t_vache_add(thing);
     return e->nr;
 
@@ -1644,7 +1644,7 @@ ti_thing_t *ti_type_from_thing(ti_type_t *type, ti_thing_t *from, ex_t *e)
                     goto failed;
                 }
             }
-            VEC_push(thing->items.vec, val);
+            VEC_push(thing->items.values, val);
         }
     }
     else
@@ -1661,14 +1661,14 @@ ti_thing_t *ti_type_from_thing(ti_type_t *type, ti_thing_t *from, ex_t *e)
 
         for (vec_each(type->fields, ti_field_t, field))
         {
-            ti_val_t *val = VEC_get(from->items.vec, field->idx);
+            ti_val_t *val = VEC_get(from->items.values, field->idx);
             ti_incref(val);
             if (ti_val_make_assignable(&val, thing, field, e))
             {
                 ti_val_unsafe_gc_drop(val);
                 goto failed;
             }
-            VEC_push(thing->items.vec, val);
+            VEC_push(thing->items.values, val);
         }
     }
 

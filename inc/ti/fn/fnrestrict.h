@@ -63,7 +63,7 @@ static int do__f_restrict(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                     (smap_val_cb) restrict__cb,
                     &spec);
         }
-        else for (vec_each(thing->items.vec, ti_prop_t, prop))
+        else for (vec16_each(thing->items.props, ti_prop_t, prop))
             if ((rc = !ti_val_is_spec(prop->val, spec)))
                 break;
 

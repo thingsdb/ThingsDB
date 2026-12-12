@@ -167,7 +167,7 @@ static int do__f_future(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_val_unsafe_drop((ti_val_t *)varr);
             varr = NULL;
         }
-        else for(vec_each(((ti_closure_t *)query->rval)->vars, ti_prop_t, prop))
+        else for(vec16_each(((ti_closure_t *)query->rval)->vars, ti_prop_t, prop))
         {
             ti_prop_t *p = ti_query_var_get(query, prop->name);
             if (!p)

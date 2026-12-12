@@ -113,10 +113,7 @@ void ti_qcache_return(ti_query_t *query)
 
     assert(query->futures.n == 0);
 
-    while(query->vars->n)
-        ti_prop_destroy(VEC_pop(query->vars));
-    free(query->vars);
-
+    vec16_destroy(query->vars, (vec16_destroy_cb) ti_prop_destroy_cb);
     ti_collection_drop(query->collection);
 
     /*

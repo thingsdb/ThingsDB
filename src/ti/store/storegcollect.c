@@ -87,7 +87,7 @@ static int store__walk_data(ti_thing_t *thing, msgpack_packer *pk)
                     pk);
 
 
-        for (vec_each(thing->items.vec, ti_prop_t, prop))
+        for (vec16_each(thing->items.props, ti_prop_t, prop))
         {
             uintptr_t p = (uintptr_t) prop->name;
             if (msgpack_pack_uint64(pk, p) ||
@@ -100,7 +100,7 @@ static int store__walk_data(ti_thing_t *thing, msgpack_packer *pk)
     if (msgpack_pack_array(pk, ti_thing_n(thing)))
         return -1;
 
-    for (vec_each(thing->items.vec, ti_val_t, val))
+    for (vec_each(thing->items.values, ti_val_t, val))
         if (ti_val_to_store_pk(val, pk))
             return -1;
 
@@ -328,7 +328,7 @@ int ti_store_gcollect_restore_data(
                 if (!val ||
                     ti_val_make_assignable(&val, thing, field, &e))
                     goto fail1;
-                VEC_push(thing->items.vec, val);
+                VEC_push(thing->items.values, val);
             }
         }
     }

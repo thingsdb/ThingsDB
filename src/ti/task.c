@@ -2675,9 +2675,9 @@ fail_data:
     return -1;
 }
 
-int ti_task_add_thing_remove(ti_task_t *task, vec_t *vec, size_t alloc_sz)
+int ti_task_add_thing_remove(ti_task_t *task, vec16_t *vec16, size_t alloc_sz)
 {
-    size_t alloc = 32 + alloc_sz + (vec->n << 1);
+    size_t alloc = 32 + alloc_sz + (vec16->n << 1);
     ti_data_t *data;
     msgpack_packer pk;
     msgpack_sbuffer buffer;
@@ -2689,9 +2689,9 @@ int ti_task_add_thing_remove(ti_task_t *task, vec_t *vec, size_t alloc_sz)
     msgpack_pack_array(&pk, 2);
 
     msgpack_pack_uint8(&pk, TI_TASK_THING_REMOVE);
-    msgpack_pack_array(&pk, vec->n);
+    msgpack_pack_array(&pk, vec16->n);
 
-    for (vec_each(vec, ti_item_t, item))
+    for (vec16_each(vec16, ti_item_t, item))
         if (mp_pack_strn(&pk, item->key->data, item->key->n))
             goto fail_pack;  /* very unlikely,
                                 only possible with keys > 255 chars */

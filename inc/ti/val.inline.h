@@ -1389,6 +1389,15 @@ static inline _Bool ti_val_is_object(ti_val_t *val)
     return val->tp == TI_VAL_THING && ti_thing_is_object((ti_thing_t *)val);
 }
 
+static inline _Bool ti_val_is_object_p(ti_val_t *val)
+{
+    return (
+        val->tp == TI_VAL_THING &&
+        ti_thing_is_object((ti_thing_t *)val) &&
+        !ti_thing_is_dict((ti_thing_t *)val)
+    );
+}
+
 static inline _Bool ti_val_is_instance(ti_val_t *val)
 {
     return val->tp == TI_VAL_THING && ti_thing_is_instance((ti_thing_t *)val);

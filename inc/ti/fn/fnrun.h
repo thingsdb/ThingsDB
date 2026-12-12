@@ -23,34 +23,55 @@ static int do__f_run(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     closure = procedure->closure;
     n = closure->vars->n;
 
-    args = vec_new(n);
-    if (!args)
-    {
-        ex_set_mem(e);
-        return e->nr;
-    }
-
     ti_val_unsafe_drop((ti_val_t *)query->rval);
     query->rval = NULL;
     ti_incref(closure);  /* take a reference */
 
-    while (child->next && (child = child->next->next) && n)
+    if (!n || !child->next || !child->next->next)
+    {
+        (void) ti_closure_call(closure, query, NULL, e);
+        goto exit0;
+    }
+    child = child->next->next;
+    if (!child->next || !child->next->next)
+    {
+        ti_val_t *arg;
+
+        if (ti_do_statement(query, child, e))
+            goto exit0;
+
+        arg = query->rval;
+        query->rval = NULL;
+
+        if (ti_closure_call_one_arg(closure, query, arg, e) == 0)
+            ti_closure_dec(closure, query);
+        ti_val_unsafe_drop(arg);
+        goto exit0;
+    }
+
+    args = vec_new(n);
+    if (!args)
+    {
+        ex_set_mem(e);
+        goto exit0;
+    }
+
+    do
     {
         --n;  // outside while so we do not go below zero
         if (ti_do_statement(query, child, e))
-            goto failed;
+            goto fail1;
 
         VEC_push(args, query->rval);
         query->rval = NULL;
     }
-
-    while (n--)
-        VEC_push(args, ti_nil_get());
+    while (child->next && (child = child->next->next) && n);
 
     (void) ti_closure_call(closure, query, args, e);
 
-failed:
-    ti_val_unsafe_drop((ti_val_t *)closure);
+fail1:
     vec_destroy(args, (vec_destroy_cb) ti_val_unsafe_drop);
+exit0:
+    ti_val_unsafe_drop((ti_val_t *)closure);
     return e->nr;
 }

@@ -49,7 +49,6 @@ static int do__f_del_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     const int nargs = fn_get_nargs(nd);
     ti_task_t *task;
     ti_thing_t *thing;
-    ti_item_t *item;
     ti_raw_t *rname;
 
     if (!ti_val_is_object(query->rval))
@@ -69,14 +68,9 @@ static int do__f_del_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     rname = (ti_raw_t *)query->rval;
 
-    item = ti_thing_o_del_e(thing, rname, e);
-    if (!item)
-        goto fail0;  /* error is set, rname is still bound to query */
-
-    query->rval = item->val;
-    ti_incref(query->rval);
-
-    ti_item_unassign_destroy(item);
+    query->rval = ti_thing_o_del_e(thing, rname, e);
+    if (!query->rval)
+        goto fail1;  /* error is set, rname is still bound to query */
 
     if (thing->id)
     {
@@ -85,6 +79,7 @@ static int do__f_del_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_panic("task del");
     }
 
+fail1:
     ti_val_unsafe_drop((ti_val_t *)rname);
 
 fail0:

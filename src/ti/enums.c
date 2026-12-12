@@ -91,7 +91,7 @@ static int enums__del(ti_thing_t *thing, uint16_t *spec)
     return 0;
 }
 
-void ti_enums_del(ti_enums_t *enums, ti_enum_t *enum_, vec_t *vars)
+void ti_enums_del(ti_enums_t *enums, ti_enum_t *enum_, vec16_t *vars)
 {
     uint16_t spec = enum_->enum_id | TI_ENUM_ID_FLAG;
     ti_collection_t *collection = enums->collection;

@@ -101,11 +101,23 @@ static inline void ti_thing_t_set_not_found(
     }
 }
 
+/*
+ * Does not increment the `name` and `val` reference counters.
+ * Use only when you are sure the property does not yet exist.
+ */
+static inline int ti_thing_p_prop_add(
+        ti_thing_t *thing,
+        ti_name_t *name,
+        ti_val_t *val)
+{
+    return vec16_push(&thing->items.props, name, val);
+}
+
 static inline ti_val_t *ti_thing_p_val_weak_get(
         ti_thing_t *thing,
         ti_name_t *name)
 {
-    for (vec_each(thing->items.vec, ti_prop_t, prop))
+    for (vec16_each(thing->items.props, ti_prop_t, prop))
         if (prop->name == name)
             return prop->val;
     return NULL;
@@ -196,12 +208,12 @@ static inline int ti_thing_o_set(
         ti_val_t *val)
 {
     if (ti_thing_is_dict(thing))
-        return -!ti_thing_i_item_set(thing, key, val);
+        return ti_thing_i_item_set(thing, key, val);
 
     if (ti_raw_is_name(key))
-        return -!ti_thing_p_prop_set(thing, (ti_name_t *)key, val);
+        return ti_thing_p_prop_set(thing, (ti_name_t *)key, val);
 
-    return -(ti_thing_to_dict(thing) || !ti_thing_i_item_set(thing, key, val));
+    return -(ti_thing_to_dict(thing) || ti_thing_i_item_set(thing, key, val));
 }
 
 /*
@@ -217,7 +229,7 @@ static inline int ti_thing_o_add(
         return -!ti_thing_i_item_add(thing, key, val);
 
     if (ti_raw_is_name(key))
-        return -!ti_thing_p_prop_add(thing, (ti_name_t *)key, val);
+        return ti_thing_p_prop_add(thing, (ti_name_t *)key, val);
 
     return -(ti_thing_to_dict(thing) || !ti_thing_i_item_add(thing, key, val));
 }

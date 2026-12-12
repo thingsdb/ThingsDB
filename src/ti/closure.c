@@ -206,9 +206,9 @@ static void closure__node_to_buf(cleri_node_t *nd, char *buf, size_t *n)
         closure__node_to_buf(child, buf, n);
 }
 
-static vec_t *closure__create_vars(ti_closure_t *closure)
+static vec16_t *closure__create_vars(ti_closure_t *closure)
 {
-    vec_t *vars;
+    vec16_t *vars;
     size_t n;
     cleri_node_t *child, *first;
 
@@ -220,7 +220,7 @@ static vec_t *closure__create_vars(ti_closure_t *closure)
         child && ++n;
         child = child->next? child->next->next : NULL);
 
-    vars = vec_new(n);
+    vars = vec16_new(n);
     if (!vars)
         return NULL;
 
@@ -228,19 +228,10 @@ static vec_t *closure__create_vars(ti_closure_t *closure)
     {
         ti_val_t *val = (ti_val_t *)ti_nil_get();
         ti_name_t *name = ti_names_get(child->str, child->len);
-        ti_prop_t *prop;
         if (!name)
             goto failed;
 
-        prop = ti_prop_create(name, val);
-        if (!prop)
-        {
-            ti_name_unsafe_drop(name);
-            ti_val_unsafe_drop(val);
-            goto failed;
-        }
-
-        VEC_push(vars, prop);
+        VEC16_push(vars, name, val);
         if (!child->next)
             break;
     }
@@ -248,7 +239,7 @@ static vec_t *closure__create_vars(ti_closure_t *closure)
     return vars;
 
 failed:
-    vec_destroy(vars, (vec_destroy_cb) ti_prop_destroy);
+    vec16_destroy(vars, (vec16_destroy_cb) ti_prop_destroy_cb);
     return NULL;
 }
 
@@ -270,7 +261,6 @@ ti_closure_t *ti_closure_from_node(cleri_node_t *node, uint8_t flags)
     closure->depth = 0;
     closure->future_count = 0;
     closure->node = node;
-    closure->stacked = NULL;
     closure->vars = closure__create_vars(closure);
     if (!closure->vars)
     {
@@ -298,7 +288,6 @@ ti_closure_t *ti_closure_from_strn(
     closure->flags = syntax->flags & TI_QBIND_FLAG_WSE
             ? TI_CLOSURE_FLAG_WSE
             : 0;
-    closure->stacked = NULL;
     closure->vars = closure->node ? closure__create_vars(closure) : NULL;
 
     if (!closure->node || !closure->vars)
@@ -321,8 +310,7 @@ void ti_closure_destroy(ti_closure_t *closure)
         cleri__node_free(closure->node);
     }
 
-    vec_destroy(closure->vars, (vec_destroy_cb) ti_prop_destroy);
-    free(closure->stacked);
+    vec16_destroy(closure->vars, (vec16_destroy_cb) ti_prop_destroy_cb);
     free(closure);
 }
 
@@ -414,92 +402,83 @@ int ti_closure_inc(ti_closure_t *closure, ti_query_t *query, ex_t *e)
 {
     uint32_t n = closure->vars->n;
 
-    switch (closure->depth)
+    if (closure->depth == TI_CLOSURE_MAX_RECURSION_DEPTH)
     {
-    case TI_CLOSURE_MAX_RECURSION_DEPTH:
         ex_set(e, EX_OPERATION,
                 "maximum recursion depth exceeded"DOC_TYPE_CLOSURE);
         return -1;
-    case 0:
-        if (n && vec_extend(&query->vars, closure->vars->data, n))
-            goto err_alloc;
-        break;
-    default:
-        if (n)
+    }
+
+    uint32_t pos = query->vars->n;
+
+    if (n)
+    {
+        if (vec16_extend(&query->vars, closure->vars->data, n))
         {
-            uint32_t pos = closure->stack_pos[closure->depth-1];
-            uint32_t to = query->vars->n - n;
-
-            if (vec_make(&closure->stacked, n))
-                goto err_alloc;
-
-            for (vec_each(closure->vars, ti_prop_t, p))
-            {
-                VEC_push(closure->stacked, p->val);
-                ti_incref(p->val);
-            }
-            vec_move(query->vars, pos, n, to);
+            ex_set_mem(e);
+            return -1;
+        }
+        for (uint32_t i = 0; i < n; ++i)
+        {
+            ti_prop_t *prop = (ti_prop_t *)VEC16_get(query->vars, pos + i);
+            ti_incref(prop->val);
         }
     }
 
-    closure->stack_pos[closure->depth++] = query->vars->n - n;
+    closure->stack_pos[closure->depth++] = pos;
     return 0;
-
-err_alloc:
-    ex_set_mem(e);
-    return -1;
 }
 
 /* Unlock use, resets all variable to `nil` */
 void ti_closure_dec(ti_closure_t *closure, ti_query_t *query)
 {
     uint32_t n = closure->vars->n;
+    uint32_t pos = closure->stack_pos[--closure->depth];
 
-    if (--closure->depth)
+    assert(query->vars->n == pos + n);
+    (void) pos;
+
+    while (n--)
     {
-        uint32_t pos = closure->stack_pos[closure->depth];
-        uint32_t to = closure->stack_pos[closure->depth-1];
-
-        /* All extra props should be removed, note that this also is true
-         * for the case where closure depth has reached zero
-         */
-        assert(query->vars->n == pos+n);
-
-        /* restore property values */
-        for (vec_each_rev(closure->vars, ti_prop_t, p))
-        {
-            ti_val_unsafe_gc_drop(p->val);
-            p->val = VEC_pop(closure->stacked);
-        }
-
-        /* move the property values to the correct place on the stack */
-        vec_move(query->vars, pos, n, to);
-    }
-    else
-    {
-        /* restore `old` size so closure keeps ownership of it's own props */
-        query->vars->n -= n;
-
-        /* reset props */
-        for (vec_each(closure->vars, ti_prop_t, p))
-        {
-            ti_val_unsafe_gc_drop(p->val);
-            p->val = (ti_val_t *)ti_nil_get();
-        }
+        ti_prop_t *p = (ti_prop_t *)VEC16_pop(query->vars);
+        ti_val_unsafe_gc_drop(p->val);
     }
 }
 
-void ti_closure_vars_val(ti_closure_t *closure, ti_val_t *val)
+void closure__dec_keep_scope(ti_closure_t *closure, ti_query_t *query)
 {
-    ti_prop_t *prop;
-    switch(closure->vars->n)
+    uint32_t n = closure->vars->n;
+    uint32_t pos = closure->stack_pos[--closure->depth];
+
+    assert(query->vars->n == pos + n);
+    (void) pos;
+
+    while (n--)
+    {
+        ti_prop_t *p = (ti_prop_t *)VEC16_get(query->vars, n);
+        ti_incref(p->name);
+    }
+}
+
+void ti_closure_vars_val(
+        ti_closure_t *closure,
+        ti_query_t *query,
+        ti_val_t *val)
+{
+    uint32_t n = closure->vars->n;
+    if (!n)
+        return;
+
+    uint32_t pos = closure->stack_pos[closure->depth - 1];
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
+
+    switch(n)
     {
     default:
     case 1:
-        prop = VEC_get(closure->vars, 0);
         ti_incref(val);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = val;
+        ti_val_unsafe_drop(vars[0].val);
+        vars[0].val = val;
         /* fall through */
     case 0:
         break;
@@ -508,49 +487,65 @@ void ti_closure_vars_val(ti_closure_t *closure, ti_val_t *val)
 
 void ti_closure_vars_nameval(
         ti_closure_t *closure,
+        ti_query_t *query,
         ti_val_t *name,
         ti_val_t *val)
 {
-    ti_prop_t *prop;
-    switch(closure->vars->n)
+    uint32_t n = closure->vars->n;
+    if (!n)
+        return;
+
+    uint32_t pos = closure->stack_pos[closure->depth - 1];
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
+
+    switch (n)
     {
     default:
     case 2:
-        prop = VEC_get(closure->vars, 1);
         ti_incref(val);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = val;
+        ti_val_unsafe_drop(vars[1].val);
+        vars[1].val = val;
         /* fall through */
     case 1:
-        prop = VEC_get(closure->vars, 0);
         ti_incref(name);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = name;
+        ti_val_unsafe_drop(vars[0].val);
+        vars[0].val = name;
         /* fall through */
     case 0:
         break;
     }
 }
 
-int ti_closure_vars_val_idx(ti_closure_t *closure, ti_val_t *v, int64_t i)
+int ti_closure_vars_val_idx(
+        ti_closure_t *closure,
+        ti_query_t *query,
+        ti_val_t *v,
+        int64_t i)
 {
-    ti_prop_t *prop;
-    switch(closure->vars->n)
+    uint32_t n = closure->vars->n;
+    if (!n)
+        return 0;
+
+    uint32_t pos = closure->stack_pos[closure->depth - 1];
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
+
+    switch(n)
     {
     default:
     case 2:
-        prop = VEC_get(closure->vars, 1);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *)ti_vint_create(i);
-        if (!prop->val)
+    {
+        ti_val_t *vi = (ti_val_t *)ti_vint_create(i);
+        if (!vi)
             return -1;
-        /* fall through */
+        ti_val_unsafe_drop(vars[1].val);
+        vars[1].val = vi;
+    }
+    /* fall through */
     case 1:
-        prop = VEC_get(closure->vars, 0);
         ti_incref(v);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = v;
-        /* fall through */
+        ti_val_unsafe_drop(vars[0].val);
+        vars[0].val = v;
+    /* fall through */
     case 0:
         break;
     }
@@ -559,34 +554,44 @@ int ti_closure_vars_val_idx(ti_closure_t *closure, ti_val_t *v, int64_t i)
 
 int ti_closure_vars_replace_str(
         ti_closure_t *closure,
-        size_t pos,
-        size_t n,
+        ti_query_t *query,
+        size_t ppos,
+        size_t nn,
         ti_raw_t *vstr)
 {
-    ti_prop_t *prop;
-    switch(closure->vars->n)
+    uint32_t n = closure->vars->n;
+    if (!n)
+        return 0;
+
+    uint32_t pos = closure->stack_pos[closure->depth - 1];
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
+
+    switch(n)
     {
     default:
     case 3:
-        prop = VEC_get(closure->vars, 2);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *)vstr;
         ti_incref(vstr);
+        ti_val_unsafe_drop(vars[2].val);
+        vars[2].val = (ti_val_t *)vstr;
         /* fall through */
     case 2:
-        prop = VEC_get(closure->vars, 1);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *)ti_vint_create(pos + n);
-        if (!prop->val)
+    {
+        ti_val_t *vn = (ti_val_t *)ti_vint_create(ppos + nn);
+        if (!vn)
             return -1;
-        /* fall through */
+        ti_val_unsafe_drop(vars[1].val);
+        vars[1].val = vn;
+    }
+    /* fall through */
     case 1:
-        prop = VEC_get(closure->vars, 0);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *)ti_vint_create(pos);
-        if (!prop->val)
+    {
+        ti_val_t *vp = (ti_val_t *)ti_vint_create(ppos);
+        if (!vp)
             return -1;
-        /* fall through */
+        ti_val_unsafe_drop(vars[0].val);
+        vars[0].val = vp;
+    }
+    /* fall through */
     case 0:
         break;
     }
@@ -595,66 +600,75 @@ int ti_closure_vars_replace_str(
 
 int ti_closure_vars_replace_regex(
         ti_closure_t *closure,
+        ti_query_t *query,
         ti_raw_t *vstr,
         PCRE2_SIZE * ovector,
         uint32_t sz)
 {
-    ti_prop_t *prop;
-    uint32_t m = closure->vars->n;
+    uint32_t n = closure->vars->n;
+    if (!n)
+        return 0;
+
+    uint32_t pos = closure->stack_pos[closure->depth - 1];
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
+
     uint32_t i = 1, j = 0;
 
     /*
      * First, add the capture groups
      */
-    for (; i < sz && j < m; ++i, ++j)
+    for (; i < sz && j < n; ++i, ++j)
     {
         PCRE2_SPTR pt = vstr->data + ovector[2*i];
-        PCRE2_SIZE n =  ovector[2*i+1] - ovector[2*i];
+        PCRE2_SIZE m =  ovector[2*i+1] - ovector[2*i];
 
-        prop = VEC_get(closure->vars, j);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *)ti_str_create((const char *)pt, n);
-        if (!prop->val)
+        ti_val_t *str = (ti_val_t *)ti_str_create((const char *)pt, m);
+        if (!str)
             return -1;
+        ti_val_unsafe_drop(vars[j].val);
+        vars[j].val = str;
     }
-    m -= j;
+    n -= j;
 
-    switch(m)
+    switch(n)
     {
     default:
     case 4:
-        prop = VEC_get(closure->vars, j+3);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *)vstr;
         ti_incref(vstr);
-        /* fall through */
+        ti_val_unsafe_drop(vars[3].val);
+        vars[3].val = (ti_val_t *)vstr;
+    /* fall through */
     case 3:
-        prop = VEC_get(closure->vars, j+2);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *)ti_vint_create(ovector[1]);
-        if (!prop->val)
+    {
+        ti_val_t *ov = (ti_val_t *)ti_vint_create(ovector[1]);
+        if (!ov)
             return -1;
-        /* fall through */
+        ti_val_unsafe_drop(vars[2].val);
+        vars[2].val = ov;
+    }
+    /* fall through */
     case 2:
-        prop = VEC_get(closure->vars, j+1);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *)ti_vint_create(ovector[0]);
-        if (!prop->val)
+    {
+        ti_val_t *ov = (ti_val_t *)ti_vint_create(ovector[0]);
+        if (!ov)
             return -1;
-        /* fall through */
+        ti_val_unsafe_drop(vars[1].val);
+        vars[1].val = ov;
+    }
+    /* fall through */
     case 1:
         /*
          * After the capture groups, the complete match will be added
          */
         {
             PCRE2_SPTR pt = vstr->data + ovector[0];
-            PCRE2_SIZE n =  ovector[1] - ovector[0];
+            PCRE2_SIZE m =  ovector[1] - ovector[0];
 
-            prop = VEC_get(closure->vars, j);
-            ti_val_unsafe_drop(prop->val);
-            prop->val = (ti_val_t *)ti_str_create((const char *)pt, n);
-            if (!prop->val)
+            ti_val_t *str = (ti_val_t *)ti_str_create((const char *)pt, m);
+            if (!str)
                 return -1;
+            ti_val_unsafe_drop(vars[j].val);
+            vars[j].val = str;
         }
         /* fall through */
     case 0:
@@ -664,48 +678,66 @@ int ti_closure_vars_replace_regex(
 }
 
 
-int ti_closure_vars_vset(ti_closure_t *closure, ti_thing_t *t)
+int ti_closure_vars_vset(
+        ti_closure_t *closure,
+        ti_query_t *query,
+        ti_thing_t *t)
 {
-    ti_prop_t *prop;
-    switch(closure->vars->n)
+    uint32_t n = closure->vars->n;
+    if (!n)
+        return 0;
+
+    uint32_t pos = closure->stack_pos[closure->depth - 1];
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
+
+    switch(n)
     {
     default:
     case 2:
-        prop = VEC_get(closure->vars, 1);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = ti_thing_get_id(t);
-        if (!prop->val)
+    {
+        ti_val_t *thingid = ti_thing_get_id(t);
+        if (!thingid)
             return -1;
-        /* fall through */
+        ti_val_unsafe_drop(vars[1].val);
+        vars[1].val = thingid;
+    }
+    /* fall through */
     case 1:
-        prop = VEC_get(closure->vars, 0);
         ti_incref(t);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = (ti_val_t *)t;
-        /* fall through */
+        ti_val_unsafe_drop(vars[0].val);
+        vars[0].val = (ti_val_t *)t;
+    /* fall through */
     case 0:
         break;
     }
     return 0;
 }
 
-void ti_closure_vars_dict(ti_closure_t *closure, ti_val_t *k, ti_val_t *v)
+void ti_closure_vars_dict(
+        ti_closure_t *closure,
+        ti_query_t *query,
+        ti_val_t *k,
+        ti_val_t *v)
 {
-    ti_prop_t *prop;
-    switch(closure->vars->n)
+    uint32_t n = closure->vars->n;
+    if (!n)
+        return;
+
+    uint32_t pos = closure->stack_pos[closure->depth - 1];
+    ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
+
+    switch(n)
     {
     default:
     case 2:
-        prop = VEC_get(closure->vars, 1);
         ti_incref(v);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = v;
+        ti_val_unsafe_drop(vars[1].val);
+        vars[1].val = v;
         /* fall through */
     case 1:
-        prop = VEC_get(closure->vars, 0);
         ti_incref(k);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = k;
+        ti_val_unsafe_drop(vars[0].val);
+        vars[0].val = k;
         /* fall through */
     case 0:
         break;
@@ -718,21 +750,22 @@ int ti_closure_call(
         vec_t *args,  /* NULL is allowed */
         ex_t *e)
 {
-    assert(closure);
-    assert(closure->vars);
-    assert(closure->vars->n == 0 || !args || args->n >= closure->vars->n);
-
-    size_t idx = 0;
-
     if (ti_closure_try_wse(closure, query, e) ||
         ti_closure_inc(closure, query, e))
         return e->nr;
 
-    for (vec_each(closure->vars, ti_prop_t, prop), ++idx)
+    uint32_t n = args ? ti_min(closure->vars->n, args->n) : 0;
+    if (n)
     {
-        ti_val_unsafe_drop(prop->val);
-        prop->val = args ? VEC_get(args, idx) : ti_nil_weak_get();
-        ti_incref(prop->val);
+        uint32_t pos = closure->stack_pos[closure->depth - 1];
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
+
+        for (uint32_t idx = 0; idx < n; ++idx)
+        {
+            ti_val_unsafe_drop(vars[idx].val);
+            vars[idx].val = VEC_get(args, idx);
+            ti_incref(vars[idx].val);
+        }
     }
 
     (void) ti_closure_do_statement(closure, query, e);
@@ -754,42 +787,27 @@ void ti_closure_call_keep_scope(
 {
     assert(closure);
     assert(closure->vars);
-    assert(closure->vars->n == 0 || !args || args->n >= closure->vars->n);
-
-    size_t idx = 0;
 
     if (ti_closure_try_wse(closure, query, e) ||
         ti_closure_inc(closure, query, e))
         return;
 
-    for (vec_each(closure->vars, ti_prop_t, prop), ++idx)
+    uint32_t n = args ? ti_min(closure->vars->n, args->n) : 0;
+    if (n)
     {
-        ti_val_unsafe_drop(prop->val);
-        prop->val = args ? VEC_get(args, idx) : ti_nil_weak_get();
-        ti_incref(prop->val);
+        uint32_t pos = closure->stack_pos[closure->depth - 1];
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
+
+        for (uint32_t idx = 0; idx < n; ++idx)
+        {
+            ti_val_unsafe_drop(vars[idx].val);
+            vars[idx].val = VEC_get(args, idx);
+            ti_incref(vars[idx].val);
+        }
     }
 
     (void) ti_closure_do_statement(closure, query, e);
-
-    /* this is only reached outside, so we must reach depth 0 here */
-    assert (closure->depth == 1);
-
-    --closure->depth;
-
-    query->vars->n -= closure->vars->n;
-
-    for (vec_each(closure->vars, ti_prop_t, p))
-    {
-        ti_prop_t *dup = ti_prop_dup(p);
-        if (!dup)
-            /* may overwrite e with memory error */
-            ex_set_mem(e);
-        else
-            VEC_push(query->vars, dup);
-
-        ti_val_unsafe_gc_drop(p->val);
-        p->val = (ti_val_t *)ti_nil_get();
-    }
+    closure__dec_keep_scope(closure, query);
 }
 
 /*
@@ -814,10 +832,11 @@ int ti_closure_call_one_arg(
 
     if (closure->vars->n)
     {
-        ti_prop_t *prop = VEC_first(closure->vars);
-        ti_val_unsafe_drop(prop->val);
-        prop->val = arg;
+        uint32_t pos = closure->stack_pos[closure->depth - 1];
+        ti_prop_t *vars = (ti_prop_t *)VEC16_get(query->vars, pos);
         ti_incref(arg);
+        ti_val_unsafe_drop(vars[0].val);
+        vars[0].val = arg;
     }
 
     if (ti_closure_do_statement(closure, query, e))

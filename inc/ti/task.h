@@ -22,6 +22,7 @@
 #include <ti/val.t.h>
 #include <ti/varr.t.h>
 #include <util/vec.h>
+#include <util/vec16.h>
 
 ti_task_t *ti_task_create(uint64_t change_id, ti_thing_t *thing);
 ti_task_t *ti_task_new_task(ti_change_t *change, ti_thing_t *thing);
@@ -157,7 +158,7 @@ int ti_task_add_splice(
 int ti_task_add_restore(ti_task_t *task);
 int ti_task_add_import(ti_task_t *task, ti_raw_t *bytes, _Bool import_tasks);
 int ti_task_add_arr_remove(ti_task_t *task, ti_raw_t *key, vec_t *vec);
-int ti_task_add_thing_remove(ti_task_t *task, vec_t *vec, size_t alloc_sz);
+int ti_task_add_thing_remove(ti_task_t *task, vec16_t *vec16, size_t alloc_sz);
 int ti_task_add_set_enum(ti_task_t *task, ti_enum_t *enum_);
 int ti_task_add_mod_enum_add(
         ti_task_t *task,

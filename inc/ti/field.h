@@ -56,12 +56,12 @@ int ti_field_init_things(ti_field_t *field, ti_val_t **vaddr);
 int ti_field_relation_check(
         ti_field_t *field,
         ti_field_t *ofield,
-        vec_t *vars,
+        vec16_t *vars,
         ex_t *e);
 int ti_field_relation_make(
         ti_field_t *field,
         ti_field_t *ofield,
-        vec_t *vars);
+        vec16_t *vars);
 int ti_field_vset_pre_assign(
         ti_field_t *field,
         imap_t *imap,

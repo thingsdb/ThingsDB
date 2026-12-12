@@ -28,7 +28,7 @@ static int reduce__walk_set(ti_thing_t *t, reduce__walk_t *w)
         case 3:
         {
             ti_val_t *thingid = ti_thing_get_id(t);
-            if (thingid)
+            if (!thingid)
             {
                 ex_set_mem(w->e);
                 return w->e->nr;

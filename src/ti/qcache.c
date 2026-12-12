@@ -113,7 +113,6 @@ void ti_qcache_return(ti_query_t *query)
 
     assert(query->futures.n == 0);
 
-    /* TODO: VEC16, this used to be backwards (reverse using pops), why? */
     vec16_destroy(query->vars, (vec16_destroy_cb) ti_prop_destroy_cb);
     ti_collection_drop(query->collection);
 

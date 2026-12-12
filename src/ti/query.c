@@ -218,7 +218,6 @@ void ti_query_destroy(ti_query_t *query)
         break;
     }
 
-    /* TODO: VEC16, this used to be backwards (reverse using pops), why? */
     vec16_destroy(query->vars, (vec16_destroy_cb) ti_prop_destroy_cb);
     ti_collection_drop(query->collection);
 
@@ -664,7 +663,6 @@ void ti_query_on_then_result(ti_query_t *query, ex_t *e)
     /* Drop the stream. This is never an API request (API is not copied) */
     ti_stream_drop(query->via.stream);
 
-    /* TODO: VEC16, this used to be backwards (reverse using pops), why? */
     vec16_destroy(query->vars, (vec16_destroy_cb) ti_prop_destroy_cb);
     ti_collection_drop(query->collection);
 

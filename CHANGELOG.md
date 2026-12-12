@@ -1,6 +1,6 @@
 # v1.15.2-alpha1
 
-- test thing(dict).remove(|..) > 10 values (this forces resize vec16)
+* Replace heap-allocated `ti_prop_t` pointers with `vec16_t` storage, pr
 
 # v1.15.1
 

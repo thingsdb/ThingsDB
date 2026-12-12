@@ -533,16 +533,19 @@ int ti_closure_vars_val_idx(
     {
     default:
     case 2:
-        ti_val_unsafe_drop(vars[1].val);
-        vars[1].val = (ti_val_t *)ti_vint_create(i);
-        if (!vars[1].val)
+    {
+        ti_val_t *vi = (ti_val_t *)ti_vint_create(i);
+        if (!vi)
             return -1;
-        /* fall through */
+        ti_val_unsafe_drop(vars[1].val);
+        vars[1].val = vi;
+    }
+    /* fall through */
     case 1:
         ti_incref(v);
         ti_val_unsafe_drop(vars[0].val);
         vars[0].val = v;
-        /* fall through */
+    /* fall through */
     case 0:
         break;
     }
@@ -572,17 +575,23 @@ int ti_closure_vars_replace_str(
         vars[2].val = (ti_val_t *)vstr;
         /* fall through */
     case 2:
+    {
+        ti_val_t *vn = (ti_val_t *)ti_vint_create(ppos + nn);
+        if (!vn)
+            return -1;
         ti_val_unsafe_drop(vars[1].val);
-        vars[1].val = (ti_val_t *)ti_vint_create(ppos + nn);
-        if (!vars[1].val)
-            return -1;
-        /* fall through */
+        vars[1].val = vn;
+    }
+    /* fall through */
     case 1:
-        ti_val_unsafe_drop(vars[0].val);
-        vars[0].val = (ti_val_t *)ti_vint_create(ppos);
-        if (!vars[0].val)
+    {
+        ti_val_t *vp = (ti_val_t *)ti_vint_create(ppos);
+        if (!vp)
             return -1;
-        /* fall through */
+        ti_val_unsafe_drop(vars[0].val);
+        vars[0].val = vp;
+    }
+    /* fall through */
     case 0:
         break;
     }
@@ -613,10 +622,11 @@ int ti_closure_vars_replace_regex(
         PCRE2_SPTR pt = vstr->data + ovector[2*i];
         PCRE2_SIZE m =  ovector[2*i+1] - ovector[2*i];
 
-        ti_val_unsafe_drop(vars[j].val);
-        vars[j].val = (ti_val_t *)ti_str_create((const char *)pt, m);
-        if (!vars[j].val)
+        ti_val_t *str = (ti_val_t *)ti_str_create((const char *)pt, m);
+        if (!str)
             return -1;
+        ti_val_unsafe_drop(vars[j].val);
+        vars[j].val = str;
     }
     n -= j;
 
@@ -627,19 +637,25 @@ int ti_closure_vars_replace_regex(
         ti_incref(vstr);
         ti_val_unsafe_drop(vars[3].val);
         vars[3].val = (ti_val_t *)vstr;
-        /* fall through */
+    /* fall through */
     case 3:
+    {
+        ti_val_t *ov = (ti_val_t *)ti_vint_create(ovector[1]);
+        if (!ov)
+            return -1;
         ti_val_unsafe_drop(vars[2].val);
-        vars[2].val = (ti_val_t *)ti_vint_create(ovector[1]);
-        if (!vars[2].val)
-            return -1;
-        /* fall through */
+        vars[2].val = ov;
+    }
+    /* fall through */
     case 2:
-        ti_val_unsafe_drop(vars[1].val);
-        vars[1].val = (ti_val_t *)ti_vint_create(ovector[0]);
-        if (!vars[1].val)
+    {
+        ti_val_t *ov = (ti_val_t *)ti_vint_create(ovector[0]);
+        if (!ov)
             return -1;
-        /* fall through */
+        ti_val_unsafe_drop(vars[1].val);
+        vars[1].val = ov;
+    }
+    /* fall through */
     case 1:
         /*
          * After the capture groups, the complete match will be added
@@ -648,10 +664,11 @@ int ti_closure_vars_replace_regex(
             PCRE2_SPTR pt = vstr->data + ovector[0];
             PCRE2_SIZE m =  ovector[1] - ovector[0];
 
-            ti_val_unsafe_drop(vars[j].val);
-            vars[j].val = (ti_val_t *)ti_str_create((const char *)pt, m);
-            if (!vars[j].val)
+            ti_val_t *str = (ti_val_t *)ti_str_create((const char *)pt, m);
+            if (!str)
                 return -1;
+            ti_val_unsafe_drop(vars[j].val);
+            vars[j].val = str;
         }
         /* fall through */
     case 0:
@@ -677,16 +694,19 @@ int ti_closure_vars_vset(
     {
     default:
     case 2:
-        ti_val_unsafe_drop(vars[1].val);
-        vars[1].val = ti_thing_get_id(t);
-        if (!vars[1].val)
+    {
+        ti_val_t *thingid = ti_thing_get_id(t);
+        if (!thingid)
             return -1;
-        /* fall through */
+        ti_val_unsafe_drop(vars[1].val);
+        vars[1].val = thingid;
+    }
+    /* fall through */
     case 1:
         ti_incref(t);
         ti_val_unsafe_drop(vars[0].val);
         vars[0].val = (ti_val_t *)t;
-        /* fall through */
+    /* fall through */
     case 0:
         break;
     }

@@ -26,19 +26,22 @@ static int reduce__walk_set(ti_thing_t *t, reduce__walk_t *w)
         {
         default:
         case 3:
-            ti_val_unsafe_drop(vars[2].val);
-            vars[2].val = ti_thing_get_id(t);
-            if (!vars[2].val)
+        {
+            ti_val_t *thingid = ti_thing_get_id(t);
+            if (thingid)
             {
                 ex_set_mem(w->e);
                 return w->e->nr;
             }
-            /* fall through */
+            ti_val_unsafe_drop(vars[2].val);
+            vars[2].val = thingid;
+        }
+        /* fall through */
         case 2:
             ti_incref(t);
             ti_val_unsafe_drop(vars[1].val);
             vars[1].val = (ti_val_t *)t;
-            /* fall through */
+        /* fall through */
         case 1:
             ti_val_unsafe_drop(vars[0].val);
             vars[0].val = w->query->rval;
@@ -119,20 +122,23 @@ static int do__f_reduce(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 {
                 default:
                 case 3:
-                    ti_val_unsafe_drop(vars[2].val);
-                    vars[2].val = (ti_val_t *)ti_vint_create(idx);
-                    if (!vars[2].val)
+                {
+                    ti_val_t *vidx = (ti_val_t *)ti_vint_create(idx);
+                    if (!vidx)
                     {
                         ex_set_mem(e);
                         goto fail2;
                     }
-                    /* fall through */
+                    ti_val_unsafe_drop(vars[2].val);
+                    vars[2].val = vidx;
+                }
+                /* fall through */
                 case 2:
                     v = VEC_get(vec, idx);
                     ti_incref(v);
                     ti_val_unsafe_drop(vars[1].val);
                     vars[1].val = v;
-                    /* fall through */
+                /* fall through */
                 case 1:
                     ti_val_unsafe_drop(vars[0].val);
                     vars[0].val = query->rval;

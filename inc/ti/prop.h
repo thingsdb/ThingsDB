@@ -21,20 +21,14 @@ static inline void ti_prop_unassign(ti_name_t *name, ti_val_t *val)
 
 static inline void ti_prop_destroy_cb(ti_name_t *name, ti_val_t *val)
 {
-    if (name)
-    {
-        ti_name_unsafe_drop(name);
-        ti_val_unsafe_gc_drop(val);
-    }
+    ti_name_unsafe_drop(name);
+    ti_val_unsafe_gc_drop(val);
 }
 
 static inline void ti_prop_destroy(ti_prop_t *prop)
 {
-    if (prop)
-    {
-        ti_name_unsafe_drop(prop->name);
-        ti_val_unsafe_gc_drop(prop->val);
-    }
+    ti_name_unsafe_drop(prop->name);
+    ti_val_unsafe_gc_drop(prop->val);
 }
 
 #endif /* TI_PROP_H_ */

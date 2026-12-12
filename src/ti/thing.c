@@ -1296,13 +1296,13 @@ void ti_thing_t_to_object(ti_thing_t *thing)
     assert(!ti_thing_is_object(thing));
     ti_name_t *name;
     ti_val_t *val;
-    vec16_t *vec = vec16_new(ti_thing_n(thing));
-    if (!vec)
+    vec16_t *vec16 = vec16_new(ti_thing_n(thing));
+    if (!vec16)
         ti_panic("cannot recover from a state between object and instance");
 
     for (thing_t_each(thing, name, val))
     {
-        VEC16_push(vec, name, val);
+        VEC16_push(vec16, name, val);
         if (ti_val_has_parent(val))
             ((ti_parent_t *)val)->key_ = name;
         ti_incref(name);
@@ -1312,7 +1312,7 @@ void ti_thing_t_to_object(ti_thing_t *thing)
     thing->type_id = TI_SPEC_OBJECT;
     thing->via.spec = TI_SPEC_ANY;  /* fixes bug #277 */
     free(thing->items.values);
-    thing->items.props = vec;
+    thing->items.props = vec16;
 }
 
 typedef struct

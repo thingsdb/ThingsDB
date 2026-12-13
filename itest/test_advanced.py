@@ -3308,6 +3308,174 @@ mod_enum('E', 'mod', 'A', {
             for i in range(25)
         ]))
 
+    async def test_vec16_forloop_and_reallocation(self, client: Client):
+        # Tests inline vec16 local vars across array, set, dict, and thing
+        # for..in loops, including declaring many local vars inside the loop
+        # body to force query->va16 reallocations mid-iteration.
+        res = await client.query("""//ti
+            set_type('Item', {
+                id: '#',
+                label: 'str',
+            });
+
+            .a = a = Item{label: 'a'};
+            .b = b = Item{label: 'b'};
+            s = set(a, b);
+            d = {x: 1, y: 2, z: 3};
+            t = {k1: 100, k2: 200};
+
+            arr_sum = 0;
+            for (v, idx in [5, 10, 15, 20]) {
+                l0 = 1; l1 = 2; l2 = 3; l3 = 4;
+                l4 = 5; l5 = 6; l6 = 7; l7 = 8;
+                l8 = 9; l9 = 10; l10 = 11; l11 = 12;
+                l12 = 13; l13 = 14; l14 = 15;
+                arr_sum += v * (idx + 1) + l14;
+            };
+
+            set_ids = [];
+            for (item, item_id in s) {
+                tmp0 = item.label; tmp1 = item.id; tmp2 = 42;
+                set_ids.push([item_id, tmp0, tmp1 + tmp2]);
+            };
+            set_ids = set_ids.sort(|a, b| a[0] <=> b[0]);
+
+            dict_pairs = [];
+            for (k, v in d) {
+                extra = k + ':' + str(v);
+                dict_pairs.push(extra);
+            };
+            dict_pairs = dict_pairs.sort();
+
+            dict_val_sum = 0;
+            for (_, v in d) {
+                extra_v = v * 10;
+                dict_val_sum += extra_v;
+            };
+
+            typed_props = [];
+            for (k, v in a) {
+                typed_props.push([k, v]);
+            };
+            typed_props = typed_props.sort(|x, y| x[0] <=> y[0]);
+
+            plain_sum = 0;
+            for (k, v in t) {
+                plain_sum += v;
+            };
+
+            [
+                a.id, b.id, arr_sum, set_ids, dict_pairs,
+                dict_val_sum, typed_props, plain_sum
+            ];
+        """)
+        id_a, id_b = res[0], res[1]
+        self.assertEqual(res[2:], [
+            210,  # (5*1 + 10*2 + 15*3 + 20*4) + 4 * 15 = 150 + 60
+            [[id_a, 'a', id_a + 42], [id_b, 'b', id_b + 42]],
+            ['x:1', 'y:2', 'z:3'],
+            60,
+            [['id', id_a], ['label', 'a']],
+            300,
+        ])
+
+    async def test_vec16_recursive_forloop_and_closures(self, client: Client):
+        # Tests recursive AST re-entry on the same for..in loop node and
+        # recursive closures updating active frames on query->va16.
+        res = await client.query("""//ti
+            tree = {
+                val: 1,
+                children: [
+                    {val: 2, children: [
+                        {val: 4, children: []},
+                        {val: 5, children: []}
+                    ]},
+                    {val: 3, children: [{val: 6, children: []}]},
+                ],
+            };
+
+            walk = |node, depth| {
+                acc = node.val * (depth + 1);
+                for (child, idx in node.children) {
+                    sub = walk(child, depth + 1);
+                    acc += sub + idx + (child.val * 0);
+                };
+                acc;
+            };
+
+            walk(tree, 0);
+        """)
+        self.assertEqual(res, 58)
+
+    async def test_vec16_closure_call_arg_paths(self, client: Client):
+        res = await client.query("""//ti
+            f0 = || 42;
+            f1 = |a| [a, is_nil(a)];
+            f2 = |a, b| [a, b];
+            f3 = |a, b, c| [a, b, c];
+
+            direct = [
+                f0(),
+                f0(99, 100),
+                f1(),
+                f1(7),
+                f1(7,),
+                f1(7, 8, 9),
+                f2(),
+                f2(1),
+                f2(1,),
+                f2(1, 2),
+                f2(1, 2,),
+                f2(1, 2, 3),
+                f3(10, 20),
+            ];
+
+            set_type('Calc', {
+                v: 'int',
+                zero: || 0,
+                one: |this| this.v * 2,
+                two: |this, a| this.v + (is_nil(a) ? 10 : a),
+                three: |this, a, b| [this.v, a, b],
+            });
+
+            c = Calc{v: 7};
+            type_calls = [
+                c.zero(),
+                c.one(),
+                c.two(),
+                c.two(3),
+                c.three(4),
+                c.three(4, 5),
+            ];
+
+            [direct, type_calls];
+        """)
+        self.assertEqual(res, [
+            [
+                42,
+                42,
+                [None, True],
+                [7, False],
+                [7, False],
+                [7, False],
+                [None, None],
+                [1, None],
+                [1, None],
+                [1, 2],
+                [1, 2],
+                [1, 2],
+                [10, 20, None],
+            ],
+            [
+                0,
+                14,
+                17,
+                10,
+                [7, 4, None],
+                [7, 4, 5],
+            ],
+        ])
+
 
 if __name__ == '__main__':
     run_test(TestAdvanced())

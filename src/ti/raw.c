@@ -450,19 +450,7 @@ char *ti_raw_to_str(const ti_raw_t *raw)
 int ti_raw_cmp(const ti_raw_t *a, const ti_raw_t *b)
 {
     int rc = memcmp(a->data, b->data, a->n < b->n ? a->n : b->n);
-    return (rc || a->n == b->n) ? rc : (a->n > b->n
-            ? (int) a->data[b->n]
-            : -((int) b->data[a->n])
-    );
-}
-
-int ti_raw_cmp_strn(const ti_raw_t *a, const char *s, size_t n)
-{
-    int rc = memcmp(a->data, s, a->n < n ? a->n : n);
-    return (rc || a->n == n) ? rc : (a->n > n
-            ? (int) a->data[n]
-            : -((int) ((unsigned char) s[a->n]))
-    );
+    return (rc || a->n == b->n) ? rc : (a->n > b->n ? 1 : -1);
 }
 
 void ti_raw_set_e(ex_t *e, const ti_raw_t *r, ex_enum code)

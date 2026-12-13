@@ -3,6 +3,7 @@ from lib import run_test, INT_MAX, INT_MIN
 from lib import default_test_setup
 from lib.testbase import TestBase
 from lib.client import get_client
+from thingsdb.client import Client
 from thingsdb.exceptions import TypeError
 from thingsdb.exceptions import SyntaxError
 from thingsdb.exceptions import OverflowError
@@ -389,6 +390,95 @@ class TestOperators(TestBase):
             await client.query(r"""//ti
                 3.0 << 1;
             """)
+
+    async def test_three_way_comparison_operator(self, client: Client):
+        res = await client.query("""//ti
+            [
+                1 <=> 2,
+                2 <=> 2,
+                3 <=> 2,
+                -10 <=> 10,
+                1 <=> 1.0,
+                1 <=> 1.5,
+                2.5 <=> 2,
+                'apple' <=> 'banana',
+                'same' <=> 'same',
+                'zebra' <=> 'ant',
+                bytes('ab') <=> bytes('ac'),
+                bytes('ab') <=> bytes('ab'),
+                datetime('2025-01-01T00:00:00Z') <=>
+                    datetime('2026-01-01T00:00:00Z'),
+                datetime('2026-01-01T00:00:00Z') <=>
+                    datetime('2026-01-01T00:00:00Z'),
+                timeval('2026-01-01T00:00:00Z') <=>
+                    timeval('2025-01-01T00:00:00Z'),
+                false <=> true,
+                true <=> true,
+                true <=> false,
+            ];
+        """)
+        self.assertEqual(res, [
+            -1, 0, 1, -1,
+            0, -1, 1,
+            -1, 0, 1,
+            -1, 0,
+            -1, 0, 1,
+            -1, 0, 1,
+        ])
+
+        # Precedence, associativity, and multi-key sorting with nil handling
+        res = await client.query("""//ti
+            items = [
+                {name: 'b', score: 10},
+                {name: 'a', score: nil},
+                {name: 'a', score: 20},
+                {name: 'c', score: 10},
+                {name: 'd', score: nil},
+            ];
+
+            sorted = items.sort(|a, b|
+                (is_nil(a.score) <=> is_nil(b.score))
+                || (is_nil(a.score) ? 0 : (a.score <=> b.score))
+                || (a.name <=> b.name)
+            );
+
+            [
+                1 + 2 <=> 4 - 1,
+                (1 <=> 2) == -1,
+                1 <=> 2 == -1,
+                2 <=> 2 == 0,
+                3 <=> 2 != 0,
+                sorted.map(|x| [x.name, x.score]),
+            ];
+        """)
+        self.assertEqual(res, [
+            0,
+            True,
+            True,
+            True,
+            True,
+            [
+                ['b', 10],
+                ['c', 10],
+                ['a', 20],
+                ['a', None],
+                ['d', None],
+            ],
+        ])
+
+        # Incompatible types (including nil) raise TypeError
+        for expr in (
+            "nil <=> nil",
+            "nil <=> 1",
+            "1 <=> nil",
+            "'a' <=> 1",
+            "[] <=> []",
+            "{} <=> {}",
+        ):
+            with self.assertRaisesRegex(
+                        TypeError,
+                        "`<` not supported between `.*` and `.*`"):
+                await client.query(expr)
 
 
 if __name__ == '__main__':

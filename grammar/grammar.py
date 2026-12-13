@@ -97,7 +97,7 @@ class LangDef(Grammar):
     opr3_bitwise_and = Tokens('&')
     opr4_bitwise_xor = Tokens('^')
     opr5_bitwise_or = Tokens('|')
-    opr6_compare = Tokens('< > == != <= >=')
+    opr6_compare = Tokens('== != <=> <= >= < >')
     opr7_cmp_and = Token('&&')
     opr8_cmp_or = Token('||')
     opr9_ternary = Sequence(x_ternary, THIS, ':')

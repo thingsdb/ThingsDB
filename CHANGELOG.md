@@ -1,6 +1,7 @@
-# v1.15.2-rc0
+# v1.15.2-rc1
 
 * Replace heap-allocated `ti_prop_t` pointers with `vec16_t` storage, pr #511.
+* Added three-way comparison operator (`<=>`), pr #512.
 
 # v1.15.1
 

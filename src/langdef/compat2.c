@@ -129,7 +129,7 @@ cleri_grammar_t *compile_compat2(void)
     cleri_t *opr3_bitwise_and = cleri_tokens(CLERI_GID_OPR3_BITWISE_AND, "&");
     cleri_t *opr4_bitwise_xor = cleri_tokens(CLERI_GID_OPR4_BITWISE_XOR, "^");
     cleri_t *opr5_bitwise_or = cleri_tokens(CLERI_GID_OPR5_BITWISE_OR, "|");
-    cleri_t *opr6_compare = cleri_tokens(CLERI_GID_OPR6_COMPARE, "== != <= >= < >");
+    cleri_t *opr6_compare = cleri_tokens(CLERI_GID_OPR6_COMPARE, "== != <=> <= >= < >");
     cleri_t *opr7_cmp_and = cleri_token(CLERI_GID_OPR7_CMP_AND, "&&");
     cleri_t *opr8_cmp_or = cleri_token(CLERI_GID_OPR8_CMP_OR, "||");
     cleri_t *opr9_ternary = cleri_sequence(

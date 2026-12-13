@@ -807,6 +807,30 @@ int ti_do_bit_or(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     return e->nr;
 }
 
+int ti_do_compare(ti_query_t *query, cleri_node_t *nd, ex_t *e)
+{
+    ti_val_t *a;
+    if (ti_do_statement(query, nd->children, e))
+        return e->nr;
+
+    a = query->rval;
+    query->rval = NULL;
+
+    if (ti_do_statement(query, nd->children->next->next, e) == 0)
+    {
+        int cmp = ti_opr_compare(a, query->rval, e);
+        if (e->nr == 0)
+        {
+            ti_val_unsafe_drop(query->rval);
+            /* this is 100% success, -1, 0, 1 always succeed */
+            query->rval = (ti_val_t *)ti_vint_create(cmp?(cmp<0?-1:1):0);
+        }
+    }
+
+    ti_val_unsafe_drop(a);
+    return e->nr;
+}
+
 int ti_do_compare_eq(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
     ti_val_t *a;

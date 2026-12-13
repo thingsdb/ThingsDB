@@ -880,6 +880,8 @@ static inline ti_do_cb qbind__find_operation(cleri_node_t *nd)
     case CLERI_GID_OPR4_BITWISE_XOR: return ti_do_bit_xor;
     case CLERI_GID_OPR5_BITWISE_OR: return ti_do_bit_or;
     case CLERI_GID_OPR6_COMPARE:
+        if (nd->len == 3)
+            return ti_do_compare;
         switch(*nd->str)
         {
         case '=': return ti_do_compare_eq;

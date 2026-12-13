@@ -36,6 +36,7 @@ int ti_do_bit_sr(ti_query_t *query, cleri_node_t *nd, ex_t *e);
 int ti_do_bit_and(ti_query_t *query, cleri_node_t *nd, ex_t *e);
 int ti_do_bit_xor(ti_query_t *query, cleri_node_t *nd, ex_t *e);
 int ti_do_bit_or(ti_query_t *query, cleri_node_t *nd, ex_t *e);
+int ti_do_compare(ti_query_t *query, cleri_node_t *nd, ex_t *e);
 int ti_do_compare_eq(ti_query_t *query, cleri_node_t *nd, ex_t *e);
 int ti_do_compare_ne(ti_query_t *query, cleri_node_t *nd, ex_t *e);
 int ti_do_compare_lt(ti_query_t *query, cleri_node_t *nd, ex_t *e);

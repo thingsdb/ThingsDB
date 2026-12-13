@@ -37,7 +37,6 @@ ti_raw_t *ti_str_lower(ti_raw_t *raw);
 ti_raw_t *ti_str_dval_n(size_t n);
 char *ti_raw_to_str(const ti_raw_t *raw);
 int ti_raw_cmp(const ti_raw_t *a, const ti_raw_t *b);
-int ti_raw_cmp_strn(const ti_raw_t *a, const char *s, size_t n);
 void ti_raw_set_e(ex_t *e, const ti_raw_t *r, ex_enum code);
 ti_raw_t *ti_raw_cat(const ti_raw_t *a, const ti_raw_t *b);
 ti_raw_t *ti_raw_cat_strn(const ti_raw_t *a, const char *s, size_t n);

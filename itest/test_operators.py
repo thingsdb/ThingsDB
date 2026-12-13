@@ -392,7 +392,6 @@ class TestOperators(TestBase):
             """)
 
     async def test_three_way_comparison_operator(self, client: Client):
-        # Basic comparisons across int, float, str, bytes, datetime, timeval, and bool
         res = await client.query("""//ti
             [
                 1 <=> 2,
@@ -407,9 +406,12 @@ class TestOperators(TestBase):
                 'zebra' <=> 'ant',
                 bytes('ab') <=> bytes('ac'),
                 bytes('ab') <=> bytes('ab'),
-                datetime('2025-01-01T00:00:00Z') <=> datetime('2026-01-01T00:00:00Z'),
-                datetime('2026-01-01T00:00:00Z') <=> datetime('2026-01-01T00:00:00Z'),
-                timeval('2026-01-01T00:00:00Z') <=> timeval('2025-01-01T00:00:00Z'),
+                datetime('2025-01-01T00:00:00Z') <=>
+                    datetime('2026-01-01T00:00:00Z'),
+                datetime('2026-01-01T00:00:00Z') <=>
+                    datetime('2026-01-01T00:00:00Z'),
+                timeval('2026-01-01T00:00:00Z') <=>
+                    timeval('2025-01-01T00:00:00Z'),
                 false <=> true,
                 true <=> true,
                 true <=> false,

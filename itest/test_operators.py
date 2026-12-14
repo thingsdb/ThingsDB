@@ -480,6 +480,140 @@ class TestOperators(TestBase):
                         "`<` not supported between `.*` and `.*`"):
                 await client.query(expr)
 
+    async def test_comparison_operators(self, client: Client):
+        res = await client.query("""//ti
+            [
+                // Integers and floats
+                1 < 2,
+                2 < 1,
+                2 < 2,
+                1 <= 2,
+                2 <= 2,
+                2 <= 1,
+                2 > 1,
+                1 > 2,
+                2 > 2,
+                2 >= 1,
+                2 >= 2,
+                1 >= 2,
+                1 == 1,
+                1 == 1.0,
+                1 == 2,
+                1 != 2,
+                1 != 1.0,
+                1 != 1,
+                -5 < 5,
+                1.5 > 1,
+                1.5 >= 1.5,
+
+                // Strings
+                'apple' < 'banana',
+                'banana' <= 'banana',
+                'zebra' > 'ant',
+                'same' >= 'same',
+                'same' == 'same',
+                'same' != 'different',
+
+                // Bytes
+                bytes('ab') < bytes('ac'),
+                bytes('ab') <= bytes('ab'),
+                bytes('ac') > bytes('ab'),
+                bytes('ab') >= bytes('ab'),
+                bytes('ab') == bytes('ab'),
+                bytes('ab') != bytes('ac'),
+
+                // Datetime & Timeval
+                datetime('2025-01-01T00:00:00Z') <
+                    datetime('2026-01-01T00:00:00Z'),
+                datetime('2026-01-01T00:00:00Z') <=
+                    datetime('2026-01-01T00:00:00Z'),
+                timeval('2026-01-01T00:00:00Z') >
+                    timeval('2025-01-01T00:00:00Z'),
+                timeval('2025-01-01T00:00:00Z') >=
+                    timeval('2025-01-01T00:00:00Z'),
+                datetime('2026-01-01T00:00:00Z') ==
+                    datetime('2026-01-01T00:00:00Z'),
+                datetime('2025-01-01T00:00:00Z') !=
+                    datetime('2026-01-01T00:00:00Z'),
+
+                // Booleans
+                false < true,
+                false <= false,
+                true > false,
+                true >= true,
+                true == true,
+                true != false,
+
+                // Equality and inequality on non-orderable types
+                nil == nil,
+                nil != 1,
+                'a' == 1,
+                'a' != 1,
+                [1, 2] == [1, 2],
+                [1, 2] != [2, 1],
+                {a: 1}.equals({a: 1}),
+                {a: 1} != {a: 2},
+            ];
+        """)
+        self.assertEqual(res, [
+            # Integers and floats
+            True, False, False,
+            True, True, False,
+            True, False, False,
+            True, True, False,
+            True, True, False,
+            True, False, False,
+            True, True, True,
+
+            # Strings
+            True, True, True, True, True, True,
+
+            # Bytes
+            True, True, True, True, True, True,
+
+            # Datetime & Timeval
+            True, True, True, True, True, True,
+
+            # Booleans
+            True, True, True, True, True, True,
+
+            # Equality and inequality on non-orderable types
+            True, True, False, True,
+            True, True, True, True,
+        ])
+
+        # Operator precedence with arithmetic and logical operators
+        res = await client.query("""//ti
+            [
+                1 + 2 < 4,
+                2 * 3 >= 6,
+                10 - 5 == 2 + 3,
+                10 - 5 != 6,
+                1 < 2 == true,
+                2 < 1 == false,
+                1 < 2 && 3 > 2,
+                1 > 2 || 3 >= 3,
+            ];
+        """)
+        self.assertEqual(res, [
+            True, True, True, True,
+            True, True, True, True,
+        ])
+
+        for expr in (
+            "nil < nil",
+            "nil <= 1",
+            "1 > nil",
+            "'a' < 1",
+            "1 >= 'a'",
+            "[] < []",
+            "{} <= {}",
+        ):
+            with self.assertRaisesRegex(
+                TypeError,
+                r"`(<|<=|>|>=)` not supported between `.*` and `.*`",
+            ):
+                await client.query(expr)
 
 if __name__ == '__main__':
     run_test(TestOperators())

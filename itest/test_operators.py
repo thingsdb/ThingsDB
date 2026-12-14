@@ -615,5 +615,6 @@ class TestOperators(TestBase):
             ):
                 await client.query(expr)
 
+
 if __name__ == '__main__':
     run_test(TestOperators())

@@ -1,4 +1,4 @@
-# v1.16.0
+# v1.15.3
 
 * Added `ticode` support for modules (schema version `4`), pr #513.
 

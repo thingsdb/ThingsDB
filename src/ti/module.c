@@ -1379,6 +1379,7 @@ static int module__info_to_vp(ti_module_t *module, ti_vp_t *vp, int flags)
             !!(manifest->doc) + \
             !!(manifest->exposes) + \
             !!(manifest->conf_hint) + \
+            !!(manifest->ticode) + \
             !!defaults_n;
 
     if (msgpack_pack_map(pk, sz) ||
@@ -1501,6 +1502,13 @@ static int module__info_to_vp(ti_module_t *module, ti_vp_t *vp, int flags)
                     namebuf,
                     (smap_item_cb) ti_mod_confhint_info_to_vp,
                     vp))
+            return -1;
+    }
+
+    if (manifest->ticode)
+    {
+        if (mp_pack_str(pk, "ticode") ||
+            ti_raw_mpdata_to_client_pk(manifest->ticode, pk))
             return -1;
     }
 

@@ -1,3 +1,7 @@
+# v1.16.0
+
+* Added `ticode` support for modules (schema version `4`), pr #513.
+
 # v1.15.2
 
 * Replace heap-allocated `ti_prop_t` pointers with `vec16_t` storage, pr #511.

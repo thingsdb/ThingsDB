@@ -77,6 +77,8 @@ typedef enum
     MF__C_HIDDEN,
     MF__REQUIREMENTS,
     MF__REQUIREMENTS_ARR,
+    MF__TICODE,
+    MF__TICODE_PACK,
 } manifest__ctx_mode_t;
 
 typedef struct
@@ -184,7 +186,7 @@ static int manifest__start_pack(manifest__ctx_t *ctx, manifest__ctx_mode_t mode)
 
     msgpack_packer_init(&up->ctx.pk, &up->buffer, msgpack_sbuffer_write);
 
-    up->data = ctx->data;  /* item or expose */
+    up->data = ctx->data;  /* item or expose or root */
     ctx->data = up;
 
     (void) manifest__set_mode(ctx, mode);
@@ -232,6 +234,25 @@ static int manifest__x_end_pack(manifest__ctx_t *ctx, manifest__pcb cb)
         ctx->data = expose;
         free(up);
         return manifest__set_mode(ctx, MF__X_DEFAULTS_MAP);
+    }
+    return ok;
+}
+
+static int manifest__ticode_end_pack(manifest__ctx_t *ctx)
+{
+    manifest__up_t *up = ctx->data;
+    int ok = reformat_end_map(&up->ctx);
+    if (ok && up->ctx.deep == 0)
+    {
+        ti_raw_t *raw;
+        size_t dst_n;
+        take_buffer(up->ctx.pk.data, (char **) &raw, &dst_n);
+        ti_raw_init(raw, TI_VAL_MPDATA, dst_n);
+        ti_val_drop((ti_val_t *)ctx->manifest->ticode);
+        ctx->manifest->ticode = raw;
+        ctx->data = up->data;
+        free(up);
+        return manifest__set_mode(ctx, MF__ROOT_MAP);
     }
     return ok;
 }
@@ -316,6 +337,10 @@ static ti_item_t *manifest__make_item(
 
 #define manifest__err_defaults(__ctx, __notv) \
     manifest__set_err(__ctx, "expecting a map with `defaults` in "TI_MANIFEST", "__notv);
+
+
+#define manifest__err_ticode(__ctx, __notv) \
+    manifest__set_err(__ctx, "expecting a map or null as `ticode` in "TI_MANIFEST", "__notv);
 
 
 #define manifest__err_deep(__ctx, __notv) \
@@ -430,6 +455,9 @@ static int manifest__json_null(void *data)
     case MF__C_HIDDEN:          return manifest__set_mode(ctx, MF__C_MAP);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NNULL);
     case MF__REQUIREMENTS_ARR:  return manifest__err_reqm_arr(ctx, TI_NNULL);
+    case MF__TICODE:            return manifest__set_mode(ctx, MF__ROOT_MAP);
+    case MF__TICODE_PACK:
+        return reformat_null(&((manifest__up_t *)ctx->data)->ctx);
     default:                    return manifest__err_unexpected(ctx);
     }
 }
@@ -515,6 +543,9 @@ static int manifest__json_boolean(void *data, int boolean)
     }
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NBOOL);
     case MF__REQUIREMENTS_ARR:  return manifest__err_reqm_arr(ctx, TI_NBOOL);
+    case MF__TICODE:            return manifest__err_ticode(ctx, TI_NBOOL);
+    case MF__TICODE_PACK:
+        return reformat_boolean(&((manifest__up_t *)ctx->data)->ctx, boolean);
     default:                    return manifest__err_unexpected(ctx);
     }
 }
@@ -536,10 +567,10 @@ static int manifest__json_integer(void *data, long long i)
                 return manifest__set_err(ctx, manifest__err_alloc);
         return manifest__set_mode(ctx, MF__ROOT_MAP);
     case MF__SCHEMA:
-        if (i < TI_MANIFEST_SCHEMA_V1 || i > TI_MANIFEST_SCHEMA_V3)
+        if (i < TI_MANIFEST_SCHEMA_V1 || i > TI_MANIFEST_SCHEMA_V4)
             return manifest__set_err(
                     ctx,
-                    "expecting a `schema` version 1, 2 or 3 "
+                    "expecting a `schema` version 1, 2, 3 or 4 "
                     "in "TI_MANIFEST", not %lld; a newer version of "
                     "ThingsDB is most likely required to install this module",
                     i);
@@ -620,6 +651,9 @@ static int manifest__json_integer(void *data, long long i)
     case MF__C_HIDDEN:          return manifest__err_hidden(ctx, TI_NNUM);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NNUM);
     case MF__REQUIREMENTS_ARR:  return manifest__err_reqm_arr(ctx, TI_NNUM);
+    case MF__TICODE:            return manifest__err_ticode(ctx, TI_NNUM);
+    case MF__TICODE_PACK:
+        return reformat_integer(&((manifest__up_t *)ctx->data)->ctx, i);
     default:                    return manifest__err_unexpected(ctx);
     }
 }
@@ -639,11 +673,11 @@ static int manifest__json_double(void *data, double d)
                 return manifest__set_err(ctx, manifest__err_alloc);
         return manifest__set_mode(ctx, MF__ROOT_MAP);
     case MF__SCHEMA:
-        if (!(d >= TI_MANIFEST_SCHEMA_V1 && d <= TI_MANIFEST_SCHEMA_V3) ||
+        if (!(d >= TI_MANIFEST_SCHEMA_V1 && d <= TI_MANIFEST_SCHEMA_V4) ||
             trunc(d) != d)
             return manifest__set_err(
                     ctx,
-                    "expecting a `schema` version 1, 2 or 3 "
+                    "expecting a `schema` version 1, 2, 3 or 4 "
                     "in "TI_MANIFEST", not %f; a newer version of "
                     "ThingsDB is most likely required to install this module",
                     d);
@@ -724,6 +758,9 @@ static int manifest__json_double(void *data, double d)
     case MF__C_HIDDEN:          return manifest__err_hidden(ctx, TI_NNUM);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NNUM);
     case MF__REQUIREMENTS_ARR:  return manifest__err_reqm_arr(ctx, TI_NNUM);
+    case MF__TICODE:            return manifest__err_ticode(ctx, TI_NNUM);
+    case MF__TICODE_PACK:
+        return reformat_double(&((manifest__up_t *)ctx->data)->ctx, d);
     default:                    return manifest__err_unexpected(ctx);
     }
 }
@@ -911,6 +948,9 @@ static int manifest__json_string(
         reqm = strndup(str, n);
         return reqm && 0 == vec_push(&ctx->manifest->requirements, reqm);
     }
+    case MF__TICODE:            return manifest__err_ticode(ctx, TI_NSTR);
+    case MF__TICODE_PACK:
+        return reformat_string(&((manifest__up_t *)ctx->data)->ctx, s, n);
     default:                    return manifest__err_unexpected(ctx);
     }
 }
@@ -973,6 +1013,12 @@ static int manifest__json_start_map(void *data)
     case MF__C_HIDDEN:          return manifest__err_hidden(ctx, TI_NOMAP);
     case MF__REQUIREMENTS:      return manifest__err_reqm(ctx, TI_NOMAP);
     case MF__REQUIREMENTS_ARR:  return manifest__err_reqm_arr(ctx, TI_NOMAP);
+    case MF__TICODE:
+        if (manifest__start_pack(ctx, MF__TICODE_PACK))
+            return manifest__set_err(ctx, manifest__err_alloc);
+        /*fall through */
+    case MF__TICODE_PACK:
+        return reformat_start_map(&((manifest__up_t *)ctx->data)->ctx);
     default:                    return manifest__err_unexpected(ctx);
     }
 }
@@ -1004,7 +1050,8 @@ static int manifest__json_map_key(
             return manifest__set_mode(ctx, MF__CONFHINT);
         if (manifest__key_equals(s, n, "requirements", 12))
             return manifest__set_mode(ctx, MF__REQUIREMENTS);
-
+        if (manifest__key_equals(s, n, "ticode", 6))
+            return manifest__set_mode(ctx, MF__TICODE);
         return manifest__set_err(
                 ctx, "unsupported key `%.*s` in "TI_MANIFEST,
                 n, s);
@@ -1124,6 +1171,8 @@ static int manifest__json_map_key(
                 "unsupported key `%.*s` used as configuration hint "
                 "in "TI_MANIFEST,
                 n, s);
+    case MF__TICODE_PACK:
+        return reformat_map_key(&((manifest__up_t *)ctx->data)->ctx, s, n);
     default:
         return manifest__err_unexpected(ctx);
     }
@@ -1147,6 +1196,7 @@ static int manifest__json_end_map(void *data)
                             return manifest__x_end_pack(ctx, reformat_end_map);
     case MF__CONFHINT_MAP:  return manifest__set_mode(ctx, MF__ROOT_MAP);
     case MF__C_MAP:         return manifest__set_mode(ctx, MF__CONFHINT_MAP);
+    case MF__TICODE_PACK:   return manifest__ticode_end_pack(ctx);
     default:                return manifest__err_unexpected(ctx);
     }
 }
@@ -1215,6 +1265,9 @@ static int manifest__json_start_array(void *data)
         }
         return manifest__set_mode(ctx, MF__REQUIREMENTS_ARR);
     case MF__REQUIREMENTS_ARR:  return manifest__err_reqm_arr(ctx, NOARRAY);
+    case MF__TICODE:            return manifest__err_ticode(ctx, NOARRAY);
+    case MF__TICODE_PACK:
+        return reformat_start_array(&((manifest__up_t *)ctx->data)->ctx);
     default:                    return manifest__err_unexpected(ctx);
     }
 }
@@ -1231,6 +1284,8 @@ static int manifest__json_end_array(void *data)
     case MF__X_ARGMAP_ARR:  return manifest__set_mode(ctx, MF__X_MAP);
     case MF__REQUIREMENTS_ARR:
                             return manifest__set_mode(ctx, MF__ROOT_MAP);
+    case MF__TICODE_PACK:
+        return reformat_end_array(&((manifest__up_t *)ctx->data)->ctx);
     default:                return manifest__err_unexpected(ctx);
     }
 }
@@ -1480,6 +1535,17 @@ fail:
     return manifest__set_err(ctx, "invalid `version` format in "TI_MANIFEST);
 }
 
+static int manifest__check_ticode(manifest__ctx_t *ctx)
+{
+    if (!ctx->manifest->ticode ||
+        ctx->manifest->schema >= TI_MANIFEST_SCHEMA_V4)
+        return 1;  /* valid, success */
+
+    return manifest__set_err(
+        ctx,
+        "`ticode` requires at least schema version 4 in "TI_MANIFEST);
+}
+
 int ti_mod_manifest_read(
         ti_mod_manifest_t *manifest,
         char *source_err,
@@ -1505,6 +1571,7 @@ int ti_mod_manifest_read(
     {
         if (!manifest__check_main(&ctx) ||
             !manifest__check_version(&ctx) ||
+            !manifest__check_ticode(&ctx) ||
             !manifest__check_includes(&ctx) ||
             !manifest__check_exposes(&ctx) ||
             !manifest__check_py(&ctx))
@@ -1522,7 +1589,9 @@ int ti_mod_manifest_read(
             (void) manifest__set_err(&ctx, manifest__err_alloc);
 
         /* cleanup context on error */
-        if (ctx.mode == MF__DEFAULTS_PACK)
+        if (ctx.mode == MF__DEFAULTS_PACK ||
+            ctx.mode == MF__X_DEFAULTS_PACK ||
+            ctx.mode == MF__TICODE_PACK)
         {
             /*
              * In this context mode the unpack context and buffer needs to
@@ -1617,6 +1686,7 @@ void ti_mod_manifest_clear(ti_mod_manifest_t *manifest)
     free(manifest->doc);
     free(manifest->load);
     free(manifest->deep);
+    ti_val_drop((ti_val_t *)manifest->ticode);
     vec_destroy(manifest->defaults, (vec_destroy_cb) maifest__item_destroy);
     vec_destroy(manifest->includes, (vec_destroy_cb) free);
     vec_destroy(manifest->requirements, (vec_destroy_cb) free);

@@ -88,8 +88,6 @@ typedef struct
     char *source_err;          /* pointer to module->source_err which is
                                    limited by (TI_MODULE_MAX_ERR */
     void *data;                /* pointer to anything */
-    const char *ticode_start;
-    size_t ticode_deep;
 } manifest__ctx_t;
 
 typedef struct

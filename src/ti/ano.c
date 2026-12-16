@@ -107,12 +107,6 @@ int ti_ano_init(
             (const char *)spec_raw->data,
             spec_raw->n,
             ano);
-
-        if (collection->ano_cache->sz)
-        {
-            ti_val_drop(queue_add(collection->ano_cache, ano));
-            ti_incref(ano);
-        }
     }
 fail0:
     ti_val_unsafe_drop(val);

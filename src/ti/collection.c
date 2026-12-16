@@ -64,7 +64,6 @@ ti_collection_t *ti_collection_create(
     collection->access = vec_new(1);
     collection->procedures = smap_create();
     collection->ano_types = smap_create();
-    collection->ano_cache = queue_new(ti.cfg->ano_cache_size);
     collection->types = ti_types_create(collection);
     collection->enums = ti_enums_create(collection);
     collection->lock = malloc(sizeof(uv_mutex_t));
@@ -82,7 +81,7 @@ ti_collection_t *ti_collection_create(
         !collection->types || !collection->enums || !collection->futures ||
         !collection->rooms || !collection->named_rooms ||
         !collection->scope || !collection->ano_types ||
-        !collection->ano_cache || uv_mutex_init(collection->lock))
+        uv_mutex_init(collection->lock))
     {
         ti_collection_drop(collection);
         return NULL;
@@ -103,7 +102,6 @@ void ti_collection_destroy(ti_collection_t *collection)
     imap_destroy(collection->things, NULL);
     imap_destroy(collection->rooms, NULL);
     queue_destroy(collection->gc, NULL);
-    queue_destroy(collection->ano_cache, (queue_destroy_cb) ti_val_drop);
     ti_val_drop((ti_val_t *)collection->name);
     ti_val_drop((ti_val_t *)collection->scope);
     vec_destroy(collection->access, (vec_destroy_cb) ti_auth_destroy);

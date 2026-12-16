@@ -151,9 +151,6 @@ void ti_evars_cfg_parse(void)
     evars__sizet(
             "THINGSDB_CACHE_EXPIRATION_TIME",
             &ti.cfg->cache_expiration_time);
-    evars__sizet(
-            "THINGSDB_ANO_CACHE_SIZE",
-            &ti.cfg->ano_cache_size);
     evars__u16(
             "THINGSDB_HTTP_STATUS_PORT",
             &ti.cfg->http_status_port);

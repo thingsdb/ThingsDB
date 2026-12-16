@@ -25,7 +25,6 @@ queue_t *queue_dup(const queue_t *queue);
 void *queue_remove(queue_t *queue, size_t idx);
 void *queue_rmval(queue_t *queue, void *data);
 void *queue_replace(queue_t *queue, size_t idx, void *data);
-void *queue_add(queue_t *queue, void *data);
 int queue_reserve(queue_t **qaddr, size_t n);
 int queue_push(queue_t **qaddr, void *data);
 int queue_unshift(queue_t **qaddr, void *data);

@@ -63,7 +63,6 @@ void ti_names_inject_common(void)
     (void) ti_names_from_str_slow("archived_in_memory");
     (void) ti_names_from_str_slow("arguments");
     (void) ti_names_from_str_slow("cache_expiration_time");
-    (void) ti_names_from_str_slow("ano_cache_size");
     (void) ti_names_from_str_slow("cached_names");
     (void) ti_names_from_str_slow("cached_queries");
     (void) ti_names_from_str_slow("client_port");

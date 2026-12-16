@@ -31,9 +31,6 @@
 /* Cached query expiration time in seconds */
 #define TI_DEFAULT_CACHE_EXPIRATION_TIME 900UL
 
-/* Per collection cache for anonymous types */
-#define TI_DEFAULT_ANO_CACHE_SIZE 100UL
-
 #define TI_COLLECTION_ID "`collection:%"PRIu64"`"
 #define TI_CHANGE_ID "`change:%"PRIu64"`"
 #define TI_NODE_ID "`node:%"PRIu32"`"

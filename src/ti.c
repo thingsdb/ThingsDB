@@ -1106,10 +1106,7 @@ int ti_this_node_to_pk(msgpack_packer *pk)
         ) ||
         /* 43 */
         mp_pack_str(pk, "maxlen_query_cache") ||
-        msgpack_pack_uint32(pk, ti.cfg->maxlen_query_cache) ||
-        /* 44 */
-        mp_pack_str(pk, "ano_cache_size") ||
-        msgpack_pack_uint32(pk, ti.cfg->ano_cache_size)
+        msgpack_pack_uint32(pk, ti.cfg->maxlen_query_cache)
     );
 }
 

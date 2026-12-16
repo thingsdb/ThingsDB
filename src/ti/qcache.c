@@ -18,6 +18,7 @@
 static smap_t *qcache;
 static size_t qcache__cache_sz;
 static size_t qcache__threshold;
+static size_t qcache__maxlen;
 
 /* If more than X queries are stored in cache, the cache will ask for away mode
  * to perform a cleanup. */
@@ -65,6 +66,9 @@ int ti_qcache_create(void)
     qcache__threshold = ti.cfg->cache_expiration_time
             ? ti.cfg->threshold_query_cache
             : SIZE_MAX;  /* this will effectively disable caching */
+    qcache__maxlen = ti.cfg->maxlen_query_cache
+            ? ti.cfg->maxlen_query_cache
+            : SIZE_MAX;  /* this will effectively cache all */
     qcache = smap_create();
     ti.qcache = qcache;
     qcache__cache_sz = QCACHE__GROW_SIZE;
@@ -83,7 +87,7 @@ ti_query_t *ti_qcache_get_query(const char *str, size_t n, uint8_t flags)
 {
     qcache__item_t *item;
 
-    if (n < qcache__threshold)
+    if (n < qcache__threshold || n > qcache__maxlen)
         return ti_query_create(flags);
 
     item = smap_getn(qcache, str, n);

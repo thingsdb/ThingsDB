@@ -84,7 +84,7 @@ class TestNodeFunctions(TestBase):
 
         node = await client.query('node_info();')
 
-        self.assertEqual(len(node), 42)
+        self.assertEqual(len(node), 43)
 
         self.assertIn("node_id", node)
         self.assertIn("version", node)
@@ -122,6 +122,7 @@ class TestNodeFunctions(TestBase):
         self.assertIn('result_size_limit', node)
         self.assertIn('cached_queries', node)
         self.assertIn('threshold_query_cache', node)
+        self.assertIn('maxlen_query_cache', node)
         self.assertIn('cache_expiration_time', node)
         self.assertIn('python_interpreter', node)
         self.assertIn('modules_path', node)
@@ -165,6 +166,7 @@ class TestNodeFunctions(TestBase):
         self.assertTrue(isinstance(node["result_size_limit"], int))
         self.assertTrue(isinstance(node["cached_queries"], int))
         self.assertTrue(isinstance(node["threshold_query_cache"], int))
+        self.assertTrue(isinstance(node["maxlen_query_cache"], int))
         self.assertTrue(isinstance(node["cache_expiration_time"], int))
         self.assertTrue(isinstance(node["python_interpreter"], str))
         self.assertTrue(isinstance(node["modules_path"], str))

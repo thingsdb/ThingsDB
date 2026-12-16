@@ -146,6 +146,9 @@ void ti_evars_cfg_parse(void)
             "THINGSDB_THRESHOLD_QUERY_CACHE",
             &ti.cfg->threshold_query_cache);
     evars__sizet(
+            "THINGSDB_MAXLEN_QUERY_CACHE",
+            &ti.cfg->maxlen_query_cache);
+    evars__sizet(
             "THINGSDB_CACHE_EXPIRATION_TIME",
             &ti.cfg->cache_expiration_time);
     evars__u16(

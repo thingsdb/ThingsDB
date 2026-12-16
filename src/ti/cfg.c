@@ -251,6 +251,35 @@ static void cfg__threshold_query_cache(
     cfg->threshold_query_cache = (size_t) option->val->integer;
 }
 
+static void cfg__maxlen_query_cache(
+        cfgparser_t *parser,
+        const char *cfg_file)
+{
+    const char *option_name = "maxlen_query_cache";
+
+    cfgparser_option_t *option;
+    cfgparser_return_t rc;
+    rc = cfgparser_get_option(&option, parser, cfg__section, option_name);
+
+    if (rc != CFGPARSER_SUCCESS)
+        return;
+
+    if (    option->tp != CFGPARSER_TP_INTEGER ||
+            option->val->integer < 0)
+    {
+        log_warning(
+                "error reading `%s` in `%s` "
+                "(expecting an integer value greater than, or equal to 0), "
+                "using default value %zu",
+                option_name,
+                cfg_file,
+                cfg->maxlen_query_cache);
+        return;
+    }
+
+    cfg->maxlen_query_cache = (size_t) option->val->integer;
+}
+
 static void cfg__cache_expiration_time(
         cfgparser_t *parser,
         const char *cfg_file)
@@ -400,6 +429,7 @@ int ti_cfg_create(void)
     cfg->threshold_full_storage = TI_DEFAULT_THRESHOLD_FULL_STORAGE;
     cfg->result_size_limit = TI_DEFAULT_RESULT_DATA_LIMIT;
     cfg->threshold_query_cache = TI_DEFAULT_THRESHOLD_QUERY_CACHE;
+    cfg->maxlen_query_cache = TI_DEFAULT_MAXLEN_QUERY_CACHE;
     cfg->cache_expiration_time = TI_DEFAULT_CACHE_EXPIRATION_TIME;
     cfg->ip_support = AF_UNSPEC;
     cfg->bind_client_addr = strdup("127.0.0.1");
@@ -537,6 +567,7 @@ int ti_cfg_parse(const char *cfg_file)
     cfg__threshold_full_storage(parser, cfg_file);
     cfg__result_size_limit(parser, cfg_file);
     cfg__threshold_query_cache(parser, cfg_file);
+    cfg__maxlen_query_cache(parser, cfg_file);
     cfg__cache_expiration_time(parser, cfg_file);
     cfg__duration(
             parser,

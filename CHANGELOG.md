@@ -1,7 +1,8 @@
-# v1.15.4-alpha0
+# v1.15.4-alpha1
 
 * Changed default `threshold_query_cache` from `160` to `1`, pr #514.
 * Added `maxlen_query_cache` (`1500`) and `THINGSDB_MAXLEN_QUERY_CACHE`, pr #514.
+* Added per-collection caching for anonymous types, pr #515.
 
 # v1.15.3
 

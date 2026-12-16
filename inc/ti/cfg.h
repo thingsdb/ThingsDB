@@ -44,20 +44,22 @@ struct ti_cfg_s
                                            within the expiration time will be
                                            remove from cache. This check only
                                            takes place while in `away` mode.
-                                       */
-    int ip_support;                    /* AF_UNSPEC / AF_INET / AF_INET6 */
-    _Bool wait_for_modules;            /* wait for modules to load before
+                                        */
+    size_t ano_cache_size;              /* per collection cache size for ano
+                                           types */
+    int ip_support;                     /* AF_UNSPEC / AF_INET / AF_INET6 */
+    _Bool wait_for_modules;             /* wait for modules to load before
                                           listening to nodes and clients */
     char *node_name;
     char *bind_client_addr;
     char *bind_node_addr;
     char *pipe_client_name;
-    char *storage_path;                /* with trailing `/` */
+    char *storage_path;                 /* with trailing `/` */
     char *gcloud_key_file;
-    char *modules_path;                /* path to find modules */
-    char *python_interpreter;          /* python interpreter */
-    char *ws_cert_file;                /* path to certificate file */
-    char *ws_key_file;                 /* path to private key file */
+    char *modules_path;                 /* path to find modules */
+    char *python_interpreter;           /* python interpreter */
+    char *ws_cert_file;                 /* path to certificate file */
+    char *ws_key_file;                  /* path to private key file */
     double query_duration_warn;
     double query_duration_error;
 };

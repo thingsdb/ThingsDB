@@ -33,8 +33,12 @@ struct ti_cfg_s
                                            when the return size exceeds this
                                            limit.
                                         */
-    size_t threshold_query_cache;       /* use query cache for queries above
-                                           this threshold size.
+    size_t threshold_query_cache;       /* use query cache for queries equal to
+                                           or above this threshold size.
+                                        */
+    size_t maxlen_query_cache;          /* use query cache for queries equal to
+                                           or below this threshold size.
+                                           (0 is no limit)
                                         */
     size_t cache_expiration_time;       /* cached queries which are not used
                                            within the expiration time will be

@@ -1,3 +1,8 @@
+# v1.15.4
+
+* Changed default `threshold_query_cache` from `160` to `1`, pr #.
+* Added `maxlen_query_cache` (`1500`) and `THINGSDB_MAXLEN_QUERY_CACHE`, pr #.
+
 # v1.15.3
 
 * Added `ticode` support for modules (schema version `4`), pr #513.

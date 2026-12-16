@@ -968,7 +968,7 @@ int ti_this_node_to_pk(msgpack_packer *pk)
     const char *lws_ver = lws_get_library_version();
 
     return (
-        msgpack_pack_map(pk, 42) ||
+        msgpack_pack_map(pk, 43) ||
         /* 1 */
         mp_pack_str(pk, "node_id") ||
         msgpack_pack_uint32(pk, ti.node->id) ||
@@ -1103,7 +1103,10 @@ int ti_this_node_to_pk(msgpack_packer *pk)
         (ti.commits
                 ? msgpack_pack_uint32(pk, ti.commits->n)
                 : mp_pack_str(pk, "disabled")
-        )
+        ) ||
+        /* 43 */
+        mp_pack_str(pk, "maxlen_query_cache") ||
+        msgpack_pack_uint32(pk, ti.cfg->maxlen_query_cache)
     );
 }
 

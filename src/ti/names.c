@@ -122,6 +122,7 @@ void ti_names_inject_common(void)
     (void) ti_names_from_str_slow("syntax_version");
     (void) ti_names_from_str_slow("tasks");
     (void) ti_names_from_str_slow("threshold_query_cache");
+    (void) ti_names_from_str_slow("maxlen_query_cache");
     (void) ti_names_from_str_slow("tokens");
     (void) ti_names_from_str_slow("type_id");
     (void) ti_names_from_str_slow("uptime");

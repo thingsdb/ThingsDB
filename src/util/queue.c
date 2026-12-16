@@ -1,6 +1,7 @@
 /*
  * util/queue.c
  */
+#include <assert.h>
 #include <string.h>
 #include <stdlib.h>
 #include <util/queue.h>
@@ -176,6 +177,20 @@ int queue_unshift(queue_t **qaddr, void *data)
     }
     QUEUE_unshift(queue, data);
     return 0;
+}
+
+/*
+ * This will place the value in the queue without growing the queue.
+ * The return value is the first value if the queue is full, othewise NULL.
+ *
+ * Never call on empty queue.
+ */
+void *queue_add(queue_t *queue, void *data)
+{
+    assert(queue->sz);
+    void *prev = queue->n == queue->sz ? queue_shift(queue) : NULL;
+    QUEUE_push(queue, data);
+    return prev;
 }
 
 int queue_insert(queue_t **qaddr, size_t idx, void *data)

@@ -968,7 +968,7 @@ int ti_this_node_to_pk(msgpack_packer *pk)
     const char *lws_ver = lws_get_library_version();
 
     return (
-        msgpack_pack_map(pk, 43) ||
+        msgpack_pack_map(pk, 44) ||
         /* 1 */
         mp_pack_str(pk, "node_id") ||
         msgpack_pack_uint32(pk, ti.node->id) ||

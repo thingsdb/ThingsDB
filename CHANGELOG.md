@@ -1,4 +1,4 @@
-# v1.15.5-alpha0
+# v1.15.5
 
 * Add optional `ignore_errors` argument to `map_type(..)`, pr #516.
 

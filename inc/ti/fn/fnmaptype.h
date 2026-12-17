@@ -23,7 +23,7 @@ static int do__f_map_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_arg_str("map_type", DOC_LIST_MAP_TYPE, 1, query->rval, e))
         goto fail0;
 
-    *tpname = query->rval;
+    tpname = (ti_raw_t *)query->rval;
     query->rval = NULL;
 
     if (nargs == 2)

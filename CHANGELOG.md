@@ -1,3 +1,7 @@
+# v1.15.5-alpha0
+
+* Add optional `ignore_errors` argument to `map_type(..)`, pr #.
+
 # v1.15.4
 
 * Changed default `threshold_query_cache` from `160` to `1`, pr #514.

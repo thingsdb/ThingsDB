@@ -2685,8 +2685,8 @@ class TestCollectionFunctions(TestBase):
             [{"name": "Iris"}, {"name": "Cato"}]
         )
 
-    async def test_map_type(self, client):
-        await client.query(r'''
+    async def test_map_type(self, client: Client):
+        await client.query(r"""//ti
             set_type('P', {name: 'str'});
             .iris = {
                 name: 'Iris',
@@ -2697,8 +2697,9 @@ class TestCollectionFunctions(TestBase):
                 name: 'Cato',
                 age: 5,
             };
+            .p = P{name: 'Alice'};
             .arr = [.iris, .cato];
-        ''')
+        """)
         with self.assertRaisesRegex(
                 LookupError,
                 'type `set` has no function `map_type`'):
@@ -2706,9 +2707,15 @@ class TestCollectionFunctions(TestBase):
 
         with self.assertRaisesRegex(
                 NumArgumentsError,
-                'function `map_type` takes 1 argument '
+                'function `map_type` requires at least 1 argument '
                 'but 0 were given'):
             await client.query('.arr.map_type();')
+
+        with self.assertRaisesRegex(
+                NumArgumentsError,
+                'function `map_type` takes at most 2 arguments '
+                'but 3 were given'):
+            await client.query('.arr.map_type("P", true, false);')
 
         with self.assertRaisesRegex(
                 TypeError,
@@ -2717,9 +2724,20 @@ class TestCollectionFunctions(TestBase):
 
         with self.assertRaisesRegex(
                 TypeError,
+                r'function `map_type` cannot convert type `nil` to `P`'):
+            await client.query('[nil].map_type("P", false);')
+
+        with self.assertRaisesRegex(
+                TypeError,
                 r'function `map_type` expects argument 1 to be of '
                 r'type `str` but got type `nil` instead;'):
             await client.query('[].map_type(nil);')
+
+        with self.assertRaisesRegex(
+                TypeError,
+                r'function `map_type` expects argument 2 to be of '
+                r'type `bool` but got type `int` instead;'):
+            await client.query('[].map_type("P", 1);')
 
         with self.assertRaisesRegex(
                 LookupError,
@@ -2727,6 +2745,7 @@ class TestCollectionFunctions(TestBase):
             await client.query('[].map_type("Unknown");')
 
         self.assertEqual(await client.query(r'[].map_type("P")'), [])
+        self.assertEqual(await client.query(r'[].map_type("P", true)'), [])
         self.assertEqual(await client.query(r'[[]][0].map_type("P")'), [])
         self.assertEqual(
             await client.query(r'[{}, {}].map_type("P")'),
@@ -2735,6 +2754,39 @@ class TestCollectionFunctions(TestBase):
         self.assertEqual(
             await client.query('return .arr.map_type("P"), 1, NO_IDS;'),
             [{"name": "Iris"}, {"name": "Cato"}]
+        )
+
+        # fetch by ID with ignore_errors = false (default and explicit)
+        self.assertEqual(
+            await client.query('return [.p.id()].map_type("P"), 1, NO_IDS;'),
+            [{"name": "Alice"}]
+        )
+        self.assertEqual(
+            await client.query('return [.p.id()].map_type("P", false), 1, NO_IDS;'),
+            [{"name": "Alice"}]
+        )
+
+        # fetch by ID with ignore_errors = true (skipping a missing ID)
+        self.assertEqual(
+            await client.query(
+                'return [.p.id(), 999999].map_type("P", true), 1, NO_IDS;'
+            ),
+            [{"name": "Alice"}]
+        )
+
+        # ignore_errors = true skips nil, invalid conversions, and missing IDs
+        self.assertEqual(
+            await client.query(
+                'return [.iris, .p.id(), nil, 999999, {name: 123}, .cato]'
+                '.map_type("P", true), 1, NO_IDS;'
+            ),
+            [{"name": "Iris"}, {"name": "Alice"}, {"name": "Cato"}]
+        )
+
+        # returns an empty list when all items fail
+        self.assertEqual(
+            await client.query('[nil, 999999, {name: 123}].map_type("P", true)'),
+            []
         )
 
     async def test_vmap(self, client):

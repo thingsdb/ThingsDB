@@ -2685,8 +2685,8 @@ class TestCollectionFunctions(TestBase):
             [{"name": "Iris"}, {"name": "Cato"}]
         )
 
-    async def test_map_type(self, client):
-        await client.query(r'''
+    async def test_map_type(self, client: Client):
+        await client.query(r"""//ti
             set_type('P', {name: 'str'});
             .iris = {
                 name: 'Iris',
@@ -2698,7 +2698,7 @@ class TestCollectionFunctions(TestBase):
                 age: 5,
             };
             .arr = [.iris, .cato];
-        ''')
+        """)
         with self.assertRaisesRegex(
                 LookupError,
                 'type `set` has no function `map_type`'):

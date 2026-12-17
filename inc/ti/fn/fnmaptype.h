@@ -49,69 +49,57 @@ static int do__f_map_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!varr)
         goto exit1;
 
-    if (ignore_err)
-    {
-        for (vec_each(vsource->vec, ti_val_t, val))
-        {
-            ti_thing_t *thing;
-            if (ti_val_is_int(val))
-            {
-                uint64_t thing_id = (uint64_t)VINT(val);
-                thing = thing_id
-                    ? ti_collection_thing_by_id(query->collection, thing_id)
-                    : NULL;
-                if (thing && thing->type_id == type->type_id)
-                {
-                    ti_incref(thing);
-                    VEC_push(varr->vec, thing);
-                }
-                continue;
-            }
-
-            if (ti_val_is_thing(val))
-            {
-                thing = ti_type_from_thing(type, (ti_thing_t *)val, e);
-                if (thing)
-                    VEC_push(varr->vec, thing);
-                else
-                    ex_clear(e);
-            }
-        }
-    }
-    else for (vec_each(vsource->vec, ti_val_t, val))
+    for (vec_each(vsource->vec, ti_val_t, val))
     {
         ti_thing_t *thing;
         if (ti_val_is_int(val))
         {
-            uint64_t id = VINT(val);
-            thing = ti_query_thing_from_id(query, id, e);
-            if (!thing)
-                goto fail2;
-
-            if (thing->type_id != type->type_id)
+            uint64_t thing_id = (uint64_t)VINT(val);
+            thing = thing_id
+                ? ti_collection_thing_by_id(query->collection, thing_id)
+                : NULL;
+            if (thing && thing->type_id == type->type_id)
             {
-                ex_set(e, EX_TYPE_ERROR,
+                ti_incref(thing);
+                VEC_push(varr->vec, thing);
+            }
+            else if (!ignore_err)
+            {
+                if (thing)
+                    ex_set(e, EX_TYPE_ERROR,
                         TI_THING_ID" is of type `%s`, not `%s`",
                         thing->id, ti_val_str((ti_val_t *)thing), type->name);
-                ti_decref(thing);
+                else
+                    ex_set(e, EX_LOOKUP_ERROR,
+                        "collection `%.*s` has no `thing` with id %"PRIu64,
+                        query->collection->name->n,
+                        (char *)query->collection->name->data,
+                        thing_id);
                 goto fail2;
             }
+            continue;
         }
-        else if (ti_val_is_thing(val))
+
+        if (ti_val_is_thing(val))
         {
             thing = ti_type_from_thing(type, (ti_thing_t *)val, e);
-            if (!thing)
+            if (thing)
+                VEC_push(varr->vec, thing);
+            else if (!ignore_err)
                 goto fail2;
+            else
+                ex_clear(e);
+            continue;
         }
-        else
-        {
-            ex_set(e, EX_TYPE_ERROR,
-                    "function `map_type` cannot convert type `%s` to `%s`",
-                    ti_val_str(val),
-                    type->name);
-            goto fail2;
-        }
-        VEC_push(varr->vec, thing);
+
+        if (ignore_err)
+            continue;
+
+        ex_set(e, EX_TYPE_ERROR,
+                "function `map_type` cannot convert type `%s` to `%s`",
+                ti_val_str(val),
+                type->name);
+        goto fail2;
     }
 
     /* fixed bug #434, must set MHT */

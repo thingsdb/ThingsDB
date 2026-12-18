@@ -192,7 +192,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         smap_t *smap = collection->types->smap;
         if (mp_pack_str(&pk, "types") ||
             msgpack_pack_map(&pk, smap->n) ||
-            smap_values(smap, (smap_val_cb) interfaces__type, &pk))
+            smap_values(smap, (smap_val_cb) ti_type_interface, &pk))
             goto mem_error;
     }
 

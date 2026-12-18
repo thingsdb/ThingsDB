@@ -2277,9 +2277,11 @@ ti_val_t *ti_thing_get_id(ti_thing_t *thing)
     if (thing->id)
     {
         if (!thing->_id)
+        {
             thing->_id = ti_vint_create(thing->id);
-        if (!thing->_id)
-            return NULL;
+            if (!thing->_id)
+                return NULL;
+        }
         ti_incref(thing->_id);
         return (ti_val_t *)thing->_id;
     }
@@ -2290,9 +2292,11 @@ ti_val_t *ti_thing_get_weak_id(ti_thing_t *thing)
     if (thing->id)
     {
         if (!thing->_id)
+        {
             thing->_id = ti_vint_create(thing->id);
-        if (!thing->_id)
-            return NULL;
+            if (!thing->_id)
+                return NULL;
+        }
         return (ti_val_t *)thing->_id;
     }
     return (ti_val_t *)ti_nil_weak_get();
@@ -2302,9 +2306,11 @@ ti_val_t **ti_thing_get_weak_id_addr(ti_thing_t *thing)
     if (thing->id)
     {
         if (!thing->_id)
+        {
             thing->_id = ti_vint_create(thing->id);
-        if (!thing->_id)
-            return NULL;
+            if (!thing->_id)
+                return NULL;
+        }
         return (ti_val_t **)&thing->_id;
     }
     return (ti_val_t **)ti_nil_weak_get_addr();

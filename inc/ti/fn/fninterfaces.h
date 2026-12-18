@@ -11,7 +11,7 @@ typedef struct
     ex_t *e;
 } interfaces__walk_t;
 
-static int do__interfaces_option(
+static int interfaces__option(
         ti_raw_t *key,
         ti_val_t *val,
         interfaces__walk_t *w)
@@ -67,7 +67,7 @@ static int do__interfaces_option(
     return 0;
 }
 
-static int do__interfaces_keys(
+static int interfaces__keys(
         ti_raw_t *key,
         ti_val_t *val,
         msgpack_packer *pk)
@@ -77,6 +77,8 @@ static int do__interfaces_keys(
         mp_pack_str(pk, ti_val_str(val))
     );
 }
+
+
 
 static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
@@ -105,7 +107,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
 
         ti_thing_t *t = (ti_thing_t *)query->rval;
-        if (ti_thing_walk(t, (ti_thing_item_cb) do__interfaces_option, &o))
+        if (ti_thing_walk(t, (ti_thing_item_cb) interfaces__option, &o))
             return e->nr;
 
         ti_val_unsafe_drop(query->rval);
@@ -176,10 +178,8 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             if (mp_pack_str(&pk, "kind") ||
                 mp_pack_str(&pk, "thing") ||
                 mp_pack_str(&pk, "keys") ||
-                msgpack_pack_map(&pk, ti_thing_n(root)))
-                goto mem_error;
-
-            if (ti_thing_walk(root, (ti_thing_item_cb) do__interfaces_keys, &pk))
+                msgpack_pack_map(&pk, ti_thing_n(root)) ||
+                ti_thing_walk(root, (ti_thing_item_cb) interfaces__keys, &pk))
                 goto mem_error;
         }
     }
@@ -189,8 +189,10 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
      *****************************************/
     if (o.include_types)
     {
+        smap_t *smap = collection->types->smap;
         if (mp_pack_str(&pk, "types") ||
-            msgpack_pack_map(&pk, 0))  // TODO
+            msgpack_pack_map(&pk, smap->n) ||
+            smap_values(smap, (smap_val_cb) interfaces__type, &pk))
             goto mem_error;
     }
 

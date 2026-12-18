@@ -1743,3 +1743,26 @@ int ti_type_requires_wpo(ti_type_t *type, ex_t *e)
     }
     return 0;
 }
+
+int ti_type_interface(ti_type_t *type, msgpack_packer *pk)
+{
+    if (msgpack_pack_map(pk, 4) ||
+        mp_pack_str(pk, "kind") ||
+        mp_pack_str(pk, "type") ||
+        mp_pack_str(pk, "name") ||
+        mp_pack_strn(pk, type->rname->data, type->rname->n) ||
+        mp_pack_str(pk, "fields") ||
+        msgpack_pack_map(pk, type->fields->n))
+        return -1;
+
+    for (vec_each(type->fields, ti_field_t, field))
+    {
+        if (mp_pack_strn(pk, field->name->str, field->name->n) ||
+            ti_field_interface(field, pk))
+            return -1;
+    }
+    if (mp_pack_str(pk, "methods") ||
+        msgpack_pack_map(pk, 0))  // TODO type->methods->n
+        return -1;
+    return 0;
+}

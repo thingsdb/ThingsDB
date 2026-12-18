@@ -68,6 +68,7 @@ int ti_field_vset_pre_assign(
         ti_thing_t *parent,
         ex_t *e,
         _Bool do_type_check);
+int ti_field_interface(ti_field_t *field, msgpack_packer *pk);
 
 static inline ti_field_t *ti_field_by_name(ti_type_t *type, ti_name_t *name)
 {

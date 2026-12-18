@@ -28,6 +28,12 @@ int ti_spec_from_raw(
         ti_collection_t *collection,
         ex_t *e);
 ti_raw_t *ti_spec_raw(uint16_t spec, ti_collection_t *collection);
+const char * ti_spec_type_str(
+        uint16_t spec,
+        ti_collection_t *collection,
+        char *buf,
+        size_t cap,
+        size_t *n);
 int ti_spec_pack_type(
         uint16_t spec,
         ti_collection_t *collection,

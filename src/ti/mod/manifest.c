@@ -1626,7 +1626,6 @@ int ti_mod_manifest_local(ti_mod_manifest_t *manifest, ti_module_t *module)
         log_warning("failed to read local "TI_MANIFEST" (%s)", tmp_err);
         goto fail;
     }
-    ti_module_make_conf(module);
     rc = 0;
 fail:
     free(data);

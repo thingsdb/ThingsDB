@@ -1,3 +1,7 @@
+# v1.15.6
+
+* Fix hiding module parameters directly after module installation, issue #517.
+
 # v1.15.5
 
 * Add optional `ignore_errors` argument to `map_type(..)`, pr #516.

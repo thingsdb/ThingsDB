@@ -381,10 +381,13 @@ ti_module_t* ti_module_create(
     if (module->source_type != TI_MODULE_SOURCE_FILE &&
         fx_is_dir(module->path) &&
         ti_mod_manifest_local(&module->manifest, module) == 0)
+    {
         (void) ti_module_set_file(
                 module,
                 module->manifest.main,
                 strlen(module->manifest.main));
+        ti_module_make_conf(module);
+    }
 
     switch (smap_add(ti.modules, module->name->str, module))
     {
@@ -475,6 +478,9 @@ static void module__install_finish(ti_mod_work_t *data)
     ti_mod_manifest_clear(&module->manifest);
     module->manifest = data->manifest;
     ti_mod_manifest_init(&data->manifest);
+
+    /* read the config */
+    ti_module_make_conf(module);
 
     if (ti_module_set_file(
             module,
@@ -1826,7 +1832,6 @@ void ti_module_make_conf(ti_module_t *module)
                 goto fail;
         }
     }
-
     module->conf = (ti_raw_t *)buffer.data;
     ti_raw_init(module->conf, TI_VAL_MPDATA, buffer.size);
     return;

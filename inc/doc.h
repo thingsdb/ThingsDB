@@ -41,6 +41,7 @@
 #define DOC_HISTORY_ENABLED         DOC_SEE("collection-api/history_enabled")
 #define DOC_IMPORT                  DOC_SEE("collection-api/import")
 #define DOC_INT                     DOC_SEE("collection-api/int")
+#define DOC_INTERFACES              DOC_SEE("collection-api/interfaces")
 #define DOC_IS_ARRAY                DOC_SEE("collection-api/is/is_array")
 #define DOC_IS_ASCII                DOC_SEE("collection-api/is/is_ascii")
 #define DOC_IS_BOOL                 DOC_SEE("collection-api/is/is_bool")

@@ -28,5 +28,9 @@ int ti_spec_from_raw(
         ti_collection_t *collection,
         ex_t *e);
 ti_raw_t *ti_spec_raw(uint16_t spec, ti_collection_t *collection);
+int ti_spec_pack_type(
+        uint16_t spec,
+        ti_collection_t *collection,
+        msgpack_packer *pk);
 
 #endif  /* TI_SPEC_H_ */

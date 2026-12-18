@@ -227,7 +227,8 @@ static vec16_t *closure__create_vars(ti_closure_t *closure)
     for (child = first; child; child = child->next->next)
     {
         ti_val_t *val = (ti_val_t *)ti_nil_get();
-        ti_name_t *name = ti_names_get(child->str, child->len);
+        cleri_node_t *namend = child->children;
+        ti_name_t *name = ti_names_get(namend->str, namend->len);
         if (!name)
             goto failed;
 

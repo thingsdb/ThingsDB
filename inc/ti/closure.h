@@ -102,10 +102,18 @@ static inline void ti_closure_vars_item(
     ti_closure_vars_nameval(closure, query, (ti_val_t *)item->key, item->val);
 }
 
+#define ti_closure_statement_nd(__nd) ((__nd)->children->next->next->data)
+
+static inline cleri_node_t * ti_closure_hint_nd(cleri_node_t *nd)
+{
+    cleri_node_t *ret = nd->children->next->next->next;
+    return ret->next ? ret : NULL;
+}
+
 static inline cleri_node_t *ti_closure_statement(ti_closure_t *closure)
 {
     /*  closure = Sequence('|', List(name, opt=True), '|', statement)  */
-    return closure->node->children->next->next->next;
+    return ti_closure_statement_nd(closure->node);
 }
 
 #endif  /* TI_CLOSURE_H_ */

@@ -72,7 +72,7 @@ int ti_spec_from_raw(
 
     if (fmap)
     {
-        *spec = fmap->spec;
+        *spec |= fmap->spec;  /* bug #518 */
         return 0;
     }
 
@@ -366,6 +366,120 @@ _Bool ti__spec_maps_to_nested_val(ti_field_t *field, ti_val_t *val)
      * individual properties of that thing so in general we can always map a
      * thing. */
     return ti_val_is_thing(val);
+}
+
+int ti_spec_pack_type(
+        uint16_t spec,
+        ti_collection_t *collection,
+        msgpack_packer *pk)
+{
+    _Bool nillable = spec & TI_SPEC_NILLABLE;
+
+    spec &= TI_SPEC_MASK_NILLABLE;
+
+    if (spec < TI_SPEC_ANY)
+    {
+        ti_type_t *type = ti_types_by_id(collection->types, spec);
+        if (!type)
+            return mp_pack_str(pk, "any");
+        ti_raw_t *tpname = type->rname;
+        if (nillable)
+            return mp_pack_fmt(pk, "%.*s | nil",
+                (int)tpname->n, (const char *)tpname->data);
+        return mp_pack_strn(pk, tpname->data, tpname->n);
+    }
+    switch ((ti_spec_enum_t) spec)
+    {
+    case TI_SPEC_ANY:           return mp_pack_str(pk, "any");
+    case TI_SPEC_OBJECT:        return nillable
+                                    ? mp_pack_str(pk, "thing | nil")
+                                    : mp_pack_str(pk, "thing");
+    case TI_SPEC_RAW:           return nillable
+                                    ? mp_pack_str(pk, "str | bytes | nil")
+                                    : mp_pack_str(pk, "str | bytes");
+    case TI_SPEC_EMAIL:
+    case TI_SPEC_URL:
+    case TI_SPEC_TEL:
+    case TI_SPEC_REMATCH:
+    case TI_SPEC_STR_RANGE:
+    case TI_SPEC_STR:
+    case TI_SPEC_UTF8_RANGE:
+    case TI_SPEC_UTF8:          return nillable
+                                    ? mp_pack_str(pk, "str | nil")
+                                    : mp_pack_str(pk, "str");
+    case TI_SPEC_BYTES:         return nillable
+                                    ? mp_pack_str(pk, "bytes | nil")
+                                    : mp_pack_str(pk, "bytes");
+    case TI_SPEC_INT_RANGE:
+    case TI_SPEC_INT:
+    case TI_SPEC_UINT:
+    case TI_SPEC_PINT:
+    case TI_SPEC_NINT:          return nillable
+                                    ? mp_pack_str(pk, "int | nil")
+                                    : mp_pack_str(pk, "int");
+    case TI_SPEC_FLOAT_RANGE:
+    case TI_SPEC_FLOAT:         return nillable
+                                    ? mp_pack_str(pk, "float | nil")
+                                    : mp_pack_str(pk, "float");
+    case TI_SPEC_NUMBER:        return nillable
+                                    ? mp_pack_str(pk, "int | float | nil")
+                                    : mp_pack_str(pk, "int | float");
+    case TI_SPEC_BOOL:          return nillable
+                                    ? mp_pack_str(pk, "bool | nil")
+                                    : mp_pack_str(pk, "bool");
+    case TI_SPEC_UUID:          return nillable
+                                    ? mp_pack_str(pk, "uuid | nil")
+                                    : mp_pack_str(pk, "uuid");
+    case TI_SPEC_TEMPLATE:      return nillable
+                                    ? mp_pack_str(pk, "template | nil")
+                                    : mp_pack_str(pk, "template");
+    case TI_SPEC_ARR:           return nillable
+                                    ? mp_pack_str(pk, "list | nil")
+                                    : mp_pack_str(pk, "list");
+    case TI_SPEC_SET:           return nillable
+                                    ? mp_pack_str(pk, "set | nil")
+                                    : mp_pack_str(pk, "set");
+    case TI_SPEC_DICT:          return nillable
+                                    ? mp_pack_str(pk, "dict | nil")
+                                    : mp_pack_str(pk, "dict");
+    case TI_SPEC_DATETIME:      return nillable
+                                    ? mp_pack_str(pk, "datetime | nil")
+                                    : mp_pack_str(pk, "datetime");
+    case TI_SPEC_TIMEVAL:       return nillable
+                                    ? mp_pack_str(pk, "timeval | nil")
+                                    : mp_pack_str(pk, "timeval");
+    case TI_SPEC_REGEX:         return nillable
+                                    ? mp_pack_str(pk, "regex | nil")
+                                    : mp_pack_str(pk, "regex");
+    case TI_SPEC_CLOSURE:       return nillable
+                                    ? mp_pack_str(pk, "closure | nil")
+                                    : mp_pack_str(pk, "closure");
+    case TI_SPEC_ERROR:         return nillable
+                                    ? mp_pack_str(pk, "error | nil")
+                                    : mp_pack_str(pk, "error");
+    case TI_SPEC_ROOM:          return nillable
+                                    ? mp_pack_str(pk, "room | nil")
+                                    : mp_pack_str(pk, "room");
+    case TI_SPEC_TASK:          return nillable
+                                    ? mp_pack_str(pk, "task | nil")
+                                    : mp_pack_str(pk, "task");
+    case TI_SPEC_ENUM:          return nillable
+                                    ? mp_pack_str(pk, "enum | nil")
+                                    : mp_pack_str(pk, "enum");
+    case TI_SPEC_TYPE:
+    case TI_SPEC_ARR_TYPE:
+        assert(0);  /* not possible for wrap-only */
+    }
+
+    ti_enum_t *enu = ti_enums_by_id(collection->enums, spec & TI_ENUM_ID_MASK);
+    if (!enu)
+        return mp_pack_str(pk, "any");
+    ti_raw_t *enuname = enu->rname;
+    if (nillable)
+        return mp_pack_fmt(pk, "%.*s | nil",
+            (int)enuname->n, (const char *)enuname->data);
+
+    return mp_pack_strn(pk, enuname->data, enuname->n);
 }
 
 const char *ti_spec_approx_type_str(uint16_t spec)

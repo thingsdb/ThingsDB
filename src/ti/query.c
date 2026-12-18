@@ -1100,9 +1100,23 @@ void ti_query_run_task(ti_query_t *query)
     ti_query_done(query, &e, &ti_query_task_result);
 }
 
+int ti_query_pack_scope(ti_query_t *query, msgpack_packer *pk)
+{
+    if (query->collection)
+    {
+        ti_raw_t *scope = query->collection->scope;
+        return mp_pack_strn(pk, scope->data, scope->n);
+    }
+    if (query->qbind.flags & TI_QBIND_FLAG_THINGSDB)
+    {
+        return mp_pack_str(pk, "@thingsdb");
+    }
+    return mp_pack_str(pk, "@node");
+}
+
 static inline int query__pack_response(
         ti_query_t *query,
-        msgpack_sbuffer * buffer,
+        msgpack_sbuffer *buffer,
         ex_t *e)
 {
     ti_vp_t vp = {

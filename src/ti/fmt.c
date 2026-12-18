@@ -3,6 +3,7 @@
  */
 #include <assert.h>
 #include <ctype.h>
+#include <ti/closure.inline.h>
 #include <ti/fmt.h>
 #include <langdef/langdef.h>
 #include <util/logger.h>
@@ -10,6 +11,7 @@
 #define INDENT_THRESHOLD 40
 
 static int fmt__statement(ti_fmt_t *fmt, cleri_node_t *nd);
+static int fmt__hint(ti_fmt_t *fmt, cleri_node_t *nd);
 
 static inline int fmt__indent_str(ti_fmt_t *fmt, const char *str)
 {
@@ -61,6 +63,205 @@ static int fmt__index(ti_fmt_t *fmt, cleri_node_t *nd)
     return 0;
 }
 
+static int fmt__hint_union(ti_fmt_t *fmt, cleri_node_t *nd)
+{
+    cleri_node_t *child = nd        /* sequence */
+            ->children->next        /* list */
+            ->children;             /* first child */
+
+    if (buf_write(&fmt->buf, '('))
+        return -1;
+
+    do
+    {
+        if (fmt__hint(fmt, child))
+            return -1;
+
+        if (!child->next)
+            break;
+
+        if (buf_append_str(&fmt->buf, " | "))
+            return -1;
+        child = child->next->next;
+    }
+    while (1);
+
+    return buf_write(&fmt->buf, ')');
+}
+
+static int fmt__ret_hint(ti_fmt_t *fmt, cleri_node_t *nd)
+{
+    if (!nd)
+        return 0;
+    return -(
+        buf_append_str(&fmt->buf, "-> ") ||
+        fmt__hint_union(fmt, nd->children->next) ||
+        buf_write(&fmt->buf, ' ')
+    );
+}
+
+static int fmt__var_hint(ti_fmt_t *fmt, cleri_node_t *nd)
+{
+    if (!nd)
+        return 0;
+    return -(
+        buf_append_str(&fmt->buf, ": ") ||
+        fmt__hint(fmt, nd->children->next)
+    );
+}
+
+static int fmt__hint_list(ti_fmt_t *fmt, cleri_node_t *nd)
+{
+    return -(
+        buf_append_str(&fmt->buf, "list<") ||
+        fmt__hint(fmt, nd->children->next->next) ||
+        buf_write(&fmt->buf, '>')
+    );
+}
+
+static int fmt__hint_set(ti_fmt_t *fmt, cleri_node_t *nd)
+{
+    return -(
+        buf_append_str(&fmt->buf, "set<") ||
+        fmt__hint(fmt, nd->children->next->next) ||
+        buf_write(&fmt->buf, '>')
+    );
+}
+
+static int fmt__hint_thing(ti_fmt_t *fmt, cleri_node_t *nd)
+{
+    return -(
+        buf_append_str(&fmt->buf, "thing<") ||
+        fmt__hint(fmt, nd->children->next->next) ||
+        buf_write(&fmt->buf, '>')
+    );
+}
+
+static int fmt__hint_dict(ti_fmt_t *fmt, cleri_node_t *nd)
+{
+    cleri_node_t *child = nd->children->next->next;
+    return -(
+        buf_append_str(&fmt->buf, "dict<") ||
+        buf_append(&fmt->buf, child->str, child->len) ||
+        buf_write(&fmt->buf, ':') ||
+        fmt__hint(fmt, child->next->next) ||
+        buf_write(&fmt->buf, '>')
+    );
+}
+
+static int fmt__hint_ti(ti_fmt_t *fmt, cleri_node_t *nd)
+{
+    cleri_node_t *child = nd           /* sequence */
+            ->children->next            /* list */
+            ->children;
+    cleri_node_t *key, *hint;
+
+    /* Use indentation if more than 1 element */
+    _Bool with_indent = child && child->next && child->next->next;
+
+    if (with_indent)
+    {
+        if (buf_append_str(&fmt->buf, "{\n"))
+            return -1;
+        ++fmt->indent;
+        do
+        {
+            key = child->children;
+            hint = child->children->next->next;
+
+            if (ti_fmt_indent(fmt) ||
+                buf_append(&fmt->buf, key->str, key->len) ||
+                buf_write(&fmt->buf, ':') ||
+                buf_write(&fmt->buf, ' ') ||
+                fmt__hint(fmt, hint))
+                return -1;
+
+            if (buf_append_str(&fmt->buf, ",\n"))
+                return -1;
+        }
+        while (child->next && (child = child->next->next));
+        --fmt->indent;
+
+        return fmt__indent_str(fmt, "}");
+    }
+
+    key = child ? child->children : NULL;
+    hint = child ? child->children->next->next : NULL;
+
+    if (buf_write(&fmt->buf, '{') ||
+        (child && (
+                buf_append(&fmt->buf, key->str, key->len) ||
+                buf_append_str(&fmt->buf, ": ") ||
+                fmt__hint(fmt, hint)
+        )) ||
+        buf_write(&fmt->buf, '}')
+    ) return -1;
+
+    return 0;
+}
+
+static int fmt__hint_arr(ti_fmt_t *fmt, cleri_node_t *nd)
+{
+    cleri_node_t *child = nd           /* sequence */
+            ->children->next            /* list */
+            ->children;
+    /* Use indentation if more than 1 element */
+    _Bool with_indent = child && child->next && child->next->next;
+
+    if (with_indent)
+    {
+        if (buf_append_str(&fmt->buf, "[\n"))
+            return -1;
+        ++fmt->indent;
+        do
+        {
+            if (ti_fmt_indent(fmt) ||
+                fmt__hint(fmt, child) ||
+                buf_append_str(&fmt->buf, ",\n"))
+                return -1;
+        }
+        while (child->next && (child = child->next->next));
+        --fmt->indent;
+
+        return fmt__indent_str(fmt, "]");
+    }
+
+
+    if (buf_write(&fmt->buf, '[') ||
+        (child && fmt__hint(fmt, child)) ||
+        buf_write(&fmt->buf, ']'))
+        return -1;
+
+    return 0;
+}
+
+static int fmt__hint(ti_fmt_t *fmt, cleri_node_t *nd)
+{
+    nd = nd->children;
+    switch (nd->cl_obj->gid)
+    {
+        case CLERI_GID_HINT_LIST:
+            return fmt__hint_list(fmt, nd);
+        case CLERI_GID_HINT_SET:
+            return fmt__hint_set(fmt, nd);
+        case CLERI_GID_HINT_THING:
+            return fmt__hint_thing(fmt, nd);
+        case CLERI_GID_HINT_DICT:
+            return fmt__hint_dict(fmt, nd);
+        case CLERI_GID_HINT_UNION:
+            return fmt__hint_union(fmt, nd);
+        case CLERI_GID_HINT_TI:
+            return fmt__hint_ti(fmt, nd);
+        case CLERI_GID_HINT_ARR:
+            return fmt__hint_arr(fmt, nd);
+        case CLERI_GID_NAME:
+        case CLERI_GID_T_INT:
+        case CLERI_GID_T_STRING:
+            return buf_append(&fmt->buf, nd->str, nd->len);
+    }
+    return 0;
+}
+
 static int fmt__closure(ti_fmt_t *fmt, cleri_node_t *nd)
 {
     cleri_node_t *first, *child;
@@ -74,18 +275,21 @@ static int fmt__closure(ti_fmt_t *fmt, cleri_node_t *nd)
 
     for(child = first; child; child = child->next ? child->next->next : NULL)
     {
+        cleri_node_t *namend = child->children;
         if (child != first)
             if (buf_append_str(&fmt->buf, ", "))
                 return -1;
 
-        if (buf_append(&fmt->buf, child->str, child->len))
+        if (buf_append(&fmt->buf, namend->str, namend->len) ||
+            fmt__var_hint(fmt, namend->next))
             return -1;
     }
 
-    if (buf_append_str(&fmt->buf, "| "))
+    if (buf_append_str(&fmt->buf, "| ") ||
+        fmt__ret_hint(fmt, ti_closure_hint_nd(nd)))
         return -1;
 
-    return fmt__statement(fmt, nd->children->next->next->next);
+    return fmt__statement(fmt, ti_closure_statement_nd(nd));
 }
 
 static int fmt__function(ti_fmt_t *fmt, cleri_node_t *nd)

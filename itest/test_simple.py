@@ -24,6 +24,7 @@ class TestSimple(TestBase):
 
     @default_test_setup(num_nodes=3, seed=1, threshold_full_storage=10)
     async def async_run(self):
+        self.maxDiff = 1000
 
         await self.node0.init_and_run()
 
@@ -35,8 +36,54 @@ class TestSimple(TestBase):
         client.close()
         await client.wait_closed()
 
-    async def test_hello_world(self, client):
-        await client.query('"Hello world!"')
+    # async def test_hello_world(self, client: Client):
+    #     q = client.query
+    #     await q('"Hello world!"')
+
+    async def test_simple_with_hints(self, client: Client):
+        q = client.query
+        res, fstr = await q("""//ti
+            f = |x: (int), y:    int| -> ({x: str, y: int}) {`x: {x}, y: {y}`;};
+            [f(3, 4), str(f)];
+        """)
+
+        self.assertEqual(res, "x: 3, y: 4")
+        self.assertEqual(fstr, (
+            '|x: (int), y: int| -> ({\n'
+            '\tx: str,\n\ty: int,\n}) {\n\t`x: {x}, y: {y}`;\n}'))
+
+    async def test_interfaces(self, client: Client):
+        q = client.query
+        res = await q("""//ti
+            .restrict('int?');
+            interfaces();
+        """)
+        root = res.pop('root')
+        self.assertEqual(root, {'kind': 'thing', 'type': 'int | nil'})
+
+        res = await q("""//ti
+            set_type('T', {});
+            .restrict('T?');
+            interfaces();
+        """)
+        root = res.pop('root')
+        self.assertEqual(root, {'kind': 'thing', 'type': 'T | nil'})
+
+        res = await q("""//ti
+            del_type('T');
+            .names = ['Iris'];
+            interfaces();
+        """)
+        root = res.pop('root')
+        self.assertEqual(root, {'kind': 'thing', 'keys': {'names': 'list'}})
+
+        res = await q("""//ti
+            set_type('T', {names: '[str]'});
+            .to_type('T');
+            interfaces();
+        """)
+        root = res.pop('root')
+        self.assertEqual(root, {'kind': 'type', 'name': 'T'})
 
 
 if __name__ == '__main__':

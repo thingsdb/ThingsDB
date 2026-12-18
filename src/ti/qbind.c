@@ -110,6 +110,7 @@
 #include <ti/fn/fnimport.h>
 #include <ti/fn/fnindexof.h>
 #include <ti/fn/fnint.h>
+#include <ti/fn/fninterfaces.h>
 #include <ti/fn/fnisarray.h>
 #include <ti/fn/fnisascii.h>
 #include <ti/fn/fnisbool.h>
@@ -322,7 +323,7 @@ static void qbind__statement(ti_qbind_t *qbind, cleri_node_t *nd);
  */
 enum
 {
-    TOTAL_KEYWORDS = 297,
+    TOTAL_KEYWORDS = 298,
     MIN_WORD_LENGTH = 2,
     MAX_WORD_LENGTH = 17,
     MIN_HASH_VALUE = 54,
@@ -364,7 +365,6 @@ static inline unsigned int qbind__hash(
         852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
         852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
         852, 852, 852, 852, 852, 852
-
     };
 
     register unsigned int hval = n;
@@ -611,6 +611,7 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="import",            .fn=do__f_import,               ROOT_CE},
     {.name="index_of",          .fn=do__f_index_of,             CHAIN_NE},
     {.name="int",               .fn=do__f_int,                  ROOT_NE},
+    {.name="interfaces",        .fn=do__f_interfaces,           ROOT_NE},
     {.name="is_array",          .fn=do__f_is_array,             ROOT_NE},
     {.name="is_ascii",          .fn=do__f_is_ascii,             ROOT_NE},
     {.name="is_bool",           .fn=do__f_is_bool,              ROOT_NE},
@@ -1146,13 +1147,14 @@ static inline void qbind__closure(ti_qbind_t *qbind, cleri_node_t *nd)
 
     nd->data = ti_do_closure;
     nd->children->data = NULL;
+    ti_closure_statement_nd(nd) = nd->children->next->next->next->next
+        ? nd->children->next->next->next->next
+        : nd->children->next->next->next;
 
     qbind->flags &= ~(TI_QBIND_FLAG_FOR_LOOP|TI_QBIND_FLAG_WSE);
 
     /* investigate the statement, the rest can be skipped */
-    qbind__statement(
-            qbind,
-            nd->children->next->next->next);
+    qbind__statement(qbind, ti_closure_statement_nd(nd));
 
     closure_wse = (qbind->flags & TI_QBIND_FLAG_WSE) ? TI_CLOSURE_FLAG_WSE : 0;
     nd->children->next->data = (void *)closure_wse;

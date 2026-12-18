@@ -69,6 +69,7 @@
 #include <ti/val.inline.h>
 #include <ti/vbool.h>
 #include <ti/verror.h>
+#include <ti/version.h>
 #include <ti/vfloat.h>
 #include <ti/vint.h>
 #include <ti/vset.h>

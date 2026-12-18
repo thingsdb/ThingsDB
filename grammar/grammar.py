@@ -79,10 +79,38 @@ class LangDef(Grammar):
 
     name = Regex(RE_NAME)
 
-    chain = Ref()
-    closure = Sequence(x_closure, List(name), '|', THIS)
-    t_ano = Sequence(x_ano, List(Sequence(name, ':', Optional(THIS))), '}')
+    hint = Ref()
+    hint_ti = Sequence('{', List(Sequence(name, ':', hint)), '}')
+    hint_arr = Sequence('[', List(hint), ']')
+    hint_set = Sequence(Keyword('set'), '<', hint, '>')
+    hint_list = Sequence(Keyword('list'), '<', hint, '>')
+    hint_dict = Sequence(Keyword('dict'), '<', Choice(
+        Keyword('any'),
+        Keyword('uuid'),
+        Keyword('int'),
+        Keyword('str'),
+    ), ':', hint, '>')
+    hint_thing = Sequence(Keyword('thing'), '<', hint, '>')
+    hint_union = Sequence('(', List(hint, delimiter='|', mi=1, opt=False), ')')
 
+    hint = Choice(
+        hint_list,
+        hint_dict,
+        hint_thing,
+        hint_set,
+        name,
+        hint_union,
+        hint_ti,
+        hint_arr,
+        t_string,
+        t_int,
+    )
+
+    ret_hint = Sequence('->', hint_union)
+    var_hint = Sequence(':', hint)
+    closure_vars = List(Sequence(name, Optional(var_hint)))
+    closure = Sequence(x_closure, closure_vars, '|', Optional(ret_hint), THIS)
+    t_ano = Sequence(x_ano, List(Sequence(name, ':', Optional(THIS))), '}')
     thing = Sequence(x_thing, List(Sequence(name, ':', Optional(THIS))), '}')
     array = Sequence(x_array, List(THIS), ']')
     function = Sequence(x_function, List(THIS), x_function_close)
@@ -130,6 +158,7 @@ class LangDef(Grammar):
         Optional(Sequence(x_assign, THIS))
     ))
 
+    chain = Ref()
     chain = Sequence(
         x_chain,
         name_opt_more,

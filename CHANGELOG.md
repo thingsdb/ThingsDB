@@ -1,5 +1,6 @@
 # v1.16.0-alpha0
 
+* Fix allowing `nil` after using `?` in the `restrict(..)` function, issue #518.
 
 # v1.15.6
 

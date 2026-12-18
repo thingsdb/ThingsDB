@@ -5,7 +5,7 @@
  * should be used with the libcleri module.
  *
  * Source class: LangDef
- * Created at: 2026-10-09 12:56:03
+ * Created at: 2026-12-18 14:32:23
  */
 #ifndef CLERI_EXPORT_LANGDEF_H_
 #define CLERI_EXPORT_LANGDEF_H_
@@ -69,7 +69,6 @@ enum cleri_grammar_ids {
     CLERI_GID_T_REGEX,
     CLERI_GID_T_STRING,
     CLERI_GID_T_TRUE,
-    CLERI_GID_VAR,
     CLERI_GID_VAR_OPT_MORE,
     CLERI_GID_X_ANO,
     CLERI_GID_X_ARRAY,

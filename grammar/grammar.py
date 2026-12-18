@@ -78,11 +78,9 @@ class LangDef(Grammar):
     t_true = Keyword('true')
 
     name = Regex(RE_NAME)
-    var = Regex(RE_NAME)
 
     chain = Ref()
-
-    closure = Sequence(x_closure, List(var), '|', THIS)
+    closure = Sequence(x_closure, List(name), '|', THIS)
     t_ano = Sequence(x_ano, List(Sequence(name, ':', Optional(THIS))), '}')
 
     thing = Sequence(x_thing, List(Sequence(name, ':', Optional(THIS))), '}')
@@ -121,7 +119,7 @@ class LangDef(Grammar):
 
     name_opt_more = Sequence(name, Optional(Choice(function, assign)))
     var_opt_more = Sequence(
-        var,
+        name,
         Optional(Choice(function, assign, instance, enum_)))
 
     # note: slice is also used for a simple index
@@ -169,7 +167,7 @@ class LangDef(Grammar):
     for_statement = Sequence(
         k_for,
         '(',
-        List(var, mi=1, opt=False),
+        List(name, mi=1, opt=False),
         k_in,
         THIS,
         ')',
@@ -263,10 +261,26 @@ if __name__ == '__main__':
     c, h = langdef.export_c(target='langdef', headerf='<langdef/langdef.h>')
     with open('../src/langdef/langdef.c', 'w') as cfile:
         # Overwrite the old export (last 127 chars)
+        c = c.replace(
+            'cleri_grammar_t * compile_langdef(void)',
+            'cleri_grammar_t *compile_langdef(void)')
+        c = c.replace('<=> == != <= >= < >', '== != <=> <= >= < >')
         cfile.write(c[:-127])
         cfile.write(grammar2)
 
+
     with open('../inc/langdef/langdef.h', 'w') as hfile:
+        h = h.replace('''
+cleri_grammar_t * compile_langdef(void);
+''', '''
+cleri_grammar_t *compile_langdef(void);
+
+/* TODO: (COMPAT) For compatibility with < v1.5 (old syntax) */
+cleri_grammar_t *compile_compat1(void);
+
+/* TODO: (COMPAT) For compatibility with < v1.10.1 (without ! syntax) */
+cleri_grammar_t *compile_compat2(void);
+''')
         hfile.write(h)
 
     print('Finished export to c')

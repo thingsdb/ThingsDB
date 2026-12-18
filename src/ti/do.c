@@ -1265,7 +1265,7 @@ static int do__fixed_name(ti_query_t *query, cleri_node_t *nd, ex_t *e)
      * This function is only called in a non-collection scope as all known
      * constants are only applicable in the node- and thingsdb scope.
      */
-    assert(nd->cl_obj->gid == CLERI_GID_VAR);
+    assert(nd->cl_obj->gid == CLERI_GID_NAME);
 
     register size_t n = nd->len;
     register uint32_t key = do__hash(nd->str, n);
@@ -1646,7 +1646,7 @@ static int do__enum_get(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 static inline int do__var(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
     assert(e->nr == 0);
-    assert(nd->cl_obj->gid == CLERI_GID_VAR);
+    assert(nd->cl_obj->gid == CLERI_GID_NAME);
     assert(query->rval == NULL);
 
     ti_prop_t *prop = do__get_var(query, nd);

@@ -57,8 +57,7 @@ void ti_ncache_destroy(ti_ncache_t *ncache)
 
 int ncache__gen_name(vec_t *vcache, cleri_node_t *nd, ex_t *e)
 {
-    assert(nd->cl_obj->gid == CLERI_GID_NAME ||
-            nd->cl_obj->gid == CLERI_GID_VAR);
+    assert(nd->cl_obj->gid == CLERI_GID_NAME);
     assert(vec_space(vcache));
 
     nd->data = ti_names_get(nd->str, nd->len);

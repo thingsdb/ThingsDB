@@ -5,7 +5,7 @@
  * should be used with the libcleri module.
  *
  * Source class: LangDef
- * Created at: 2026-10-09 12:56:03
+ * Created at: 2026-12-18 14:32:23
  */
 
 #include <langdef/langdef.h>
@@ -60,13 +60,12 @@ cleri_grammar_t *compile_langdef(void)
     cleri_t *t_string = cleri_regex(CLERI_GID_T_STRING, "^(((?:\'(?:[^\']*)\')+)|((?:\"(?:[^\"]*)\")+))");
     cleri_t *t_true = cleri_keyword(CLERI_GID_T_TRUE, "true", CLERI_CASE_SENSITIVE);
     cleri_t *name = cleri_regex(CLERI_GID_NAME, "^[A-Za-z_][0-9A-Za-z_]{0,254}(?![0-9A-Za-z_])");
-    cleri_t *var = cleri_regex(CLERI_GID_VAR, "^[A-Za-z_][0-9A-Za-z_]{0,254}(?![0-9A-Za-z_])");
     cleri_t *chain = cleri_ref();
     cleri_t *closure = cleri_sequence(
         CLERI_GID_CLOSURE,
         4,
         x_closure,
-        cleri_list(CLERI_NONE, var, cleri_token(CLERI_NONE, ","), 0, 0, 1),
+        cleri_list(CLERI_NONE, name, cleri_token(CLERI_NONE, ","), 0, 0, 1),
         cleri_token(CLERI_NONE, "|"),
         CLERI_THIS
     );
@@ -182,7 +181,7 @@ cleri_grammar_t *compile_langdef(void)
     cleri_t *var_opt_more = cleri_sequence(
         CLERI_GID_VAR_OPT_MORE,
         2,
-        var,
+        name,
         cleri_optional(CLERI_NONE, cleri_choice(
             CLERI_NONE,
             CLERI_FIRST_MATCH,
@@ -254,7 +253,7 @@ cleri_grammar_t *compile_langdef(void)
         7,
         k_for,
         cleri_token(CLERI_NONE, "("),
-        cleri_list(CLERI_NONE, var, cleri_token(CLERI_NONE, ","), 1, 0, 0),
+        cleri_list(CLERI_NONE, name, cleri_token(CLERI_NONE, ","), 1, 0, 0),
         k_in,
         CLERI_THIS,
         cleri_token(CLERI_NONE, ")"),

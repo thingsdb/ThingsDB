@@ -915,7 +915,6 @@ int ti_closure_interface_params(
         msgpack_packer *pk)
 {
     cleri_node_t *first, *child;
-    LOGC("closure vars: %u", closure->vars->n);
     if (msgpack_pack_array(pk, closure->vars->n))
         return -1;
 
@@ -934,7 +933,7 @@ int ti_closure_interface_params(
         if (namend->next)
         {
             size_t n;
-            char *hint = ti_fmt_hint(namend->next, &n);
+            char *hint = ti_fmt_hint(namend->next->children->next, &n);
             if (!hint)
                 return -1;
             int rc = mp_pack_strn(pk, hint, n);
@@ -950,7 +949,6 @@ int ti_closure_interface_params(
             return -1;
     }
     return 0;
-
 }
 
 int ti_closure_interface_returns(ti_closure_t *closure, msgpack_packer *pk)

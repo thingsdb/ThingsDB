@@ -1,6 +1,5 @@
 #include <ti/fn/fn.h>
 
-
 typedef struct
 {
     _Bool include_builtins;
@@ -111,6 +110,22 @@ static int interfaces__wpo_type(ti_type_t *type, msgpack_packer *pk)
     );
 }
 
+static int interfaces__enum(ti_enum_t *enum_, msgpack_packer *pk)
+{
+    return -(
+        mp_pack_strn(pk, enum_->rname->data, enum_->rname->n) ||
+        ti_enum_interface(enum_, pk)
+    );
+}
+
+static int interfaces__procedure(ti_procedure_t *procedure, msgpack_packer *pk)
+{
+    return -(
+        mp_pack_strn(pk, procedure->name->str, procedure->name->n) ||
+        ti_procedure_interface(procedure, pk)
+    );
+}
+
 static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
     const int nargs = fn_get_nargs(nd);
@@ -128,6 +143,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     msgpack_sbuffer buffer;
     msgpack_packer pk;
     size_t keys, wpo = 0;
+    uint8_t scope_flag = TI_BUILTIN_SCOPE_COLLECTION;
 
     if (fn_nargs_max("interfaces", DOC_INTERFACES, 1, nargs, e))
         return e->nr;
@@ -148,6 +164,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     if (query->qbind.flags & TI_QBIND_FLAG_THINGSDB)
     {
+        scope_flag = TI_BUILTIN_SCOPE_THINGSDB;
         o.include_root = false;
         o.include_types = false;
         o.include_wpo_types = false;
@@ -155,6 +172,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     else if (!collection)
     {
+        scope_flag = TI_BUILTIN_SCOPE_NODE;
         o.include_root = false;
         o.include_types = false;
         o.include_wpo_types = false;
@@ -254,8 +272,10 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
      *****************************************/
     if (o.include_enums)
     {
+        smap_t *smap = collection->enums->smap;
         if (mp_pack_str(&pk, "enums") ||
-            msgpack_pack_map(&pk, 0))  // TODO
+            msgpack_pack_map(&pk, smap->n) ||
+            smap_values(smap, (smap_val_cb) interfaces__enum, &pk))
             goto mem_error;
     }
 
@@ -264,8 +284,10 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
      *****************************************/
     if (o.include_procedures)
     {
+        smap_t *smap = collection->procedures;
         if (mp_pack_str(&pk, "procedures") ||
-            msgpack_pack_map(&pk, 0))  // TODO
+            msgpack_pack_map(&pk, smap->n) ||
+            smap_values(smap, (smap_val_cb) interfaces__procedure, &pk))
             goto mem_error;
     }
 
@@ -279,11 +301,11 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             goto mem_error;
 
         if (mp_pack_str(&pk, "types") ||
-            msgpack_pack_map(&pk, 0))  // TODO
+            ti_builtins_pack_types(&pk))
             goto mem_error;
 
         if (mp_pack_str(&pk, "functions") ||
-            msgpack_pack_map(&pk, 0))  // TODO
+            ti_builtins_pack_functions(scope_flag, &pk))
             goto mem_error;
     }
 

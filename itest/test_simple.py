@@ -59,7 +59,7 @@ class TestSimple(TestBase):
             interfaces({include_root: true});
         """)
         root = res.pop('root')
-        self.assertEqual(root, {'kind': 'thing', 'type': 'int | nil'})
+        self.assertEqual(root, {'kind': 'thing', 'type': '(int | nil)'})
 
         res = await q("""//ti
             set_type('T', {});
@@ -67,7 +67,7 @@ class TestSimple(TestBase):
             interfaces({include_root: true});
         """)
         root = res.pop('root')
-        self.assertEqual(root, {'kind': 'thing', 'type': 'T | nil'})
+        self.assertEqual(root, {'kind': 'thing', 'type': '(T | nil)'})
 
         res = await q("""//ti
             del_type('T');
@@ -95,6 +95,100 @@ class TestSimple(TestBase):
             interfaces({include_types: true});
         """)
         types = res.pop('types')
-        self.assertEqual(types, {})
+        self.assertEqual(types, {
+            'T': {
+                'fields': {'name': '(str | nil)'},
+                'kind': 'type',
+                'methods': {
+                    'to_upper': {
+                        'kind': 'method',
+                        'name': 'to_upper',
+                        'owner': 'T',
+                        'params': [{'name': 'this', 'type': 'T'}],
+                        'returns': 'str',
+                        'wse': False
+                    }
+                },
+                'name': 'T'
+            }
+        })
+
+    async def test_interfaces_procedrues(self, client: Client):
+        q = client.query
+        res = await q("""//ti
+            new_procedure('add_one', |x: int| -> (int) x+1);
+            interfaces({include_procedures: true});
+        """)
+        procedures = res.pop('procedures')
+        self.assertEqual(procedures, {
+            'add_one': {
+                'kind': 'procedure',
+                'name': 'add_one',
+                'params': [{'name': 'x', 'type': 'int'}],
+                'returns': 'int',
+                'wse': False
+            }
+        })
+
+    async def test_interfaces_builtins(self, client: Client):
+        q = client.query
+        res = await q("""//ti
+            interfaces({include_builtins: true});
+        """)
+        builtins = res.pop('builtins')
+        functions = builtins['functions']
+        bool_fn = functions['bool']
+        types = builtins['types']
+        list_t = types['list']
+        self.assertEqual(bool_fn, {
+            'kind': 'builtin_function',
+            'name': 'bool',
+            'params': [{'name': 'value', 'optional': True, 'type': 'any'}],
+            'returns': 'bool',
+            'wse': False
+        })
+        self.assertEqual(list_t, {
+            'kind': 'builtin_type',
+            'methods': {'map_id': {'kind': 'method',
+                                   'name': 'map_id',
+                                   'owner': 'list',
+                                   'params': [],
+                                   'returns': 'list<int>',
+                                   'wse': False}},
+            'name': 'list'})
+
+    async def test_interfaces_enums(self, client: Client):
+        q = client.query
+        res = await q("""//ti
+            set_enum('E', {
+                RED: {},
+                set_color: |m, c: int| -> (nil) {
+                    m.value().color = c;
+                    nil;
+                }
+            });
+            interfaces({include_enums: true});
+        """)
+        enums = res['enums']
+        self.assertEqual(enums, {
+            'E': {
+                'default': 'RED',
+                'kind': 'enum',
+                'members': {'RED': {'#': 2}},
+                'methods': {'set_color': {
+                    'kind': 'method',
+                    'name': 'set_color',
+                    'owner': 'E',
+                    'params': [{'name': 'm', 'type': 'E'},
+                                {'name': 'c', 'type': 'int'}],
+                    'returns': 'nil',
+                    'wse': True
+                }},
+                'name': 'E',
+                'type': 'thing'
+            }
+        })
+
+
 if __name__ == '__main__':
     run_test(TestSimple())

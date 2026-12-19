@@ -200,6 +200,57 @@ int ti_enum_members_check(ti_enum_t *enum_, ex_t *e)
     return 0;
 }
 
+static int enum__interface_members(ti_enum_t *enum_, msgpack_packer *pk)
+{
+    if (msgpack_pack_map(pk, enum_->members->n))
+        return -1;
+
+    for (vec_each(enum_->members, ti_member_t, m))
+        if (mp_pack_strn(pk, m->name->str, m->name->n) ||
+            ti_member_to_pk(m, pk))
+            return -1;
+    return 0;
+}
+
+static int enum__interface_methods(ti_enum_t *enum_, msgpack_packer *pk)
+{
+    if (msgpack_pack_map(pk, enum_->methods->n))
+        return -1;
+
+    for (vec_each(enum_->methods, ti_method_t, m))
+        if (mp_pack_strn(pk, m->name->str, m->name->n) ||
+            ti_method_interface(m, enum_->rname, pk))
+            return -1;
+    return 0;
+}
+
+int ti_enum_interface(ti_enum_t *enum_, msgpack_packer *pk)
+{
+    ti_member_t *def = vec_first(enum_->members);
+    const char *tp = ti_enum_tp_str(enum_);
+    return -(
+        msgpack_pack_map(pk, 6) ||
+
+        mp_pack_str(pk, "kind") ||
+        mp_pack_str(pk, "enum") ||
+
+        mp_pack_str(pk, "name") ||
+        mp_pack_strn(pk, enum_->rname->data, enum_->rname->n) ||
+
+        mp_pack_str(pk, "type") ||
+        mp_pack_str(pk, tp) ||
+
+        mp_pack_str(pk, "default") ||
+        mp_pack_strn(pk, def->name->str, def->name->n) ||
+
+        mp_pack_str(pk, "members") ||
+        enum__interface_members(enum_, pk) ||
+
+        mp_pack_str(pk, "methods") ||
+        enum__interface_methods(enum_, pk)
+    );
+}
+
 /*
  * this does not increment with a reference
  */

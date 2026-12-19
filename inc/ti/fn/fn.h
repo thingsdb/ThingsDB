@@ -14,6 +14,7 @@
 #include <ti/ano.h>
 #include <ti/async.h>
 #include <ti/auth.h>
+#include <ti/builtins.h>
 #include <ti/closure.h>
 #include <ti/closure.inline.h>
 #include <ti/collection.inline.h>

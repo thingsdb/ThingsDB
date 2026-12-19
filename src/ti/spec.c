@@ -391,7 +391,7 @@ const char * ti_spec_type_str(
         ti_raw_t *tpname = type->rname;
         if (nillable)
         {
-            int len = snprintf(buf, cap, "%.*s | nil",
+            int len = snprintf(buf, cap, "(%.*s | nil)",
                     (int)tpname->n, (const char *)tpname->data);
             *n = len > 0 ? (size_t)len : 0;
             return buf;
@@ -403,8 +403,8 @@ const char * ti_spec_type_str(
     switch ((ti_spec_enum_t) spec)
     {
     case TI_SPEC_ANY:           s = "any"; break;
-    case TI_SPEC_OBJECT:        s = nillable ? "thing | nil" : "thing"; break;
-    case TI_SPEC_RAW:           s = nillable ? "str | bytes | nil" : "str | bytes"; break;
+    case TI_SPEC_OBJECT:        s = nillable ? "(thing | nil)" : "thing"; break;
+    case TI_SPEC_RAW:           s = nillable ? "(str | bytes | nil)" : "(str | bytes)"; break;
     case TI_SPEC_EMAIL:
     case TI_SPEC_URL:
     case TI_SPEC_TEL:
@@ -412,30 +412,30 @@ const char * ti_spec_type_str(
     case TI_SPEC_STR_RANGE:
     case TI_SPEC_STR:
     case TI_SPEC_UTF8_RANGE:
-    case TI_SPEC_UTF8:          s = nillable ? "str | nil" : "str"; break;
-    case TI_SPEC_BYTES:         s = nillable ? "bytes | nil" : "bytes"; break;
+    case TI_SPEC_UTF8:          s = nillable ? "(str | nil)" : "str"; break;
+    case TI_SPEC_BYTES:         s = nillable ? "(bytes | nil)" : "bytes"; break;
     case TI_SPEC_INT_RANGE:
     case TI_SPEC_INT:
     case TI_SPEC_UINT:
     case TI_SPEC_PINT:
-    case TI_SPEC_NINT:          s = nillable ? "int | nil" : "int"; break;
+    case TI_SPEC_NINT:          s = nillable ? "(int | nil)" : "int"; break;
     case TI_SPEC_FLOAT_RANGE:
-    case TI_SPEC_FLOAT:         s = nillable ? "float | nil" : "float"; break;
-    case TI_SPEC_NUMBER:        s = nillable ? "int | float | nil" : "int | float"; break;
-    case TI_SPEC_BOOL:          s = nillable ? "bool | nil" : "bool"; break;
-    case TI_SPEC_UUID:          s = nillable ? "uuid | nil" : "uuid"; break;
-    case TI_SPEC_TEMPLATE:      s = nillable ? "template | nil" : "template"; break;
-    case TI_SPEC_ARR:           s = nillable ? "list | nil" : "list"; break;
-    case TI_SPEC_SET:           s = nillable ? "set | nil" : "set"; break;
-    case TI_SPEC_DICT:          s = nillable ? "dict | nil" : "dict"; break;
-    case TI_SPEC_DATETIME:      s = nillable ? "datetime | nil" : "datetime"; break;
-    case TI_SPEC_TIMEVAL:       s = nillable ? "timeval | nil" : "timeval"; break;
-    case TI_SPEC_REGEX:         s = nillable ? "regex | nil" : "regex"; break;
-    case TI_SPEC_CLOSURE:       s = nillable ? "closure | nil" : "closure"; break;
-    case TI_SPEC_ERROR:         s = nillable ? "error | nil" : "error"; break;
-    case TI_SPEC_ROOM:          s = nillable ? "room | nil" : "room"; break;
-    case TI_SPEC_TASK:          s = nillable ? "task | nil" : "task"; break;
-    case TI_SPEC_ENUM:          s = nillable ? "enum | nil" : "enum"; break;
+    case TI_SPEC_FLOAT:         s = nillable ? "(float | nil)" : "float"; break;
+    case TI_SPEC_NUMBER:        s = nillable ? "(int | float | nil)" : "(int | float)"; break;
+    case TI_SPEC_BOOL:          s = nillable ? "(bool | nil)" : "bool"; break;
+    case TI_SPEC_UUID:          s = nillable ? "(uuid | nil)" : "uuid"; break;
+    case TI_SPEC_TEMPLATE:      s = nillable ? "(template | nil)" : "template"; break;
+    case TI_SPEC_ARR:           s = nillable ? "(list | nil)" : "list"; break;
+    case TI_SPEC_SET:           s = nillable ? "(set | nil)" : "set"; break;
+    case TI_SPEC_DICT:          s = nillable ? "(dict | nil)" : "dict"; break;
+    case TI_SPEC_DATETIME:      s = nillable ? "(datetime | nil)" : "datetime"; break;
+    case TI_SPEC_TIMEVAL:       s = nillable ? "(timeval | nil)" : "timeval"; break;
+    case TI_SPEC_REGEX:         s = nillable ? "(regex | nil)" : "regex"; break;
+    case TI_SPEC_CLOSURE:       s = nillable ? "(closure | nil)" : "closure"; break;
+    case TI_SPEC_ERROR:         s = nillable ? "(error | nil)" : "error"; break;
+    case TI_SPEC_ROOM:          s = nillable ? "(room | nil)" : "room"; break;
+    case TI_SPEC_TASK:          s = nillable ? "(task | nil)" : "task"; break;
+    case TI_SPEC_ENUM:          s = nillable ? "(enum | nil)" : "enum"; break;
     case TI_SPEC_TYPE:
     case TI_SPEC_ARR_TYPE:
         assert(0);  /* not possible for wrap-only */
@@ -452,7 +452,7 @@ const char * ti_spec_type_str(
         ti_raw_t *enuname = enu->rname;
         if (nillable)
         {
-            int len = snprintf(buf, cap, "%.*s | nil",
+            int len = snprintf(buf, cap, "(%.*s | nil)",
                     (int)enuname->n, (const char *)enuname->data);
             *n = len > 0 ? (size_t)len : 0;
             return buf;
@@ -471,7 +471,7 @@ int ti_spec_pack_type(
         ti_collection_t *collection,
         msgpack_packer *pk)
 {
-    char buf[TI_NAME_MAX + 7];  /* room for " | nil\0" */
+    char buf[TI_NAME_MAX + 9];  /* room for "( | nil)\0" */
     size_t n;
     const char *s = ti_spec_type_str(spec, collection, buf, sizeof(buf), &n);
     return mp_pack_strn(pk, s, n);

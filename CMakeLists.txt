@@ -134,6 +134,7 @@ set(SOURCES
     src/ti/backup.c
     src/ti/backups.c
     src/ti/build.c
+    src/ti/builtins.c
     src/ti/cfg.c
     src/ti/change.c
     src/ti/changes.c

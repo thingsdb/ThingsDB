@@ -33,6 +33,7 @@ int ti_procedure_info_to_pk(
 ti_val_t *ti_procedure_as_mpval(
         ti_procedure_t *procedure,
         _Bool with_definition);
+int ti_procedure_interface(ti_procedure_t *procedure, msgpack_packer *pk);
 
 struct ti_procedure_s
 {

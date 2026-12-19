@@ -52,7 +52,7 @@ ti_member_t *ti_enum_member_by_val_e(
 ti_val_t *ti_enum_as_mpval(ti_enum_t *enum_);
 int ti_enum_to_pk(ti_enum_t *enum_, ti_vp_t *vp);
 int ti_enum_members_check(ti_enum_t *enum_, ex_t *e);
-
+int ti_enum_interface(ti_enum_t *enum_, msgpack_packer *pk);
 
 /*
  * TODO (COMPAT) For compatibility with ThingsDB < v1.7.0

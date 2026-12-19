@@ -151,3 +151,25 @@ ti_val_t *ti_procedure_as_mpval(
 
     return (ti_val_t *)raw;
 }
+
+int ti_procedure_interface(ti_procedure_t *procedure, msgpack_packer *pk)
+{
+    return -(
+        msgpack_pack_map(pk, 5) ||
+
+        mp_pack_str(pk, "kind") ||
+        mp_pack_str(pk, "procedure") ||
+
+        mp_pack_str(pk, "name") ||
+        mp_pack_strn(pk, procedure->name->str, procedure->name->n) ||
+
+        mp_pack_str(pk, "params") ||
+        ti_closure_interface_params(procedure->closure, NULL, pk) ||
+
+        mp_pack_str(pk, "returns") ||
+        ti_closure_interface_returns(procedure->closure, pk) ||
+
+        mp_pack_str(pk, "wse") ||
+        mp_pack_bool(pk, procedure->closure->flags & TI_CLOSURE_FLAG_WSE)
+    );
+}

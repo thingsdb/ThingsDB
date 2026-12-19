@@ -10,6 +10,7 @@
 #include <ti/api.h>
 #include <ti/async.h>
 #include <ti/auth.h>
+#include <ti/builtins.h>
 #include <ti/change.h>
 #include <ti/collection.h>
 #include <ti/collections.h>
@@ -246,6 +247,7 @@ int ti_init(void)
     ti_names_inject_common();
     ti_verror_init();
     ti_qbind_init();
+    // ti_builtins_init();  TODO!!!!
     ti_field_init();
     ti_modules_init();
 

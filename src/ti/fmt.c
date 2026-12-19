@@ -89,7 +89,7 @@ static int fmt__hint_union(ti_fmt_t *fmt, cleri_node_t *nd)
     return buf_write(&fmt->buf, ')');
 }
 
-static int fmt__hint_returs(ti_fmt_t *fmt, cleri_node_t *nd)
+static int fmt__ret_hint(ti_fmt_t *fmt, cleri_node_t *nd)
 {
     if (!nd)
         return 0;
@@ -300,7 +300,7 @@ static int fmt__closure(ti_fmt_t *fmt, cleri_node_t *nd)
     }
 
     if (buf_append_str(&fmt->buf, "| ") ||
-        fmt__hint_returs(fmt, ti_closure_hint_nd(nd)))
+        fmt__ret_hint(fmt, ti_closure_hint_nd(nd)))
         return -1;
 
     return fmt__statement(fmt, ti_closure_statement_nd(nd));

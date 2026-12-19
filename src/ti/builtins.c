@@ -295,9 +295,26 @@ static const method_t list_methods[] = {
         .returns = "int",
         .params = list_push_params,
         .nparams = 1,
+        .wse = 1,
+    },
+};
+
+/* -------------------------------------------------------------------------
+ * Str methods
+ * ------------------------------------------------------------------------- */
+
+static const param_t str_upper_params[] = { };
+
+static const method_t str_methods[] = {
+    {
+        .name = "upper",
+        .returns = "str",
+        .params = str_upper_params,
+        .nparams = 0,
         .wse = 0,
     },
 };
+
 
 /* -------------------------------------------------------------------------
  * Built-in types
@@ -317,6 +334,11 @@ static const type_t builtin_types[] = {
         .t_name = "list",
         .methods = list_methods,
         .nmethods = sizeof(list_methods) / sizeof(list_methods[0]),
+    },
+    {
+        .t_name = "str",
+        .methods = str_methods,
+        .nmethods = sizeof(str_methods) / sizeof(str_methods[0]),
     },
 };
 
@@ -374,7 +396,6 @@ static inline int builtins__pack_params(
     for (size_t i = 0; i < nparams; i++)
     {
         size_t nfields = 2 + !!params[i].optional + !!params[i].variadic;
-        LOGC("n: %zu", nfields);
         if (msgpack_pack_map(pk, nfields) ||
             mp_pack_str(pk, "name") || mp_pack_str(pk, params[i].name) ||
             mp_pack_str(pk, "type") || mp_pack_str(pk, params[i].type))

@@ -1744,9 +1744,17 @@ int ti_type_requires_wpo(ti_type_t *type, ex_t *e)
     return 0;
 }
 
+
+
 int ti_type_interface(ti_type_t *type, msgpack_packer *pk)
 {
-    if (msgpack_pack_map(pk, 4) ||
+    ti_name_t *idname = type->idname;
+    size_t nreadonly = !!idname;
+    for (vec_each(type->fields, ti_field_t, field))
+        if (field->flags & TI_FIELD_FLAG_RO)
+            nreadonly++;
+
+    if (msgpack_pack_map(pk, 4 + !!nreadonly + !!idname) ||
         mp_pack_str(pk, "kind") ||
         (
             ti_type_is_wrap_only(type)
@@ -1754,9 +1762,21 @@ int ti_type_interface(ti_type_t *type, msgpack_packer *pk)
                 : mp_pack_str(pk, "type")
         ) ||
         mp_pack_str(pk, "name") ||
-        mp_pack_strn(pk, type->rname->data, type->rname->n) ||
-        mp_pack_str(pk, "fields") ||
-        msgpack_pack_map(pk, type->fields->n))
+        mp_pack_strn(pk, type->rname->data, type->rname->n))
+        return -1;
+
+    if (idname && (
+            mp_pack_str(pk, "id_field") ||
+            mp_pack_strn(pk, idname->str, idname->n)))
+        return -1;
+
+    if (mp_pack_str(pk, "fields") ||
+        msgpack_pack_map(pk, type->fields->n + !!idname))
+        return -1;
+
+    if (idname && (
+            mp_pack_strn(pk, idname->str, idname->n) ||
+            mp_pack_str(pk, "int")))
         return -1;
 
     for (vec_each(type->fields, ti_field_t, field))
@@ -1765,6 +1785,22 @@ int ti_type_interface(ti_type_t *type, msgpack_packer *pk)
             ti_field_interface(field, pk))
             return -1;
     }
+
+    if (nreadonly)
+    {
+        if (mp_pack_str(pk, "ro_fields") ||
+            msgpack_pack_array(pk, nreadonly))
+            return -1;
+
+        if (idname && mp_pack_strn(pk, idname->str, idname->n))
+            return -1;
+
+        for (vec_each(type->fields, ti_field_t, field))
+            if (field->flags & TI_FIELD_FLAG_RO)
+                if (mp_pack_strn(pk, field->name->str, field->name->n))
+                    return -1;
+    }
+
     if (mp_pack_str(pk, "methods") ||
         msgpack_pack_map(pk, type->methods->n))
         return -1;

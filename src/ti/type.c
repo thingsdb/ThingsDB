@@ -1748,7 +1748,11 @@ int ti_type_interface(ti_type_t *type, msgpack_packer *pk)
 {
     if (msgpack_pack_map(pk, 4) ||
         mp_pack_str(pk, "kind") ||
-        mp_pack_str(pk, "type") ||
+        (
+            ti_type_is_wrap_only(type)
+                ? mp_pack_str(pk, "wpo_type")
+                : mp_pack_str(pk, "type")
+        ) ||
         mp_pack_str(pk, "name") ||
         mp_pack_strn(pk, type->rname->data, type->rname->n) ||
         mp_pack_str(pk, "fields") ||
@@ -1762,7 +1766,14 @@ int ti_type_interface(ti_type_t *type, msgpack_packer *pk)
             return -1;
     }
     if (mp_pack_str(pk, "methods") ||
-        msgpack_pack_map(pk, 0))  // TODO type->methods->n
+        msgpack_pack_map(pk, type->methods->n))
         return -1;
+
+    for (vec_each(type->methods, ti_method_t, method))
+    {
+        if (mp_pack_strn(pk, method->name->str, method->name->n) ||
+            ti_method_interface(method, type->rname, pk))
+            return -1;
+    }
     return 0;
 }

@@ -44,5 +44,8 @@ int ti_method_set_name_e(
         size_t n,
         ex_t *e);
 void ti_method_set_closure(ti_method_t *method, ti_closure_t *closure);
-
+int ti_method_interface(
+        ti_method_t *method,
+        ti_raw_t *owner,
+        msgpack_packer *pk);
 #endif  /* TI_METHOD_H_ */

@@ -5,7 +5,7 @@
  * should be used with the libcleri module.
  *
  * Source class: LangDef
- * Created at: 2026-12-18 19:32:22
+ * Created at: 2026-12-19 09:02:25
  */
 
 #include <langdef/langdef.h>
@@ -113,6 +113,28 @@ cleri_grammar_t *compile_langdef(void)
         ),
         cleri_token(CLERI_NONE, ":"),
         hint,
+        cleri_token(CLERI_NONE, ">")
+    );
+    cleri_t *hint_wrap = cleri_sequence(
+        CLERI_GID_HINT_WRAP,
+        6,
+        cleri_keyword(CLERI_NONE, "wrap", CLERI_CASE_SENSITIVE),
+        cleri_token(CLERI_NONE, "<"),
+        cleri_choice(
+            CLERI_NONE,
+            CLERI_FIRST_MATCH,
+            2,
+            hint_ti,
+            name
+        ),
+        cleri_token(CLERI_NONE, ":"),
+        cleri_choice(
+            CLERI_NONE,
+            CLERI_FIRST_MATCH,
+            2,
+            hint_ti,
+            name
+        ),
         cleri_token(CLERI_NONE, ">")
     );
     cleri_t *hint_thing = cleri_sequence(
@@ -396,11 +418,12 @@ cleri_grammar_t *compile_langdef(void)
     cleri_ref_set(hint, cleri_choice(
         CLERI_GID_HINT,
         CLERI_FIRST_MATCH,
-        10,
+        11,
         hint_list,
         hint_dict,
         hint_thing,
         hint_set,
+        hint_wrap,
         name,
         hint_union,
         hint_ti,

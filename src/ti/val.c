@@ -958,7 +958,7 @@ int ti_val_init_common(void)
     val__parent_type_name = (ti_val_t *)ti_names_from_str_slow("parent_type");
     val__key_name = (ti_val_t *)ti_names_from_str_slow("key");
     val__key_type_name = (ti_val_t *)ti_names_from_str_slow("key_type");
-    val__anonymous_name = (ti_val_t *)ti_names_from_str_slow("<anonymous>");
+    val__anonymous_name = (ti_val_t *)ti_names_from_str_slow("anonymous");
     val__re_email = (ti_val_t *)ti_regex_from_str("/^[a-zA-Z0-9.!#$%%&’*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\\.[a-zA-Z0-9-]+)*$/");
     val__re_url = (ti_val_t *)ti_regex_from_str("/^(https?|ftp):\\/\\/[-a-zA-Z0-9@:%%._\\+~#=]{1,256}\\b([-a-zA-Z0-9@:%%_\\+.~#?&//=]*)$/");
     val__re_tel = (ti_val_t *)ti_regex_from_str("/^[\\+]?(\\([0-9]{1,4}\\)[-\\s\\.]?){0,2}([0-9]{1,4}[-\\s]?){3,5}$/");

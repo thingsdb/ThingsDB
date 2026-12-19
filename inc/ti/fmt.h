@@ -24,6 +24,8 @@ void ti_fmt_init(ti_fmt_t *fmt, int spaces);
 void ti_fmt_clear(ti_fmt_t *fmt);
 int ti_fmt_nd(ti_fmt_t *fmt, cleri_node_t *nd);
 int ti_fmt_strn(ti_fmt_t *fmt, const char *str, size_t n);
+char *ti_fmt_hint(cleri_node_t *nd, size_t *n);
+char *ti_fmt_hint_returns(cleri_node_t *nd, size_t *n);
 
 static inline int ti_fmt_indent(ti_fmt_t *fmt)
 {

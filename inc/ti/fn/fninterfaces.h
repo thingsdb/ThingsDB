@@ -6,6 +6,7 @@ typedef struct
     _Bool include_builtins;
     _Bool include_root;
     _Bool include_types;
+    _Bool include_wpo_types;
     _Bool include_enums;
     _Bool include_procedures;
     ex_t *e;
@@ -33,6 +34,11 @@ static int interfaces__option(
     {
         dst = &w->include_types;
         opt = "include_types";
+    }
+    else if (ti_raw_eq_strn(key, "include_wpo_types", 17))
+    {
+        dst = &w->include_wpo_types;
+        opt = "include_wpo_types";
     }
     else if (ti_raw_eq_strn(key, "include_enums", 13))
     {
@@ -78,16 +84,42 @@ static int interfaces__keys(
     );
 }
 
+static int interfaces__count_wpo(ti_type_t *type, size_t *wpo)
+{
+    if (ti_type_is_wrap_only(type))
+        (*wpo)++;
+    return 0;
+}
 
+static int interfaces__type(ti_type_t *type, msgpack_packer *pk)
+{
+    if (ti_type_is_wrap_only(type))
+        return 0;
+    return -(
+        mp_pack_strn(pk, type->rname->data, type->rname->n) ||
+        ti_type_interface(type, pk)
+    );
+}
+
+static int interfaces__wpo_type(ti_type_t *type, msgpack_packer *pk)
+{
+    if (!ti_type_is_wrap_only(type))
+        return 0;
+    return -(
+        mp_pack_strn(pk, type->rname->data, type->rname->n) ||
+        ti_type_interface(type, pk)
+    );
+}
 
 static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
     const int nargs = fn_get_nargs(nd);
     interfaces__walk_t o = {
-        .include_root = true,
-        .include_types = true,
-        .include_enums = true,
-        .include_procedures = true,
+        .include_root = false,
+        .include_types = false,
+        .include_wpo_types = false,
+        .include_enums = false,
+        .include_procedures = false,
         .include_builtins = false,
         .e = e,
     };
@@ -95,7 +127,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_raw_t *raw;
     msgpack_sbuffer buffer;
     msgpack_packer pk;
-    size_t keys;
+    size_t keys, wpo = 0;
 
     if (fn_nargs_max("interfaces", DOC_INTERFACES, 1, nargs, e))
         return e->nr;
@@ -118,12 +150,14 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         o.include_root = false;
         o.include_types = false;
+        o.include_wpo_types = false;
         o.include_enums = false;
     }
     else if (!collection)
     {
         o.include_root = false;
         o.include_types = false;
+        o.include_wpo_types = false;
         o.include_enums = false;
         o.include_procedures = false;
     }
@@ -131,10 +165,17 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     keys = 2 + (
         o.include_root +
         o.include_types +
+        o.include_wpo_types +
         o.include_enums +
         o.include_procedures +
         o.include_builtins
     );
+
+    if (o.include_types || o.include_wpo_types)
+    {
+        smap_t *smap = collection->types->smap;
+        (void) smap_values(smap, (smap_val_cb) interfaces__count_wpo, &wpo);
+    }
 
     mp_sbuffer_alloc_init(&buffer, sizeof(ti_raw_t), sizeof(ti_raw_t));
     msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
@@ -191,8 +232,20 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     {
         smap_t *smap = collection->types->smap;
         if (mp_pack_str(&pk, "types") ||
-            msgpack_pack_map(&pk, smap->n) ||
-            smap_values(smap, (smap_val_cb) ti_type_interface, &pk))
+            msgpack_pack_map(&pk, smap->n - wpo) ||
+            smap_values(smap, (smap_val_cb) interfaces__type, &pk))
+            goto mem_error;
+    }
+
+    /*****************************************
+     * Pack WPO Types
+     *****************************************/
+    if (o.include_wpo_types)
+    {
+        smap_t *smap = collection->types->smap;
+        if (mp_pack_str(&pk, "wpo_types") ||
+            msgpack_pack_map(&pk, wpo) ||
+            smap_values(smap, (smap_val_cb) interfaces__wpo_type, &pk))
             goto mem_error;
     }
 

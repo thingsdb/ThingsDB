@@ -84,7 +84,7 @@ class TestAno(TestBase):
 
         with self.assertRaisesRegex(
                 TypeError,
-                r'the <anonymous> type definition contains dependencies '
+                r'the `anonymous` type definition contains dependencies '
                 r'on other types or enumerators, which is not permitted; '
                 r'to resolve this, create a fully named wrap-only type'):
             await q("""//ti
@@ -209,12 +209,12 @@ class TestAno(TestBase):
         res = await q("""//ti
                 type(&{});
                 """)
-        self.assertEqual(res, "<anonymous>")
+        self.assertEqual(res, "anonymous")
 
         res = await q("""//ti
                 type({}.wrap(&{}));
                 """)
-        self.assertEqual(res, "<<anonymous>>")
+        self.assertEqual(res, "<anonymous>")
 
         res = await q("""//ti
                 .a1;

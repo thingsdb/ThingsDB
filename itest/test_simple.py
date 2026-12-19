@@ -52,11 +52,11 @@ class TestSimple(TestBase):
             '|x: (int), y: int| -> ({\n'
             '\tx: str,\n\ty: int,\n}) {\n\t`x: {x}, y: {y}`;\n}'))
 
-    async def test_interfaces(self, client: Client):
+    async def test_interfaces_root(self, client: Client):
         q = client.query
         res = await q("""//ti
             .restrict('int?');
-            interfaces();
+            interfaces({include_root: true});
         """)
         root = res.pop('root')
         self.assertEqual(root, {'kind': 'thing', 'type': 'int | nil'})
@@ -64,7 +64,7 @@ class TestSimple(TestBase):
         res = await q("""//ti
             set_type('T', {});
             .restrict('T?');
-            interfaces();
+            interfaces({include_root: true});
         """)
         root = res.pop('root')
         self.assertEqual(root, {'kind': 'thing', 'type': 'T | nil'})
@@ -72,7 +72,7 @@ class TestSimple(TestBase):
         res = await q("""//ti
             del_type('T');
             .names = ['Iris'];
-            interfaces();
+            interfaces({include_root: true});
         """)
         root = res.pop('root')
         self.assertEqual(root, {'kind': 'thing', 'keys': {'names': 'list'}})
@@ -80,11 +80,21 @@ class TestSimple(TestBase):
         res = await q("""//ti
             set_type('T', {names: '[str]'});
             .to_type('T');
-            interfaces();
+            interfaces({include_root: true});
         """)
         root = res.pop('root')
         self.assertEqual(root, {'kind': 'type', 'name': 'T'})
 
-
+    async def test_interfaces_types(self, client: Client):
+        q = client.query
+        res = await q("""//ti
+            set_type('T', {
+                name: 'str?',
+                to_upper: |this| -> (str) this.name.upper(),
+            });
+            interfaces({include_types: true});
+        """)
+        types = res.pop('types')
+        self.assertEqual(types, {})
 if __name__ == '__main__':
     run_test(TestSimple())

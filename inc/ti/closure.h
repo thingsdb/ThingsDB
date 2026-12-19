@@ -85,6 +85,11 @@ int ti_closure_call_one_arg(
 ti_raw_t *ti_closure_doc(ti_closure_t *closure);
 ti_raw_t *ti_closure_def(ti_closure_t *closure);
 _Bool ti_closure_arg_used(ti_closure_t *closure, size_t n);
+int ti_closure_interface_params(
+        ti_closure_t *closure,
+        ti_raw_t *owner,  /* may be NULL */
+        msgpack_packer *pk);
+int ti_closure_interface_returns(ti_closure_t *closure, msgpack_packer *pk);
 
 static inline void ti_closure_vars_prop(
         ti_closure_t *closure,

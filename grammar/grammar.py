@@ -90,6 +90,13 @@ class LangDef(Grammar):
         Keyword('int'),
         Keyword('str'),
     ), ':', hint, '>')
+    hint_wrap = Sequence(Keyword('wrap'), '<', Choice(
+        hint_ti,
+        name
+    ), ':', Choice(
+        hint_ti,
+        name
+    ), '>')
     hint_thing = Sequence(Keyword('thing'), '<', hint, '>')
     hint_union = Sequence('(', List(hint, delimiter='|', mi=1, opt=False), ')')
 
@@ -98,6 +105,7 @@ class LangDef(Grammar):
         hint_dict,
         hint_thing,
         hint_set,
+        hint_wrap,
         name,
         hint_union,
         hint_ti,

@@ -215,6 +215,19 @@ static const method_t closure_methods[] = {
 static const param_t datetime_extract_params[] = {
     { "key", "str", .optional=1, .variadic=0 },
 };
+static const param_t datetime_format_params[] = {
+    { "fmt", "str", .optional=0, .variadic=0 },
+};
+static const param_t datetime_move_params[] = {
+    { "unit", "str", .optional=0, .variadic=0 },
+    { "num", "int", .optional=0, .variadic=0 },
+};
+static const param_t datetime_replace_params[] = {
+    { "values", "(thing | typed)", .optional=0, .variadic=0 },
+};
+static const param_t datetime_to_params[] = {
+    { "zone", "str", .optional=0, .variadic=0 },
+};
 
 static const method_t datetime_methods[] = {
     {
@@ -224,13 +237,88 @@ static const method_t datetime_methods[] = {
         .nparams = 1,
         .wse = 0,
     },
+    {
+        .name = "format",
+        .returns = "str",
+        .params = datetime_format_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "move",
+        .returns = "datetime",
+        .params = datetime_move_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "replace",
+        .returns = "datetime",
+        .params = datetime_replace_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "to",
+        .returns = "datetime",
+        .params = datetime_to_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "week",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "weekday",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "yday",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "zone",
+        .returns = "(str | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+
 };
 
 /* -------------------------------------------------------------------------
  * Dict methods
  * ------------------------------------------------------------------------- */
+static const param_t dict_copy_params[] = {
+    { "deep", "int", .optional=1, .variadic=0 },
+};
 
-static const method_t dict_methods[] = { };
+static const method_t dict_methods[] = {
+    {
+        .name = "clear",
+        .returns = "nil",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 1,
+    },
+    {
+        .name = "copy",
+        .returns = "dict",
+        .params = dict_copy_params,
+        .nparams = 0,
+        .wse = 0,
+    }
+};
 
 /* -------------------------------------------------------------------------
  * Enum methods

@@ -403,7 +403,7 @@ const char * ti_spec_type_str(
     switch ((ti_spec_enum_t) spec)
     {
     case TI_SPEC_ANY:           s = "any"; break;
-    case TI_SPEC_OBJECT:        s = nillable ? "(thing | nil)" : "thing"; break;
+    case TI_SPEC_OBJECT:        s = nillable ? "(thing | typed | nil)" : "(thing | typed)"; break;
     case TI_SPEC_RAW:           s = nillable ? "(str | bytes | nil)" : "(str | bytes)"; break;
     case TI_SPEC_EMAIL:
     case TI_SPEC_URL:

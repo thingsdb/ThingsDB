@@ -58,6 +58,7 @@ int ti_module_call(
         cleri_node_t *nd,
         ex_t *e);
 void ti_module_set_source_err(ti_module_t *module, const char *fmt, ...);
+int ti_module_interface(ti_module_t *module, msgpack_packer *pk);
 
 static inline _Bool ti_module_is_py(ti_module_t *module)
 {

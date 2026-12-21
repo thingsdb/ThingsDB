@@ -81,9 +81,7 @@ int ti_enum_create_placeholders(ti_enum_t *enum_, size_t n, ex_t *e)
 
 int ti_enum_prealloc(ti_enum_t *enum_, size_t sz, ex_t *e)
 {
-    if (!sz)
-        ex_set(e, EX_VALUE_ERROR, "cannot create an empty enum type");
-    else if (vec_make(&enum_->members, sz))
+    if (vec_make(&enum_->members, sz))
         ex_set_mem(e);
 
     return e->nr;
@@ -417,9 +415,15 @@ int ti_enum_init_from_thing(ti_enum_t *enum_, ti_thing_t *thing, ex_t *e)
     if (ti_enum_prealloc(enum_, ti_thing_n(thing), e))
         return e->nr;
 
-    return ti_thing_is_object(thing)
+    if (ti_thing_is_object(thing)
         ? enum__init_thing_o(enum_, thing, e)
-        : enum__init_thing_t(enum_, thing, e);
+        : enum__init_thing_t(enum_, thing, e))
+        return e->nr;
+
+    if (!enum_->members->n)
+        ex_set(e, EX_VALUE_ERROR, "enum needs at least one member");
+
+    return e->nr;
 }
 
 int ti_enum_set_members_from_vup(ti_enum_t *enum_, ti_vup_t *vup, ex_t *e)
@@ -557,6 +561,12 @@ int ti_enum_init_members_from_vup(ti_enum_t *enum_, ti_vup_t *vup, ex_t *e)
                 "failed unpacking members for enum `%s`;"
                 "expecting the members as an array",
                 enum_->name);
+        return e->nr;
+    }
+
+    if (!obj.via.sz)
+    {
+        ex_set(e, EX_VALUE_ERROR, "enum needs at least one member");
         return e->nr;
     }
 

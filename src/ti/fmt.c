@@ -161,6 +161,16 @@ static int fmt__hint_wrap(ti_fmt_t *fmt, cleri_node_t *nd)
     );
 }
 
+static int fmt__hint_future(ti_fmt_t *fmt, cleri_node_t *nd)
+{
+    return -(
+        buf_append_str(&fmt->buf, "future<") ||
+        fmt__hint(fmt, nd->children->next->next) ||
+        buf_write(&fmt->buf, '>')
+    );
+}
+
+
 static int fmt__hint_ti(ti_fmt_t *fmt, cleri_node_t *nd)
 {
     cleri_node_t *child = nd           /* sequence */
@@ -262,6 +272,8 @@ static int fmt__hint(ti_fmt_t *fmt, cleri_node_t *nd)
             return fmt__hint_dict(fmt, nd);
         case CLERI_GID_HINT_WRAP:
             return fmt__hint_wrap(fmt, nd);
+        case CLERI_GID_HINT_FUTURE:
+            return fmt__hint_future(fmt, nd);
         case CLERI_GID_HINT_UNION:
             return fmt__hint_union(fmt, nd);
         case CLERI_GID_HINT_TI:
@@ -901,6 +913,7 @@ char *ti_fmt_hint_returns(cleri_node_t *nd, size_t *n)
         ->children;             /* first child */
     ti_fmt_t fmt;
     ti_fmt_init(&fmt, TI_FMT_TAB);
+
 
     if (child->next ? fmt__hint_union(&fmt, nd) : fmt__hint(&fmt, child))
     {

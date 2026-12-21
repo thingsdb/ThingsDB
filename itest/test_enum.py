@@ -82,9 +82,19 @@ class TestEnum(TestBase):
 
         with self.assertRaisesRegex(
                 ValueError,
-                'cannot create an empty enum type'):
+                'enum needs at least one member'):
             await client.query(r'''
                 set_enum('Color', {});
+            ''')
+
+        # bug #519
+        with self.assertRaisesRegex(
+                ValueError,
+                'enum needs at least one member'):
+            await client.query(r'''
+                set_enum('Color', {
+                    test: || nil,
+                });
             ''')
 
         self.assertIs(await client.query(r'''

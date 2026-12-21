@@ -10,7 +10,8 @@
 #include <ti/api.h>
 #include <ti/async.h>
 #include <ti/auth.h>
-#include <ti/builtins.h>
+#include <ti/builtin/builtin_functions.h>
+#include <ti/builtin/builtin_types.h>
 #include <ti/change.h>
 #include <ti/collection.h>
 #include <ti/collections.h>

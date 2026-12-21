@@ -14,7 +14,8 @@
 #include <ti/ano.h>
 #include <ti/async.h>
 #include <ti/auth.h>
-#include <ti/builtins.h>
+#include <ti/builtin/builtin_functions.h>
+#include <ti/builtin/builtin_types.h>
 #include <ti/closure.h>
 #include <ti/closure.inline.h>
 #include <ti/collection.inline.h>
@@ -810,9 +811,9 @@ static int fn_call_f_try_n(
     ti_mod_expose_t *expose = ti_mod_expose_by_strn(module, name, n);
 
     if (expose)
-        return expose->closure
-                ? ti_mod_closure_call(expose, query, nd, e)
-                : ti_mod_expose_call(expose, query, nd, e);
+        return expose->argmap
+                ? ti_mod_expose_call(expose, query, nd, e)
+                : ti_mod_closure_call(expose, query, nd, e);
 
     ex_set(e, EX_LOOKUP_ERROR,
             "module `%s` has no function `%.*s`",

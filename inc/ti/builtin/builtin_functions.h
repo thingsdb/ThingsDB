@@ -1,5 +1,5 @@
-#ifndef TI_BUILTINS_H_
-#define TI_BUILTINS_H_
+#ifndef TI_BUILTINS_FUNCTIONS_H_
+#define TI_BUILTINS_FUNCTIONS_H_
 
 #include <msgpack.h>
 #include <stddef.h>
@@ -13,8 +13,7 @@
                                      TI_BUILTIN_SCOPE_NODE | \
                                      TI_BUILTIN_SCOPE_COLLECTION)
 
-void ti_builtins_init(void);
-int ti_builtins_pack_types(msgpack_packer *pk);
-int ti_builtins_pack_functions(uint8_t scope_flag, msgpack_packer *pk);
+void ti_builtin_functions_init(void);
+int ti_builtin_functions_pack(uint8_t scope_flag, msgpack_packer *pk);
 
-#endif /* TI_BUILTINS_H_ */
+#endif /* TI_BUILTINS_FUNCTIONS_H_ */

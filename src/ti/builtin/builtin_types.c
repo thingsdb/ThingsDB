@@ -1,0 +1,708 @@
+#include <msgpack.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <ti/scope.h>
+#include <ti/builtin/builtin_types.h>
+#include <util/mpack.h>
+#include <util/logger.h>
+
+typedef struct
+{
+    const char *name;
+    const char *type;
+    _Bool optional;
+    _Bool variadic;
+} param_t;
+
+typedef struct
+{
+    const char *name;
+    const char *returns;
+    const param_t *params;
+    size_t nparams;
+    _Bool wse;
+} method_t;
+
+typedef struct
+{
+    const char *t_name;
+    const method_t *methods;
+    size_t nmethods;
+} type_t;
+
+static const param_t no_params[] = { };
+
+/*
+ * Hash for Built-in Types
+ *
+ *  pcre2grep -o1 '\.t_name\s\=\s\"(\w+)' builtins.c | gperf -E -k '*,1,$' -m 800 --constants-prefix T_
+ */
+enum
+{
+    T_TOTAL_KEYWORDS = 3,
+    T_MIN_WORD_LENGTH = 3,
+    T_MAX_WORD_LENGTH = 4,
+    T_MIN_HASH_VALUE = 3,
+    T_MAX_HASH_VALUE = 5
+};
+
+static const type_t *builtins__t_map[T_MAX_HASH_VALUE+1];
+
+static inline unsigned int builtins__t_hash(
+        register const char *s,
+        register size_t n)
+{
+    static unsigned short asso_values[] =
+    {
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 1, 6,
+        6, 6, 6, 6, 6, 0, 6, 6, 0, 6,
+        0, 0, 6, 6, 6, 0, 0, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6
+    };
+
+    register unsigned int hval = n;
+
+    switch (hval)
+    {
+        default:
+            hval += asso_values[(unsigned char)s[16]];
+            /*fall through*/
+        case 16:
+            hval += asso_values[(unsigned char)s[15]];
+            /*fall through*/
+        case 15:
+            hval += asso_values[(unsigned char)s[14]];
+            /*fall through*/
+        case 14:
+            hval += asso_values[(unsigned char)s[13]];
+            /*fall through*/
+        case 13:
+            hval += asso_values[(unsigned char)s[12]];
+            /*fall through*/
+        case 12:
+            hval += asso_values[(unsigned char)s[11]];
+            /*fall through*/
+        case 11:
+            hval += asso_values[(unsigned char)s[10]];
+            /*fall through*/
+        case 10:
+            hval += asso_values[(unsigned char)s[9]];
+            /*fall through*/
+        case 9:
+            hval += asso_values[(unsigned char)s[8]];
+            /*fall through*/
+        case 8:
+            hval += asso_values[(unsigned char)s[7]];
+            /*fall through*/
+        case 7:
+            hval += asso_values[(unsigned char)s[6]];
+            /*fall through*/
+        case 6:
+            hval += asso_values[(unsigned char)s[5]];
+            /*fall through*/
+        case 5:
+            hval += asso_values[(unsigned char)s[4]];
+            /*fall through*/
+        case 4:
+            hval += asso_values[(unsigned char)s[3]];
+            /*fall through*/
+        case 3:
+            hval += asso_values[(unsigned char)s[2]];
+            /*fall through*/
+        case 2:
+            hval += asso_values[(unsigned char)s[1]];
+            /*fall through*/
+        case 1:
+            hval += asso_values[(unsigned char)s[0]];
+            break;
+    }
+    return hval;
+}
+
+/* -------------------------------------------------------------------------
+ * Anonymous methods
+ * ------------------------------------------------------------------------- */
+static const method_t anonymous_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Bool methods
+ * ------------------------------------------------------------------------- */
+static const method_t bool_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Bytes methods
+ * ------------------------------------------------------------------------- */
+static const param_t bytes_decrypt_params[] = {
+    { "key", "(str | bytes)", .optional=0, .variadic=0 },
+};
+static const param_t bytes_encrypt_params[] = {
+    { "key", "(str | bytes)", .optional=0, .variadic=0 },
+};
+
+static const method_t bytes_methods[] = {
+    {
+        .name = "decrypt",
+        .returns = "bytes",
+        .params = bytes_decrypt_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "encrypt",
+        .returns = "bytes",
+        .params = bytes_encrypt_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "len",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+ };
+
+ /* -------------------------------------------------------------------------
+ * Closure methods
+ * ------------------------------------------------------------------------- */
+static const param_t closure_call_params[] = {
+    { "arg", "any", .optional=1, .variadic=1 },
+};
+
+static const method_t closure_methods[] = {
+    {
+        .name = "call",
+        .returns = "any",
+        .params = closure_call_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "doc",
+        .returns = "str",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+};
+
+/* -------------------------------------------------------------------------
+ * Datetime methods
+ * ------------------------------------------------------------------------- */
+static const param_t datetime_extract_params[] = {
+    { "key", "str", .optional=1, .variadic=0 },
+};
+
+static const method_t datetime_methods[] = {
+    {
+        .name = "extract",
+        .returns = "(int | {day: int, gmt_offset: int, hour: int, minute: int, month: int, second: int, year: int})",
+        .params = datetime_extract_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+};
+
+/* -------------------------------------------------------------------------
+ * Dict methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t dict_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Enum methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t enum_methods[] = {
+    {
+        .name = "name",
+        .returns = "str",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "value",
+        .returns = "(int | float | str | bytes | thing | typed)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+};
+
+/* -------------------------------------------------------------------------
+ * Error methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t error_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Float methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t float_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Future methods
+ * ------------------------------------------------------------------------- */
+
+static const param_t future_params[] = {
+    { "callback", "closure", .optional=0, .variadic=0 },
+};
+
+static const method_t future_methods[] = {
+    {
+        .name = "else",
+        .returns = "self",
+        .params = future_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "then",
+        .returns = "self",
+        .params = future_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+};
+
+/* -------------------------------------------------------------------------
+ * Int methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t int_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * List methods
+ * ------------------------------------------------------------------------- */
+static const param_t list_find_params[] = {
+    { "callback", "closure", .optional=0, .variadic=0 },
+    { "alt", "any", .optional=1, .variadic=0 },
+};
+static const param_t list_push_params[] = {
+    { "item", "any", .optional=0, .variadic=1 },
+};
+
+static const method_t list_methods[] = {
+    {
+        .name = "find",
+        .returns = "any",
+        .params = list_find_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "map_id",
+        .returns = "list<int>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "push",
+        .returns = "int",
+        .params = list_push_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+};
+
+/* -------------------------------------------------------------------------
+ * Mpdata methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t mpdata_methods[] = {
+    {
+        .name = "len",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+};
+
+/* -------------------------------------------------------------------------
+ * Nil methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t nil_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Regex methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t regex_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Room methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t room_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Set methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t set_methods[] = {
+    {
+        .name = "len",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+};
+
+/* -------------------------------------------------------------------------
+ * Str methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t str_methods[] = {
+    {
+        .name = "len",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "lower",
+        .returns = "str",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "upper",
+        .returns = "str",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+};
+
+/* -------------------------------------------------------------------------
+ * Task methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t task_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Template methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t template_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Thing methods
+ * ------------------------------------------------------------------------- */
+
+static const param_t thing_assign_params[] = {
+    { "source", "(thing | typed)", .optional=0, .variadic=0 },
+};
+
+static const method_t thing_methods[] = {
+    {
+        .name = "assign",
+        .returns = "self",
+        .params = thing_assign_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+};
+
+/* -------------------------------------------------------------------------
+ * Timeval methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t timeval_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Tuple methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t tuple_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Typed methods
+ * ------------------------------------------------------------------------- */
+
+
+static const method_t typed_methods[] = {
+    {
+        .name = "assign",
+        .returns = "self",
+        .params = thing_assign_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+    {
+        .name = "len",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+};
+
+/* -------------------------------------------------------------------------
+ * Uuid methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t uuid_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Wrap methods
+ * ------------------------------------------------------------------------- */
+
+static const method_t wrap_methods[] = { };
+
+/* -------------------------------------------------------------------------
+ * Built-in types
+ * ------------------------------------------------------------------------- */
+static const type_t builtin_types[] = {
+    {
+        .t_name = "anonymous",
+        .methods = anonymous_methods,
+        .nmethods = sizeof(anonymous_methods) / sizeof(anonymous_methods[0]),
+    },
+    {
+        .t_name = "bool",
+        .methods = bool_methods,
+        .nmethods = sizeof(bool_methods) / sizeof(bool_methods[0]),
+    },
+    {
+        .t_name = "bytes",
+        .methods = bytes_methods,
+        .nmethods = sizeof(bytes_methods) / sizeof(bytes_methods[0]),
+    },
+    {
+        .t_name = "closure",
+        .methods = closure_methods,
+        .nmethods = sizeof(closure_methods) / sizeof(closure_methods[0]),
+    },
+    {
+        .t_name = "datetime",
+        .methods = datetime_methods,
+        .nmethods = sizeof(datetime_methods) / sizeof(datetime_methods[0]),
+    },
+    {
+        .t_name = "dict",
+        .methods = dict_methods,
+        .nmethods = sizeof(dict_methods) / sizeof(dict_methods[0]),
+    },
+    {
+        .t_name = "enum",
+        .methods = enum_methods,
+        .nmethods = sizeof(enum_methods) / sizeof(enum_methods[0]),
+    },
+    {
+        .t_name = "error",
+        .methods = error_methods,
+        .nmethods = sizeof(error_methods) / sizeof(error_methods[0]),
+    },
+    {
+        .t_name = "float",
+        .methods = float_methods,
+        .nmethods = sizeof(float_methods) / sizeof(float_methods[0]),
+    },
+    {
+        .t_name = "future",
+        .methods = future_methods,
+        .nmethods = sizeof(future_methods) / sizeof(future_methods[0]),
+    },
+    {
+        .t_name = "int",
+        .methods = int_methods,
+        .nmethods = sizeof(int_methods) / sizeof(int_methods[0]),
+    },
+    {
+        .t_name = "list",
+        .methods = list_methods,
+        .nmethods = sizeof(list_methods) / sizeof(list_methods[0]),
+    },
+    {
+        .t_name = "mpdata",
+        .methods = mpdata_methods,
+        .nmethods = sizeof(mpdata_methods) / sizeof(mpdata_methods[0]),
+    },
+    {
+        .t_name = "nil",
+        .methods = nil_methods,
+        .nmethods = sizeof(nil_methods) / sizeof(nil_methods[0]),
+    },
+    {
+        .t_name = "regex",
+        .methods = regex_methods,
+        .nmethods = sizeof(regex_methods) / sizeof(regex_methods[0]),
+    },
+    {
+        .t_name = "room",
+        .methods = room_methods,
+        .nmethods = sizeof(room_methods) / sizeof(room_methods[0]),
+    },
+    {
+        .t_name = "set",
+        .methods = set_methods,
+        .nmethods = sizeof(set_methods) / sizeof(set_methods[0]),
+    },
+    {
+        .t_name = "str",
+        .methods = str_methods,
+        .nmethods = sizeof(str_methods) / sizeof(str_methods[0]),
+    },
+    {
+        .t_name = "task",
+        .methods = task_methods,
+        .nmethods = sizeof(task_methods) / sizeof(task_methods[0]),
+    },
+    {
+        .t_name = "template",
+        .methods = template_methods,
+        .nmethods = sizeof(template_methods) / sizeof(template_methods[0]),
+    },
+    {
+        .t_name = "thing",
+        .methods = thing_methods,
+        .nmethods = sizeof(thing_methods) / sizeof(thing_methods[0]),
+    },
+    {
+        .t_name = "timeval",
+        .methods = timeval_methods,
+        .nmethods = sizeof(timeval_methods) / sizeof(timeval_methods[0]),
+    },
+    {
+        .t_name = "tuple",
+        .methods = tuple_methods,
+        .nmethods = sizeof(tuple_methods) / sizeof(tuple_methods[0]),
+    },
+    {
+        .t_name = "typed",
+        .methods = typed_methods,
+        .nmethods = sizeof(typed_methods) / sizeof(typed_methods[0]),
+    },
+    {
+        .t_name = "uuid",
+        .methods = uuid_methods,
+        .nmethods = sizeof(uuid_methods) / sizeof(uuid_methods[0]),
+    },
+    {
+        .t_name = "wrap",
+        .methods = wrap_methods,
+        .nmethods = sizeof(wrap_methods) / sizeof(wrap_methods[0]),
+    },
+};
+
+/* -------------------------------------------------------------------------
+ * Packers
+ * ------------------------------------------------------------------------- */
+static inline int builtins__pack_params(
+        const param_t *params,
+        size_t nparams,
+        msgpack_packer *pk)
+{
+    if (mp_pack_str(pk, "params") || msgpack_pack_array(pk, nparams))
+        return -1;
+
+    for (size_t i = 0; i < nparams; i++)
+    {
+        size_t nfields = 2 + !!params[i].optional + !!params[i].variadic;
+        if (msgpack_pack_map(pk, nfields) ||
+            mp_pack_str(pk, "name") || mp_pack_str(pk, params[i].name) ||
+            mp_pack_str(pk, "type") || mp_pack_str(pk, params[i].type))
+            return -1;
+
+        if (params[i].optional &&
+            (mp_pack_str(pk, "optional") || mp_pack_bool(pk, 1)))
+            return -1;
+        if (params[i].variadic &&
+            (mp_pack_str(pk, "variadic") || mp_pack_bool(pk, 1)))
+            return -1;
+    }
+    return 0;
+}
+
+static inline int builtins__pack_method(
+        const method_t *m,
+        const type_t *t,
+        msgpack_packer *pk)
+{
+    return -(
+        msgpack_pack_map(pk, 6) ||
+        mp_pack_str(pk, "kind") || mp_pack_str(pk, "method") ||
+        mp_pack_str(pk, "name") || mp_pack_str(pk, m->name) ||
+        mp_pack_str(pk, "owner") || mp_pack_str(pk, t->t_name) ||
+        builtins__pack_params(m->params, m->nparams, pk) ||
+        mp_pack_str(pk, "returns") || mp_pack_str(pk, m->returns) ||
+        mp_pack_str(pk, "wse") || mp_pack_bool(pk, m->wse)
+    );
+}
+
+static inline int builtins__pack_type(const type_t *t, msgpack_packer *pk)
+{
+    if (msgpack_pack_map(pk, 3) ||
+        mp_pack_str(pk, "kind") || mp_pack_str(pk, "builtin_type") ||
+        mp_pack_str(pk, "name") || mp_pack_str(pk, t->t_name) ||
+        mp_pack_str(pk, "methods") || msgpack_pack_map(pk, t->nmethods))
+        return -1;
+
+    for (size_t j = 0; j < t->nmethods; j++)
+    {
+        const method_t *m = &t->methods[j];
+        if (mp_pack_str(pk, m->name) || builtins__pack_method(m, t, pk))
+            return -1;
+    }
+    return 0;
+}
+
+int ti_builtin_types_pack(msgpack_packer *pk)
+{
+    size_t ntypes = sizeof(builtin_types) / sizeof(builtin_types[0]);
+
+    if (msgpack_pack_map(pk, ntypes))
+        return -1;
+
+    for (size_t i = 0; i < ntypes; i++)
+    {
+        const type_t *t = &builtin_types[i];
+        if (mp_pack_str(pk, t->t_name) || builtins__pack_type(t, pk))
+            return -1;
+    }
+    return 0;
+}
+
+void ti_builtin_types_init(void)
+{
+    for (size_t i = 0, n = T_TOTAL_KEYWORDS; i < n; ++i)
+    {
+        const type_t *t = &builtin_types[i];
+        uint32_t key = builtins__t_hash(t->t_name, strlen(t->t_name));
+        assert(builtins__t_map[key] == NULL);
+        assert(key <= T_MAX_HASH_VALUE);
+        builtins__t_map[key] = t;
+    }
+}

@@ -4141,8 +4141,8 @@ int ti_field_interface(ti_field_t *field, msgpack_packer *pk)
                 : mp_pack_fmt(pk, "thing<%.*s>", (int)n, s);
         }
         return nillable
-            ? mp_pack_str(pk, "(thing | nil)")
-            : mp_pack_str(pk, "thing");
+            ? mp_pack_str(pk, "(thing | typed | nil)")
+            : mp_pack_str(pk, "(thing | typed)");
     case TI_SPEC_RAW:           return nillable
                                     ? mp_pack_str(pk, "(str | bytes | nil)")
                                     : mp_pack_str(pk, "(str | bytes)");

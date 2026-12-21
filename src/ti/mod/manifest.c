@@ -59,6 +59,7 @@ typedef enum
     MF__X,
     MF__X_MAP,
     MF__X_DOC,
+    MF__X_SIGNATURE,
     MF__X_DEFAULTS,
     MF__X_DEFAULTS_MAP,
     MF__X_DEFAULTS_DEEP,
@@ -323,6 +324,10 @@ static ti_item_t *manifest__make_item(
     manifest__set_err(__ctx, "expecting a string as `doc` in "TI_MANIFEST", "__notv);
 
 
+#define manifest__err_signature(__ctx, __notv) \
+    manifest__set_err(__ctx, "expecting a string as `signature` in "TI_MANIFEST", "__notv);
+
+
 #define manifest__err_type(__ctx, __notv) \
     manifest__set_err(__ctx, "expecting a string as `type` in "TI_MANIFEST", "__notv);
 
@@ -425,6 +430,7 @@ static int manifest__json_null(void *data)
     case MF__CONFHINT:          return manifest__err_confhint(ctx, TI_NNULL);
     case MF__X:                 return manifest__err_x(ctx, TI_NNULL);
     case MF__X_DOC:             return manifest__set_mode(ctx, MF__X_MAP);
+    case MF__X_SIGNATURE:       return manifest__set_mode(ctx, MF__X_MAP);
     case MF__X_DEFAULTS:        return manifest__err_defaults(ctx, TI_NNULL);
     case MF__X_DEFAULTS_DEEP:   return manifest__err_deep(ctx, TI_NNULL);
     case MF__X_DEFAULTS_LOAD:   return manifest__err_load(ctx, TI_NNULL);
@@ -499,6 +505,7 @@ static int manifest__json_boolean(void *data, int boolean)
     case MF__CONFHINT:          return manifest__err_confhint(ctx, TI_NBOOL);
     case MF__X:                 return manifest__err_x(ctx, TI_NBOOL);
     case MF__X_DOC:             return manifest__err_doc(ctx, TI_NBOOL);
+    case MF__X_SIGNATURE:       return manifest__err_signature(ctx, TI_NBOOL);
     case MF__X_DEFAULTS:        return manifest__err_defaults(ctx, TI_NBOOL);
     case MF__X_DEFAULTS_DEEP:   return manifest__err_deep(ctx, TI_NBOOL);
     case MF__X_DEFAULTS_LOAD:
@@ -606,6 +613,7 @@ static int manifest__json_integer(void *data, long long i)
     case MF__CONFHINT:          return manifest__err_confhint(ctx, TI_NNUM);
     case MF__X:                 return manifest__err_x(ctx, TI_NNUM);
     case MF__X_DOC:             return manifest__err_doc(ctx, TI_NNUM);
+    case MF__X_SIGNATURE:       return manifest__err_signature(ctx, TI_NNUM);
     case MF__X_DEFAULTS:        return manifest__err_defaults(ctx, TI_NNUM);
     case MF__X_DEFAULTS_DEEP:
     {
@@ -713,6 +721,7 @@ static int manifest__json_double(void *data, double d)
     case MF__CONFHINT:          return manifest__err_confhint(ctx, TI_NNUM);
     case MF__X:                 return manifest__err_x(ctx, TI_NNUM);
     case MF__X_DOC:             return manifest__err_doc(ctx, TI_NNUM);
+    case MF__X_SIGNATURE:       return manifest__err_signature(ctx, TI_NNUM);
     case MF__X_DEFAULTS:        return manifest__err_defaults(ctx, TI_NNUM);
     case MF__X_DEFAULTS_DEEP:
     {
@@ -823,7 +832,7 @@ static int manifest__json_string(
                 .immutable_n = 0,
                 .flags = TI_QBIND_FLAG_COLLECTION|TI_QBIND_FLAG_THINGSDB,
         };
-
+        ti_val_drop((ti_val_t *)expose->closure);
         expose->closure = ti_closure_from_strn(
                 &syntax,
                 (const char *)s,
@@ -835,11 +844,14 @@ static int manifest__json_string(
 
         /* both doc and the definition are none critical, so no error checking
          * is required here; */
+        ti_val_drop((ti_val_t *)expose->def);
         expose->def = ti_closure_def(expose->closure);
         doc = ti_closure_doc(expose->closure);
         if (doc)
         {
+            free(expose->doc);
             expose->doc = strndup((const char *)doc->data, doc->n);
+            expose->doc_n = doc->n;
             ti_val_unsafe_drop((ti_val_t *)doc);
         }
         return manifest__set_mode(ctx, MF__EXPOSES_MAP);
@@ -848,8 +860,23 @@ static int manifest__json_string(
     {
         ti_mod_expose_t *expose = ctx->data;
         if (!expose->doc)
+        {
             expose->doc = strndup((const char *)s, n);
+            expose->doc_n = n;
+        }
         return manifest__set_mode(ctx, MF__X_MAP);
+    }
+    case MF__X_SIGNATURE:
+    {
+        ex_t e = {0};
+        ti_mod_expose_t *expose = ctx->data;
+        ti_val_drop((ti_val_t *)expose->closure);
+        expose->closure = ti_closure_from_sig((const char *)s, n, &e);
+        if (!expose->closure)
+            return manifest__set_err(ctx,
+                    "exposing string is not a signature: %s", e.msg);
+
+        return manifest__set_mode(ctx, MF__EXPOSES_MAP);
     }
     case MF__X_DEFAULTS:        return manifest__err_defaults(ctx, TI_NSTR);
     case MF__X_DEFAULTS_DEEP:   return manifest__err_deep(ctx, TI_NSTR);
@@ -991,6 +1018,7 @@ static int manifest__json_start_map(void *data)
             : manifest__set_err(ctx, manifest__err_alloc);
     case MF__X:                 return manifest__set_mode(ctx, MF__X_MAP);
     case MF__X_DOC:             return manifest__err_doc(ctx, TI_NOMAP);
+    case MF__X_SIGNATURE:       return manifest__err_signature(ctx, TI_NOMAP);
     case MF__X_DEFAULTS:        return manifest__set_mode(ctx, MF__X_DEFAULTS_MAP);
     case MF__X_DEFAULTS_DEEP:   return manifest__err_deep(ctx, TI_NOMAP);
     case MF__X_DEFAULTS_LOAD:   return manifest__err_load(ctx, TI_NOMAP);
@@ -1113,6 +1141,8 @@ static int manifest__json_map_key(
     case MF__X_MAP:
         if (manifest__key_equals(s, n, "doc", 3))
             return manifest__set_mode(ctx, MF__X_DOC);
+        if (manifest__key_equals(s, n, "signature", 9))
+            return manifest__set_mode(ctx, MF__X_SIGNATURE);
         if (manifest__key_equals(s, n, "defaults", 8))
             return manifest__set_mode(ctx, MF__X_DEFAULTS);
         if (manifest__key_equals(s, n, "argmap", 6))
@@ -1233,6 +1263,7 @@ static int manifest__json_start_array(void *data)
     case MF__CONFHINT:          return manifest__err_exposes(ctx, NOARRAY);
     case MF__X:                 return manifest__err_x(ctx, NOARRAY);
     case MF__X_DOC:             return manifest__err_doc(ctx, NOARRAY);
+    case MF__X_SIGNATURE:       return manifest__err_signature(ctx, NOARRAY);
     case MF__X_DEFAULTS:        return manifest__err_defaults(ctx, NOARRAY);
     case MF__X_DEFAULTS_DEEP:   return manifest__err_deep(ctx, NOARRAY);
     case MF__X_DEFAULTS_LOAD:   return manifest__err_load(ctx, NOARRAY);
@@ -1371,7 +1402,7 @@ static inline int manifest__has_key(vec_t *defaults, ti_raw_t *key)
     return 0;
 }
 
-static void manifest__force_argmap(ti_mod_expose_t *expose)
+static int manifest__force_argmap(ti_mod_expose_t *expose)
 {
     /* argmap is not critical as the code works without argmap too;
      * However, no argmap is the same as ["*"] which is helpful information
@@ -1382,11 +1413,11 @@ static void manifest__force_argmap(ti_mod_expose_t *expose)
      */
     ti_item_t *item;
     if (expose->argmap || expose->closure)
-        return;
+        return 0;
 
     expose->argmap = vec_new(1);
     if (!expose->argmap)
-        return;
+        return -1;
 
     item = malloc(sizeof(ti_item_t));
     if (!item)
@@ -1398,13 +1429,62 @@ static void manifest__force_argmap(ti_mod_expose_t *expose)
         goto fail1;
 
     VEC_push(expose->argmap, item);
-    return;
+    return 0;
 
 fail1:
     free(item);
 fail0:
     vec_destroy(expose->argmap, NULL);
     expose->argmap = NULL;
+    return -1;
+}
+
+static int manifest__force_sig_closure(ti_mod_expose_t *expose)
+{
+    buf_t buf;
+    buf_init(&buf);
+    ex_t e = {0};
+    int rc = -1;
+
+    assert(expose->argmap);
+
+    if (buf_write(&buf, '|'))
+        goto fail;
+
+    size_t i = 0;
+    for (vec_each(expose->argmap, ti_item_t, item_map), i++)
+    {
+        if (i > 0 && buf_write(&buf, ','))
+            goto fail;
+
+        if (ti_raw_eq_strn(item_map->key, "*", 1))
+        {
+            if (buf_append_str(&buf, "options:(thing|nil)"))
+                goto fail;
+        }
+        else
+        {
+            if (buf_append(
+                    &buf,
+                    (const char *) item_map->key->data,
+                    item_map->key->n) ||
+                buf_append_str(&buf, ":any"))
+                goto fail;
+        }
+    }
+
+    if (buf_append_str(&buf, "|->(future<any>)"))
+        goto fail;
+
+    expose->closure = ti_closure_from_sig(buf.data, buf.len, &e);
+    if (!expose->closure)
+        goto fail;
+
+    rc = 0;
+
+fail:
+    free(buf.data);
+    return rc;
 }
 
 /*
@@ -1456,9 +1536,8 @@ static int manifest__exposes_cb(
         *expose->load = *manifest->load;
     }
 
-    /* this may fail in which case argmap is still NULL; this is okay and can
-     * be ignored; */
-    manifest__force_argmap(expose);
+    if (manifest__force_argmap(expose))
+        return -1;
 
     if (expose->argmap) for (vec_each(expose->argmap, ti_item_t, item_map))
     {
@@ -1476,7 +1555,10 @@ static int manifest__exposes_cb(
             item_map->val = (ti_val_t *)ti_nil_get();
     }
 
-    return 0;
+    if (expose->closure)
+        return 0;
+
+    return manifest__force_sig_closure(expose);
 }
 
 static int manifest__check_exposes(manifest__ctx_t *ctx)

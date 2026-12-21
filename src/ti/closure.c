@@ -304,6 +304,24 @@ ti_closure_t *ti_closure_from_strn(
     return closure;
 }
 
+ti_closure_t *ti_closure_from_sig(const char *str, size_t n, ex_t *e)
+{
+    ti_qbind_t syntax = {
+        .immutable_n = 0,
+        .flags = TI_QBIND_FLAG_COLLECTION|TI_QBIND_FLAG_THINGSDB,
+    };
+    ti_closure_t *closure;
+    char *sig;
+    if (asprintf(&sig, "%.*s 0", (int) n, str) < 0)
+    {
+        ex_set_mem(e);
+        return NULL;
+    }
+    closure = ti_closure_from_strn(&syntax, sig, n+2, e);
+    free(sig);
+    return closure;
+}
+
 void ti_closure_destroy(ti_closure_t *closure)
 {
     if (!closure)

@@ -8,6 +8,7 @@ typedef struct
     _Bool include_wpo_types;
     _Bool include_enums;
     _Bool include_procedures;
+    _Bool include_modules;
     ex_t *e;
 } interfaces__walk_t;
 
@@ -48,6 +49,11 @@ static int interfaces__option(
     {
         dst = &w->include_procedures;
         opt = "include_procedures";
+    }
+    else if (ti_raw_eq_strn(key, "include_modules", 15))
+    {
+        dst = &w->include_modules;
+        opt = "include_modules";
     }
     else
     {
@@ -126,6 +132,28 @@ static int interfaces__procedure(ti_procedure_t *procedure, msgpack_packer *pk)
     );
 }
 
+typedef struct
+{
+    size_t count;
+    uint64_t scope_id;
+    msgpack_packer *pk;
+} interfaces__module_t;
+
+static int interfaces__module_count(ti_module_t *module, interfaces__module_t *w)
+{
+    if (!module->scope_id || *module->scope_id == w->scope_id)
+        w->count++;
+    return 0;
+}
+
+static int interfaces__module(ti_module_t *module, interfaces__module_t *w)
+{
+    return -((!module->scope_id || *module->scope_id == w->scope_id) && (
+        mp_pack_strn(w->pk, module->name->str, module->name->n) ||
+        ti_module_interface(module, w->pk)
+    ));
+}
+
 static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
     const int nargs = fn_get_nargs(nd);
@@ -135,6 +163,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         .include_wpo_types = false,
         .include_enums = false,
         .include_procedures = false,
+        .include_modules = false,
         .include_builtins = false,
         .e = e,
     };
@@ -186,6 +215,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         o.include_wpo_types +
         o.include_enums +
         o.include_procedures +
+        o.include_modules +
         o.include_builtins
     );
 
@@ -292,6 +322,25 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     /*****************************************
+     * Pack Modules
+     *****************************************/
+    if (o.include_modules)
+    {
+        smap_t *smap = ti.modules;
+        interfaces__module_t w = {
+            .count = 0,
+            .scope_id = ti_query_scope_id(query),
+            .pk = &pk,
+
+        };
+        (void) smap_values(smap, (smap_val_cb) interfaces__module_count, &w);
+        if (mp_pack_str(&pk, "modules") ||
+            msgpack_pack_map(&pk, w.count) ||
+            smap_values(smap, (smap_val_cb) interfaces__module, &w))
+            goto mem_error;
+    }
+
+    /*****************************************
      * Pack Builtins
      *****************************************/
     if (o.include_builtins)
@@ -301,11 +350,11 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             goto mem_error;
 
         if (mp_pack_str(&pk, "types") ||
-            ti_builtins_pack_types(&pk))
+            ti_builtin_types_pack(&pk))
             goto mem_error;
 
         if (mp_pack_str(&pk, "functions") ||
-            ti_builtins_pack_functions(scope_flag, &pk))
+            ti_builtin_functions_pack(scope_flag, &pk))
             goto mem_error;
     }
 

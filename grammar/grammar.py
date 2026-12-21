@@ -97,6 +97,7 @@ class LangDef(Grammar):
         hint_ti,
         name
     ), '>')
+    hint_future = Sequence(Keyword('future'), '<', hint, '>')
     hint_thing = Sequence(Keyword('thing'), '<', hint, '>')
     hint_union = Sequence('(', List(hint, delimiter='|', mi=1, opt=False), ')')
 
@@ -105,6 +106,7 @@ class LangDef(Grammar):
         hint_dict,
         hint_thing,
         hint_set,
+        hint_future,
         hint_wrap,
         name,
         hint_union,

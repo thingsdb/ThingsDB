@@ -122,6 +122,8 @@ set(SOURCES
     src/cleri/token.c
     src/cleri/tokens.c
     src/cleri/version.c
+    src/ti/builtin/builtin_functions.c
+    src/ti/builtin/builtin_types.c
     src/ti/access.c
     src/ti/ano.c
     src/ti/api.c
@@ -134,7 +136,6 @@ set(SOURCES
     src/ti/backup.c
     src/ti/backups.c
     src/ti/build.c
-    src/ti/builtins.c
     src/ti/cfg.c
     src/ti/change.c
     src/ti/changes.c

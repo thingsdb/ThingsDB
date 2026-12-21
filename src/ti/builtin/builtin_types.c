@@ -314,6 +314,10 @@ static const param_t dict_get_params[] = {
 static const param_t dict_has_params[] = {
     { "key", "(int | str | uuid)", .optional=0, .variadic=0 },
 };
+static const param_t dict_set_params[] = {
+    { "key", "(int | str | uuid)", .optional=0, .variadic=0 },
+    { "value", "any", .optional=0, .variadic=0 },
+};
 
 static const method_t dict_methods[] = {
     {
@@ -384,6 +388,41 @@ static const method_t dict_methods[] = {
         .returns = "int",
         .params = no_params,
         .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "map",
+        .returns = "list",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "restriction",
+        .returns = "[str, str]",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "set",
+        .returns = "any",
+        .params = dict_set_params,
+        .nparams = 2,
+        .wse = 1,
+    },
+    {
+        .name = "values",
+        .returns = "list",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "vmap",
+        .returns = "dict",
+        .params = callback_params,
+        .nparams = 1,
         .wse = 0,
     },
 };

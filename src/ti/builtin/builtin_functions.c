@@ -145,6 +145,9 @@ static const param_t fn_has_var_params[] = {
 static const param_t fn_str_params[] = {
     { "value", "any", .optional=1, .variadic=0 },
 };
+static const param_t fn_uuid_params[] = {
+    { "value", "(bytes | str)", .optional=1, .variadic=0 },
+};
 
 static const fn_t builtin_fns[] = {
     {
@@ -167,6 +170,14 @@ static const fn_t builtin_fns[] = {
         .f_name = "str",
         .returns = "str",
         .params = fn_str_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "uuid",
+        .returns = "uuid",
+        .params = fn_uuid_params,
         .nparams = 1,
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,

@@ -31,7 +31,12 @@ typedef struct
 } type_t;
 
 static const param_t no_params[] = { };
-
+static const param_t callback_params[] = {
+    { "callback", "closure", .optional=0, .variadic=0 },
+};
+static const param_t optional_deep_params[] = {
+    { "deep", "int", .optional=1, .variadic=0 },
+};
 /*
  * Hash for Built-in Types
  *
@@ -299,8 +304,15 @@ static const method_t datetime_methods[] = {
 /* -------------------------------------------------------------------------
  * Dict methods
  * ------------------------------------------------------------------------- */
-static const param_t dict_copy_params[] = {
-    { "deep", "int", .optional=1, .variadic=0 },
+static const param_t dict_del_params[] = {
+    { "key", "(int | str | uuid)", .optional=0, .variadic=0 },
+};
+static const param_t dict_get_params[] = {
+    { "key", "(int | str | uuid)", .optional=0, .variadic=0 },
+    { "alt", "any", .optional=1, .variadic=0 },
+};
+static const param_t dict_has_params[] = {
+    { "key", "(int | str | uuid)", .optional=0, .variadic=0 },
 };
 
 static const method_t dict_methods[] = {
@@ -314,10 +326,66 @@ static const method_t dict_methods[] = {
     {
         .name = "copy",
         .returns = "dict",
-        .params = dict_copy_params,
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "del",
+        .returns = "any",
+        .params = dict_del_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+    {
+        .name = "dup",
+        .returns = "any",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "each",
+        .returns = "nil",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "filter",
+        .returns = "dict",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "get",
+        .returns = "any",
+        .params = dict_get_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "has",
+        .returns = "bool",
+        .params = dict_has_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "keys",
+        .returns = "list<(int | str | uuid)>",
+        .params = no_params,
         .nparams = 0,
         .wse = 0,
-    }
+    },
+    {
+        .name = "len",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
 };
 
 /* -------------------------------------------------------------------------
@@ -357,22 +425,18 @@ static const method_t float_methods[] = { };
  * Future methods
  * ------------------------------------------------------------------------- */
 
-static const param_t future_params[] = {
-    { "callback", "closure", .optional=0, .variadic=0 },
-};
-
 static const method_t future_methods[] = {
     {
         .name = "else",
         .returns = "self",
-        .params = future_params,
+        .params = callback_params,
         .nparams = 1,
         .wse = 0,
     },
     {
         .name = "then",
         .returns = "self",
-        .params = future_params,
+        .params = callback_params,
         .nparams = 1,
         .wse = 0,
     },

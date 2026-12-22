@@ -452,7 +452,22 @@ static const method_t enum_methods[] = {
  * Error methods
  * ------------------------------------------------------------------------- */
 
-static const method_t error_methods[] = { };
+static const method_t error_methods[] = {
+    {
+        .name = "code",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "msg",
+        .returns = "str",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+};
 
 /* -------------------------------------------------------------------------
  * Float methods
@@ -484,8 +499,26 @@ static const method_t future_methods[] = {
 /* -------------------------------------------------------------------------
  * Int methods
  * ------------------------------------------------------------------------- */
+static const param_t int_of_type_params[] = {
+    { "type", "str", .optional=0, .variadic=0 },
+};
 
-static const method_t int_methods[] = { };
+static const method_t int_methods[] = {
+    {
+        .name = "bit_count",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "of_type",
+        .returns = "typed",
+        .params = int_of_type_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+};
 
 /* -------------------------------------------------------------------------
  * List methods
@@ -497,8 +530,70 @@ static const param_t list_find_params[] = {
 static const param_t list_push_params[] = {
     { "item", "any", .optional=0, .variadic=1 },
 };
+static const param_t list_count_params[] = {
+    { "item", "any", .optional=0, .variadic=0 },
+};
+static const param_t list_extend_params[] = {
+    { "source", "(list | tuple)", .optional=0, .variadic=0 },
+};
 
 static const method_t list_methods[] = {
+    {
+        .name = "choice",
+        .returns = "any",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "clear",
+        .returns = "nil",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 1,
+    },
+    {
+        .name = "copy",
+        .returns = "list",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "count",
+        .returns = "int",
+        .params = list_count_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "dup",
+        .returns = "list",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "each",
+        .returns = "nil",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "every",
+        .returns = "bool",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "extend",
+        .returns = "int",
+        .params = list_extend_params,
+        .nparams = 1,
+        .wse = 1,
+    },
     {
         .name = "find",
         .returns = "any",

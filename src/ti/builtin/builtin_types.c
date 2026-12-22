@@ -523,18 +523,69 @@ static const method_t int_methods[] = {
 /* -------------------------------------------------------------------------
  * List methods
  * ------------------------------------------------------------------------- */
-static const param_t list_find_params[] = {
-    { "callback", "closure", .optional=0, .variadic=0 },
-    { "alt", "any", .optional=1, .variadic=0 },
-};
-static const param_t list_push_params[] = {
-    { "item", "any", .optional=0, .variadic=1 },
-};
 static const param_t list_count_params[] = {
     { "item", "any", .optional=0, .variadic=0 },
 };
 static const param_t list_extend_params[] = {
     { "source", "(list<T> | tuple<T>)", .optional=0, .variadic=0 },
+};
+static const param_t list_extend_unique_params[] = {
+    { "source", "(list<T> | tuple<T>)", .optional=0, .variadic=0 },
+};
+static const param_t list_fill_params[] = {
+    { "item", "T", .optional=0, .variadic=0 },
+};
+static const param_t list_find_params[] = {
+    { "callback", "closure", .optional=0, .variadic=0 },
+    { "alt", "any", .optional=1, .variadic=0 },
+};
+static const param_t list_first_params[] = {
+    { "alt", "any", .optional=1, .variadic=0 },
+};
+static const param_t list_has_params[] = {
+    { "item", "any", .optional=0, .variadic=0 },
+};
+static const param_t list_index_of_params[] = {
+    { "item", "any", .optional=0, .variadic=0 },
+};
+static const param_t list_join_params[] = {
+    { "separator", "str", .optional=1, .variadic=0 },
+};
+static const param_t list_last_params[] = {
+    { "alt", "any", .optional=1, .variadic=0 },
+};
+static const param_t list_map_type_params[] = {
+    { "type", "str", .optional=0, .variadic=0 },
+    { "ignore_errors", "bool", .optional=1, .variadic=0 },
+};
+static const param_t list_map_wrap_params[] = {
+    { "type", "str", .optional=1, .variadic=0 },
+};
+static const param_t list_push_params[] = {
+    { "item", "T", .optional=0, .variadic=1 },
+};
+static const param_t list_reduce_params[] = {
+    { "callback", "closure", .optional=0, .variadic=0 },
+    { "initial", "any", .optional=1, .variadic=0 },
+};
+static const param_t list_remove_params[] = {
+    { "callback", "closure", .optional=0, .variadic=0 },
+    { "limit", "int", .optional=1, .variadic=0 },
+};
+static const param_t list_sort_params[] = {
+    { "callback_or_reverse", "(closure | bool)", .optional=1, .variadic=0 },
+    { "reverse", "bool", .optional=1, .variadic=0 },
+};
+static const param_t list_splice_params[] = {
+    { "start", "int", .optional=0, .variadic=0 },
+    { "delete", "int", .optional=1, .variadic=0 },
+    { "item", "T", .optional=1, .variadic=1 },
+};
+static const param_t list_sum_params[] = {
+    { "callback", "closure", .optional=1, .variadic=0 },
+};
+static const param_t list_unshift_params[] = {
+    { "item", "T", .optional=0, .variadic=1 },
 };
 
 static const method_t list_methods[] = {
@@ -595,10 +646,101 @@ static const method_t list_methods[] = {
         .wse = 1,
     },
     {
+        .name = "extend_unique",
+        .returns = "int",
+        .params = list_extend_unique_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+    {
+        .name = "fill",
+        .returns = "self",
+        .params = list_fill_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+    {
+        .name = "filter",
+        .returns = "list<T>",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
         .name = "find",
         .returns = "(T | any)",
         .params = list_find_params,
         .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "find_index",
+        .returns = "(int | nil)",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "first",
+        .returns = "(T | any)",
+        .params = list_first_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "flat",
+        .returns = "list",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "has",
+        .returns = "bool",
+        .params = list_has_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "index_of",
+        .returns = "(int | nil)",
+        .params = list_index_of_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "is_unique",
+        .returns = "bool",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "join",
+        .returns = "str",
+        .params = list_join_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "last",
+        .returns = "(T | any)",
+        .params = list_last_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "len",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "map",
+        .returns = "list",
+        .params = callback_params,
+        .nparams = 1,
         .wse = 0,
     },
     {
@@ -609,9 +751,121 @@ static const method_t list_methods[] = {
         .wse = 0,
     },
     {
+        .name = "map_type",
+        .returns = "list<typed>",
+        .params = list_map_type_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "map_wrap",
+        .returns = "wrap<T:typed>",
+        .params = list_map_wrap_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "max",
+        .returns = "T",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "min",
+        .returns = "T",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "pop",
+        .returns = "T",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 1,
+    },
+    {
         .name = "push",
         .returns = "int",
         .params = list_push_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+    {
+        .name = "reduce",
+        .returns = "any",
+        .params = list_reduce_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "remove",
+        .returns = "list<T>",
+        .params = list_remove_params,
+        .nparams = 2,
+        .wse = 1,
+    },
+    {
+        .name = "restriction",
+        .returns = "(str | nil))",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "reverse",
+        .returns = "list<T>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "shift",
+        .returns = "T",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 1,
+    },
+    {
+        .name = "some",
+        .returns = "bool",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "sort",
+        .returns = "list<T>",
+        .params = list_sort_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "splice",
+        .returns = "list<T>",
+        .params = list_splice_params,
+        .nparams = 3,
+        .wse = 1,
+    },
+    {
+        .name = "sum",
+        .returns = "(int | float)",
+        .params = list_sum_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "unique",
+        .returns = "list<T>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "unshift",
+        .returns = "int",
+        .params = list_unshift_params,
         .nparams = 1,
         .wse = 1,
     },
@@ -629,6 +883,13 @@ static const method_t mpdata_methods[] = {
         .nparams = 0,
         .wse = 0,
     },
+    {
+        .name = "load",
+        .returns = "(nil | int | bool | float | str | thing | list)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
 };
 
 /* -------------------------------------------------------------------------
@@ -641,19 +902,165 @@ static const method_t nil_methods[] = { };
  * Regex methods
  * ------------------------------------------------------------------------- */
 
-static const method_t regex_methods[] = { };
+static const param_t regex_match_params[] = {
+    { "string", "str", .optional=0, .variadic=0 },
+};
+static const param_t regex_test_params[] = {
+    { "string", "str", .optional=0, .variadic=0 },
+};
+
+static const method_t regex_methods[] = {
+    {
+        .name = "match",
+        .returns = "(list<str> | nil)",
+        .params = regex_match_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "test",
+        .returns = "bool",
+        .params = regex_test_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+};
 
 /* -------------------------------------------------------------------------
  * Room methods
  * ------------------------------------------------------------------------- */
 
-static const method_t room_methods[] = { };
+static const param_t room_emit_params[] = {
+    { "event_or_deep", "(str | int)", .optional=0, .variadic=0 },
+    { "event_or_flags", "(str | int)", .optional=1, .variadic=0 },
+    { "event_or_arg", "(str | any)", .optional=1, .variadic=0 },
+    { "arg", "any", .optional=1, .variadic=1 },
+};
+static const param_t room_set_name_params[] = {
+    { "name_or_nil", "(str | nil)", .optional=0, .variadic=0 },
+};
+
+static const method_t room_methods[] = {
+    {
+        .name = "emit",
+        .returns = "nil",
+        .params = room_emit_params,
+        .nparams = 4,
+        .wse = 0,
+    },
+    {
+        .name = "id",
+        .returns = "(int | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "name",
+        .returns = "(str | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "set_name",
+        .returns = "nil",
+        .params = room_set_name_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+};
 
 /* -------------------------------------------------------------------------
  * Set methods
  * ------------------------------------------------------------------------- */
 
+static const param_t set_add_params[] = {
+    { "thing", "(thing | typed)", .optional=0, .variadic=1 },
+};
+static const param_t set_find_params[] = {
+    { "callback", "closure", .optional=0, .variadic=0 },
+    { "alt", "any", .optional=1, .variadic=0 },
+};
+static const param_t set_has_params[] = {
+    { "thing", "(thing | typed)", .optional=0, .variadic=0 },
+};
+static const param_t set_map_wrap_params[] = {
+    { "type", "str", .optional=1, .variadic=0 },
+};
+static const param_t set_remove_params[] = {
+    { "callback_or_thing", "(closure | thing | typed)", .optional=0, .variadic=0 },
+    { "things", "(T | thing | typed)", .optional=1, .variadic=1 },
+};
+static const param_t set_reduce_params[] = {
+    { "callback", "closure", .optional=0, .variadic=0 },
+    { "initial", "any", .optional=1, .variadic=0 },
+};
+
 static const method_t set_methods[] = {
+    {
+        .name = "add",
+        .returns = "int",
+        .params = set_add_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+    {
+        .name = "clear",
+        .returns = "nil",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 1,
+    },
+    {
+        .name = "copy",
+        .returns = "set<T>",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "dup",
+        .returns = "set<T>",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "each",
+        .returns = "nil",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "every",
+        .returns = "bool",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "filter",
+        .returns = "set<T>",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "find",
+        .returns = "(T | any)",
+        .params = set_find_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "has",
+        .returns = "bool",
+        .params = set_has_params,
+        .nparams = 1,
+        .wse = 0,
+    },
     {
         .name = "len",
         .returns = "int",
@@ -661,13 +1068,95 @@ static const method_t set_methods[] = {
         .nparams = 0,
         .wse = 0,
     },
+    {
+        .name = "map",
+        .returns = "list",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "map_id",
+        .returns = "list<int>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "map_wrap",
+        .returns = "wrap<T:typed>",
+        .params = set_map_wrap_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "one",
+        .returns = "T",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "reduce",
+        .returns = "any",
+        .params = set_reduce_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "remove",
+        .returns = "list<T>",
+        .params = set_remove_params,
+        .nparams = 2,
+        .wse = 1,
+    },
+    {
+        .name = "restriction",
+        .returns = "(str | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "some",
+        .returns = "bool",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
 };
 
 /* -------------------------------------------------------------------------
  * Str methods
  * ------------------------------------------------------------------------- */
+static const param_t str_search_params[] = {
+    { "search_string", "str", .optional=0, .variadic=0 },
+};
+static const param_t str_replace_params[] = {
+    { "pattern", "(str | regex)", .optional=0, .variadic=0 },
+    { "replacement", "(str | closure)", .optional=0, .variadic=0 },
+    { "limit", "int", .optional=1, .variadic=0 },
+};
+static const param_t str_split_params[] = {
+    { "separator_or_limit", "(str | regex | int)", .optional=1, .variadic=0 },
+    { "limit", "int", .optional=1, .variadic=0 },
+};
 
 static const method_t str_methods[] = {
+    {
+        .name = "contains",
+        .returns = "bool",
+        .params = str_search_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "ends_with",
+        .returns = "bool",
+        .params = str_search_params,
+        .nparams = 1,
+        .wse = 0,
+    },
     {
         .name = "len",
         .returns = "int",
@@ -677,6 +1166,48 @@ static const method_t str_methods[] = {
     },
     {
         .name = "lower",
+        .returns = "str",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "replace",
+        .returns = "str",
+        .params = str_replace_params,
+        .nparams = 3,
+        .wse = 0,
+    },
+    {
+        .name = "split",
+        .returns = "list<str>",
+        .params = str_split_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "starts_with",
+        .returns = "bool",
+        .params = str_search_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "trim",
+        .returns = "str",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "trim_left",
+        .returns = "str",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "trim_right",
         .returns = "str",
         .params = no_params,
         .nparams = 0,
@@ -694,8 +1225,32 @@ static const method_t str_methods[] = {
 /* -------------------------------------------------------------------------
  * Task methods
  * ------------------------------------------------------------------------- */
+static const param_t task_again_at_params[] = {
+    { "start", "(datetime | timeval)", .optional=0, .variadic=0 },
+};
+static const param_t task_again_in_params[] = {
+    { "unit", "str", .optional=0, .variadic=0 },
+    { "num", "int", .optional=0, .variadic=0 },
+};
 
-static const method_t task_methods[] = { };
+static const method_t task_methods[] = {
+    {
+        .name = "again_at",
+        .returns = "nil",
+        .params = task_again_at_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+    {
+        .name = "again_in",
+        .returns = "nil",
+        .params = task_again_in_params,
+        .nparams = 2,
+        .wse = 1,
+    },
+
+
+};
 
 /* -------------------------------------------------------------------------
  * Template methods

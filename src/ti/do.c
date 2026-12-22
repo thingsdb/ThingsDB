@@ -1215,6 +1215,33 @@ do__fixed_t do__fixed_mapping[TOTAL_KEYWORDS] = {
 
 static do__fixed_t *do__fixed_map[MAX_HASH_VALUE+1];
 
+int ti_do_interface_pack(msgpack_packer *pk)
+{
+    if (msgpack_pack_map(pk, TOTAL_KEYWORDS))
+        return -1;
+
+    for (size_t i = 0; i < TOTAL_KEYWORDS; i++)
+    {
+        do__fixed_t *constant = &do__fixed_mapping[i];
+        if (mp_pack_str(pk, constant->name))
+            return -1;
+
+        if (constant->tp == TI_VAL_INT)
+        {
+            if (mp_pack_str(pk, "int"))
+                return -1;
+        }
+        else if (constant->tp == TI_VAL_FLOAT)
+        {
+            if (mp_pack_str(pk, "float"))
+                return -1;
+        }
+        else if (mp_pack_str(pk, "any"))
+                return -1;
+    }
+    return 0;
+}
+
 int ti_do_init(void)
 {
     /*

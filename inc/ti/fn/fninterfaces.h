@@ -346,7 +346,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (o.include_builtins)
     {
         if (mp_pack_str(&pk, "builtins") ||
-            msgpack_pack_map(&pk, 2))
+            msgpack_pack_map(&pk, 3))
             goto mem_error;
 
         if (mp_pack_str(&pk, "types") ||
@@ -356,6 +356,11 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (mp_pack_str(&pk, "functions") ||
             ti_builtin_functions_pack(scope_flag, &pk))
             goto mem_error;
+
+        if (mp_pack_str(&pk, "constants") ||
+            ti_do_interface_pack(&pk))
+            goto mem_error;
+
     }
 
     raw = (ti_raw_t *)buffer.data;

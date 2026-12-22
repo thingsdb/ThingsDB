@@ -4,6 +4,7 @@
 * Fix prevent `enum` with members only, issue #519.
 * Added `signature` support to module expose
 * Max length for error messages reduced to `0x7ff` (2047)
+* Add function `fut` to replace `future`.
 
 # v1.15.6
 

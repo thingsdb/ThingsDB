@@ -34,6 +34,7 @@
 #define DOC_ERR                     DOC_SEE("collection-api/err")
 #define DOC_EXPORT                  DOC_SEE("collection-api/export")
 #define DOC_FLOAT                   DOC_SEE("collection-api/float")
+#define DOC_FUT                     DOC_SEE("collection-api/fut")
 #define DOC_FUTURE                  DOC_SEE("collection-api/future")
 #define DOC_HAS_ENUM                DOC_SEE("collection-api/has_enum")
 #define DOC_HAS_TYPE                DOC_SEE("collection-api/has_type")

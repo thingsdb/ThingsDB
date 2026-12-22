@@ -329,21 +329,21 @@ static const method_t dict_methods[] = {
     },
     {
         .name = "copy",
-        .returns = "dict",
+        .returns = "dict<K:V>",
         .params = optional_deep_params,
         .nparams = 1,
         .wse = 0,
     },
     {
         .name = "del",
-        .returns = "any",
+        .returns = "V",
         .params = dict_del_params,
         .nparams = 1,
         .wse = 1,
     },
     {
         .name = "dup",
-        .returns = "any",
+        .returns = "dict<K:V>",
         .params = optional_deep_params,
         .nparams = 1,
         .wse = 0,
@@ -357,14 +357,14 @@ static const method_t dict_methods[] = {
     },
     {
         .name = "filter",
-        .returns = "dict",
+        .returns = "dict<K:V>",
         .params = callback_params,
         .nparams = 1,
         .wse = 0,
     },
     {
         .name = "get",
-        .returns = "any",
+        .returns = "(V | any)",
         .params = dict_get_params,
         .nparams = 2,
         .wse = 0,
@@ -378,7 +378,7 @@ static const method_t dict_methods[] = {
     },
     {
         .name = "keys",
-        .returns = "list<(int | str | uuid)>",
+        .returns = "list<K>",
         .params = no_params,
         .nparams = 0,
         .wse = 0,
@@ -406,21 +406,21 @@ static const method_t dict_methods[] = {
     },
     {
         .name = "set",
-        .returns = "any",
+        .returns = "V",
         .params = dict_set_params,
         .nparams = 2,
         .wse = 1,
     },
     {
         .name = "values",
-        .returns = "list",
+        .returns = "list<V>",
         .params = no_params,
         .nparams = 0,
         .wse = 0,
     },
     {
         .name = "vmap",
-        .returns = "dict",
+        .returns = "dict<K:any>",
         .params = callback_params,
         .nparams = 1,
         .wse = 0,
@@ -534,13 +534,13 @@ static const param_t list_count_params[] = {
     { "item", "any", .optional=0, .variadic=0 },
 };
 static const param_t list_extend_params[] = {
-    { "source", "(list | tuple)", .optional=0, .variadic=0 },
+    { "source", "(list<T> | tuple<T>)", .optional=0, .variadic=0 },
 };
 
 static const method_t list_methods[] = {
     {
         .name = "choice",
-        .returns = "any",
+        .returns = "T",
         .params = no_params,
         .nparams = 0,
         .wse = 0,
@@ -554,7 +554,7 @@ static const method_t list_methods[] = {
     },
     {
         .name = "copy",
-        .returns = "list",
+        .returns = "list<T>",
         .params = optional_deep_params,
         .nparams = 1,
         .wse = 0,
@@ -568,7 +568,7 @@ static const method_t list_methods[] = {
     },
     {
         .name = "dup",
-        .returns = "list",
+        .returns = "list<T>",
         .params = optional_deep_params,
         .nparams = 1,
         .wse = 0,
@@ -596,7 +596,7 @@ static const method_t list_methods[] = {
     },
     {
         .name = "find",
-        .returns = "any",
+        .returns = "(T | any)",
         .params = list_find_params,
         .nparams = 2,
         .wse = 0,

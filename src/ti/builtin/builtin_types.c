@@ -298,7 +298,6 @@ static const method_t datetime_methods[] = {
         .nparams = 0,
         .wse = 0,
     },
-
 };
 
 /* -------------------------------------------------------------------------
@@ -759,7 +758,7 @@ static const method_t list_methods[] = {
     },
     {
         .name = "map_wrap",
-        .returns = "wrap<T:typed>",
+        .returns = "list<wrap<T:typed>>",
         .params = list_map_wrap_params,
         .nparams = 1,
         .wse = 0,
@@ -1084,7 +1083,7 @@ static const method_t set_methods[] = {
     },
     {
         .name = "map_wrap",
-        .returns = "wrap<T:typed>",
+        .returns = "list<wrap<T:typed>>",
         .params = set_map_wrap_params,
         .nparams = 1,
         .wse = 0,
@@ -1232,6 +1231,15 @@ static const param_t task_again_in_params[] = {
     { "unit", "str", .optional=0, .variadic=0 },
     { "num", "int", .optional=0, .variadic=0 },
 };
+static const param_t task_set_args_params[] = {
+    { "args", "list", .optional=0, .variadic=0 },
+};
+static const param_t task_set_closure_params[] = {
+    { "closure", "closure", .optional=0, .variadic=0 },
+};
+static const param_t task_set_owner_params[] = {
+    { "name", "str", .optional=0, .variadic=0 },
+};
 
 static const method_t task_methods[] = {
     {
@@ -1248,22 +1256,153 @@ static const method_t task_methods[] = {
         .nparams = 2,
         .wse = 1,
     },
-
-
+    {
+        .name = "args",
+        .returns = "list",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "at",
+        .returns = "(datetime | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "err",
+        .returns = "(error | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "cancel",
+        .returns = "nil",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 1,
+    },
+    {
+        .name = "closure",
+        .returns = "closure",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "del",
+        .returns = "nil",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 1,
+    },
+    {
+        .name = "id",
+        .returns = "(int | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "owner",
+        .returns = "str",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "set_args",
+        .returns = "nil",
+        .params = task_set_args_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+    {
+        .name = "set_closure",
+        .returns = "nil",
+        .params = task_set_closure_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+    {
+        .name = "set_owner",
+        .returns = "nil",
+        .params = task_set_owner_params,
+        .nparams = 1,
+        .wse = 1,
+    },
 };
 
 /* -------------------------------------------------------------------------
  * Template methods
  * ------------------------------------------------------------------------- */
+static const param_t template_render_params[] = {
+    { "context", "(thing | typed)", .optional=1, .variadic=0 },
+};
 
-static const method_t template_methods[] = { };
+static const method_t template_methods[] = {
+    {
+        .name = "len",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "render",
+        .returns = "str",
+        .params = template_render_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+};
 
 /* -------------------------------------------------------------------------
  * Thing methods
  * ------------------------------------------------------------------------- */
-
 static const param_t thing_assign_params[] = {
     { "source", "(thing | typed)", .optional=0, .variadic=0 },
+};
+static const param_t thing_del_params[] = {
+    { "property", "str", .optional=0, .variadic=0 },
+};
+static const param_t thing_equals_params[] = {
+    { "other", "(thing | typed)", .optional=0, .variadic=0 },
+    { "deep", "int", .optional=1, .variadic=0 },
+};
+static const param_t thing_get_params[] = {
+    { "property", "str", .optional=0, .variadic=0 },
+    { "alt", "any", .optional=1, .variadic=0 },
+};
+static const param_t thing_has_params[] = {
+    { "property", "str", .optional=0, .variadic=0 },
+};
+static const param_t thing_remove_params[] = {
+    { "callback", "closure", .optional=0, .variadic=0 },
+    { "limit", "int", .optional=1, .variadic=0 },
+};
+static const param_t thing_ren_params[] = {
+    { "old", "str", .optional=0, .variadic=0 },
+    { "new", "str", .optional=0, .variadic=0 },
+};
+static const param_t thing_restrict_params[] = {
+    { "restriction", "(str | nil)", .optional=0, .variadic=0 },
+};
+static const param_t thing_search_params[] = {
+    { "needle", "(thing | typed)", .optional=0, .variadic=0 },
+    { "options", "{deep: int, limit: int}", .optional=1, .variadic=0 },
+};
+static const param_t thing_set_params[] = {
+    { "property", "str", .optional=0, .variadic=0 },
+    { "value", "any", .optional=0, .variadic=0 },
+};
+static const param_t thing_to_type_params[] = {
+    { "type", "str", .optional=0, .variadic=0 },
+};
+static const param_t thing_wrap_params[] = {
+    { "type", "str", .optional=1, .variadic=0 },
 };
 
 static const method_t thing_methods[] = {
@@ -1274,22 +1413,458 @@ static const method_t thing_methods[] = {
         .nparams = 1,
         .wse = 1,
     },
+    {
+        .name = "clear",
+        .returns = "nil",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 1,
+    },
+    {
+        .name = "copy",
+        .returns = "thing",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "del",
+        .returns = "T",
+        .params = thing_del_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+    {
+        .name = "dup",
+        .returns = "thing<T>",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "each",
+        .returns = "nil",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "equals",
+        .returns = "bool",
+        .params = thing_equals_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "filter",
+        .returns = "thing<T>",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "get",
+        .returns = "(T | any)",
+        .params = thing_get_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "has",
+        .returns = "bool",
+        .params = thing_has_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "id",
+        .returns = "(int | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "keys",
+        .returns = "list<str>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "len",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "map",
+        .returns = "list",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "remove",
+        .returns = "list<T>",
+        .params = thing_remove_params,
+        .nparams = 2,
+        .wse = 1,
+    },
+    {
+        .name = "ren",
+        .returns = "nil",
+        .params = thing_ren_params,
+        .nparams = 2,
+        .wse = 1,
+    },
+    {
+        .name = "restrict",
+        .returns = "self",
+        .params = thing_restrict_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+    {
+        .name = "restriction",
+        .returns = "(str | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "search",
+        .returns = "list<{parent: (thing | typed), parent_type: str, key: str, key_type: str}>",
+        .params = thing_search_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "set",
+        .returns = "any",
+        .params = thing_set_params,
+        .nparams = 2,
+        .wse = 1,
+    },
+    {
+        .name = "to_type",
+        .returns = "nil",
+        .params = thing_to_type_params,
+        .nparams = 1,
+        .wse = 1,
+    },
+    {
+        .name = "values",
+        .returns = "list<T>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "vmap",
+        .returns = "thing",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "wrap",
+        .returns = "wrap<self:typed>",
+        .params = thing_wrap_params,
+        .nparams = 1,
+        .wse = 0,
+    },
 };
 
 /* -------------------------------------------------------------------------
- * Timeval methods
+ * Timeval methods (re-use all params from datetime)
  * ------------------------------------------------------------------------- */
 
-static const method_t timeval_methods[] = { };
+static const method_t timeval_methods[] = {
+    {
+        .name = "extract",
+        .returns = "(int | {day: int, gmt_offset: int, hour: int, minute: int, month: int, second: int, year: int})",
+        .params = datetime_extract_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "format",
+        .returns = "str",
+        .params = datetime_format_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "move",
+        .returns = "timeval",
+        .params = datetime_move_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "replace",
+        .returns = "timeval",
+        .params = datetime_replace_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "to",
+        .returns = "timeval",
+        .params = datetime_to_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "week",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "weekday",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "yday",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "zone",
+        .returns = "(str | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+};
 
 /* -------------------------------------------------------------------------
- * Tuple methods
+ * Tuple methods (re-use all params from list)
  * ------------------------------------------------------------------------- */
 
-static const method_t tuple_methods[] = { };
+static const method_t tuple_methods[] = {
+    {
+        .name = "choice",
+        .returns = "T",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "copy",
+        .returns = "list<T>",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "count",
+        .returns = "int",
+        .params = list_count_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "dup",
+        .returns = "list<T>",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "each",
+        .returns = "nil",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "every",
+        .returns = "bool",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "filter",
+        .returns = "list<T>",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "find",
+        .returns = "(T | any)",
+        .params = list_find_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "find_index",
+        .returns = "(int | nil)",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "first",
+        .returns = "(T | any)",
+        .params = list_first_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "flat",
+        .returns = "list",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "has",
+        .returns = "bool",
+        .params = list_has_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "index_of",
+        .returns = "(int | nil)",
+        .params = list_index_of_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "is_unique",
+        .returns = "bool",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "join",
+        .returns = "str",
+        .params = list_join_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "last",
+        .returns = "(T | any)",
+        .params = list_last_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "len",
+        .returns = "int",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "map",
+        .returns = "list",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "map_id",
+        .returns = "list<int>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "map_type",
+        .returns = "list<typed>",
+        .params = list_map_type_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "map_wrap",
+        .returns = "list<wrap<T:typed>>",
+        .params = list_map_wrap_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "max",
+        .returns = "T",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "min",
+        .returns = "T",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "reduce",
+        .returns = "any",
+        .params = list_reduce_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "restriction",
+        .returns = "(str | nil))",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "reverse",
+        .returns = "list<T>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "some",
+        .returns = "bool",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "sort",
+        .returns = "list<T>",
+        .params = list_sort_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "sum",
+        .returns = "(int | float)",
+        .params = list_sum_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "unique",
+        .returns = "list<T>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+};
 
 /* -------------------------------------------------------------------------
- * Typed methods
+ * Typed methods  (re-use all params from thing)
  * ------------------------------------------------------------------------- */
 
 
@@ -1302,10 +1877,122 @@ static const method_t typed_methods[] = {
         .wse = 1,
     },
     {
+        .name = "copy",
+        .returns = "thing",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "dup",
+        .returns = "self",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "each",
+        .returns = "nil",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "equals",
+        .returns = "bool",
+        .params = thing_equals_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "filter",
+        .returns = "thing",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "get",
+        .returns = "any",
+        .params = thing_get_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "has",
+        .returns = "bool",
+        .params = thing_has_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "id",
+        .returns = "(int | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "keys",
+        .returns = "list<str>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
         .name = "len",
         .returns = "int",
         .params = no_params,
         .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "map",
+        .returns = "list",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "search",
+        .returns = "list<{parent: (thing | typed), parent_type: str, key: str, key_type: str}>",
+        .params = thing_search_params,
+        .nparams = 2,
+        .wse = 0,
+    },
+    {
+        .name = "set",
+        .returns = "any",
+        .params = thing_set_params,
+        .nparams = 2,
+        .wse = 1,
+    },
+    {
+        .name = "to_thing",
+        .returns = "nil",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 1,
+    },
+    {
+        .name = "values",
+        .returns = "list<T>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
+        .name = "vmap",
+        .returns = "thing",
+        .params = callback_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "wrap",
+        .returns = "wrap<self:typed>",
+        .params = thing_wrap_params,
+        .nparams = 1,
         .wse = 0,
     },
 };

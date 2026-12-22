@@ -143,6 +143,10 @@ static inline unsigned int builtins__f_hash(
 static const param_t fn_bool_params[] = {
     { "value", "any", .optional=1, .variadic=0 },
 };
+static const param_t fn_future_params[] = {
+    { "request_or_callback", "(thing | typed | nil | closure)", .optional=0, .variadic=0 },
+    { "arg", "any", .optional=1, .variadic=1 },
+};
 static const param_t fn_has_var_params[] = {
     { "var", "str", .optional=0, .variadic=0 },
 };
@@ -152,12 +156,23 @@ static const param_t fn_str_params[] = {
 static const param_t fn_uuid_params[] = {
     { "value", "(bytes | str)", .optional=1, .variadic=0 },
 };
+static const param_t fn_wse_params[] = {
+    { "statement", "any", .optional=1, .variadic=0 },
+};
 
 static const fn_t builtin_fns[] = {
     {
         .f_name = "bool",
         .returns = "bool",
         .params = fn_bool_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "future",
+        .returns = "future",
+        .params = fn_future_params,
         .nparams = 1,
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
@@ -440,6 +455,14 @@ static const fn_t builtin_fns[] = {
         .params = fn_uuid_params,
         .nparams = 1,
         .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "wse",
+        .returns = "any",
+        .params = fn_wse_params,
+        .nparams = 1,
+        .wse = 1,
         .scopes = TI_BUILTIN_SCOPE_ALL,
     },
 };

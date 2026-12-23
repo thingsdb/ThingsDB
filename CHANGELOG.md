@@ -5,6 +5,7 @@
 * Added `signature` support to module expose
 * Max length for error messages reduced to `0x7ff` (2047)
 * Add function `fut` to replace `future`.
+* Function `task(..)` no longer produces a _change_ with less than two arguments.
 
 # v1.15.6
 

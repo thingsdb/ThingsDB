@@ -447,6 +447,7 @@ typedef enum
                                    by itself */
     FN__FLAG_NSE        = 1<<8, /* set the nse flag */
     FN__FLAG_XNSE       = 1<<9, /* no change when nse flag is set*/
+    FN__FLAG_TASK       = 1<<10 /* check flag args */
 } qbind__fn_flag_t;
 
 typedef struct
@@ -764,7 +765,7 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="sum",               .fn=do__f_sum,                  CHAIN_NE},
     {.name="syntax_err",        .fn=do__f_syntax_err,           ROOT_NE},
     {.name="tan",               .fn=do__f_tan,                  ROOT_NE},
-    {.name="task",              .fn=do__f_task,                 ROOT_BE},
+    {.name="task",              .fn=do__f_task,                 ROOT_NE|FN__FLAG_TASK},
     {.name="tasks",             .fn=do__f_tasks,                ROOT_NE},
     {.name="template",          .fn=do__f_template,             ROOT_NE},
     {.name="test",              .fn=do__f_test,                 CHAIN_NE},
@@ -1072,6 +1073,9 @@ static void qbind__function(
     {
         qbind__statement(q, child);  /* statement */
     }
+
+    if (nargs > 1 && (fmflags & FN__FLAG_TASK))
+        q->flags |= TI_QBIND_FLAG_WSE;
 
     q->flags |= ((fmflags & FN__FLAG_AS_ON_VAR) && 1) << TI_QBIND_BIT_ON_VAR;
 

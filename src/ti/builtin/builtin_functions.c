@@ -307,6 +307,37 @@ static const param_t fn_range_params[] = {
     { "stop", "int", .optional=1, .variadic=0 },
     { "step", "int", .optional=1, .variadic=0 },
 };
+static const param_t fn_refs_params[] = {
+    { "value", "any", .optional=0, .variadic=0 },
+};
+static const param_t fn_regex_params[] = {
+    { "pattern", "str", .optional=0, .variadic=0 },
+    { "flags", "int", .optional=1, .variadic=0 },
+};
+static const param_t fn_rename_enum_params[] = {
+    { "enum", "str", .optional=0, .variadic=0 },
+    { "new_name", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_rename_type_params[] = {
+    { "type", "str", .optional=0, .variadic=0 },
+    { "new_name", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_room_params[] = {
+    { "id_or_name", "(int | str)", .optional=1, .variadic=0 },
+};
+static const param_t fn_set_params[] = {
+    { "list_or_thing", "(list<(thing | typed)> | thing | typed | set)", .optional=1, .variadic=0 },
+    { "things", "(thing | typed)", .optional=1, .variadic=1 },
+};
+static const param_t fn_set_enum_params[] = {
+    { "enum", "str", .optional=0, .variadic=0 },
+    { "members", "thing<(int | float | str | bytes | thing | typed)>", .optional=0, .variadic=0 },
+};
+static const param_t fn_set_type_params[] = {
+    { "type", "str", .optional=0, .variadic=0 },
+    { "fields", "(thing | typed)", .optional=0, .variadic=0 },
+    { "flags", "int", .optional=1, .variadic=0 },
+};
 static const param_t fn_str_params[] = {
     { "value", "any", .optional=1, .variadic=0 },
 };
@@ -314,6 +345,22 @@ static const param_t fn_task_params[] = {
     { "id_or_start", "(int | datetime)", .optional=0, .variadic=0 },
     { "closure", "closure", .optional=1, .variadic=0 },
     { "args", "(list | tuple)", .optional=1, .variadic=0 },
+};
+static const param_t fn_template_params[] = {
+    { "string", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_thing_params[] = {
+    { "id", "int", .optional=1, .variadic=0 },
+};
+static const param_t fn_timeit_params[] = {
+    { "statement", "any", .optional=0, .variadic=0 },
+};
+static const param_t fn_try_params[] = {
+    { "statement", "any", .optional=0, .variadic=0 },
+    { "catch", "error", .optional=1, .variadic=1 },
+};
+static const param_t fn_type_params[] = {
+    { "value", "any", .optional=0, .variadic=0 },
 };
 static const param_t fn_uuid_params[] = {
     { "value", "(bytes | str)", .optional=1, .variadic=0 },
@@ -1067,6 +1114,78 @@ static const fn_t builtin_fns[] = {
         .scopes = TI_BUILTIN_SCOPE_ALL,
     },
     {
+        .f_name = "refs",
+        .returns = "int",
+        .params = fn_refs_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "regex",
+        .returns = "regex",
+        .params = fn_regex_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "rename_enum",
+        .returns = "nil",
+        .params = fn_rename_enum_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "rename_type",
+        .returns = "nil",
+        .params = fn_rename_type_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "room",
+        .returns = "room",
+        .params = fn_room_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "root",
+        .returns = "(thing | typed | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "set",
+        .returns = "set",
+        .params = fn_set_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "set_enum",
+        .returns = "nil",
+        .params = fn_set_enum_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "set_type",
+        .returns = "nil",
+        .params = fn_set_type_params,
+        .nparams = 3,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
         .f_name = "str",
         .returns = "str",
         .params = fn_str_params,
@@ -1083,10 +1202,66 @@ static const fn_t builtin_fns[] = {
         .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
     },
     {
+        .f_name = "tasks",
+        .returns = "list<task>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "template",
+        .returns = "template",
+        .params = fn_template_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "thing",
+        .returns = "(thing | typed)",
+        .params = fn_thing_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "time_zones_info",
+        .returns = "list<str>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "timeit",
+        .returns = "{time: float, data: any}",
+        .params = fn_timeit_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
         .f_name = "timeval",
         .returns = "timeval",
         .params = fn_datetime_params,
         .nparams = 7,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "try",
+        .returns = "any",
+        .params = fn_try_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "type",
+        .returns = "str",
+        .params = fn_type_params,
+        .nparams = 1,
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
     },

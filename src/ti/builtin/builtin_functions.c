@@ -277,6 +277,36 @@ static const param_t fn_mod_type_params[] = {
     { "arg1", "any", .optional=1, .variadic=0 },
     { "arg2", "any", .optional=1, .variadic=0 },
 };
+static const param_t fn_new_params[] = {
+    { "type", "str", .optional=0, .variadic=0 },
+    { "init", "(thing | typed)", .optional=1, .variadic=0 },
+};
+static const param_t fn_new_type_params[] = {
+    { "name", "str", .optional=0, .variadic=0 },
+    { "flags", "int", .optional=1, .variadic=0 },
+};
+static const param_t fn_nse_params[] = {
+    { "statement", "any", .optional=1, .variadic=0 },
+};
+static const param_t fn_pack_params[] = {
+    { "value", "any", .optional=0, .variadic=0 },
+};
+static const param_t fn_raise_params[] = {
+    { "err", "error", .optional=1, .variadic=0 },
+};
+static const param_t fn_randint_params[] = {
+    { "start", "int", .optional=0, .variadic=0 },
+    { "end", "int", .optional=0, .variadic=0 },
+};
+static const param_t fn_randstr_params[] = {
+    { "length", "int", .optional=0, .variadic=0 },
+    { "character_set", "str", .optional=1, .variadic=0 },
+};
+static const param_t fn_range_params[] = {
+    { "start_or_stop", "int", .optional=0, .variadic=0 },
+    { "stop", "int", .optional=1, .variadic=0 },
+    { "step", "int", .optional=1, .variadic=0 },
+};
 static const param_t fn_str_params[] = {
     { "value", "any", .optional=1, .variadic=0 },
 };
@@ -945,14 +975,94 @@ static const fn_t builtin_fns[] = {
         .returns = "nil",
         .params = fn_mod_enum_params,
         .nparams = 4,
-        .wse = 0,
-        .scopes = TI_BUILTIN_SCOPE_ALL,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
     },
     {
         .f_name = "mod_type",
         .returns = "nil",
         .params = fn_mod_type_params,
         .nparams = 5,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "new",
+        .returns = "typed",
+        .params = fn_new_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "new_type",
+        .returns = "str",
+        .params = fn_new_type_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "now",
+        .returns = "float",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "nse",
+        .returns = "any",
+        .params = fn_nse_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "pack",
+        .returns = "mpdata",
+        .params = fn_pack_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "raise",
+        .returns = "error",
+        .params = fn_raise_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "rand",
+        .returns = "float",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "randint",
+        .returns = "int",
+        .params = fn_randint_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "randstr",
+        .returns = "str",
+        .params = fn_randstr_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "range",
+        .returns = "list<int>",
+        .params = fn_range_params,
+        .nparams = 3,
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
     },

@@ -28,6 +28,9 @@ static const param_t no_params[] = { };
 static const param_t is_params[] = {
     { "value", "any", .optional=0, .variadic=0 },
 };
+static const param_t math_number_params[] = {
+    { "number", "(int | float)", .optional=0, .variadic=0 },
+};
 
 /*
  * Hash for Built-in Functions
@@ -243,6 +246,30 @@ static const param_t fn_json_dump_params[] = {
     { "value", "any", .optional=0, .variadic=0 },
     { "options", "{deep?: int, flags?: int, beautify?: bool}", .optional=1, .variadic=0 },
 };
+static const param_t fn_json_load_params[] = {
+    { "string", "str", .optional=0, .variadic=0 },
+};
+
+static const param_t fn_list_params[] = {
+    { "value", "(list | tuple | set | dict)", .optional=1, .variadic=0 },
+};
+static const param_t fn_log_params[] = {
+    { "value", "any", .optional=0, .variadic=0 },
+};
+static const param_t fn_math_pow_params[] = {
+    { "base", "(int | float)", .optional=0, .variadic=0 },
+    { "power", "(int | float)", .optional=0, .variadic=0 },
+};
+static const param_t fn_math_round_params[] = {
+    { "number", "(int | float)", .optional=0, .variadic=0 },
+    { "places", "int", .optional=1, .variadic=0 },
+};
+static const param_t fn_mod_enum_params[] = {
+    { "enum", "str", .optional=0, .variadic=0 },
+    { "action", "('add' | 'def' | 'del' | 'mod' | 'ren')", .optional=0, .variadic=0 },
+    { "name", "str", .optional=0, .variadic=0 },
+    { "value", "(int | float | str | bytes | thing | typed)", .optional=1, .variadic=0 },
+};
 static const param_t fn_str_params[] = {
     { "value", "any", .optional=1, .variadic=0 },
 };
@@ -259,6 +286,9 @@ static const param_t fn_wse_params[] = {
 };
 
 static const fn_t builtin_fns[] = {
+    /*
+     * Collection API functions
+     */
     {
         .f_name = "alt_raise",
         .returns = "any",
@@ -499,6 +529,9 @@ static const fn_t builtin_fns[] = {
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
     },
+    /*
+     * Is functions
+     */
     {
         .f_name = "is_array",
         .returns = "bool",
@@ -755,11 +788,156 @@ static const fn_t builtin_fns[] = {
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
     },
+    /*
+     * End Is functions
+     */
     {
         .f_name = "json_dump",
         .returns = "str",
         .params = fn_json_dump_params,
         .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "json_load",
+        .returns = "(nil | int | bool | float | str | thing | list)",
+        .params = fn_json_load_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "list",
+        .returns = "list",
+        .params = fn_list_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "log",
+        .returns = "nil",
+        .params = fn_log_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    /*
+     * Math functions
+     */
+    {
+        .f_name = "abs",
+        .returns = "(int | float)",
+        .params = math_number_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "ceil",
+        .returns = "int",
+        .params = math_number_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "cos",
+        .returns = "float",
+        .params = math_number_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "exp",
+        .returns = "float",
+        .params = math_number_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "floor",
+        .returns = "int",
+        .params = math_number_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "log10",
+        .returns = "float",
+        .params = math_number_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "log2",
+        .returns = "float",
+        .params = math_number_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "loge",
+        .returns = "float",
+        .params = math_number_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "pow",
+        .returns = "float",
+        .params = fn_math_pow_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "round",
+        .returns = "(int | float)",
+        .params = fn_math_round_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "sin",
+        .returns = "float",
+        .params = math_number_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "sqrt",
+        .returns = "float",
+        .params = math_number_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "tan",
+        .returns = "float",
+        .params = math_number_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    /*
+     * End Math functions
+     */
+    {
+        .f_name = "mod_enum",
+        .returns = "nil",
+        .params = fn_mod_enum_params,
+        .nparams = 4,
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
     },

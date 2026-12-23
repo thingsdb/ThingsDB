@@ -224,9 +224,10 @@ static const param_t datetime_format_params[] = {
     { "fmt", "str", .optional=0, .variadic=0 },
 };
 static const param_t datetime_move_params[] = {
-    { "unit", "str", .optional=0, .variadic=0 },
+    { "unit", "('years' | 'months' | 'weeks' | 'days' | 'hours' | 'minutes' | 'seconds')", .optional=0, .variadic=0 },
     { "num", "int", .optional=0, .variadic=0 },
 };
+
 static const param_t datetime_replace_params[] = {
     { "values", "{year?: int, month?: int, day?: int, hour?: int, minute?: int, second?: int}", .optional=0, .variadic=0 },
 };
@@ -1228,7 +1229,7 @@ static const param_t task_again_at_params[] = {
     { "start", "(datetime | timeval)", .optional=0, .variadic=0 },
 };
 static const param_t task_again_in_params[] = {
-    { "unit", "str", .optional=0, .variadic=0 },
+    { "unit", "('years' | 'months' | 'weeks' | 'days' | 'hours' | 'minutes' | 'seconds')", .optional=0, .variadic=0 },
     { "num", "int", .optional=0, .variadic=0 },
 };
 static const param_t task_set_args_params[] = {

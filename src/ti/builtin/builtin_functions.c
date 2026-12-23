@@ -196,6 +196,22 @@ static const param_t fn_enum_params[] = {
     { "enum", "str", .optional=0, .variadic=0 },
     { "value", "(int | float | str | bytes | thing | typed)", .optional=1, .variadic=0 },
 };
+static const param_t fn_enum_info_params[] = {
+    { "enum", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_enum_map_params[] = {
+    { "enum", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_err_params[] = {
+    { "error_code", "int", .optional=1, .variadic=0 },
+    { "error_msg", "str", .optional=1, .variadic=0 },
+};
+static const param_t fn_export_params[] = {
+    { "options", "{dump?: bool}", .optional=1, .variadic=0 },
+};
+static const param_t fn_float_params[] = {
+    { "value", "(int | float | bool | datetime | timeval | str | error | enum )", .optional=1, .variadic=0 },
+};
 static const param_t fn_fut_params[] = {
     { "callback", "closure", .optional=0, .variadic=0 },
     { "args", "list", .optional=1, .variadic=0 },
@@ -204,8 +220,28 @@ static const param_t fn_future_params[] = {
     { "request_or_callback", "(thing | typed | nil | closure)", .optional=0, .variadic=0 },
     { "arg", "any", .optional=1, .variadic=1 },
 };
+static const param_t fn_has_enum_params[] = {
+    { "enum", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_has_type_params[] = {
+    { "type", "str", .optional=0, .variadic=0 },
+};
 static const param_t fn_has_var_params[] = {
     { "var", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_history_enabled_params[] = {
+    { "scope", "str", .optional=1, .variadic=0 },
+};
+static const param_t fn_import_params[] = {
+    { "data", "bytes", .optional=0, .variadic=0 },
+    { "options", "{import_tasks?: bool}", .optional=1, .variadic=0 },
+};
+static const param_t fn_int_params[] = {
+    { "value", "(int | float | bool | datetime | timeval | str | error | enum)", .optional=1, .variadic=0 },
+};
+static const param_t fn_json_dump_params[] = {
+    { "value", "any", .optional=0, .variadic=0 },
+    { "options", "{deep?: int, flags?: int, beautify?: bool}", .optional=1, .variadic=0 },
 };
 static const param_t fn_str_params[] = {
     { "value", "any", .optional=1, .variadic=0 },
@@ -353,11 +389,51 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "enum_info",
-        .returns = "mpdata<{created_at: int, default: str, enum_id: int, members: list<[str, any]>, methods: thing<{arguments: list<str>, definition: str, doc: str, with_side_effects: bool}>, modified_at: (int | nil), name: str}>"ta",
-        .params = fn_enum_params,
-        .nparams = 2,
+        .returns = "mpdata<{created_at: int, default: str, enum_id: int, members: list<[str, any]>, methods: thing<{arguments: list<str>, definition: str, doc: str, with_side_effects: bool}>, modified_at: (int | nil), name: str}>",
+        .params = fn_enum_info_params,
+        .nparams = 1,
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "enum_map",
+        .returns = "thing<(int | float | str | bytes | thing | typed)>",
+        .params = fn_enum_map_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "enums_info",
+        .returns = "list<mpdata<{created_at: int, default: str, enum_id: int, members: list<[str, any]>, methods: thing<{arguments: list<str>, definition: str, doc: str, with_side_effects: bool}>, modified_at: (int | nil), name: str}>>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "err",
+        .returns = "error",
+        .params = fn_err_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "export",
+        .returns = "(str | bytes)",
+        .params = fn_export_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "float",
+        .returns = "float",
+        .params = fn_float_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
     },
     {
         .f_name = "fut",
@@ -376,9 +452,49 @@ static const fn_t builtin_fns[] = {
         .scopes = TI_BUILTIN_SCOPE_ALL,
     },
     {
+        .f_name = "has_enum",
+        .returns = "bool",
+        .params = fn_has_enum_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "has_type",
+        .returns = "bool",
+        .params = fn_has_type_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
         .f_name = "has_var",
         .returns = "bool",
         .params = fn_has_var_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "history_enabled",
+        .returns = "bool",
+        .params = fn_history_enabled_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "import",
+        .returns = "nil",
+        .params = fn_import_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "int",
+        .returns = "int",
+        .params = fn_int_params,
         .nparams = 1,
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
@@ -636,6 +752,14 @@ static const fn_t builtin_fns[] = {
         .returns = "bool",
         .params = is_params,
         .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "json_dump",
+        .returns = "str",
+        .params = fn_json_dump_params,
+        .nparams = 2,
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
     },

@@ -5,7 +5,7 @@
  * should be used with the libcleri module.
  *
  * Source class: LangDef
- * Created at: 2026-12-23 11:01:44
+ * Created at: 2026-12-23 13:23:10
  */
 
 #include <langdef/langdef.h>
@@ -60,6 +60,12 @@ cleri_grammar_t *compile_langdef(void)
     cleri_t *t_string = cleri_regex(CLERI_GID_T_STRING, "^(((?:\'(?:[^\']*)\')+)|((?:\"(?:[^\"]*)\")+))");
     cleri_t *t_true = cleri_keyword(CLERI_GID_T_TRUE, "true", CLERI_CASE_SENSITIVE);
     cleri_t *name = cleri_regex(CLERI_GID_NAME, "^[A-Za-z_][0-9A-Za-z_]{0,254}(?![0-9A-Za-z_])");
+    cleri_t *hint_opt_name = cleri_sequence(
+        CLERI_GID_HINT_OPT_NAME,
+        2,
+        name,
+        cleri_optional(CLERI_NONE, cleri_token(CLERI_NONE, "?"))
+    );
     cleri_t *hint_mp = cleri_ref();
     cleri_t *hint_mp_ti = cleri_sequence(
         CLERI_GID_HINT_MP_TI,
@@ -68,7 +74,7 @@ cleri_grammar_t *compile_langdef(void)
         cleri_list(CLERI_NONE, cleri_sequence(
             CLERI_NONE,
             3,
-            name,
+            hint_opt_name,
             cleri_token(CLERI_NONE, ":"),
             hint_mp
         ), cleri_token(CLERI_NONE, ","), 0, 0, 1),
@@ -120,7 +126,7 @@ cleri_grammar_t *compile_langdef(void)
         cleri_list(CLERI_NONE, cleri_sequence(
             CLERI_NONE,
             3,
-            name,
+            hint_opt_name,
             cleri_token(CLERI_NONE, ":"),
             hint
         ), cleri_token(CLERI_NONE, ","), 0, 0, 1),

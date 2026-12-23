@@ -79,8 +79,9 @@ class LangDef(Grammar):
 
     name = Regex(RE_NAME)
 
+    hint_opt_name = Sequence(name, Optional('?'))
     hint_mp = Ref()
-    hint_mp_ti = Sequence('{', List(Sequence(name, ':', hint_mp)), '}')
+    hint_mp_ti = Sequence('{', List(Sequence(hint_opt_name, ':', hint_mp)), '}')
     hint_mp_arr = Sequence('[', List(hint_mp), ']')
     hint_mp_list = Sequence(Keyword('list'), '<', hint_mp, '>')
     hint_mp_thing = Sequence(Keyword('thing'), '<', hint_mp, '>')
@@ -99,7 +100,7 @@ class LangDef(Grammar):
     hint_mpdata = Sequence(Keyword('mpdata'), '<', hint_mp, '>')
 
     hint = Ref()
-    hint_ti = Sequence('{', List(Sequence(name, ':', hint)), '}')
+    hint_ti = Sequence('{', List(Sequence(hint_opt_name, ':', hint)), '}')
     hint_arr = Sequence('[', List(hint), ']')
     hint_set = Sequence(Keyword('set'), '<', hint, '>')
     hint_list = Sequence(Keyword('list'), '<', hint, '>')

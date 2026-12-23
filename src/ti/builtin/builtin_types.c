@@ -228,7 +228,7 @@ static const param_t datetime_move_params[] = {
     { "num", "int", .optional=0, .variadic=0 },
 };
 static const param_t datetime_replace_params[] = {
-    { "values", "(thing | typed)", .optional=0, .variadic=0 },
+    { "values", "{year?: int, month?: int, day?: int, hour?: int, minute?: int, second?: int}", .optional=0, .variadic=0 },
 };
 static const param_t datetime_to_params[] = {
     { "zone", "str", .optional=0, .variadic=0 },
@@ -1392,7 +1392,7 @@ static const param_t thing_restrict_params[] = {
 };
 static const param_t thing_search_params[] = {
     { "needle", "(thing | typed)", .optional=0, .variadic=0 },
-    { "options", "{deep: int, limit: int}", .optional=1, .variadic=0 },
+    { "options", "{deep?: int, limit?: int}", .optional=1, .variadic=0 },
 };
 static const param_t thing_set_params[] = {
     { "property", "str", .optional=0, .variadic=0 },

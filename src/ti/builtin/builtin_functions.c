@@ -270,6 +270,13 @@ static const param_t fn_mod_enum_params[] = {
     { "name", "str", .optional=0, .variadic=0 },
     { "value", "(int | float | str | bytes | thing | typed)", .optional=1, .variadic=0 },
 };
+static const param_t fn_mod_type_params[] = {
+    { "type", "str", .optional=0, .variadic=0 },
+    { "action", "('add' | 'all' | 'del' | 'hid' | 'idx' | 'mod' | 'nro' | 'rel' | 'ren' | 'row' | 'wpo')", .optional=0, .variadic=0 },
+    { "arg0", "(str | closure | bool | list<str> | tuple<str> | nil)", .optional=0, .variadic=0 },
+    { "arg1", "any", .optional=1, .variadic=0 },
+    { "arg2", "any", .optional=1, .variadic=0 },
+};
 static const param_t fn_str_params[] = {
     { "value", "any", .optional=1, .variadic=0 },
 };
@@ -938,6 +945,14 @@ static const fn_t builtin_fns[] = {
         .returns = "nil",
         .params = fn_mod_enum_params,
         .nparams = 4,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "mod_type",
+        .returns = "nil",
+        .params = fn_mod_type_params,
+        .nparams = 5,
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
     },

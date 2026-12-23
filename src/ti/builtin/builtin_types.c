@@ -807,7 +807,7 @@ static const method_t list_methods[] = {
     },
     {
         .name = "restriction",
-        .returns = "(str | nil))",
+        .returns = "(str | nil)",
         .params = no_params,
         .nparams = 0,
         .wse = 0,
@@ -884,7 +884,7 @@ static const method_t mpdata_methods[] = {
     },
     {
         .name = "load",
-        .returns = "(nil | int | bool | float | str | thing | list)",
+        .returns = "(nil | int | bool | float | str | bytes | thing | list)",
         .params = no_params,
         .nparams = 0,
         .wse = 0,
@@ -1436,7 +1436,7 @@ static const method_t thing_methods[] = {
     },
     {
         .name = "dup",
-        .returns = "thing<T>",
+        .returns = "thing<V>",
         .params = optional_deep_params,
         .nparams = 1,
         .wse = 0,
@@ -1457,14 +1457,14 @@ static const method_t thing_methods[] = {
     },
     {
         .name = "filter",
-        .returns = "thing<T>",
+        .returns = "thing<V>",
         .params = callback_params,
         .nparams = 1,
         .wse = 0,
     },
     {
         .name = "get",
-        .returns = "(T | any)",
+        .returns = "(V | any)",
         .params = thing_get_params,
         .nparams = 2,
         .wse = 0,
@@ -1506,7 +1506,7 @@ static const method_t thing_methods[] = {
     },
     {
         .name = "remove",
-        .returns = "list<T>",
+        .returns = "list<V>",
         .params = thing_remove_params,
         .nparams = 2,
         .wse = 1,
@@ -1555,7 +1555,7 @@ static const method_t thing_methods[] = {
     },
     {
         .name = "values",
-        .returns = "list<T>",
+        .returns = "list<V>",
         .params = no_params,
         .nparams = 0,
         .wse = 0,
@@ -1821,7 +1821,7 @@ static const method_t tuple_methods[] = {
     },
     {
         .name = "restriction",
-        .returns = "(str | nil))",
+        .returns = "(str | nil)",
         .params = no_params,
         .nparams = 0,
         .wse = 0,
@@ -1866,7 +1866,6 @@ static const method_t tuple_methods[] = {
 /* -------------------------------------------------------------------------
  * Typed methods  (re-use all params from thing)
  * ------------------------------------------------------------------------- */
-
 
 static const method_t typed_methods[] = {
     {
@@ -1976,7 +1975,7 @@ static const method_t typed_methods[] = {
     },
     {
         .name = "values",
-        .returns = "list<T>",
+        .returns = "list",
         .params = no_params,
         .nparams = 0,
         .wse = 0,
@@ -2007,7 +2006,15 @@ static const method_t uuid_methods[] = { };
  * Wrap methods
  * ------------------------------------------------------------------------- */
 
-static const method_t wrap_methods[] = { };
+static const method_t wrap_methods[] = {
+    {
+        .name = "unwrap",
+        .returns = "(thing | typed)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+};
 
 /* -------------------------------------------------------------------------
  * Built-in types

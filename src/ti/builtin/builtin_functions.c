@@ -24,6 +24,7 @@ typedef struct
     uint8_t scopes;
 } fn_t;
 
+static const param_t no_params[] = { };
 static const param_t is_params[] = {
     { "value", "any", .optional=0, .variadic=0 },
 };
@@ -140,8 +141,60 @@ static inline unsigned int builtins__f_hash(
 /* -------------------------------------------------------------------------
  * Built-in functions
  * ------------------------------------------------------------------------- */
+static const param_t fn_alt_raise_params[] = {
+    { "statement", "any", .optional=0, .variadic=0 },
+    { "error_code", "int", .optional=0, .variadic=0 },
+    { "error_msg", "str", .optional=1, .variadic=0 },
+};
+static const param_t fn_ano_params[] = {
+    { "value", "(thing | typed)", .optional=0, .variadic=0 },
+};
+static const param_t fn_assert_params[] = {
+    { "statement", "any", .optional=0, .variadic=0 },
+    { "error_msg", "str", .optional=1, .variadic=0 },
+};
+static const param_t fn_base64_decode_params[] = {
+    { "encoded", "(str | bytes)", .optional=0, .variadic=0 },
+};
+static const param_t fn_base64_encode_params[] = {
+    { "data", "(str | bytes)", .optional=0, .variadic=0 },
+};
 static const param_t fn_bool_params[] = {
     { "value", "any", .optional=1, .variadic=0 },
+};
+static const param_t fn_bytes_params[] = {
+    { "value", "(str | bytes | mpdata | uuid | enum)", .optional=1, .variadic=0 },
+};
+static const param_t fn_closure_params[] = {
+    { "value", "str", .optional=1, .variadic=0 },
+};
+static const param_t fn_commit_params[] = {
+    { "message", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_datetime_params[] = {
+    { "ts_or_str_or_year", "(int | float | str)", .optional=1, .variadic=0 },
+    { "fmt_or_month", "(str | int)", .optional=1, .variadic=0 },
+    { "day", "int", .optional=1, .variadic=0 },
+    { "hour_or_zone", "(int | str)", .optional=1, .variadic=0 },
+    { "minute_or_zone", "(int | str)", .optional=1, .variadic=0 },
+    { "second_or_zone", "(int | str)", .optional=1, .variadic=0 },
+    { "zone", "str", .optional=1, .variadic=0 },
+};
+static const param_t fn_deep_params[] = {
+    { "deep", "int", .optional=1, .variadic=0 },
+};
+static const param_t fn_del_enum_params[] = {
+    { "enum", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_del_type_params[] = {
+    { "type", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_dict_params[] = {
+    { "value", "(list<[(int | str | uuid), any]> | tuple<[(int | str | uuid), any]>)", .optional=1, .variadic=0 },
+};
+static const param_t fn_enum_params[] = {
+    { "enum", "str", .optional=0, .variadic=0 },
+    { "value", "(int | float | str | bytes | thing | typed)", .optional=1, .variadic=0 },
 };
 static const param_t fn_fut_params[] = {
     { "callback", "closure", .optional=0, .variadic=0 },
@@ -171,12 +224,140 @@ static const param_t fn_wse_params[] = {
 
 static const fn_t builtin_fns[] = {
     {
+        .f_name = "alt_raise",
+        .returns = "any",
+        .params = fn_alt_raise_params,
+        .nparams = 3,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "ano",
+        .returns = "anonymous",
+        .params = fn_ano_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "assert",
+        .returns = "nil",
+        .params = fn_assert_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "base64_decode",
+        .returns = "bytes",
+        .params = fn_base64_decode_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "base64_encode",
+        .returns = "str",
+        .params = fn_base64_encode_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
         .f_name = "bool",
         .returns = "bool",
         .params = fn_bool_params,
         .nparams = 1,
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "bytes",
+        .returns = "bytes",
+        .params = fn_bytes_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "change_id",
+        .returns = "(int | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "closure",
+        .returns = "closure",
+        .params = fn_closure_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "commit",
+        .returns = "nil",
+        .params = fn_commit_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "datetime",
+        .returns = "datetime",
+        .params = fn_datetime_params,
+        .nparams = 7,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "deep",
+        .returns = "int",
+        .params = fn_deep_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "del_enum",
+        .returns = "nil",
+        .params = fn_del_enum_params,
+        .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "del_type",
+        .returns = "nil",
+        .params = fn_del_type_params,
+        .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "dict",
+        .returns = "dict",
+        .params = fn_dict_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "enum",
+        .returns = "enum",
+        .params = fn_enum_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "enum_info",
+        .returns = "mpdata<{created_at: int, default: str, enum_id: int, members: list<[str, any]>, methods: thing<{arguments: list<str>, definition: str, doc: str, with_side_effects: bool}>, modified_at: (int | nil), name: str}>"ta",
+        .params = fn_enum_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
     },
     {
         .f_name = "fut",
@@ -473,6 +654,14 @@ static const fn_t builtin_fns[] = {
         .nparams = 3,
         .wse = 1,
         .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "timeval",
+        .returns = "timeval",
+        .params = fn_datetime_params,
+        .nparams = 7,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
     },
     {
         .f_name = "uuid",

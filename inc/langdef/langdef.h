@@ -5,7 +5,7 @@
  * should be used with the libcleri module.
  *
  * Source class: LangDef
- * Created at: 2026-12-21 17:14:49
+ * Created at: 2026-12-23 11:01:44
  */
 #ifndef CLERI_EXPORT_LANGDEF_H_
 #define CLERI_EXPORT_LANGDEF_H_
@@ -37,6 +37,13 @@ enum cleri_grammar_ids {
     CLERI_GID_HINT_DICT,
     CLERI_GID_HINT_FUTURE,
     CLERI_GID_HINT_LIST,
+    CLERI_GID_HINT_MP,
+    CLERI_GID_HINT_MPDATA,
+    CLERI_GID_HINT_MP_ARR,
+    CLERI_GID_HINT_MP_LIST,
+    CLERI_GID_HINT_MP_THING,
+    CLERI_GID_HINT_MP_TI,
+    CLERI_GID_HINT_MP_UNION,
     CLERI_GID_HINT_SET,
     CLERI_GID_HINT_THING,
     CLERI_GID_HINT_TI,

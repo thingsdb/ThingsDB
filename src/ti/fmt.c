@@ -137,6 +137,15 @@ static int fmt__hint_thing(ti_fmt_t *fmt, cleri_node_t *nd)
     );
 }
 
+static int fmt__hint_mpdata(ti_fmt_t *fmt, cleri_node_t *nd)
+{
+    return -(
+        buf_append_str(&fmt->buf, "mpdata<") ||
+        fmt__hint(fmt, nd->children->next->next) ||
+        buf_write(&fmt->buf, '>')
+    );
+}
+
 static int fmt__hint_dict(ti_fmt_t *fmt, cleri_node_t *nd)
 {
     cleri_node_t *child = nd->children->next->next;
@@ -263,22 +272,29 @@ static int fmt__hint(ti_fmt_t *fmt, cleri_node_t *nd)
     switch (nd->cl_obj->gid)
     {
         case CLERI_GID_HINT_LIST:
+        case CLERI_GID_HINT_MP_LIST:
             return fmt__hint_list(fmt, nd);
         case CLERI_GID_HINT_SET:
             return fmt__hint_set(fmt, nd);
         case CLERI_GID_HINT_THING:
+        case CLERI_GID_HINT_MP_THING:
             return fmt__hint_thing(fmt, nd);
         case CLERI_GID_HINT_DICT:
             return fmt__hint_dict(fmt, nd);
         case CLERI_GID_HINT_WRAP:
             return fmt__hint_wrap(fmt, nd);
+        case CLERI_GID_HINT_MPDATA:
+            return fmt__hint_mpdata(fmt, nd);
         case CLERI_GID_HINT_FUTURE:
             return fmt__hint_future(fmt, nd);
         case CLERI_GID_HINT_UNION:
+        case CLERI_GID_HINT_MP_UNION:
             return fmt__hint_union(fmt, nd);
         case CLERI_GID_HINT_TI:
+        case CLERI_GID_HINT_MP_TI:
             return fmt__hint_ti(fmt, nd);
         case CLERI_GID_HINT_ARR:
+        case CLERI_GID_HINT_MP_ARR:
             return fmt__hint_arr(fmt, nd);
         case CLERI_GID_NAME:
         case CLERI_GID_T_INT:
@@ -287,6 +303,7 @@ static int fmt__hint(ti_fmt_t *fmt, cleri_node_t *nd)
     }
     return 0;
 }
+
 
 static int fmt__closure(ti_fmt_t *fmt, cleri_node_t *nd)
 {

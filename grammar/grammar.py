@@ -79,6 +79,25 @@ class LangDef(Grammar):
 
     name = Regex(RE_NAME)
 
+    hint_mp = Ref()
+    hint_mp_ti = Sequence('{', List(Sequence(name, ':', hint_mp)), '}')
+    hint_mp_arr = Sequence('[', List(hint_mp), ']')
+    hint_mp_list = Sequence(Keyword('list'), '<', hint_mp, '>')
+    hint_mp_thing = Sequence(Keyword('thing'), '<', hint_mp, '>')
+    hint_mp_union = Sequence('(', List(hint_mp, delimiter='|', mi=1, opt=False), ')')
+
+    hint_mp = Choice(
+        hint_mp_list,
+        hint_mp_thing,
+        name,          # str, int, float, bool, bytes, nil, any
+        hint_mp_union,
+        hint_mp_ti,
+        hint_mp_arr,
+        t_string,
+        t_int,
+    )
+    hint_mpdata = Sequence(Keyword('mpdata'), '<', hint_mp, '>')
+
     hint = Ref()
     hint_ti = Sequence('{', List(Sequence(name, ':', hint)), '}')
     hint_arr = Sequence('[', List(hint), ']')
@@ -108,6 +127,7 @@ class LangDef(Grammar):
         hint_set,
         hint_future,
         hint_wrap,
+        hint_mpdata,
         name,
         hint_union,
         hint_ti,

@@ -3,8 +3,7 @@
 #include <stdint.h>
 #include <ti/builtin/builtin_types.h>
 #include <ti/raw.inline.h>
-#include <ti/scope.h>
-#include <util/mpack.h>
+./#include <util/mpack.h>
 #include <util/logger.h>
 
 typedef struct
@@ -93,7 +92,7 @@ static inline unsigned int builtins__t_hash(
     switch (hval)
     {
         default:
-            hval += asso_values[(unsigned char)s[16]];
+            hval += asso_values[(unsigned char)s[9]];
             /*fall through*/
         case 9:
             hval += asso_values[(unsigned char)s[8]];
@@ -129,12 +128,12 @@ static inline unsigned int builtins__t_hash(
 /* -------------------------------------------------------------------------
  * Anonymous methods
  * ------------------------------------------------------------------------- */
-static const method_t anonymous_methods[] = { };
+static const method_t anonymous_methods[] = {0};
 
 /* -------------------------------------------------------------------------
  * Bool methods
  * ------------------------------------------------------------------------- */
-static const method_t bool_methods[] = { };
+static const method_t bool_methods[] = {0};
 
 /* -------------------------------------------------------------------------
  * Bytes methods
@@ -453,7 +452,7 @@ static const method_t error_methods[] = {
  * Float methods
  * ------------------------------------------------------------------------- */
 
-static const method_t float_methods[] = { };
+static const method_t float_methods[] = {0};
 
 /* -------------------------------------------------------------------------
  * Future methods
@@ -876,7 +875,7 @@ static const method_t mpdata_methods[] = {
  * Nil methods
  * ------------------------------------------------------------------------- */
 
-static const method_t nil_methods[] = { };
+static const method_t nil_methods[] = {0};
 
 /* -------------------------------------------------------------------------
  * Regex methods
@@ -1410,7 +1409,7 @@ static const method_t thing_methods[] = {
     },
     {
         .name = "del",
-        .returns = "T",
+        .returns = "V",
         .params = thing_del_params,
         .nparams = 1,
         .wse = 1,
@@ -1981,7 +1980,7 @@ static const method_t typed_methods[] = {
  * Uuid methods
  * ------------------------------------------------------------------------- */
 
-static const method_t uuid_methods[] = { };
+static const method_t uuid_methods[] = {0};
 
 /* -------------------------------------------------------------------------
  * Wrap methods

@@ -42,6 +42,7 @@
 #define DOC_HISTORY_ENABLED         DOC_SEE("collection-api/history_enabled")
 #define DOC_IMPORT                  DOC_SEE("collection-api/import")
 #define DOC_INT                     DOC_SEE("collection-api/int")
+#define DOC_INTERFACE               DOC_SEE("collection-api/interface")
 #define DOC_INTERFACES              DOC_SEE("collection-api/interfaces")
 #define DOC_IS_ARRAY                DOC_SEE("collection-api/is/is_array")
 #define DOC_IS_ASCII                DOC_SEE("collection-api/is/is_ascii")
@@ -130,6 +131,7 @@
 #define DOC_ROOT                    DOC_SEE("collection-api/root")
 #define DOC_SET                     DOC_SEE("collection-api/set")
 #define DOC_SET_ENUM                DOC_SEE("collection-api/set_enum")
+#define DOC_SET_INTERFACE           DOC_SEE("collection-api/set_interface")
 #define DOC_SET_TYPE                DOC_SEE("collection-api/set_type")
 #define DOC_STR                     DOC_SEE("collection-api/str")
 #define DOC_TASK                    DOC_SEE("collection-api/task")
@@ -375,6 +377,7 @@
 #define DOC_WTYPE_COPY              DOC_SEE("data-types/wtype/copy")
 #define DOC_WTYPE_DUP               DOC_SEE("data-types/wtype/dup")
 #define DOC_WTYPE_ID                DOC_SEE("data-types/wtype/id")
+#define DOC_WTYPE_INSPECT           DOC_SEE("data-types/wtype/inspect")
 #define DOC_WTYPE_UNWRAP            DOC_SEE("data-types/wtype/unwrap")
 
 /* Errors */

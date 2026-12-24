@@ -248,7 +248,8 @@ int ti_init(void)
     ti_names_inject_common();
     ti_verror_init();
     ti_qbind_init();
-    // ti_builtins_init();  TODO!!!!
+    ti_builtin_functions_init();
+    ti_builtin_types_init();
     ti_field_init();
     ti_modules_init();
 

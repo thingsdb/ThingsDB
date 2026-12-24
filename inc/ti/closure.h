@@ -27,6 +27,7 @@ ti_closure_t *ti_closure_from_strn(
         size_t n,
         ex_t *e);
 ti_closure_t *ti_closure_from_sig(const char *str, size_t n, ex_t *e);
+int ti_closure_set_sig(ti_closure_t **closure_addr, ti_raw_t *sig, ex_t *e);
 void ti_closure_destroy(ti_closure_t *closure);
 int ti_closure_unbound(ti_closure_t *closure, ex_t *e);
 int ti_closure_to_client_pk(ti_closure_t *closure, msgpack_packer *pk);

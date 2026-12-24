@@ -923,7 +923,7 @@ static void type__mod(
 
         if (ti_task_add_mod_type_mod_method(task, type, method))
         {
-            ti_type_remove_method(type, name);
+            ti_panic("failed to add task for mod_type");
             ex_set_mem(e);
         }
 

@@ -111,6 +111,7 @@
 #include <ti/fn/fnimport.h>
 #include <ti/fn/fnindexof.h>
 #include <ti/fn/fnint.h>
+#include <ti/fn/fninterface.h>
 #include <ti/fn/fninterfaces.h>
 #include <ti/fn/fnisarray.h>
 #include <ti/fn/fnisascii.h>
@@ -235,6 +236,7 @@
 #include <ti/fn/fnsetdefaultdeep.h>
 #include <ti/fn/fnsetenum.h>
 #include <ti/fn/fnsethistory.h>
+#include <ti/fn/fnsetinterface.h>
 #include <ti/fn/fnsetloglevel.h>
 #include <ti/fn/fnsetmoduleconf.h>
 #include <ti/fn/fnsetmodulescope.h>
@@ -324,11 +326,11 @@ static void qbind__statement(ti_qbind_t *qbind, cleri_node_t *nd);
  */
 enum
 {
-    TOTAL_KEYWORDS = 299,
+    TOTAL_KEYWORDS = 301,
     MIN_WORD_LENGTH = 2,
     MAX_WORD_LENGTH = 17,
-    MIN_HASH_VALUE = 12,
-    MAX_HASH_VALUE = 881
+    MIN_HASH_VALUE = 56,
+    MAX_HASH_VALUE = 814
 };
 
 /*
@@ -340,32 +342,32 @@ static inline unsigned int qbind__hash(
 {
     static unsigned short asso_values[] =
     {
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882,   3,   2,
-        2, 882,   2, 882,   2, 882,   2, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882,   2, 882,  19,  10, 104,
-        29,   4, 194, 369, 133,   2,   5, 139,  24,  53,
-        11,  41, 215,  56,   5,   2,   3,  21, 203, 341,
-        317, 135,  16, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882, 882, 882, 882, 882,
-        882, 882, 882, 882, 882, 882
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815,  27,  26,
+        24, 815,  24, 815,  24, 815,  24, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815,  24, 815,  29,  35, 100,
+        33,  26, 153,  90, 218,  24,  29, 207,  26,  34,
+        29,  31,  94,  29,  25,  24,  25,  39, 211, 199,
+        235, 206,  25, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815
     };
 
     register unsigned int hval = n;
@@ -614,6 +616,7 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="import",            .fn=do__f_import,               ROOT_CE},
     {.name="index_of",          .fn=do__f_index_of,             CHAIN_NE},
     {.name="int",               .fn=do__f_int,                  ROOT_NE},
+    {.name="interface" ,        .fn=do__f_interface,            ROOT_NE},
     {.name="interfaces",        .fn=do__f_interfaces,           ROOT_NE},
     {.name="is_array",          .fn=do__f_is_array,             ROOT_NE},
     {.name="is_ascii",          .fn=do__f_is_ascii,             ROOT_NE},
@@ -743,6 +746,7 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="set_closure",       .fn=do__f_set_closure,          CHAIN_BE},
     {.name="set_default_deep",  .fn=do__f_set_default_deep,     ROOT_TE},
     {.name="set_enum",          .fn=do__f_set_enum,             ROOT_CE},
+    {.name="set_interface",     .fn=do__f_set_interface,        ROOT_BE},
     {.name="set_history",       .fn=do__f_set_history,          ROOT_TE},
     {.name="set_log_level",     .fn=do__f_set_log_level,        ROOT_NE},
     {.name="set_module_conf",   .fn=do__f_set_module_conf,      ROOT_TE},

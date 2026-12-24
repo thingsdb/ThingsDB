@@ -180,7 +180,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (nargs == 1)
     {
         if (ti_do_statement(query, nd->children, e) ||
-            fn_arg_thing("search", DOC_THING_SEARCH, 2, query->rval, e))
+            fn_arg_thing("interfaces", DOC_INTERFACES, 1, query->rval, e))
             return e->nr;
 
         ti_thing_t *t = (ti_thing_t *)query->rval;

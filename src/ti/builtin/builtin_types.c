@@ -1,8 +1,9 @@
 #include <msgpack.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <ti/scope.h>
 #include <ti/builtin/builtin_types.h>
+#include <ti/raw.inline.h>
+#include <ti/scope.h>
 #include <util/mpack.h>
 #include <util/logger.h>
 
@@ -40,15 +41,15 @@ static const param_t optional_deep_params[] = {
 /*
  * Hash for Built-in Types
  *
- *  pcre2grep -o1 '\.t_name\s\=\s\"(\w+)' builtins.c | gperf -E -k '*,1,$' -m 800 --constants-prefix T_
+ *  pcre2grep -o1 '\.t_name\s\=\s\"(\w+)' builtin_types.c | gperf -E -k '*,1,$' -m 800 --constants-prefix T_
  */
 enum
 {
-    T_TOTAL_KEYWORDS = 3,
+    T_TOTAL_KEYWORDS = 26,
     T_MIN_WORD_LENGTH = 3,
-    T_MAX_WORD_LENGTH = 4,
+    T_MAX_WORD_LENGTH = 9,
     T_MIN_HASH_VALUE = 3,
-    T_MAX_HASH_VALUE = 5
+    T_MAX_HASH_VALUE = 28
 };
 
 static const type_t *builtins__t_map[T_MAX_HASH_VALUE+1];
@@ -59,32 +60,32 @@ static inline unsigned int builtins__t_hash(
 {
     static unsigned short asso_values[] =
     {
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 1, 6,
-        6, 6, 6, 6, 6, 0, 6, 6, 0, 6,
-        0, 0, 6, 6, 6, 0, 0, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-        6, 6, 6, 6, 6, 6
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29,  0, 11,  9,
+        4,  0,  8,  8, 14,  0, 29, 15,  1,  1,
+        0,  2,  0, 29,  5,  4,  0,  0, 12,  9,
+        7,  6, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29, 29, 29, 29, 29,
+        29, 29, 29, 29, 29, 29
     };
 
     register unsigned int hval = n;
@@ -93,27 +94,6 @@ static inline unsigned int builtins__t_hash(
     {
         default:
             hval += asso_values[(unsigned char)s[16]];
-            /*fall through*/
-        case 16:
-            hval += asso_values[(unsigned char)s[15]];
-            /*fall through*/
-        case 15:
-            hval += asso_values[(unsigned char)s[14]];
-            /*fall through*/
-        case 14:
-            hval += asso_values[(unsigned char)s[13]];
-            /*fall through*/
-        case 13:
-            hval += asso_values[(unsigned char)s[12]];
-            /*fall through*/
-        case 12:
-            hval += asso_values[(unsigned char)s[11]];
-            /*fall through*/
-        case 11:
-            hval += asso_values[(unsigned char)s[10]];
-            /*fall through*/
-        case 10:
-            hval += asso_values[(unsigned char)s[9]];
             /*fall through*/
         case 9:
             hval += asso_values[(unsigned char)s[8]];
@@ -2215,6 +2195,69 @@ static inline int builtins__pack_type(const type_t *t, msgpack_packer *pk)
             return -1;
     }
     return 0;
+}
+
+ti_raw_t *ti_builtin_types_method_get(
+        const char *base, size_t base_n,
+        const char *member, size_t member_n)
+{
+    ti_raw_t *raw;
+    msgpack_sbuffer buffer;
+    msgpack_packer pk;
+
+    unsigned int key = builtins__t_hash(base, base_n);
+    const type_t *t = key <= T_MAX_HASH_VALUE
+            ? builtins__t_map[key]
+            : NULL;
+    if (!t || strlen(t->t_name) != base_n || memcmp(t->t_name, base, base_n))
+        return NULL;
+
+    for (size_t j = 0; j < t->nmethods; j++)
+    {
+        const method_t *m = &t->methods[j];
+        if (strlen(m->name) == member_n &&
+            memcmp(m->name, member, member_n) == 0)
+        {
+            mp_sbuffer_alloc_init(&buffer, sizeof(ti_raw_t), sizeof(ti_raw_t));
+            msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+            if (builtins__pack_method(m, t, &pk))
+            {
+                msgpack_sbuffer_destroy(&buffer);
+                return NULL;  /* handle alloc error as not found */
+            }
+            raw = (ti_raw_t *)buffer.data;
+            ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
+            return raw;
+        }
+    }
+    return NULL;
+}
+
+ti_raw_t *ti_builtin_types_get(const char *s, size_t n)
+{
+    ti_raw_t *raw;
+    msgpack_sbuffer buffer;
+    msgpack_packer pk;
+
+    unsigned int key = builtins__t_hash(s, n);
+    const type_t *t = key <= T_MAX_HASH_VALUE
+            ? builtins__t_map[key]
+            : NULL;
+    if (!t || strlen(t->t_name) != n || memcmp(t->t_name, s, n))
+        return NULL;
+
+    mp_sbuffer_alloc_init(&buffer, sizeof(ti_raw_t), sizeof(ti_raw_t));
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    if (builtins__pack_type(t, &pk))
+    {
+        msgpack_sbuffer_destroy(&buffer);
+        return NULL;  /* handle alloc error as not found */
+    }
+
+    raw = (ti_raw_t *)buffer.data;
+    ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
+    return raw;
 }
 
 int ti_builtin_types_pack(msgpack_packer *pk)

@@ -28,6 +28,8 @@ enum
                                             for stored closures since only then
                                             is is possible no change is created
                                             */
+    TI_CLOSURE_FLAG_LOCK    =1<<7,     /* value in use;
+                                        used to prevent illegal changes */
 };
 
 #include <cleri/cleri.h>

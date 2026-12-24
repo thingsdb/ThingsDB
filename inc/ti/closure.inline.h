@@ -87,4 +87,6 @@ static inline void ti_closure_drop(ti_closure_t *closure)
         ti_closure_destroy(closure);
 }
 
+
+
 #endif  /* TI_CLOSURE_INLINE_H_ */

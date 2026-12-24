@@ -1,8 +1,9 @@
 #include <msgpack.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <ti/scope.h>
 #include <ti/builtin/builtin_functions.h>
+#include <ti/raw.inline.h>
+#include <ti/scope.h>
 #include <util/mpack.h>
 #include <util/logger.h>
 
@@ -35,15 +36,15 @@ static const param_t math_number_params[] = {
 /*
  * Hash for Built-in Functions
  *
- *  pcre2grep -o1 '\.f_name\s\=\s\"(\w+)' builtins.c | gperf -E -k '*,1,$' -m 800 --constants-prefix F_
+ *  pcre2grep -o1 '\.f_name\s\=\s\"(\w+)' builtin_functions.c | gperf -E -k '*,1,$' -m 800 --constants-prefix F_
  */
 enum
 {
-    F_TOTAL_KEYWORDS = 2,
+    F_TOTAL_KEYWORDS = 129,
     F_MIN_WORD_LENGTH = 3,
-    F_MAX_WORD_LENGTH = 4,
-    F_MIN_HASH_VALUE = 3,
-    F_MAX_HASH_VALUE = 4
+    F_MAX_WORD_LENGTH = 16,
+    F_MIN_HASH_VALUE = 10,
+    F_MAX_HASH_VALUE = 277
 };
 
 static const fn_t *builtins__f_map[F_MAX_HASH_VALUE+1];
@@ -54,32 +55,32 @@ static inline unsigned int builtins__f_hash(
 {
     static unsigned short asso_values[] =
     {
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 0, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 0, 5,
-        5, 0, 5, 5, 0, 0, 0, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 5, 5, 5, 5, 5
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278,   3,   2,
+        5, 278,   2, 278,   2, 278,  14, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278,   2, 278,   3,  46,  50,
+        35,   3,  31,  91,   6,   2,  15,  44,  11,   7,
+        6,  13,  38,   6,   2,   2,   4,  18,  12,  86,
+        8,  77,   6, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278, 278, 278, 278, 278,
+        278, 278, 278, 278, 278, 278
     };
 
     register unsigned int hval = n;
@@ -242,6 +243,12 @@ static const param_t fn_import_params[] = {
 static const param_t fn_int_params[] = {
     { "value", "(int | float | bool | datetime | timeval | str | error | enum)", .optional=1, .variadic=0 },
 };
+static const param_t fn_interface_params[] = {
+    { "interface", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_interfaces_params[] = {
+    { "options", "{include_builtins?: bool, include_root?: bool, include_types?: bool, include_wpo_types?: bool, include_enums?: bool, include_procedures?: bool, include_modules?: bool}", .optional=1, .variadic=0 },
+};
 static const param_t fn_json_dump_params[] = {
     { "value", "any", .optional=0, .variadic=0 },
     { "options", "{deep?: int, flags?: int, beautify?: bool}", .optional=1, .variadic=0 },
@@ -332,6 +339,10 @@ static const param_t fn_set_params[] = {
 static const param_t fn_set_enum_params[] = {
     { "enum", "str", .optional=0, .variadic=0 },
     { "members", "thing<(int | float | str | bytes | thing | typed)>", .optional=0, .variadic=0 },
+};
+static const param_t fn_set_interface_params[] = {
+    { "interface", "str", .optional=0, .variadic=0 },
+    { "signature", "str", .optional=0, .variadic=0 },
 };
 static const param_t fn_set_type_params[] = {
     { "type", "str", .optional=0, .variadic=0 },
@@ -546,7 +557,20 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "enum_info",
-        .returns = "mpdata<{created_at: int, default: str, enum_id: int, members: list<[str, any]>, methods: thing<{arguments: list<str>, definition: str, doc: str, with_side_effects: bool}>, modified_at: (int | nil), name: str}>",
+        .returns = "mpdata<{"
+            "created_at: int, "
+            "default: str, "
+            "enum_id: int, "
+            "members: list<[str, any]>, "
+            "methods: thing<{"
+                "arguments: list<str>, "
+                "definition: str, "
+                "doc: str, "
+                "with_side_effects: bool"
+            "}>, "
+            "modified_at: (int | nil), "
+            "name: str"
+        "}>",
         .params = fn_enum_info_params,
         .nparams = 1,
         .wse = 0,
@@ -562,7 +586,20 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "enums_info",
-        .returns = "list<mpdata<{created_at: int, default: str, enum_id: int, members: list<[str, any]>, methods: thing<{arguments: list<str>, definition: str, doc: str, with_side_effects: bool}>, modified_at: (int | nil), name: str}>>",
+        .returns = "list<mpdata<{"
+            "created_at: int, "
+            "default: str, "
+            "enum_id: int, "
+            "members: list<[str, any]>, "
+            "methods: thing<{"
+                "arguments: list<str>, "
+                "definition: str, "
+                "doc: str, "
+                "with_side_effects: bool"
+            "}>, "
+            "modified_at: (int | nil), "
+            "name: str"
+        "}>>",
         .params = no_params,
         .nparams = 0,
         .wse = 0,
@@ -652,6 +689,166 @@ static const fn_t builtin_fns[] = {
         .f_name = "int",
         .returns = "int",
         .params = fn_int_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "interface",
+        .returns = "mpdata<{"
+            "kind: str, "
+            "name: str, "
+            "owner?: str, "
+            "params: [{"
+                "name: str, "
+                "type: str, "
+                "optional?: bool, "
+                "variadic?: bool"
+            "}], "
+            "returns: str, "
+            "wse?: bool"
+        "}>",
+        .params = fn_interface_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "interfaces",
+        .returns = "mpdata<{"
+            "version: str, "
+            "scope: str, "
+            "root?: {"
+                "kind: str, "
+                "name?: str, "
+                "type?: str, "
+                "keys?: {str: str}"
+            "}, "
+            "types?: thing<{"
+                "kind: str, "
+                "name: str, "
+                "fields: {str: str}, "
+                "ro_fields?: [str], "
+                "id_field?: str, "
+                "methods: thing<{"
+                    "kind: str, "
+                    "name: str, "
+                    "owner?: str, "
+                    "params: [{"
+                        "name: str, "
+                        "type: str, "
+                        "optional?: bool, "
+                        "variadic?: bool"
+                    "}], "
+                    "returns: str, "
+                    "wse?: bool"
+                "}>"
+            "}>, "
+            "wpo_types?: thing<{"
+                "kind: str, "
+                "name: str, "
+                "fields: {str: str}, "
+                "ro_fields?: [str], "
+                "id_field?: str, "
+                "methods: thing<{"
+                    "kind: str, "
+                    "name: str, "
+                    "owner?: str, "
+                    "params: [{"
+                        "name: str, "
+                        "type: str, "
+                        "optional?: bool, "
+                        "variadic?: bool"
+                    "}], "
+                    "returns: str, "
+                    "wse?: bool"
+                "}>"
+            "}>, "
+            "enums?: thing<{"
+                "kind: str, "
+                "name: str, "
+                "type: str, "
+                "default: str, "
+                "members: {str: any}, "
+                "methods: thing<{"
+                    "kind: str, "
+                    "name: str, "
+                    "owner?: str, "
+                    "params: [{"
+                        "name: str, "
+                        "type: str, "
+                        "optional?: bool, "
+                        "variadic?: bool"
+                    "}], "
+                    "returns: str, "
+                    "wse?: bool"
+                "}>"
+            "}>, "
+            "procedures?: thing<{"
+                "kind: str, "
+                "name: str, "
+                "owner?: str, "
+                "params: [{"
+                    "name: str, "
+                    "type: str, "
+                    "optional?: bool, "
+                    "variadic?: bool"
+                "}], "
+                "returns: str, "
+                "wse?: bool"
+            "}>, "
+            "modules?: thing<{"
+                "kind: str, "
+                "name: str, "
+                "methods: thing<{"
+                    "kind: str, "
+                    "name: str, "
+                    "owner?: str, "
+                    "params: [{"
+                        "name: str, "
+                        "type: str, "
+                        "optional?: bool, "
+                        "variadic?: bool"
+                    "}], "
+                    "returns: str, "
+                    "wse?: bool"
+                "}>"
+            "}>, "
+            "builtins?: {"
+                "types: thing<{"
+                    "kind: str, "
+                    "name: str, "
+                    "methods: thing<{"
+                        "kind: str, "
+                        "name: str, "
+                        "owner?: str, "
+                        "params: [{"
+                            "name: str, "
+                            "type: str, "
+                            "optional?: bool, "
+                            "variadic?: bool"
+                        "}], "
+                        "returns: str, "
+                        "wse?: bool"
+                    "}>"
+                "}>, "
+                "functions: thing<{"
+                    "kind: str, "
+                    "name: str, "
+                    "owner?: str, "
+                    "params: [{"
+                        "name: str, "
+                        "type: str, "
+                        "optional?: bool, "
+                        "variadic?: bool"
+                    "}], "
+                    "returns: str, "
+                    "wse?: bool"
+                "}>, "
+                "constants: {str: str}"
+            "}"
+        "}>",
+        .params = fn_interfaces_params,
         .nparams = 1,
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
@@ -1215,6 +1412,14 @@ static const fn_t builtin_fns[] = {
         .scopes = TI_BUILTIN_SCOPE_COLLECTION,
     },
     {
+        .f_name = "set_interface",
+        .returns = "nil",
+        .params = fn_set_interface_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
         .f_name = "set_type",
         .returns = "nil",
         .params = fn_set_type_params,
@@ -1328,7 +1533,27 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "type_info",
-        .returns = "mpdata<{auto_index: bool, created_at: int, fields: list<tuple<str, str>>, hide_id: bool, methods: thing<{arguments: list<str>, definition: str, doc: str, with_side_effects: bool}>, modified_at: int, name: str, relations: thing<{definition: str, property: str, type: str}>, type_id: int, wrap_only: bool}>",
+        .returns = "mpdata<{"
+            "auto_index: bool, "
+            "created_at: int, "
+            "fields: list<tuple<str, str>>, "
+            "hide_id: bool, "
+            "methods: thing<{"
+                "arguments: list<str>, "
+                "definition: str, "
+                "doc: str, "
+                "with_side_effects: bool"
+            "}>, "
+            "modified_at: int, "
+            "name: str, "
+            "relations: thing<{"
+                "definition: str, "
+                "property: str, "
+                "type: str"
+            "}>, "
+            "type_id: int, "
+            "wrap_only: bool"
+        "}>",
         .params = fn_type_info_params,
         .nparams = 1,
         .wse = 0,
@@ -1336,7 +1561,27 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "types_info",
-        .returns = "list<mpdata<{auto_index: bool, created_at: int, fields: list<tuple<str, str>>, hide_id: bool, methods: thing<{arguments: list<str>, definition: str, doc: str, with_side_effects: bool}>, modified_at: int, name: str, relations: thing<{definition: str, property: str, type: str}>, type_id: int, wrap_only: bool}>>",
+        .returns = "list<mpdata<{"
+            "auto_index: bool, "
+            "created_at: int, "
+            "fields: list<tuple<str, str>>, "
+            "hide_id: bool, "
+            "methods: thing<{"
+                "arguments: list<str>, "
+                "definition: str, "
+                "doc: str, "
+                "with_side_effects: bool"
+            "}>, "
+            "modified_at: int, "
+            "name: str, "
+            "relations: thing<{"
+                "definition: str, "
+                "property: str, "
+                "type: str"
+            "}>, "
+            "type_id: int, "
+            "wrap_only: bool"
+        "}>>",
         .params = no_params,
         .nparams = 0,
         .wse = 0,
@@ -1403,7 +1648,14 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "procedure_info",
-        .returns = "mpdata<{arguments: list<str>, created_at: int, definition: str, doc: str, name: str, with_side_effects: bool}>",
+        .returns = "mpdata<{"
+            "arguments: list<str>, "
+            "created_at: int, "
+            "definition: str, "
+            "doc: str, "
+            "name: str, "
+            "with_side_effects: bool"
+        "}>",
         .params = fn_procedure_info_params,
         .nparams = 1,
         .wse = 0,
@@ -1411,7 +1663,14 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "procedures_info",
-        .returns = "list<mpdata<{arguments: list<str>, created_at: int, definition: str, doc: str, name: str, with_side_effects: bool}>>",
+        .returns = "list<mpdata<{"
+            "arguments: list<str>, "
+            "created_at: int, "
+            "definition: str, "
+            "doc: str, "
+            "name: str, "
+            "with_side_effects: bool"
+        "}>>",
         .params = no_params,
         .nparams = 0,
         .wse = 0,
@@ -1476,6 +1735,36 @@ static inline int builtins__pack_function(const fn_t *fn, msgpack_packer *pk)
             mp_pack_str(pk, "wse") || msgpack_pack_true(pk)
         ))
     );
+}
+
+ti_raw_t *ti_builtin_functions_get(uint8_t scope_flag, const char *s, size_t n)
+{
+    ti_raw_t *raw;
+    msgpack_sbuffer buffer;
+    msgpack_packer pk;
+
+    unsigned int key = builtins__f_hash(s, n);
+    const fn_t *fn = key <= F_MAX_HASH_VALUE
+            ? builtins__f_map[key]
+            : NULL;
+    if (!fn ||
+        strlen(fn->f_name) != n ||
+        memcmp(fn->f_name, s, n) ||
+        (~fn->scopes & scope_flag))
+        return NULL;
+
+    mp_sbuffer_alloc_init(&buffer, sizeof(ti_raw_t), sizeof(ti_raw_t));
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    if (builtins__pack_function(fn, &pk))
+    {
+        msgpack_sbuffer_destroy(&buffer);
+        return NULL;  /* handle alloc error as not found */
+    }
+
+    raw = (ti_raw_t *)buffer.data;
+    ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
+    return raw;
 }
 
 int ti_builtin_functions_pack(uint8_t scope_flag, msgpack_packer *pk)

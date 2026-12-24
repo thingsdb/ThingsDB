@@ -6,6 +6,7 @@
 
 #include <cleri/cleri.h>
 #include <ex.h>
+#include <ti/mod/expose.t.h>
 #include <ti/module.t.h>
 #include <ti/pkg.t.h>
 #include <ti/query.t.h>
@@ -59,6 +60,12 @@ int ti_module_call(
         ex_t *e);
 void ti_module_set_source_err(ti_module_t *module, const char *fmt, ...);
 int ti_module_interface(ti_module_t *module, msgpack_packer *pk);
+ti_raw_t *ti_module_iface(ti_module_t *module);
+ti_raw_t *ti_module_iface_method(
+        ti_module_t *module,
+        ti_mod_expose_t *expose,
+        const char *key,
+        size_t n);
 
 static inline _Bool ti_module_is_py(ti_module_t *module)
 {

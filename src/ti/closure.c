@@ -304,6 +304,24 @@ ti_closure_t *ti_closure_from_strn(
     return closure;
 }
 
+static inline int closue__sig_check(ti_closure_t *closure, size_t n, ex_t *e)
+{
+    cleri_node_t *stmt = ti_closure_statement(closure);
+    size_t nn = (size_t)(stmt->str - closure->node->str);
+    if (nn != n)
+    {
+        cleri_node_t *end = ti_closure_hint_nd(closure->node);
+        if (!end)
+            end = closure->node->children->next->next;
+        nn = (size_t)(end->str - closure->node->str) + end->len;
+        ti_val_unsafe_drop((ti_val_t *) closure);
+        ex_set(e, EX_VALUE_ERROR,
+                "invalid signature; expected only parameters and return "
+                "type, e.g. `%.*s`", (int)nn, closure->node->str);
+    }
+    return e->nr;
+}
+
 ti_closure_t *ti_closure_from_sig(const char *str, size_t n, ex_t *e)
 {
     ti_qbind_t syntax = {
@@ -312,14 +330,50 @@ ti_closure_t *ti_closure_from_sig(const char *str, size_t n, ex_t *e)
     };
     ti_closure_t *closure;
     char *sig;
-    if (asprintf(&sig, "%.*s 0", (int) n, str) < 0)
+    if (asprintf(&sig, "%.*s0", (int) n, str) < 0)
     {
         ex_set_mem(e);
         return NULL;
     }
-    closure = ti_closure_from_strn(&syntax, sig, n+2, e);
+    closure = ti_closure_from_strn(&syntax, sig, n+1, e);
     free(sig);
+    if (closure && closue__sig_check(closure, n, e))
+    {
+        ti_val_unsafe_drop((ti_val_t *) closure);
+        return NULL;
+    }
     return closure;
+}
+
+int ti_closure_set_sig(ti_closure_t **closure_addr, ti_raw_t *sig, ex_t *e)
+{
+    ti_closure_t *closure = *closure_addr;
+    ti_qbind_t syntax = {
+        .immutable_n = 0,
+        .flags = closure->flags,
+    };
+    cleri_node_t *stmt = ti_closure_statement(closure);
+
+    char *cstr;
+    int len = asprintf(&cstr, "%.*s%.*s",
+            (int) sig->n, (const char *)sig->data,
+            (int) stmt->len, stmt->str);
+    if (len < 0)
+    {
+        ex_set_mem(e);
+        return e->nr;
+    }
+    closure = ti_closure_from_strn(&syntax, cstr, (size_t)len, e);
+    free(cstr);
+    if (closure)
+    {
+        if (closue__sig_check(closure, sig->n, e))
+            return e->nr;
+
+        ti_val_unsafe_drop((ti_val_t *)(*closure_addr));
+        *closure_addr = closure;
+    }
+    return e->nr;
 }
 
 void ti_closure_destroy(ti_closure_t *closure)

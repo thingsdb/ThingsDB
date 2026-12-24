@@ -384,6 +384,35 @@ static size_t dump__count_tasks(ti_collection_t *collection)
     return n;
 }
 
+int ti_dump_collection_to_pk(ti_collection_t *collection, msgpack_packer *pk)
+{
+    size_t n = dump__count_tasks(collection);
+
+    if (msgpack_pack_array(pk, 2 + n) ||
+        msgpack_pack_uint16(pk, TI_EXPORT_SCHEMA_V1500);
+        mp_pack_str(pk, TI_VERSION))
+        return -1;
+
+    (void) imap_walk(collection->things, (imap_cb) dump__mark_new, NULL);
+
+    if (dump__write_new_enums(collection->enums, pk) ||
+        dump__write_types(collection->types, pk) ||
+        dump__write_tasks(collection->vtasks, pk) ||
+        dump__write_root(collection->root, pk) ||
+        dump__write_enums_data(collection->enums, pk) ||
+        dump__write_tasks_args(collection->vtasks, pk) ||
+        dump__write_relations(collection->types, pk) ||
+        dump__write_rows(collection->types, pk) ||
+        dump__write_procedures(collection->procedures, pk) ||
+        dump__write_named_rooms(collection->named_rooms, pk))
+    {
+        /* failed, free buffer and remove marks */
+        (void) imap_walk(collection->things, (imap_cb) dump__unmark_new, NULL);
+        return -1;;
+    }
+    return 0;
+}
+
 
 /*
  * Must not be called when things can be marked as new.
@@ -394,34 +423,15 @@ ti_raw_t *ti_dump_collection(ti_collection_t *collection)
     msgpack_packer pk;
     msgpack_sbuffer buffer;
     ti_raw_t *raw;
-    size_t n = dump__count_tasks(collection);
 
     if (mp_sbuffer_alloc_init(&buffer, 65536, sizeof(ti_raw_t)))
         return NULL;
 
     msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
 
-    msgpack_pack_array(&pk, 2 + n);
-
-    msgpack_pack_uint16(&pk, TI_EXPORT_SCHEMA_V1500);
-    mp_pack_str(&pk, TI_VERSION);
-
-    (void) imap_walk(collection->things, (imap_cb) dump__mark_new, NULL);
-
-    if (dump__write_new_enums(collection->enums, &pk) ||
-        dump__write_types(collection->types, &pk) ||
-        dump__write_tasks(collection->vtasks, &pk) ||
-        dump__write_root(collection->root, &pk) ||
-        dump__write_enums_data(collection->enums, &pk) ||
-        dump__write_tasks_args(collection->vtasks, &pk) ||
-        dump__write_relations(collection->types, &pk) ||
-        dump__write_rows(collection->types, &pk) ||
-        dump__write_procedures(collection->procedures, &pk) ||
-        dump__write_named_rooms(collection->named_rooms, &pk))
+    if (ti_dump_collection_to_pk(collection, &pk))
     {
-        /* failed, free buffer and remove marks */
         free(buffer.data);
-        (void) imap_walk(collection->things, (imap_cb) dump__unmark_new, NULL);
         return NULL;
     }
 

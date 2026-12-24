@@ -128,12 +128,10 @@ static inline unsigned int builtins__t_hash(
 /* -------------------------------------------------------------------------
  * Anonymous methods
  * ------------------------------------------------------------------------- */
-static const method_t anonymous_methods[] = {0};
 
 /* -------------------------------------------------------------------------
  * Bool methods
  * ------------------------------------------------------------------------- */
-static const method_t bool_methods[] = {0};
 
 /* -------------------------------------------------------------------------
  * Bytes methods
@@ -451,8 +449,6 @@ static const method_t error_methods[] = {
 /* -------------------------------------------------------------------------
  * Float methods
  * ------------------------------------------------------------------------- */
-
-static const method_t float_methods[] = {0};
 
 /* -------------------------------------------------------------------------
  * Future methods
@@ -874,8 +870,6 @@ static const method_t mpdata_methods[] = {
 /* -------------------------------------------------------------------------
  * Nil methods
  * ------------------------------------------------------------------------- */
-
-static const method_t nil_methods[] = {0};
 
 /* -------------------------------------------------------------------------
  * Regex methods
@@ -1980,8 +1974,6 @@ static const method_t typed_methods[] = {
  * Uuid methods
  * ------------------------------------------------------------------------- */
 
-static const method_t uuid_methods[] = {0};
-
 /* -------------------------------------------------------------------------
  * Wrap methods
  * ------------------------------------------------------------------------- */
@@ -2002,13 +1994,13 @@ static const method_t wrap_methods[] = {
 static const type_t builtin_types[] = {
     {
         .t_name = "anonymous",
-        .methods = anonymous_methods,
-        .nmethods = sizeof(anonymous_methods) / sizeof(anonymous_methods[0]),
+        .methods = NULL,
+        .nmethods = 0,
     },
     {
         .t_name = "bool",
-        .methods = bool_methods,
-        .nmethods = sizeof(bool_methods) / sizeof(bool_methods[0]),
+        .methods = NULL,
+        .nmethods = 0,
     },
     {
         .t_name = "bytes",
@@ -2042,8 +2034,8 @@ static const type_t builtin_types[] = {
     },
     {
         .t_name = "float",
-        .methods = float_methods,
-        .nmethods = sizeof(float_methods) / sizeof(float_methods[0]),
+        .methods = NULL,
+        .nmethods = 0,
     },
     {
         .t_name = "future",
@@ -2067,8 +2059,8 @@ static const type_t builtin_types[] = {
     },
     {
         .t_name = "nil",
-        .methods = nil_methods,
-        .nmethods = sizeof(nil_methods) / sizeof(nil_methods[0]),
+        .methods = NULL,
+        .nmethods = 0,
     },
     {
         .t_name = "regex",
@@ -2122,8 +2114,8 @@ static const type_t builtin_types[] = {
     },
     {
         .t_name = "uuid",
-        .methods = uuid_methods,
-        .nmethods = sizeof(uuid_methods) / sizeof(uuid_methods[0]),
+        .methods = NULL,
+        .nmethods = 0,
     },
     {
         .t_name = "wrap",

@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <ti/builtin/builtin_types.h>
 #include <ti/raw.inline.h>
-./#include <util/mpack.h>
+#include <util/mpack.h>
 #include <util/logger.h>
 
 typedef struct

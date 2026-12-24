@@ -1852,10 +1852,11 @@ int module__expose_interface(
         ti_mod_expose_t *expose,
         module__method_interface_t *w)
 {
+    _Bool wse = expose->closure->flags & TI_CLOSURE_FLAG_WSE;
     msgpack_packer *pk = w->pk;
     return -(
         mp_pack_strn(pk, key, n) ||
-        msgpack_pack_map(pk, 6) ||
+        msgpack_pack_map(pk, 5 + !!wse) ||
 
         mp_pack_str(pk, "kind") ||
         mp_pack_str(pk, "method") ||
@@ -1872,8 +1873,10 @@ int module__expose_interface(
         mp_pack_str(pk, "returns") ||
         ti_closure_interface_returns(expose->closure, pk) ||
 
-        mp_pack_str(pk, "wse") ||
-        mp_pack_bool(pk, expose->closure->flags & TI_CLOSURE_FLAG_WSE)
+        (wse && (
+            mp_pack_str(pk, "wse") ||
+            msgpack_pack_true(pk)
+        ))
     );
 }
 

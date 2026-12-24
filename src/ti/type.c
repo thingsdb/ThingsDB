@@ -45,14 +45,6 @@ static int type__collect_cb(ti_thing_t *thing, type__collect_t *w)
     return 0;
 }
 
-static char *type__wrap_name(const char *name, size_t n)
-{
-    char *wname;
-    return asprintf(&wname, "<%.*s>", (int) n, name) < 0
-            ? NULL
-            : wname;
-}
-
 ti_type_t *ti_type_create(
         ti_types_t *types,
         uint16_t type_id,
@@ -72,9 +64,7 @@ ti_type_t *ti_type_create(
     type->type_id = type_id;
     type->flags = flags;
     type->name = strndup(name, name_n);
-    type->wname = type__wrap_name(name, name_n);
     type->rname = ti_str_create(name, name_n);
-    type->rwname = type->wname ? ti_str_from_str(type->wname) : NULL;
     type->idname = NULL;
     type->dependencies = vec_new(0);
     type->fields = vec_new(0);
@@ -86,8 +76,8 @@ ti_type_t *ti_type_create(
     type->t_cache = NULL;
     type->row = NULL;
 
-    if (!type->name || !type->wname || !type->dependencies || !type->fields ||
-        !type->rname || !type->rwname || !type->t_mappings || !type->methods ||
+    if (!type->name || !type->dependencies || !type->fields ||
+        !type->rname || !type->t_mappings || !type->methods ||
         ti_types_add(types, type))
     {
         ti_type_destroy(type);
@@ -115,8 +105,6 @@ ti_type_t *ti_type_create_anonymous(
                                      to the master type;
                                      in fields.c, this is compared for
                                      circular references */
-    type->wname = NULL;
-    type->rwname = NULL;
     type->idname = NULL;
     type->dependencies = vec_new(0);
     type->fields = vec_new(0);
@@ -341,12 +329,10 @@ void ti_type_destroy(ti_type_t *type)
     imap_destroy(type->t_mappings, (imap_destroy_cb) ti_map_destroy);
     imap_destroy(type->t_cache, NULL);
     ti_val_drop((ti_val_t *)type->rname);
-    ti_val_drop((ti_val_t *)type->rwname);
     ti_val_drop((ti_val_t *)type->idname);
     ti_row_destroy(type->row);
     free(type->dependencies);
     free(type->name);
-    free(type->wname);
     free(type);
 }
 
@@ -362,8 +348,6 @@ int ti_type_rename(ti_type_t *type, ti_raw_t *nname)
 {
     void *ptype;
     char *type_name;
-    char *wtype_name;
-    ti_raw_t *rwtype_name;
 
     assert(nname->n <= TI_NAME_MAX);
 
@@ -378,12 +362,8 @@ int ti_type_rename(ti_type_t *type, ti_raw_t *nname)
     }
 
     type_name = strndup((const char *)nname->data, nname->n);
-    wtype_name = type__wrap_name((const char *)nname->data, nname->n);
-    rwtype_name = wtype_name ? ti_str_from_str(wtype_name) : NULL;
 
     if (!type_name ||
-        !wtype_name ||
-        !rwtype_name ||
         smap_addn(
                 type->types->smap,
                 (const char *)nname->data,
@@ -391,8 +371,6 @@ int ti_type_rename(ti_type_t *type, ti_raw_t *nname)
                 type))
     {
         free(type_name);
-        free(wtype_name);
-        ti_val_drop((ti_val_t *)rwtype_name);
         return -1;
     }
 
@@ -405,14 +383,10 @@ int ti_type_rename(ti_type_t *type, ti_raw_t *nname)
     (void) smap_pop(type->types->smap, type->name);
 
     free(type->name);
-    free(type->wname);
     ti_val_unsafe_drop((ti_val_t *)type->rname);
-    ti_val_unsafe_drop((ti_val_t *)type->rwname);
 
     type->name = type_name;
-    type->wname = wtype_name;
     type->rname = nname;
-    type->rwname = rwtype_name;  /* bug #451 */
 
     ti_incref(nname);
     return 0;

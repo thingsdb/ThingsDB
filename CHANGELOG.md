@@ -1,7 +1,7 @@
 # v1.16.0-alpha0
 
 * Fix allowing `nil` after using `?` in the `restrict(..)` function, issue #518.
-* Fix prevent `enum` with members only, issue #519.
+* Fix prevent `enum` with methods only, issue #519.
 * Added `signature` support to module expose
 * Max length for error messages reduced to `0x7ff` (2047)
 * Add function `fut` to replace `future`.

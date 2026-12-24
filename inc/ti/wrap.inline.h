@@ -22,26 +22,6 @@ static inline ti_type_t *ti_wrap_maybe_type(ti_wrap_t *wrap)
     return type;
 }
 
-static inline const char *ti_wrap_type_str(ti_wrap_t *wrap)
-{
-    ti_type_t *type = ti_wrap_maybe_type(wrap);
-    return type ? type->wname : "<thing>";
-}
-
-/*
- * Returns the wrapped name as a a raw type with a new reference.
- */
-static inline ti_raw_t *ti_wrap_type_strv(ti_wrap_t *wrap)
-{
-    ti_type_t *type = ti_wrap_maybe_type(wrap);
-    if (type)
-    {
-        ti_incref(type->rwname);
-        return type->rwname;
-    }
-    return (ti_raw_t *)ti_val_wrapped_thing_str();
-}
-
 static inline int ti_wrap_to_client_pk(
         ti_wrap_t *wrap,
         ti_vp_t *vp,
@@ -69,10 +49,10 @@ static inline int ti_wrap_to_store_pk(ti_wrap_t *wrap, msgpack_packer *pk)
 static inline ti_raw_t *ti_wrap_str(ti_wrap_t *wrap)
 {
     ti_type_t *type = ti_wrap_maybe_type(wrap);
-    char *wname = type ? type->wname : "<thing>";
+    char *tpname = type ? type->name : TI_VAL_THING_S;
     return wrap->thing->id
-        ? ti_str_from_fmt("%s:%"PRIu64, wname, wrap->thing->id)
-        : ti_str_from_fmt("%s:nil", wname);
+        ? ti_str_from_fmt("<%s:%"PRIu64">", tpname, wrap->thing->id)
+        : ti_str_from_fmt("<%s:nil>", tpname);
 }
 
 #endif  /* TI_WRAP_INLINE_H_ */

@@ -362,17 +362,60 @@ static const param_t fn_try_params[] = {
 static const param_t fn_type_params[] = {
     { "value", "any", .optional=0, .variadic=0 },
 };
+static const param_t fn_type_all_params[] = {
+    { "type", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_type_assert_params[] = {
+    { "value", "any", .optional=0, .variadic=0 },
+    { "types", "(str | list<str>)", .optional=0, .variadic=0 },
+    { "error_msg", "str", .optional=1, .variadic=0 },
+};
+static const param_t fn_type_count_params[] = {
+    { "type", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_type_info_params[] = {
+    { "type", "str", .optional=0, .variadic=0 },
+};
 static const param_t fn_uuid_params[] = {
     { "value", "(bytes | str)", .optional=1, .variadic=0 },
 };
 static const param_t fn_wse_params[] = {
     { "statement", "any", .optional=1, .variadic=0 },
 };
+/* ---------- Procedures API ---------------------------------------------- */
+static const param_t fn_del_procedure_params[] = {
+    { "procedure", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_has_procedure_params[] = {
+    { "procedure", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_mod_procedure_params[] = {
+    { "procedure", "str", .optional=0, .variadic=0 },
+    { "closure", "closure", .optional=0, .variadic=0 },
+};
+static const param_t fn_new_procedure_params[] = {
+    { "name", "str", .optional=0, .variadic=0 },
+    { "closure", "closure", .optional=0, .variadic=0 },
+};
+static const param_t fn_procedure_doc_params[] = {
+    { "procedure", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_procedure_info_params[] = {
+    { "procedure", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_rename_procedure_params[] = {
+    { "procedure", "str", .optional=0, .variadic=0 },
+    { "new_name", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_run_params[] = {
+    { "procedure", "str", .optional=0, .variadic=0 },
+    { "args", "any", .optional=1, .variadic=1 },
+};
 
 static const fn_t builtin_fns[] = {
-    /*
-     * Collection API functions
-     */
+    /*----------------------------------------------------------------------
+     *  Collection API
+     * --------------------------------------------------------------------- */
     {
         .f_name = "alt_raise",
         .returns = "any",
@@ -613,9 +656,6 @@ static const fn_t builtin_fns[] = {
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
     },
-    /*
-     * Is functions
-     */
     {
         .f_name = "is_array",
         .returns = "bool",
@@ -872,9 +912,6 @@ static const fn_t builtin_fns[] = {
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
     },
-    /*
-     * End Is functions
-     */
     {
         .f_name = "json_dump",
         .returns = "str",
@@ -1266,6 +1303,46 @@ static const fn_t builtin_fns[] = {
         .scopes = TI_BUILTIN_SCOPE_ALL,
     },
     {
+        .f_name = "type_all",
+        .returns = "set<typed>",
+        .params = fn_type_all_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "type_assert",
+        .returns = "nil",
+        .params = fn_type_assert_params,
+        .nparams = 3,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "type_count",
+        .returns = "int",
+        .params = fn_type_count_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "type_info",
+        .returns = "mpdata<{auto_index: bool, created_at: int, fields: list<tuple<str, str>>, hide_id: bool, methods: thing<{arguments: list<str>, definition: str, doc: str, with_side_effects: bool}>, modified_at: int, name: str, relations: thing<{definition: str, property: str, type: str}>, type_id: int, wrap_only: bool}>",
+        .params = fn_type_info_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "types_info",
+        .returns = "list<mpdata<{auto_index: bool, created_at: int, fields: list<tuple<str, str>>, hide_id: bool, methods: thing<{arguments: list<str>, definition: str, doc: str, with_side_effects: bool}>, modified_at: int, name: str, relations: thing<{definition: str, property: str, type: str}>, type_id: int, wrap_only: bool}>>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
         .f_name = "uuid",
         .returns = "uuid",
         .params = fn_uuid_params,
@@ -1280,6 +1357,81 @@ static const fn_t builtin_fns[] = {
         .nparams = 1,
         .wse = 1,
         .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    /*----------------------------------------------------------------------
+     *  Procedures API
+     * --------------------------------------------------------------------- */
+    {
+        .f_name = "del_procedure",
+        .returns = "nil",
+        .params = fn_del_procedure_params,
+        .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "has_procedure",
+        .returns = "bool",
+        .params = fn_has_procedure_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "mod_procedure",
+        .returns = "nil",
+        .params = fn_mod_procedure_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "new_procedure",
+        .returns = "str",
+        .params = fn_new_procedure_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "procedure_doc",
+        .returns = "str",
+        .params = fn_procedure_doc_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "procedure_info",
+        .returns = "mpdata<{arguments: list<str>, created_at: int, definition: str, doc: str, name: str, with_side_effects: bool}>",
+        .params = fn_procedure_info_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "procedures_info",
+        .returns = "list<mpdata<{arguments: list<str>, created_at: int, definition: str, doc: str, name: str, with_side_effects: bool}>>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "rename_procedure",
+        .returns = "nil",
+        .params = fn_rename_procedure_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "run",
+        .returns = "any",
+        .params = fn_run_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
     },
 };
 
@@ -1315,12 +1467,14 @@ static inline int builtins__pack_params(
 static inline int builtins__pack_function(const fn_t *fn, msgpack_packer *pk)
 {
     return -(
-        msgpack_pack_map(pk, 5) ||
+        msgpack_pack_map(pk, 4 + fn->wse) ||
         mp_pack_str(pk, "kind") || mp_pack_str(pk, "builtin_function") ||
         mp_pack_str(pk, "name") || mp_pack_str(pk, fn->f_name) ||
         builtins__pack_params(fn->params, fn->nparams, pk) ||
         mp_pack_str(pk, "returns") || mp_pack_str(pk, fn->returns) ||
-        mp_pack_str(pk, "wse") || mp_pack_bool(pk, fn->wse)
+        (fn->wse && (
+            mp_pack_str(pk, "wse") || msgpack_pack_true(pk)
+        ))
     );
 }
 

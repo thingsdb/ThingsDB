@@ -154,8 +154,9 @@ ti_val_t *ti_procedure_as_mpval(
 
 int ti_procedure_interface(ti_procedure_t *procedure, msgpack_packer *pk)
 {
+    _Bool wse = procedure->closure->flags & TI_CLOSURE_FLAG_WSE;
     return -(
-        msgpack_pack_map(pk, 5) ||
+        msgpack_pack_map(pk, 4 + !!wse) ||
 
         mp_pack_str(pk, "kind") ||
         mp_pack_str(pk, "procedure") ||
@@ -169,7 +170,9 @@ int ti_procedure_interface(ti_procedure_t *procedure, msgpack_packer *pk)
         mp_pack_str(pk, "returns") ||
         ti_closure_interface_returns(procedure->closure, pk) ||
 
-        mp_pack_str(pk, "wse") ||
-        mp_pack_bool(pk, procedure->closure->flags & TI_CLOSURE_FLAG_WSE)
+        (wse && (
+            mp_pack_str(pk, "wse") ||
+            msgpack_pack_true(pk)
+        ))
     );
 }

@@ -28,9 +28,9 @@
 #define TI_VAL_MODULE_S     "module"
 #define TI_VAL_TASK_S       "task"
 #define TI_VAL_ANO_S        "anonymous"
-#define TI_VAL_WANO_S       "<anonymous>"
 #define TI_VAL_UUID_S       "uuid"
 #define TI_VAL_TEMPLATE_S   "template"
+#define TI_VAL_WRAP_S       "wrap"
 
 #define TI_KIND_S_THING     "#"     /* Externally, Thing */
 #define TI_KIND_S_INSTANCE  "."     /* Internally, New typed thing */

@@ -230,8 +230,9 @@ int ti_method_interface(
         ti_raw_t *owner,
         msgpack_packer *pk)
 {
+    _Bool wse = method->closure->flags & TI_CLOSURE_FLAG_WSE;
     return -(
-        msgpack_pack_map(pk, 6) ||
+        msgpack_pack_map(pk, 5 + !!wse) ||
 
         mp_pack_str(pk, "kind") ||
         mp_pack_str(pk, "method") ||
@@ -248,7 +249,9 @@ int ti_method_interface(
         mp_pack_str(pk, "returns") ||
         ti_closure_interface_returns(method->closure, pk) ||
 
-        mp_pack_str(pk, "wse") ||
-        mp_pack_bool(pk, method->closure->flags & TI_CLOSURE_FLAG_WSE)
+        (wse && (
+            mp_pack_str(pk, "wse") ||
+            msgpack_pack_true(pk)
+        ))
     );
 }

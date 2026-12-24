@@ -2188,13 +2188,15 @@ static inline int builtins__pack_method(
         msgpack_packer *pk)
 {
     return -(
-        msgpack_pack_map(pk, 6) ||
+        msgpack_pack_map(pk, 5 + m->wse) ||
         mp_pack_str(pk, "kind") || mp_pack_str(pk, "method") ||
         mp_pack_str(pk, "name") || mp_pack_str(pk, m->name) ||
         mp_pack_str(pk, "owner") || mp_pack_str(pk, t->t_name) ||
         builtins__pack_params(m->params, m->nparams, pk) ||
         mp_pack_str(pk, "returns") || mp_pack_str(pk, m->returns) ||
-        mp_pack_str(pk, "wse") || mp_pack_bool(pk, m->wse)
+        (m->wse && (
+            mp_pack_str(pk, "wse") || msgpack_pack_true(pk)
+        ))
     );
 }
 

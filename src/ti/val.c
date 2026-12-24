@@ -70,13 +70,12 @@ static ti_val_t *val__sroom;
 static ti_val_t *val__sset;
 static ti_val_t *val__sstr;
 static ti_val_t *val__stask;
-static ti_val_t *val__suuid;
 static ti_val_t *val__stemplate;
-static ti_val_t *val__swano;
 static ti_val_t *val__sthing;
 static ti_val_t *val__stimeval;
 static ti_val_t *val__stuple;
-static ti_val_t *val__swthing;
+static ti_val_t *val__suuid;
+static ti_val_t *val__swrap;
 static ti_val_t *val__tar_gz_str;
 static ti_val_t *val__gs_str;
 static ti_val_t *val__charset_str;
@@ -906,7 +905,6 @@ int ti_val_init_common(void)
     val__strue = (ti_val_t *)ti_str_from_str("true");
     val__sfalse = (ti_val_t *)ti_str_from_str("false");
     val__sano = (ti_val_t *)ti_str_from_str(TI_VAL_ANO_S);
-    val__swano = (ti_val_t *)ti_str_from_str(TI_VAL_WANO_S);
     val__suuid = (ti_val_t *)ti_str_from_str(TI_VAL_UUID_S);
     val__stemplate = (ti_val_t *)ti_str_from_str(TI_VAL_TEMPLATE_S);
     val__sbool = (ti_val_t *)ti_str_from_str(TI_VAL_BOOL_S);
@@ -929,7 +927,7 @@ int ti_val_init_common(void)
     val__stuple = (ti_val_t *)ti_str_from_str(TI_VAL_TUPLE_S);
     val__sset = (ti_val_t *)ti_str_from_str(TI_VAL_SET_S);
     val__sthing = (ti_val_t *)ti_str_from_str(TI_VAL_THING_S);
-    val__swthing = (ti_val_t *)ti_str_from_str("<thing>");
+    val__swrap = (ti_val_t *)ti_str_from_str(TI_VAL_WRAP_S);
     val__tar_gz_str = (ti_val_t *)ti_str_from_str(".tar.gz");
     val__gs_str = (ti_val_t *)ti_str_from_str("gs://");
     val__charset_str = (ti_val_t *)ti_str_from_str(
@@ -968,7 +966,7 @@ int ti_val_init_common(void)
         !val__sint || !val__sfloat || !val__sstr || !val__sbytes ||
         !val__smpdata || !val__sregex || !val__serror || !val__sclosure ||
         !val__slist || !val__stuple || !val__sset || !val__sthing ||
-        !val__swthing || !val__tar_gz_str || !val__sany || !val__gs_str ||
+        !val__tar_gz_str || !val__sany || !val__gs_str ||
         !val__charset_str || !val__default_re || !val__default_closure ||
         !val__sroom || !val__stask || !val__year_name || !val__month_name ||
         !val__day_name || !val__hour_name || !val__minute_name ||
@@ -978,7 +976,7 @@ int ti_val_init_common(void)
         !val__key_name || !val__key_type_name || !val__flags_name ||
         !val__data_name || !val__time_name || !val__re_email || !val__sdict ||
         !val__smodule || !val__re_url || !val__re_tel || !val__async_name ||
-        !val__anonymous_name || !val__sano || !val__swano || !val__suuid ||
+        !val__anonymous_name || !val__sano || !val__swrap || !val__suuid ||
         !val__stemplate || !val__empty_template)
     {
         return -1;
@@ -1028,8 +1026,7 @@ void ti_val_drop_common(void)
     ti_val_drop(val__stuple);
     ti_val_drop(val__suuid);
     ti_val_drop(val__stemplate);
-    ti_val_drop(val__swano);
-    ti_val_drop(val__swthing);
+    ti_val_drop(val__swrap);
     ti_val_drop(val__tar_gz_str);
 }
 
@@ -1120,10 +1117,10 @@ ti_val_t *ti_val_empty_bin(void)
     return val__empty_bin;
 }
 
-ti_val_t *ti_val_wrapped_thing_str(void)
+ti_val_t *ti_val_wrap_str(void)
 {
-    ti_incref(val__swthing);
-    return val__swthing;
+    ti_incref(val__swrap);
+    return val__swrap;
 }
 
 /*
@@ -1857,8 +1854,7 @@ ti_val_t *ti_val_strv(ti_val_t *val)
         return ti_thing_is_object((ti_thing_t *)val)
                 ? ti_grab(val__sthing)
                 : (ti_val_t *)ti_thing_type_strv((ti_thing_t *)val);
-    case TI_VAL_WRAP:
-        return (ti_val_t *)ti_wrap_type_strv((ti_wrap_t *)val);
+    case TI_VAL_WRAP:           return ti_grab(val__swrap);
     case TI_VAL_ROOM:           return ti_grab(val__sroom);
     case TI_VAL_TASK:           return ti_grab(val__stask);
     case TI_VAL_ARR:
@@ -1873,7 +1869,7 @@ ti_val_t *ti_val_strv(ti_val_t *val)
     case TI_VAL_MPDATA:         return ti_grab(val__smpdata);
     case TI_VAL_CLOSURE:        return ti_grab(val__sclosure);
     case TI_VAL_ANO:            return ti_grab(val__sano);
-    case TI_VAL_WANO:           return ti_grab(val__swano);
+    case TI_VAL_WANO:           return ti_grab(val__swrap);
     case TI_VAL_UUID:           return ti_grab(val__suuid);
     case TI_VAL_TEMPLATE:       return ti_grab(val__stemplate);
     case TI_VAL_FUTURE:         return ti_grab(val__sfuture);

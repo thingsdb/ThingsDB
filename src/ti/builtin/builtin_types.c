@@ -31,7 +31,7 @@ typedef struct
     size_t nmethods;
 } type_t;
 
-static const param_t no_params[] = { };
+static const param_t no_params[] = {0};
 static const param_t callback_params[] = {
     { "callback", "closure", .optional=0, .variadic=0 },
 };

@@ -25,7 +25,7 @@ typedef struct
     uint8_t scopes;
 } fn_t;
 
-static const param_t no_params[] = { };
+static const param_t no_params[] = {0};
 static const param_t is_params[] = {
     { "value", "any", .optional=0, .variadic=0 },
 };
@@ -214,7 +214,7 @@ static const param_t fn_export_params[] = {
     { "options", "{dump?: bool}", .optional=1, .variadic=0 },
 };
 static const param_t fn_float_params[] = {
-    { "value", "(int | float | bool | datetime | timeval | str | error | enum )", .optional=1, .variadic=0 },
+    { "value", "(int | float | bool | datetime | timeval | str | error | enum)", .optional=1, .variadic=0 },
 };
 static const param_t fn_fut_params[] = {
     { "callback", "closure", .optional=0, .variadic=0 },
@@ -247,7 +247,17 @@ static const param_t fn_interface_params[] = {
     { "interface", "str", .optional=0, .variadic=0 },
 };
 static const param_t fn_interfaces_params[] = {
-    { "options", "{include_builtins?: bool, include_root?: bool, include_types?: bool, include_wpo_types?: bool, include_enums?: bool, include_procedures?: bool, include_modules?: bool}", .optional=1, .variadic=0 },
+    { "options",
+      "{"
+          "include_builtins?: bool, "
+          "include_root?: bool, "
+          "include_types?: bool, "
+          "include_wpo_types?: bool, "
+          "include_enums?: bool, "
+          "include_procedures?: bool, "
+          "include_modules?: bool"
+      "}",
+      .optional=1, .variadic=0 },
 };
 static const param_t fn_json_dump_params[] = {
     { "value", "any", .optional=0, .variadic=0 },
@@ -422,6 +432,41 @@ static const param_t fn_run_params[] = {
     { "procedure", "str", .optional=0, .variadic=0 },
     { "args", "any", .optional=1, .variadic=1 },
 };
+static const param_t fn_collection_info_params[] = {
+    { "collection", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_del_collection_params[] = {
+    { "collection", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_del_history_params[] = {
+    { "options",
+      "{"
+          "scope?: str, "
+          "id?: int, "
+          "contains?: str, "
+          "match?: regex, "
+          "first?: int, "
+          "last?: int, "
+          "before?: (datetime | timeval), "
+          "after?: (datetime | timeval), "
+          "has_err?: bool"
+      "}",
+      .optional=0, .variadic=0 },
+};
+static const param_t fn_del_module_params[] = {
+    { "module", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_del_node_params[] = {
+    { "node_id", "int", .optional=0, .variadic=0 },
+};
+static const param_t fn_del_token_params[] = {
+    { "token_key", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_del_user_params[] = {
+    { "user", "str", .optional=0, .variadic=0 },
+};
+
+
 
 static const fn_t builtin_fns[] = {
     /*----------------------------------------------------------------------
@@ -1692,6 +1737,99 @@ static const fn_t builtin_fns[] = {
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
     },
+    /*----------------------------------------------------------------------
+     *  ThingsDB API
+     * --------------------------------------------------------------------- */
+    {
+        .f_name = "collection_info",
+        .returns = "mpdata<{"
+            "collection_id: int, "
+            "created_at: int, "
+            "commit_history: (str | int), "
+            "default_deep: int, "
+            "name: str, "
+            "next_free_id: int, "
+            "things: int, "
+            "time_zone: str"
+        "}>",
+        .params = fn_collection_info_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "collections_info",
+        .returns = "list<mpdata<{"
+            "collection_id: int, "
+            "created_at: int, "
+            "commit_history: (str | int), "
+            "default_deep: int, "
+            "name: str, "
+            "next_free_id: int, "
+            "things: int, "
+            "time_zone: str"
+        "}>>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "del_collection",
+        .returns = "nil",
+        .params = fn_del_collection_params,
+        .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "del_expired",
+        .returns = "nil",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "del_history",
+        .returns = "int",
+        .params = fn_del_history_params,
+        .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "del_module",
+        .returns = "nil",
+        .params = fn_del_module_params,
+        .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "del_node",
+        .returns = "nil",
+        .params = fn_del_node_params,
+        .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "del_token",
+        .returns = "nil",
+        .params = fn_del_token_params,
+        .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "del_user",
+        .returns = "nil",
+        .params = fn_del_user_params,
+        .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
 };
 
 /* -------------------------------------------------------------------------
@@ -1750,7 +1888,7 @@ ti_raw_t *ti_builtin_functions_get(uint8_t scope_flag, const char *s, size_t n)
     if (!fn ||
         strlen(fn->f_name) != n ||
         memcmp(fn->f_name, s, n) ||
-        (~fn->scopes & scope_flag))
+        !(fn->scopes & scope_flag))
         return NULL;
 
     mp_sbuffer_alloc_init(&buffer, sizeof(ti_raw_t), sizeof(ti_raw_t));

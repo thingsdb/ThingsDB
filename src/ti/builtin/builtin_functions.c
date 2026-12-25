@@ -43,11 +43,11 @@ static const param_t err_params[] = {
  */
 enum
 {
-    F_TOTAL_KEYWORDS = 182,
+    F_TOTAL_KEYWORDS = 197,
     F_MIN_WORD_LENGTH = 3,
     F_MAX_WORD_LENGTH = 17,
     F_MIN_HASH_VALUE = 10,
-    F_MAX_HASH_VALUE = 392
+    F_MAX_HASH_VALUE = 463
 };
 
 static const fn_t *builtins__f_map[F_MAX_HASH_VALUE+1];
@@ -334,7 +334,7 @@ static const param_t fn_refs_params[] = {
 };
 static const param_t fn_regex_params[] = {
     { "pattern", "str", .optional=0, .variadic=0 },
-    { "flags", "int", .optional=1, .variadic=0 },
+    { "flags", "str", .optional=1, .variadic=0 },
 };
 static const param_t fn_rename_enum_params[] = {
     { "enum", "str", .optional=0, .variadic=0 },

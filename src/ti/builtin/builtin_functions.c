@@ -2095,7 +2095,7 @@ static const fn_t builtin_fns[] = {
         .params = fn_module_info_params,
         .nparams = 1,
         .wse = 0,
-        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
     },
     {
         .f_name = "modules_info",
@@ -2135,7 +2135,7 @@ static const fn_t builtin_fns[] = {
         .params = no_params,
         .nparams = 0,
         .wse = 0,
-        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+        .scopes = TI_BUILTIN_SCOPE_ALL,
     },
     {
         .f_name = "new_collection",

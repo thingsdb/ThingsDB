@@ -594,6 +594,28 @@ static const param_t fn_whitelist_del_params[] = {
     { "whitelist", "('procedures' | 'rooms')", .optional=0, .variadic=0 },
     { "rule", "(str | regex)", .optional=1, .variadic=0 },
 };
+static const param_t fn_backup_info_params[] = {
+    { "backup_id", "int", .optional=0, .variadic=0 },
+};
+static const param_t fn_del_backup_params[] = {
+    { "backup_id", "int", .optional=0, .variadic=0 },
+    { "delete_files", "bool", .optional=1, .variadic=0 },
+};
+static const param_t fn_has_backup_params[] = {
+    { "backup_id", "int", .optional=0, .variadic=0 },
+};
+static const param_t fn_new_backup_params[] = {
+    { "file_template", "str", .optional=0, .variadic=0 },
+    { "start_ts", "(nil | datetime | timeval)", .optional=1, .variadic=0 },
+    { "repeat", "int", .optional=1, .variadic=0 },
+    { "max_files", "int", .optional=1, .variadic=0 },
+};
+static const param_t fn_restart_module_params[] = {
+    { "module", "name", .optional=0, .variadic=0 },
+};
+static const param_t fn_set_log_level_params[] = {
+    { "log_level", "int", .optional=0, .variadic=0 },
+};
 
 static const fn_t builtin_fns[] = {
     /*----------------------------------------------------------------------
@@ -2267,7 +2289,7 @@ static const fn_t builtin_fns[] = {
                 "description?: str, "
                 "expiration_time: str, "
                 "key: str, "
-                "status: str"
+                "status: ('OK' | 'EXPIRED')"
             "}>, "
             "user_id: int, "
             "whitelists: {"
@@ -2295,7 +2317,7 @@ static const fn_t builtin_fns[] = {
                 "description?: str, "
                 "expiration_time: str, "
                 "key: str, "
-                "status: str"
+                "status: ('OK' | 'EXPIRED')"
             "}>, "
             "user_id: int, "
             "whitelists: {"
@@ -2323,6 +2345,210 @@ static const fn_t builtin_fns[] = {
         .nparams = 3,
         .wse = 1,
         .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    /*----------------------------------------------------------------------
+     *  Node API
+     * --------------------------------------------------------------------- */
+    {
+        .f_name = "backup_info",
+        .returns = "mpdata<{"
+            "created_at: int, "
+            "file_template: str, "
+            "files: list<str>, "
+            "id: int, "
+            "max_files?: int, "
+            "next_run?: str, "
+            "repeat?: int, "
+            "result_code?: int, "
+            "result_message?: str"
+        "}>",
+        .params = fn_backup_info_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_NODE,
+    },
+    {
+        .f_name = "backups_info",
+        .returns = "list<mpdata<{"
+            "created_at: int, "
+            "file_template: str, "
+            "files: list<str>, "
+            "id: int, "
+            "max_files?: int, "
+            "next_run?: str, "
+            "repeat?: int, "
+            "result_code?: int, "
+            "result_message?: str"
+        "}>>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_NODE,
+    },
+    {
+        .f_name = "backups_ok",
+        .returns = "bool",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_NODE,
+    },
+    {
+        .f_name = "counters",
+        .returns = "mpdata<{"
+            "average_change_duration: float, "
+            "average_query_duration: float, "
+            "changes_committed: int, "
+            "changes_failed: int, "
+            "changes_killed: int, "
+            "changes_skipped: int, "
+            "changes_unaligned: int, "
+            "changes_with_gap: int, "
+            "garbage_collected: int, "
+            "largest_result_size: int, "
+            "longest_change_duration: float, "
+            "longest_query_duration: float, "
+            "queries_from_cache: int, "
+            "queries_success: int, "
+            "queries_with_error: int, "
+            "quorum_lost: int, "
+            "started_at: int, "
+            "tasks_success: int, "
+            "tasks_with_error: int, "
+            "wasted_cache: int, "
+            "watcher_failed: int"
+        "}>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_NODE,
+    },
+    {
+        .f_name = "del_backup",
+        .returns = "nil",
+        .params = fn_del_backup_params,
+        .nparams = 2,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_NODE,
+    },
+    {
+        .f_name = "has_backup",
+        .returns = "bool",
+        .params = fn_has_backup_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_NODE,
+    },
+    {
+        .f_name = "new_backup",
+        .returns = "int",
+        .params = fn_new_backup_params,
+        .nparams = 4,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_NODE,
+    },
+    {
+        .f_name = "node_info",
+        .returns = "mpdata<{"
+            "ano_cache_size: int, "
+            "architecture: str, "
+            "archive_files: int, "
+            "archived_in_memory: int, "
+            "cache_expiration_time: int, "
+            "cached_names: int, "
+            "cached_queries: int, "
+            "changes_in_queue: int, "
+            "client_port: int, "
+            "commit_history: (int | 'disabled'), "
+            "connected_clients: int, "
+            "db_stored_change_id: int, "
+            "global_committed_change_id: int, "
+            "global_stored_change_id: int, "
+            "http_api_port: (int | 'disabled'), "
+            "http_status_port: (int | 'disabled'), "
+            "ip_support: str, "
+            "libcleri_version: str, "
+            "libpcre2_version: str, "
+            "libuv_version: str, "
+            "libwebsockets_version: str, "
+            "local_committed_change_id: int, "
+            "local_stored_change_id: int, "
+            "log_level: str, "
+            "maxlen_query_cache: int, "
+            "modules_path: str, "
+            "msgpack_version: str, "
+            "next_change_id: int, "
+            "next_free_id: int, "
+            "node_id: int, "
+            "node_name: str, "
+            "node_port: int, "
+            "platform: str, "
+            "python_interpreter: str, "
+            "result_size_limit: int, "
+            "scheduled_backups: int, "
+            "status: str, "
+            "storage_path: str, "
+            "syntax_version: str, "
+            "threshold_query_cache: int, "
+            "uptime: float, "
+            "version: str, "
+            "yajl_version: str, "
+            "zone: int"
+        "}>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_NODE,
+    },
+    {
+        .f_name = "nodes_info",
+        .returns = "list<mpdata<{"
+            "committed_change_id: int, "
+            "node_id: int, "
+            "node_name: str, "
+            "port: int, "
+            "status: str, "
+            "stored_change_id: int, "
+            "stream: (str | nil), "
+            "syntax_version: str, "
+            "zone: int"
+        "}>>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_NODE,
+    },
+    {
+        .f_name = "reset_counters",
+        .returns = "nil",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_NODE,
+    },
+    {
+        .f_name = "restart_module",
+        .returns = "nil",
+        .params = fn_restart_module_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_NODE,
+    },
+    {
+        .f_name = "set_log_level",
+        .returns = "nil",
+        .params = fn_set_log_level_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_NODE,
+    },
+    {
+        .f_name = "shutdown",
+        .returns = "nil",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_NODE,
     },
 };
 

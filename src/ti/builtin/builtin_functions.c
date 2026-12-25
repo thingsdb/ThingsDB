@@ -259,7 +259,8 @@ static const param_t fn_interfaces_params[] = {
           "include_procedures?: bool, "
           "include_modules?: bool"
       "}",
-      .optional=1, .variadic=0 },
+      .optional=1, .variadic=0
+    },
 };
 static const param_t fn_json_dump_params[] = {
     { "value", "any", .optional=0, .variadic=0 },
@@ -453,7 +454,8 @@ static const param_t fn_del_history_params[] = {
           "after?: (datetime | timeval), "
           "has_err?: bool"
       "}",
-      .optional=0, .variadic=0 },
+      .optional=0, .variadic=0
+    },
 };
 static const param_t fn_del_module_params[] = {
     { "module", "str", .optional=0, .variadic=0 },
@@ -467,8 +469,131 @@ static const param_t fn_del_token_params[] = {
 static const param_t fn_del_user_params[] = {
     { "user", "str", .optional=0, .variadic=0 },
 };
-
-
+static const param_t fn_deploy_module_params[] = {
+    { "module", "str", .optional=0, .variadic=0 },
+    { "source_or_data", "(str | bytes | nil)", .optional=0, .variadic=0 },
+};
+static const param_t fn_grant_params[] = {
+    { "scope", "str", .optional=0, .variadic=0 },
+    { "user", "str", .optional=0, .variadic=0 },
+    { "auth_flags", "int", .optional=0, .variadic=0 },
+};
+static const param_t fn_has_collection_params[] = {
+    { "collection", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_has_module_params[] = {
+    { "module", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_has_node_params[] = {
+    { "node_id", "int", .optional=0, .variadic=0 },
+};
+static const param_t fn_has_token_params[] = {
+    { "token_key", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_has_user_params[] = {
+    { "user", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_history_params[] = {
+    { "options",
+      "{"
+          "scope?: str, "
+          "detail?: bool, "
+          "id?: int, "
+          "contains?: str, "
+          "match?: regex, "
+          "first?: int, "
+          "last?: int, "
+          "before?: (datetime | timeval), "
+          "after?: (datetime | timeval), "
+          "has_err?: bool"
+      "}",
+      .optional=0, .variadic=0
+    },
+};
+static const param_t fn_module_info_params[] = {
+    { "module", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_new_collection_params[] = {
+    { "name", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_new_module_params[] = {
+    { "name", "str", .optional=0, .variadic=0 },
+    { "source", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_new_node_params[] = {
+    { "secret", "str", .optional=0, .variadic=0 },
+    { "host", "str", .optional=0, .variadic=0 },
+    { "port", "int", .optional=1, .variadic=0 },
+};
+static const param_t fn_new_token_params[] = {
+    { "user", "str", .optional=0, .variadic=0 },
+    { "expiration_time", "(datetime | nil)", .optional=1, .variadic=0 },
+    { "description", "str", .optional=1, .variadic=0 },
+};
+static const param_t fn_new_user_params[] = {
+    { "name", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_refresh_module_params[] = {
+    { "module", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_rename_collection_params[] = {
+    { "collection", "str", .optional=0, .variadic=0 },
+    { "new_name", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_rename_module_params[] = {
+    { "module", "str", .optional=0, .variadic=0 },
+    { "new_name", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_rename_user_params[] = {
+    { "user", "str", .optional=0, .variadic=0 },
+    { "new_name", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_restore_params[] = {
+    { "filename", "str", .optional=0, .variadic=0 },
+    { "options", "{take_access?: bool, restore_tasks?: bool}", .optional=1, .variadic=0 },
+};
+static const param_t fn_revoke_params[] = {
+    { "scope", "str", .optional=0, .variadic=0 },
+    { "user", "str", .optional=0, .variadic=0 },
+    { "auth_flags", "int", .optional=0, .variadic=0 },
+};
+static const param_t fn_set_default_deep_params[] = {
+    { "scope", "str", .optional=0, .variadic=0 },
+    { "deep", "int", .optional=0, .variadic=0 },
+};
+static const param_t fn_set_history_params[] = {
+    { "scope", "str", .optional=0, .variadic=0 },
+    { "state", "bool", .optional=0, .variadic=0 },
+};
+static const param_t fn_set_module_conf_params[] = {
+    { "module", "str", .optional=0, .variadic=0 },
+    { "config", "any", .optional=0, .variadic=0 },
+};
+static const param_t fn_set_module_scope_params[] = {
+    { "module", "str", .optional=0, .variadic=0 },
+    { "scope", "(str | nil)", .optional=0, .variadic=0 },
+};
+static const param_t fn_set_password_params[] = {
+    { "user", "str", .optional=0, .variadic=0 },
+    { "new_password", "(str | nil)", .optional=0, .variadic=0 },
+};
+static const param_t fn_set_time_zone_params[] = {
+    { "scope", "str", .optional=0, .variadic=0 },
+    { "zone", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_user_info_params[] = {
+    { "user", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_whitelist_add_params[] = {
+    { "user", "str", .optional=0, .variadic=0 },
+    { "whitelist", "('procedures' | 'rooms')", .optional=0, .variadic=0 },
+    { "rule", "(str | regex)", .optional=1, .variadic=0 },
+};
+static const param_t fn_whitelist_del_params[] = {
+    { "user", "str", .optional=0, .variadic=0 },
+    { "whitelist", "('procedures' | 'rooms')", .optional=0, .variadic=0 },
+    { "rule", "(str | regex)", .optional=1, .variadic=0 },
+};
 
 static const fn_t builtin_fns[] = {
     /*----------------------------------------------------------------------
@@ -1830,6 +1955,372 @@ static const fn_t builtin_fns[] = {
         .returns = "nil",
         .params = fn_del_user_params,
         .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "deploy_module",
+        .returns = "nil",
+        .params = fn_deploy_module_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "grant",
+        .returns = "nil",
+        .params = fn_grant_params,
+        .nparams = 3,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "has_collection",
+        .returns = "bool",
+        .params = fn_has_collection_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "has_module",
+        .returns = "bool",
+        .params = fn_has_module_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "has_node",
+        .returns = "bool",
+        .params = fn_has_node_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "has_token",
+        .returns = "bool",
+        .params = fn_has_token_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "has_user",
+        .returns = "bool",
+        .params = fn_has_user_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "history",
+        .returns = "(nil | mpdata<{"
+            "id: int, "
+            "by: str, "
+            "created_on: str, "
+            "message: str, "
+            "code: str, "
+            "err_msg?: str"
+        "}> | list<mpdata<{"
+            "id: int, "
+            "by: str, "
+            "created_on: str, "
+            "message: str, "
+            "code: str, "
+            "err_msg?: str"
+        "}>>)",
+        .params = fn_history_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "module_info",
+        .returns = "mpdata<{"
+            "conf?: any, "
+            "conf_error?: str, "
+            "conf_hint?: thing<{"
+                "default?: any, "
+                "doc?: str, "
+                "hidden?: bool, "
+                "type?: str"
+            "}>, "
+            "created_at: int, "
+            "defaults?: thing<any>, "
+            "doc?: str, "
+            "exposes?: thing<{"
+                "argmap?: list<str>, "
+                "defaults?: thing<any>, "
+                "definition?: str, "
+                "doc?: str, "
+                "with_side_effects?: bool"
+            "}>, "
+            "file?: str, "
+            "github_owner?: str, "
+            "github_ref?: str, "
+            "github_repo?: str, "
+            "github_with_token?: bool, "
+            "name: str, "
+            "restarts?: int, "
+            "schema: int, "
+            "scope: (str | nil), "
+            "status: str, "
+            "tasks?: int, "
+            "ticode?: (thing | nil), "
+            "version?: str"
+        "}>",
+        .params = fn_module_info_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "modules_info",
+        .returns = "list<mpdata<{"
+            "conf?: any, "
+            "conf_error?: str, "
+            "conf_hint?: thing<{"
+                "default?: any, "
+                "doc?: str, "
+                "hidden?: bool, "
+                "type?: str"
+            "}>, "
+            "created_at: int, "
+            "defaults?: thing<any>, "
+            "doc?: str, "
+            "exposes?: thing<{"
+                "argmap?: list<str>, "
+                "defaults?: thing<any>, "
+                "definition?: str, "
+                "doc?: str, "
+                "with_side_effects?: bool"
+            "}>, "
+            "file?: str, "
+            "github_owner?: str, "
+            "github_ref?: str, "
+            "github_repo?: str, "
+            "github_with_token?: bool, "
+            "name: str, "
+            "restarts?: int, "
+            "schema: int, "
+            "scope: (str | nil), "
+            "status: str, "
+            "tasks?: int, "
+            "ticode?: (thing | nil), "
+            "version?: str"
+        "}>>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "new_collection",
+        .returns = "str",
+        .params = fn_new_collection_params,
+        .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "new_module",
+        .returns = "str",
+        .params = fn_new_module_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "new_node",
+        .returns = "int",
+        .params = fn_new_node_params,
+        .nparams = 3,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "new_token",
+        .returns = "str",
+        .params = fn_new_token_params,
+        .nparams = 3,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "new_user",
+        .returns = "str",
+        .params = fn_new_user_params,
+        .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "refresh_module",
+        .returns = "nil",
+        .params = fn_refresh_module_params,
+        .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "rename_collection",
+        .returns = "nil",
+        .params = fn_rename_collection_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "rename_module",
+        .returns = "nil",
+        .params = fn_rename_module_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "rename_user",
+        .returns = "nil",
+        .params = fn_rename_user_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "restore",
+        .returns = "nil",
+        .params = fn_restore_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "revoke",
+        .returns = "nil",
+        .params = fn_revoke_params,
+        .nparams = 3,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "set_default_deep",
+        .returns = "nil",
+        .params = fn_set_default_deep_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "set_history",
+        .returns = "nil",
+        .params = fn_set_history_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "set_module_conf",
+        .returns = "nil",
+        .params = fn_set_module_conf_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "set_module_scope",
+        .returns = "nil",
+        .params = fn_set_module_scope_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "set_password",
+        .returns = "nil",
+        .params = fn_set_password_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "set_time_zone",
+        .returns = "nil",
+        .params = fn_set_time_zone_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "user_info",
+        .returns = "mpdata<{"
+            "access: list<{"
+                "privileges: str, "
+                "scope: str"
+            "}>, "
+            "created_at: int, "
+            "has_password: bool, "
+            "name: str, "
+            "tokens: list<{"
+                "created_on: str, "
+                "description?: str, "
+                "expiration_time: str, "
+                "key: str, "
+                "status: str"
+            "}>, "
+            "user_id: int, "
+            "whitelists: {"
+                "procedures?: list<str>, "
+                "rooms?: list<str>"
+            "}"
+        "}>",
+        .params = fn_user_info_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "users_info",
+        .returns = "list<mpdata<{"
+            "access: list<{"
+                "privileges: str, "
+                "scope: str"
+            "}>, "
+            "created_at: int, "
+            "has_password: bool, "
+            "name: str, "
+            "tokens: list<{"
+                "created_on: str, "
+                "description?: str, "
+                "expiration_time: str, "
+                "key: str, "
+                "status: str"
+            "}>, "
+            "user_id: int, "
+            "whitelists: {"
+                "procedures?: list<str>, "
+                "rooms?: list<str>"
+            "}"
+        "}>>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "whitelist_add",
+        .returns = "nil",
+        .params = fn_whitelist_add_params,
+        .nparams = 3,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB,
+    },
+    {
+        .f_name = "whitelist_del",
+        .returns = "nil",
+        .params = fn_whitelist_del_params,
+        .nparams = 3,
         .wse = 1,
         .scopes = TI_BUILTIN_SCOPE_THINGSDB,
     },

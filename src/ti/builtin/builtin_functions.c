@@ -287,7 +287,7 @@ static const param_t fn_mod_enum_params[] = {
     { "enum", "str", .optional=0, .variadic=0 },
     { "action", "('add' | 'def' | 'del' | 'mod' | 'ren')", .optional=0, .variadic=0 },
     { "name", "str", .optional=0, .variadic=0 },
-    { "value", "(int | float | str | bytes | thing | typed)", .optional=1, .variadic=0 },
+    { "value", "(int | float | str | bytes | thing | typed | closure)", .optional=1, .variadic=0 },
 };
 static const param_t fn_mod_type_params[] = {
     { "type", "str", .optional=0, .variadic=0 },
@@ -350,7 +350,7 @@ static const param_t fn_set_params[] = {
 };
 static const param_t fn_set_enum_params[] = {
     { "enum", "str", .optional=0, .variadic=0 },
-    { "members", "thing<(int | float | str | bytes | thing | typed)>", .optional=0, .variadic=0 },
+    { "members", "(thing | typed)", .optional=0, .variadic=0 },
 };
 static const param_t fn_set_interface_params[] = {
     { "interface", "str", .optional=0, .variadic=0 },

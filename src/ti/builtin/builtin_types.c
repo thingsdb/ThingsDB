@@ -904,9 +904,7 @@ static const method_t regex_methods[] = {
  * ------------------------------------------------------------------------- */
 
 static const param_t room_emit_params[] = {
-    { "event_or_deep", "(str | int)", .optional=0, .variadic=0 },
-    { "event_or_flags", "(str | int)", .optional=1, .variadic=0 },
-    { "event_or_arg", "(str | any)", .optional=1, .variadic=0 },
+    { "event", "(str | int)", .optional=0, .variadic=0 },
     { "arg", "any", .optional=1, .variadic=1 },
 };
 static const param_t room_set_name_params[] = {
@@ -918,7 +916,7 @@ static const method_t room_methods[] = {
         .name = "emit",
         .returns = "nil",
         .params = room_emit_params,
-        .nparams = 4,
+        .nparams = 2,
         .wse = 0,
     },
     {

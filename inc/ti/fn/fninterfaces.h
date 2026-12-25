@@ -343,7 +343,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
      *****************************************/
     if (o.include_procedures)
     {
-        smap_t *smap = collection->procedures;
+        smap_t *smap = collection ? collection->procedures : ti.procedures;
         if (mp_pack_str(&pk, "procedures") ||
             msgpack_pack_map(&pk, smap->n) ||
             smap_values(smap, (smap_val_cb) interfaces__procedure, &pk))

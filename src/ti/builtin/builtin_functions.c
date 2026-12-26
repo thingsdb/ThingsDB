@@ -314,7 +314,7 @@ static const param_t fn_pack_params[] = {
     { "value", "any", .optional=0, .variadic=0 },
 };
 static const param_t fn_raise_params[] = {
-    { "err", "error", .optional=1, .variadic=0 },
+    { "err", "(error | str)", .optional=1, .variadic=0 },
 };
 static const param_t fn_randint_params[] = {
     { "start", "int", .optional=0, .variadic=0 },
@@ -368,7 +368,7 @@ static const param_t fn_str_params[] = {
     { "value", "any", .optional=1, .variadic=0 },
 };
 static const param_t fn_task_params[] = {
-    { "id_or_start", "(int | datetime | timeval)", .optional=0, .variadic=0 },
+    { "id_or_start", "(int | datetime | timeval)", .optional=1, .variadic=0 },
     { "closure", "closure", .optional=1, .variadic=0 },
     { "args", "(list | tuple)", .optional=1, .variadic=0 },
 };
@@ -2557,7 +2557,7 @@ static const fn_t builtin_fns[] = {
      * --------------------------------------------------------------------- */
     {
         .f_name = "assert_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2565,7 +2565,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "auth_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2573,7 +2573,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "bad_data_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2581,7 +2581,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "forbidden_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2589,7 +2589,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "lookup_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2597,7 +2597,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "max_quota_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2605,7 +2605,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "node_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2613,7 +2613,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "num_arguments_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2621,7 +2621,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "operation_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2629,7 +2629,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "overflow_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2637,7 +2637,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "syntax_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2645,7 +2645,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "type_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2653,7 +2653,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "value_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2661,7 +2661,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "cancelled_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,
@@ -2669,7 +2669,7 @@ static const fn_t builtin_fns[] = {
     },
     {
         .f_name = "zero_div_err",
-        .returns = "nil",
+        .returns = "error",
         .params = err_params,
         .nparams = 1,
         .wse = 0,

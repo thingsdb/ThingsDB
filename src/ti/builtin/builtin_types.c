@@ -534,7 +534,7 @@ static const param_t list_map_type_params[] = {
     { "ignore_errors", "bool", .optional=1, .variadic=0 },
 };
 static const param_t list_map_wrap_params[] = {
-    { "type", "str", .optional=1, .variadic=0 },
+    { "type", "(str | anonymous)", .optional=1, .variadic=0 },
 };
 static const param_t list_push_params[] = {
     { "item", "T", .optional=0, .variadic=1 },
@@ -957,7 +957,7 @@ static const param_t set_has_params[] = {
     { "thing", "(thing | typed)", .optional=0, .variadic=0 },
 };
 static const param_t set_map_wrap_params[] = {
-    { "type", "str", .optional=1, .variadic=0 },
+    { "type", "(str | anonymous)", .optional=1, .variadic=0 },
 };
 static const param_t set_remove_params[] = {
     { "callback_or_thing", "(closure | thing | typed)", .optional=0, .variadic=0 },
@@ -1374,7 +1374,7 @@ static const param_t thing_to_type_params[] = {
     { "type", "str", .optional=0, .variadic=0 },
 };
 static const param_t thing_wrap_params[] = {
-    { "type", "str", .optional=1, .variadic=0 },
+    { "type", "(str | anonymous)", .optional=1, .variadic=0 },
 };
 
 static const method_t thing_methods[] = {

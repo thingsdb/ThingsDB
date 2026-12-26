@@ -13,6 +13,8 @@ typedef struct
     ex_t *e;
 } interfaces__walk_t;
 
+static const uint8_t interfaces__schema = 1;
+
 static int interfaces__option(
         ti_raw_t *key,
         ti_val_t *val,
@@ -225,7 +227,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         o.include_procedures = false;
     }
 
-    keys = 2 + (
+    keys = 3 + (
         o.include_root +
         o.include_types +
         o.include_wpo_types +
@@ -246,6 +248,8 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
 
     if (msgpack_pack_map(&pk, keys) ||
+        mp_pack_str(&pk, "schema") ||
+        msgpack_pack_uint8(&pk, interfaces__schema) ||
         mp_pack_str(&pk, "version") ||
         mp_pack_str(&pk, TI_VERSION) ||
         mp_pack_str(&pk, "scope") ||

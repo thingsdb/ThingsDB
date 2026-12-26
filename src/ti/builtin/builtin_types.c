@@ -508,7 +508,7 @@ static const param_t list_extend_unique_params[] = {
     { "source", "(list<T> | tuple<T>)", .optional=0, .variadic=0 },
 };
 static const param_t list_fill_params[] = {
-    { "item", "T", .optional=0, .variadic=0 },
+    { "item", "any", .optional=0, .variadic=0 },  /* T would not allow range(..).fill(nil) */
 };
 static const param_t list_find_params[] = {
     { "callback", "closure", .optional=0, .variadic=0 },

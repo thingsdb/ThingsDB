@@ -368,7 +368,7 @@ static const param_t fn_str_params[] = {
     { "value", "any", .optional=1, .variadic=0 },
 };
 static const param_t fn_task_params[] = {
-    { "id_or_start", "(int | datetime)", .optional=0, .variadic=0 },
+    { "id_or_start", "(int | datetime | timeval)", .optional=0, .variadic=0 },
     { "closure", "closure", .optional=1, .variadic=0 },
     { "args", "(list | tuple)", .optional=1, .variadic=0 },
 };

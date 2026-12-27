@@ -101,7 +101,7 @@ class TestWrap(TestBase):
         with self.assertRaisesRegex(
                 TypeError,
                 r'function `wrap` expects argument 1 to be of type `str` or '
-                r'`<anonymous>` but got type `int` instead'):
+                r'`anonymous` but got type `int` instead'):
             await client.query(r'''
                 {}.wrap(123);
             ''')
@@ -124,7 +124,7 @@ class TestWrap(TestBase):
         with self.assertRaisesRegex(
                 TypeError,
                 r'function `map_wrap` expects argument 1 to be of type `str` '
-                r'or `<anonymous>` but got type `int` instead'):
+                r'or `anonymous` but got type `int` instead'):
             await client.query(r'''
                 [].map_wrap(123);
             ''')

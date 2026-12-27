@@ -3046,7 +3046,7 @@ mod_enum('E', 'mod', 'A', {
                                      type(.w);
                                      """)
 
-        self.assertEqual(wrap_nm, "<F>")
+        self.assertEqual(wrap_nm, "wrap")
 
     async def test_optimize_arr_wrap(self, client: Client):
         await client.query("""//ti

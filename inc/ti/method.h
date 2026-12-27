@@ -48,4 +48,6 @@ int ti_method_interface(
         ti_method_t *method,
         ti_raw_t *owner,
         msgpack_packer *pk);
+ti_raw_t *ti_method_iface(ti_method_t *method, ti_raw_t *owner);
+
 #endif  /* TI_METHOD_H_ */

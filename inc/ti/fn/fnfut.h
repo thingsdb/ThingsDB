@@ -40,7 +40,7 @@ static int do__f_fut(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             goto fail2;
         varr = (ti_varr_t *)query->rval;
         query->rval = NULL;
-        num_args = ((ti_closure_t *)query->rval)->vars->n;
+        num_args = closure->vars->n;
     }
     else
         num_args = 0;

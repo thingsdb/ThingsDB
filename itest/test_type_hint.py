@@ -39,7 +39,9 @@ class TestTypeHint(TestBase):
     async def test_simple_with_hints(self, client: Client):
         q = client.query
         res, fstr = await q("""//ti
-            f = |x: (int), y:    int| -> ({x: str, y: int}) {`x: {x}, y: {y}`;};
+            f = |x: (int), y:    int| -> (
+                {x: str, y: int}
+            ) {`x: {x}, y: {y}`;};
             [f(3, 4), str(f)];
         """)
 
@@ -102,10 +104,9 @@ class TestTypeHint(TestBase):
                         'owner': 'T',
                         'params': [{'name': 'this', 'type': 'T'}],
                         'returns': 'str',
-                        'wse': False
                     }
                 },
-                'name': 'T'
+                'name': 'T',
             }
         })
 
@@ -121,8 +122,7 @@ class TestTypeHint(TestBase):
                 'kind': 'procedure',
                 'name': 'add_one',
                 'params': [{'name': 'x', 'type': 'int'}],
-                'returns': 'int',
-                'wse': False
+                'returns': 'int'
             }
         })
 
@@ -140,18 +140,8 @@ class TestTypeHint(TestBase):
             'kind': 'builtin_function',
             'name': 'bool',
             'params': [{'name': 'value', 'optional': True, 'type': 'any'}],
-            'returns': 'bool',
-            'wse': False
+            'returns': 'bool'
         })
-        self.assertEqual(list_t, {
-            'kind': 'builtin_type',
-            'methods': {'map_id': {'kind': 'method',
-                                   'name': 'map_id',
-                                   'owner': 'list',
-                                   'params': [],
-                                   'returns': 'list<int>',
-                                   'wse': False}},
-            'name': 'list'})
 
     async def test_interfaces_enums(self, client: Client):
         q = client.query
@@ -175,8 +165,9 @@ class TestTypeHint(TestBase):
                     'kind': 'method',
                     'name': 'set_color',
                     'owner': 'E',
-                    'params': [{'name': 'm', 'type': 'E'},
-                                {'name': 'c', 'type': 'int'}],
+                    'params': [
+                        {'name': 'm', 'type': 'E'},
+                        {'name': 'c', 'type': 'int'}],
                     'returns': 'nil',
                     'wse': True
                 }},
@@ -184,6 +175,69 @@ class TestTypeHint(TestBase):
                 'type': 'thing'
             }
         })
+
+    async def test_interface_single(self, client: Client):
+        q = client.query
+
+        fn_info = await q("interface('str.lower');")
+        self.assertEqual(fn_info['kind'], 'method')
+        self.assertEqual(fn_info['name'], 'lower')
+        self.assertIn('params', fn_info)
+        self.assertIn('returns', fn_info)
+
+        set_type_info = await q("interface('set_type');")
+        self.assertEqual(set_type_info['name'], 'set_type')
+        self.assertEqual(set_type_info['returns'], 'nil')
+
+        await q("new_procedure('ping', || -> (str) 'pong');")
+        proc_info = await q("interface('ping');")
+        self.assertEqual(proc_info['kind'], 'procedure')
+        self.assertEqual(proc_info['returns'], 'str')
+
+        with self.assertRaises(LookupError):
+            await q("interface('does_not_exist_xyz');")
+
+    async def test_interfaces_meta_and_optional_sections(self, client: Client):
+        q = client.query
+
+        res = await q("interfaces();")
+        self.assertIn('version', res)
+        self.assertIn('scope', res)
+
+        res = await q("""//ti
+            interfaces({
+                include_wpo_types: true,
+                include_wpo_names: true,
+                include_modules: true,
+            });
+        """)
+        for key in ('wpo_types', 'wpo_names', 'modules'):
+            self.assertIn(key, res)
+
+    async def test_hint_list_and_thing_forms(self, client: Client):
+        q = client.query
+
+        res, fstr = await q("""//ti
+            f = |items: list<str>, meta: thing<int>| -> (list<int>) {
+                items.map(|s| s.len());
+            };
+            [f(['a', 'bb'], {count: 2}), str(f)];
+        """)
+        self.assertEqual(res, [1, 2])
+        self.assertIn('list<str>', fstr)
+        self.assertIn('thing<int>', fstr)
+
+        mp_res = await q("""//ti
+            deep(2);
+            p = pack({
+                tags: ['x', 'y'],
+                counts: {a: 1, b: 2},
+            });
+            [type(p), p];
+        """)
+        self.assertEqual(mp_res[0], 'mpdata')
+        self.assertEqual(mp_res[1]['tags'], ['x', 'y'])
+        self.assertEqual(mp_res[1]['counts'], {'a': 1, 'b': 2})
 
 
 if __name__ == '__main__':

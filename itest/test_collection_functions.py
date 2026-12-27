@@ -2762,7 +2762,8 @@ class TestCollectionFunctions(TestBase):
             [{"name": "Alice"}]
         )
         self.assertEqual(
-            await client.query('return [.p.id()].map_type("P", false), 1, NO_IDS;'),
+            await client.query(
+                'return [.p.id()].map_type("P", false), 1, NO_IDS;'),
             [{"name": "Alice"}]
         )
 
@@ -2785,7 +2786,8 @@ class TestCollectionFunctions(TestBase):
 
         # returns an empty list when all items fail
         self.assertEqual(
-            await client.query('[nil, 999999, {name: 123}].map_type("P", true)'),
+            await client.query(
+                '[nil, 999999, {name: 123}].map_type("P", true)'),
             []
         )
 

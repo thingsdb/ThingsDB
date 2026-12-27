@@ -43,6 +43,7 @@ from test_tasks import TestTasks
 from test_template import TestTemplate
 from test_thingsdb_functions import TestThingsDBFunctions
 from test_type import TestType
+from test_type_hint import TestTypeHint
 from test_types import TestTypes
 from test_user_access import TestUserAccess
 from test_uuid import TestUuid

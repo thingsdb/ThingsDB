@@ -912,6 +912,7 @@ static const fn_t builtin_fns[] = {
     {
         .f_name = "interfaces",
         .returns = "mpdata<{"
+            "schema: int, "
             "version: str, "
             "scope: str, "
             "root?: {"

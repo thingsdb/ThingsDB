@@ -255,3 +255,24 @@ int ti_method_interface(
         ))
     );
 }
+
+
+ti_raw_t *ti_method_iface(ti_method_t *method, ti_raw_t *owner)
+{
+    ti_raw_t *raw;
+    msgpack_sbuffer buffer;
+    msgpack_packer pk;
+
+    mp_sbuffer_alloc_init(&buffer, sizeof(ti_raw_t), sizeof(ti_raw_t));
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    if (ti_method_interface(method, owner, &pk))
+    {
+        msgpack_sbuffer_destroy(&buffer);
+        return NULL;
+    }
+
+    raw = (ti_raw_t *)buffer.data;
+    ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
+    return raw;
+}

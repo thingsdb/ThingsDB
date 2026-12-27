@@ -52,7 +52,6 @@ static int do__f_interface(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     ti_collection_t *collection = query->collection;  /* may be NULL */
     ti_raw_t *raw;
     interface_target_t target;
-    ti_module_t *module;
 
     if (fn_nargs("interface", DOC_INTERFACE, 1, nargs, e) ||
         ti_do_statement(query, nd->children, e) ||
@@ -101,8 +100,50 @@ static int do__f_interface(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (raw)
             goto exit;
 
-        module = smap_getn(ti.modules, target.base, target.base_n);
-        if (module)
+        ti_name_t *name = ti_names_weak_get_strn(
+                target.member,
+                target.member_n);
+
+
+        if (name && collection)
+        {
+            ti_method_t *method;
+            ti_type_t *type = ti_types_by_strn(
+                    collection->types,
+                    target.base,
+                    target.base_n);
+            if (type)
+            {
+                method = ti_type_get_method(type, name);
+                if (method)
+                {
+                    raw = ti_method_iface(method, type->rname);
+                    if (!raw)
+                        ex_set_mem(e);
+                    goto exit;
+                }
+            }
+            ti_enum_t *enu = ti_enums_by_strn(
+                    collection->enums,
+                    target.base,
+                    target.base_n);
+            if (enu)
+            {
+                method = ti_enum_get_method(enu, name);
+                if (method)
+                {
+                    raw = ti_method_iface(method, enu->rname);
+                    if (!raw)
+                        ex_set_mem(e);
+                    goto exit;
+                }
+            }
+        }
+
+        ti_module_t *module = smap_getn(ti.modules, target.base, target.base_n);
+        if (module && (
+                !module->scope_id  ||
+                *module->scope_id == ti_query_scope_id(query)))
         {
             ti_mod_expose_t *expose;
             expose = smap_getn(
@@ -127,6 +168,21 @@ static int do__f_interface(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         raw = ti_builtin_functions_get(scope_flag, target.base, target.base_n);
         if (raw)
             goto exit;
+
+        smap_t *procedures = collection
+                ? collection->procedures
+                : ti.procedures;
+        ti_procedure_t *procedure = ti_procedures_by_strn(
+                procedures,
+                target.base,
+                target.base_n);
+        if (procedure)
+        {
+            raw = ti_procedure_iface(procedure);
+            if (!raw)
+                ex_set_mem(e);
+            goto exit;
+        }
     }
 
     raw = (ti_raw_t *)query->rval;

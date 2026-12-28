@@ -65,7 +65,7 @@ cleri_grammar_t *compile_compat2(void)
         CLERI_GID_CLOSURE,
         4,
         x_closure,
-        cleri_list(CLERI_NONE, var, cleri_token(CLERI_NONE, ","), 0, 0, 1),
+        cleri_list(CLERI_NONE, cleri_sequence(CLERI_NONE, 1, name), cleri_token(CLERI_NONE, ","), 0, 0, 1),
         cleri_token(CLERI_NONE, "|"),
         CLERI_THIS
     );

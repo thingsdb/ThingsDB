@@ -156,7 +156,7 @@ static int ncache__closure(
     if (ncache__statement(
                 syntax,
                 vcache,
-                nd->children->next->next->next,
+                ti_closure_statement_nd(nd),
                 e))
         return e->nr;
 

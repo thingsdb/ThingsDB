@@ -239,6 +239,120 @@ class TestTypeHint(TestBase):
         self.assertEqual(mp_res[1]['tags'], ['x', 'y'])
         self.assertEqual(mp_res[1]['counts'], {'a': 1, 'b': 2})
 
+    async def test_set_interface_valid(self, client: Client):
+        q = client.query
+
+        # Procedure interface replacement (keeps body)
+        await q("""//ti
+            new_procedure('greet', |name| `hi {name}`);
+            set_interface('greet', '|name: str| -> (str)');
+        """)
+        proc_info = await q("interface('greet');")
+        self.assertEqual(proc_info['kind'], 'procedure')
+        self.assertEqual(proc_info['params'], [{'name': 'name', 'type': 'str'}])
+        self.assertEqual(proc_info['returns'], 'str')
+        self.assertEqual(await q("greet('Iris');"), 'hi Iris')
+
+        # Type method interface replacement (keeps body)
+        await q("""//ti
+            set_type('Person', {
+                name: 'str',
+                label: |this| this.name,
+            });
+            set_interface('Person.label', '|this: Person| -> (str)');
+        """)
+        type_info = await q("interfaces({include_types: true});")
+        label_method = type_info['types']['Person']['methods']['label']
+        self.assertEqual(label_method['params'], [{'name': 'this', 'type': 'Person'}])
+        self.assertEqual(label_method['returns'], 'str')
+        self.assertEqual(
+            await q("Person{name: 'Iris'}.label();"),
+            'Iris',
+        )
+
+        # Own enum method interface replacement (keeps body)
+        await q("""//ti
+            set_enum('Color', {
+                RED: {},
+                tag: |m| m.name(),
+            });
+            set_interface('Color.tag', '|m: Color| -> (str)');
+        """)
+        enum_info = await q("interfaces({include_enums: true});")
+        tag_method = enum_info['enums']['Color']['methods']['tag']
+        self.assertEqual(tag_method['params'], [{'name': 'm', 'type': 'Color'}])
+        self.assertEqual(tag_method['returns'], 'str')
+        self.assertEqual(await q("Color{RED}.tag();"), 'RED')
+
+    async def test_set_interface_errors(self, client: Client):
+        q = client.query
+
+        # Argument count
+        with self.assertRaisesRegex(
+                NumArgumentsError,
+                r'function `set_interface` takes 2 arguments '
+                r'but 0 were given;'):
+            await q("set_interface();")
+
+        with self.assertRaisesRegex(
+                NumArgumentsError,
+                r'function `set_interface` takes 2 arguments '
+                r'but 1 was given;'):
+            await q("set_interface('greet');")
+
+        with self.assertRaisesRegex(
+                NumArgumentsError,
+                r'function `set_interface` takes 2 arguments '
+                r'but 3 were given'):
+            await q("set_interface('greet', '|| -> (nil)', 'extra');")
+
+        # Argument types (both must be str)
+        for expr in (
+            "set_interface(123, '|| -> (nil)');",
+            "set_interface('greet', 123);",
+            "set_interface(nil, nil);",
+            "set_interface({}, '|| -> (nil)');",
+        ):
+            with self.subTest(expr=expr):
+                with self.assertRaisesRegex(
+                        TypeError,
+                        r'function `set_interface` expects argument \d to '
+                        r'be of type `str` but got type `\w+` instead;'):
+                    await q(expr)
+
+        # Built-in functions / types / methods are not allowed
+        for target in (
+            'str.lower',
+            'bool',
+            'list.map_id',
+            'set_type',
+        ):
+            with self.subTest(target=target):
+                with self.assertRaisesRegex(
+                        (ValueError, LookupError, OperationError),
+                        r'interface `.*` not found'):
+                    await q(f"set_interface('{target}', '|| -> (any)');")
+
+        # Unknown targets / malformed names
+        for target in (
+            'no_such_proc',
+            'NoSuchType.method',
+            'Person.no_such_method',
+            'Color.no_such_method',
+        ):
+            with self.subTest(target=target):
+                with self.assertRaisesRegex(
+                        LookupError,
+                        r'interface `.*` not found'):
+                    await q(f"set_interface('{target}', '|| -> (any)');")
+
+        # Invalid interface signature string
+        await q("new_procedure('bad_sig', || nil);")
+        with self.assertRaisesRegex(
+                BadDataError,
+                r'closure is expecting exactly one statement'):
+            await q("set_interface('bad_sig', 'not a valid signature');")
+
 
 if __name__ == '__main__':
     run_test(TestTypeHint())

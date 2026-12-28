@@ -10,6 +10,7 @@
   - `interface(..)`: https://docs.thingsdb.io/v1/collection-api/interface
   - `interface(..)`: https://docs.thingsdb.io/v1/collection-api/interface
   - `interface(..)`: https://docs.thingsdb.io/v1/collection-api/interface
+* Added **type-hinting** syntax updates, pr #520.
 
 # v1.15.6
 

@@ -127,6 +127,7 @@ if __name__ == '__main__':
     run_test(TestTemplate(), hide_version=hide_version())
     run_test(TestThingsDBFunctions(), hide_version=hide_version())
     run_test(TestType(), hide_version=hide_version())
+    run_test(TestTypeHint(), hide_version=hide_version())
     run_test(TestTypes(), hide_version=hide_version())
     run_test(TestUserAccess(), hide_version=hide_version())
     run_test(TestUuid(), hide_version=hide_version())

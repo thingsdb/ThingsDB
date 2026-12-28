@@ -1,4 +1,4 @@
-# v1.16.0-alpha7
+# v1.16.0-alpha9
 
 * Fix allowing `nil` after using `?` in the `restrict(..)` function, issue #518.
 * Fix prevent `enum` with methods only, issue #519.

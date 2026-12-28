@@ -19,16 +19,19 @@ static int do__f_mod_procedure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!procedure)
         return ti_raw_err_not_found((ti_raw_t *)query->rval, "procedure", e);
 
+    if (ti_val_try_lock((ti_val_t *)procedure->closure, e))
+        return e->nr;
+
     ti_val_unsafe_drop(query->rval);
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children->next->next, e) ||
         fn_arg_closure("mod_procedure", DOC_MOD_PROCEDURE, 2, query->rval, e))
-        return e->nr;
+        goto fail0;
 
     closure = (ti_closure_t *)query->rval;
     if (ti_closure_unbound(closure, e))
-        return e->nr;
+        goto fail0;
 
     ti_procedure_mod(procedure, closure, util_now_usec());
 
@@ -42,5 +45,7 @@ static int do__f_mod_procedure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_panic("failed to create mod_procedure task");
         ex_set_mem(e);
     }
+fail0:
+    ti_val_unlock((ti_val_t *)procedure->closure, true);
     return e->nr;
 }

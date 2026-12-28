@@ -69,7 +69,7 @@ class LangDef(Grammar):
         r'[-+]?(inf|nan|[0-9]*\.[0-9]+(e[+-][0-9]+)?)'
         r'(?![0-9A-Za-z_\.])')
     t_int = Regex(
-        r'[-+]?((0b[01]+)|(0o[0-8]+)|(0x[0-9a-fA-F]+)|([0-9]+))'
+        r'[-+]?((0b[01]+)|(0o[0-7]+)|(0x[0-9a-fA-F]+)|([0-9]+))'
         r'(?![0-9A-Za-z_\.])')
 
     t_nil = Keyword('nil')
@@ -78,13 +78,70 @@ class LangDef(Grammar):
     t_true = Keyword('true')
 
     name = Regex(RE_NAME)
-    var = Regex(RE_NAME)
 
-    chain = Ref()
+    hint_opt_name = Sequence(name, Optional('?'))
+    hint_mp = Ref()
+    hint_mp_ti = Sequence('{', List(Sequence(hint_opt_name, ':', hint_mp)), '}')
+    hint_mp_arr = Sequence('[', List(hint_mp), ']')
+    hint_mp_list = Sequence(Keyword('list'), '<', hint_mp, '>')
+    hint_mp_thing = Sequence(Keyword('thing'), '<', hint_mp, '>')
+    hint_mp_union = Sequence('(', List(hint_mp, delimiter='|', mi=1, opt=False), ')')
 
-    closure = Sequence(x_closure, List(var), '|', THIS)
+    hint_mp = Choice(
+        hint_mp_list,
+        hint_mp_thing,
+        name,          # str, int, float, bool, bytes, nil, any
+        hint_mp_union,
+        hint_mp_ti,
+        hint_mp_arr,
+        t_string,
+        t_int,
+    )
+    hint_mpdata = Sequence(Keyword('mpdata'), '<', hint_mp, '>')
+
+    hint = Ref()
+    hint_ti = Sequence('{', List(Sequence(hint_opt_name, ':', hint)), '}')
+    hint_arr = Sequence('[', List(hint), ']')
+    hint_set = Sequence(Keyword('set'), '<', hint, '>')
+    hint_list = Sequence(Keyword('list'), '<', hint, '>')
+    hint_dict = Sequence(Keyword('dict'), '<', Choice(
+        Keyword('any'),
+        Keyword('uuid'),
+        Keyword('int'),
+        Keyword('str'),
+    ), ':', hint, '>')
+    hint_wrap = Sequence(Keyword('wrap'), '<', Choice(
+        hint_ti,
+        name
+    ), ':', Choice(
+        hint_ti,
+        name
+    ), '>')
+    hint_future = Sequence(Keyword('future'), '<', hint, '>')
+    hint_thing = Sequence(Keyword('thing'), '<', hint, '>')
+    hint_union = Sequence('(', List(hint, delimiter='|', mi=1, opt=False), ')')
+
+    hint = Choice(
+        hint_list,
+        hint_dict,
+        hint_thing,
+        hint_set,
+        hint_future,
+        hint_wrap,
+        hint_mpdata,
+        name,
+        hint_union,
+        hint_ti,
+        hint_arr,
+        t_string,
+        t_int,
+    )
+
+    ret_hint = Sequence('->', hint_union)
+    var_hint = Sequence(':', hint)
+    closure_vars = List(Sequence(name, Optional(var_hint)))
+    closure = Sequence(x_closure, closure_vars, '|', Optional(ret_hint), THIS)
     t_ano = Sequence(x_ano, List(Sequence(name, ':', Optional(THIS))), '}')
-
     thing = Sequence(x_thing, List(Sequence(name, ':', Optional(THIS))), '}')
     array = Sequence(x_array, List(THIS), ']')
     function = Sequence(x_function, List(THIS), x_function_close)
@@ -121,7 +178,7 @@ class LangDef(Grammar):
 
     name_opt_more = Sequence(name, Optional(Choice(function, assign)))
     var_opt_more = Sequence(
-        var,
+        name,
         Optional(Choice(function, assign, instance, enum_)))
 
     # note: slice is also used for a simple index
@@ -132,6 +189,7 @@ class LangDef(Grammar):
         Optional(Sequence(x_assign, THIS))
     ))
 
+    chain = Ref()
     chain = Sequence(
         x_chain,
         name_opt_more,
@@ -169,7 +227,7 @@ class LangDef(Grammar):
     for_statement = Sequence(
         k_for,
         '(',
-        List(var, mi=1, opt=False),
+        List(name, mi=1, opt=False),
         k_in,
         THIS,
         ')',
@@ -263,10 +321,26 @@ if __name__ == '__main__':
     c, h = langdef.export_c(target='langdef', headerf='<langdef/langdef.h>')
     with open('../src/langdef/langdef.c', 'w') as cfile:
         # Overwrite the old export (last 127 chars)
+        c = c.replace(
+            'cleri_grammar_t * compile_langdef(void)',
+            'cleri_grammar_t *compile_langdef(void)')
+        c = c.replace('<=> == != <= >= < >', '== != <=> <= >= < >')
         cfile.write(c[:-127])
         cfile.write(grammar2)
 
+
     with open('../inc/langdef/langdef.h', 'w') as hfile:
+        h = h.replace('''
+cleri_grammar_t * compile_langdef(void);
+''', '''
+cleri_grammar_t *compile_langdef(void);
+
+/* TODO: (COMPAT) For compatibility with < v1.5 (old syntax) */
+cleri_grammar_t *compile_compat1(void);
+
+/* TODO: (COMPAT) For compatibility with < v1.10.1 (without ! syntax) */
+cleri_grammar_t *compile_compat2(void);
+''')
         hfile.write(h)
 
     print('Finished export to c')

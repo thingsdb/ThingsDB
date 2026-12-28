@@ -147,113 +147,6 @@ static inline _Bool val__as_bool_task(ti_val_t *val)
 }
 static inline _Bool val__as_bool_member(ti_val_t *val);  /* defined later */
 
-
-static inline const char *val__nil_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_NIL_S;
-}
-static inline const char *val__int_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_INT_S;
-}
-static inline const char *val__float_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_FLOAT_S;
-}
-static inline const char *val__bool_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_BOOL_S;
-}
-static inline const char *val__datetime_type_str(ti_val_t *val)
-{
-    return ti_datetime_is_timeval((ti_datetime_t *)val)
-            ? TI_VAL_TIMEVAL_S
-            : TI_VAL_DATETIME_S;
-}
-static inline const char *val__str_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_STR_S;
-}
-static inline const char *val__bytes_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_BYTES_S;
-}
-static inline const char *val__regex_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_REGEX_S;
-}
-static inline const char *val__thing_type_str(ti_val_t *val)
-{
-    return ti_thing_is_object((ti_thing_t *)val)
-            ? TI_VAL_THING_S
-            : ti_thing_type_str((ti_thing_t *)val);
-}
-static inline const char *val__wrap_type_str(ti_val_t *val)
-{
-    return ti_wrap_type_str((ti_wrap_t *)val);
-}
-static inline const char *val__room_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_ROOM_S;
-}
-static inline const char *val__task_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_TASK_S;
-}
-static inline const char *val__arr_type_str(ti_val_t *val)
-{
-    return ti_varr_is_list((ti_varr_t *)val)
-            ? TI_VAL_LIST_S
-            : TI_VAL_TUPLE_S;
-}
-static inline const char *val__set_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_SET_S;
-}
-static inline const char *val__dict_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_DICT_S;
-}
-static inline const char *val__error_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_ERROR_S;
-}
-static inline const char *val__member_type_str(ti_val_t *val)
-{
-    return ti_member_enum_name((ti_member_t *)val);
-}
-static inline const char *val__mpdata_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_MPDATA_S;
-}
-static inline const char *val__closure_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_CLOSURE_S;
-}
-static inline const char *val__future_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_FUTURE_S;
-}
-static inline const char *val__module_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_MODULE_S;
-}
-static inline const char *val__ano_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_ANO_S;
-}
-static inline const char *val__wano_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_WANO_S;
-}
-static inline const char *val__uuid_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_UUID_S;
-}
-static inline const char *val__template_type_str(ti_val_t *UNUSED(val))
-{
-    return TI_VAL_TEMPLATE_S;
-}
 static inline int val__nil_to_client_pk(ti_val_t *UNUSED(v), ti_vp_t *vp, int UNUSED(d), int UNUSED(f))
 {
     return msgpack_pack_nil(&vp->pk);
@@ -432,7 +325,6 @@ typedef struct
     ti_val_to_nested_cb to_nested;
     ti_val_to_client_pk_cb to_client_pk;
     ti_val_to_store_pk_cb to_store_pk;
-    ti_val_type_str_cb get_type_str;
     ti_val_as_bool_cb as_bool;
     ti_val_attach_cb attach;
     _Bool allowed_as_vtask_arg;     /* allowed in the @thingsdb scope */
@@ -448,7 +340,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = val__nil_to_client_pk,
         .to_store_pk = val__nil_to_store_pk,
-        .get_type_str = val__nil_type_str,
         .as_bool = val__as_bool_false,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = true,
@@ -461,7 +352,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = val__int_to_client_pk,
         .to_store_pk = val__int_to_store_pk,
-        .get_type_str = val__int_type_str,
         .as_bool = val__as_bool_int,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = true,
@@ -474,7 +364,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = val__float_to_client_pk,
         .to_store_pk = val__float_to_store_pk,
-        .get_type_str = val__float_type_str,
         .as_bool = val__as_bool_float,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = true,
@@ -487,7 +376,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = val__bool_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_vbool_to_pk,
-        .get_type_str = val__bool_type_str,
         .as_bool = val__as_bool_bool,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = true,
@@ -500,7 +388,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = val__datetime_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_datetime_to_store_pk,
-        .get_type_str = val__datetime_type_str,
         .as_bool = val__as_bool_true,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = true,
@@ -513,7 +400,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = val__str_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_name_to_pk,
-        .get_type_str = val__str_type_str,
         .as_bool = val__as_bool_raw,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = true,
@@ -526,7 +412,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = val__str_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_raw_str_to_pk,
-        .get_type_str = val__str_type_str,
         .as_bool = val__as_bool_raw,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = true,
@@ -539,7 +424,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = val__bytes_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_raw_bytes_to_pk,
-        .get_type_str = val__bytes_type_str,
         .as_bool = val__as_bool_raw,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = true,
@@ -552,7 +436,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = val__regex_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_regex_to_store_pk,
-        .get_type_str = val__regex_type_str,
         .as_bool = val__as_bool_true,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = true,
@@ -565,7 +448,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__thing_to_nested,
         .to_client_pk = (ti_val_to_client_pk_cb) ti_thing_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_thing_to_store_pk,
-        .get_type_str = val__thing_type_str,
         .as_bool = val__as_bool_thing,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = false,
@@ -578,7 +460,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__wrap_to_nested,
         .to_client_pk = (ti_val_to_client_pk_cb) ti_wrap_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_wrap_to_store_pk,
-        .get_type_str = val__wrap_type_str,
         .as_bool = val__as_bool_wrap,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = false,
@@ -591,7 +472,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__room_to_nested,
         .to_client_pk = val__room_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_room_to_store_pk,
-        .get_type_str = val__room_type_str,
         .as_bool = val__as_bool_room,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = false,
@@ -604,7 +484,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = val__task_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_vtask_to_store_pk,
-        .get_type_str = val__task_type_str,
         .as_bool = val__as_bool_task,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = false,
@@ -617,7 +496,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__arr_to_nested,
         .to_client_pk = (ti_val_to_client_pk_cb) val__varr_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) val__varr_to_store_pk,
-        .get_type_str = val__arr_type_str,
         .as_bool = val__as_bool_arr,
         .attach = val__attach,
         .allowed_as_vtask_arg = false,
@@ -630,7 +508,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__set_to_nested,
         .to_client_pk = (ti_val_to_client_pk_cb) ti_vset_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_vset_to_store_pk,
-        .get_type_str = val__set_type_str,
         .as_bool = val__as_bool_set,
         .attach = val__attach,
         .allowed_as_vtask_arg = false,
@@ -643,7 +520,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__dict_to_nested,
         .to_client_pk = (ti_val_to_client_pk_cb) ti_dict_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_dict_to_store_pk,
-        .get_type_str = val__dict_type_str,
         .as_bool = val__as_bool_dict,
         .attach = val__attach,
         .allowed_as_vtask_arg = false,
@@ -656,7 +532,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = val__error_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_verror_to_store_pk,
-        .get_type_str = val__error_type_str,
         .as_bool = val__as_bool_false,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = false,
@@ -669,7 +544,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__member_to_nested,
         .to_client_pk = (ti_val_to_client_pk_cb) val__member_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) val__member_to_store_pk,
-        .get_type_str = val__member_type_str,
         .as_bool = val__as_bool_member,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = false,
@@ -682,7 +556,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = val__mpdata_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_raw_mpdata_to_store_pk,
-        .get_type_str = val__mpdata_type_str,
         .as_bool = val__as_bool_raw,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = false,
@@ -695,7 +568,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__closure_to_nested,
         .to_client_pk = val__closure_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_closure_to_store_pk,
-        .get_type_str = val__closure_type_str,
         .as_bool = val__as_bool_true,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = false,
@@ -708,7 +580,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = val__ano_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_ano_to_store_pk,
-        .get_type_str = val__ano_type_str,
         .as_bool = val__as_bool_true,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = false,
@@ -721,7 +592,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__wano_to_nested,
         .to_client_pk = (ti_val_to_client_pk_cb) ti_wano_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_wano_to_store_pk,
-        .get_type_str = val__wano_type_str,
         .as_bool = val__as_bool_wano,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = false,
@@ -734,7 +604,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = (ti_val_to_client_pk_cb) val__uuid_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_uuid_to_store_pk_v,
-        .get_type_str = val__uuid_type_str,
         .as_bool = val__as_bool_true,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = true,
@@ -747,7 +616,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_nested = val__to_nested,
         .to_client_pk = (ti_val_to_client_pk_cb) val__template_to_client_pk,
         .to_store_pk = (ti_val_to_store_pk_cb) ti_template_to_store_pk,
-        .get_type_str = val__template_type_str,
         .as_bool = val__as_bool_template,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = true,
@@ -759,7 +627,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_uuid = val__no_to_uuid,
         .to_nested = val__future_to_nested,
         .to_client_pk = (ti_val_to_client_pk_cb) val__future_to_client_pk,
-        .get_type_str = val__future_type_str,
         .as_bool = val__as_bool_true,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = false,
@@ -771,7 +638,6 @@ static ti_val_type_t ti_val_type_props[26] = {
         .to_uuid = val__no_to_uuid,
         .to_nested = val__module_to_nested,
         .to_client_pk = (ti_val_to_client_pk_cb) val__module_to_client_pk,
-        .get_type_str = val__module_type_str,
         .as_bool = val__as_bool_true,
         .attach = val__no_attach,
         .allowed_as_vtask_arg = false,
@@ -801,7 +667,47 @@ static inline void ti_val_attach(
 
 static inline const char *ti_val_str(ti_val_t *val)
 {
-    return ti_val(val)->get_type_str(val);
+    switch ((ti_val_enum) val->tp)
+    {
+    case TI_VAL_NIL:        return TI_VAL_NIL_S;
+    case TI_VAL_INT:        return TI_VAL_INT_S;
+    case TI_VAL_FLOAT:      return TI_VAL_FLOAT_S;
+    case TI_VAL_BOOL:       return TI_VAL_BOOL_S;
+    case TI_VAL_DATETIME:
+        return ti_datetime_is_timeval((ti_datetime_t *)val)
+            ? TI_VAL_TIMEVAL_S
+            : TI_VAL_DATETIME_S;
+    case TI_VAL_NAME:       return TI_VAL_STR_S;
+    case TI_VAL_STR:        return TI_VAL_STR_S;
+    case TI_VAL_BYTES:      return TI_VAL_BYTES_S;
+    case TI_VAL_REGEX:      return TI_VAL_REGEX_S;
+    case TI_VAL_THING:
+        return ti_thing_is_object((ti_thing_t *)val)
+            ? TI_VAL_THING_S
+            : ti_thing_type_str((ti_thing_t *)val);
+    case TI_VAL_WRAP:       return TI_VAL_WRAP_S;
+    case TI_VAL_ROOM:       return TI_VAL_ROOM_S;
+    case TI_VAL_TASK:       return TI_VAL_TASK_S;
+    case TI_VAL_ARR:
+        return ti_varr_is_list((ti_varr_t *)val)
+            ? TI_VAL_LIST_S
+            : TI_VAL_TUPLE_S;
+    case TI_VAL_SET:        return TI_VAL_SET_S;
+    case TI_VAL_DICT:       return TI_VAL_DICT_S;
+    case TI_VAL_ERROR:      return TI_VAL_ERROR_S;
+    case TI_VAL_MEMBER:
+        return ti_member_enum_name((ti_member_t *)val);
+    case TI_VAL_MPDATA:     return TI_VAL_MPDATA_S;
+    case TI_VAL_CLOSURE:    return TI_VAL_CLOSURE_S;
+    case TI_VAL_ANO:        return TI_VAL_ANO_S;
+    case TI_VAL_WANO:       return TI_VAL_WRAP_S;
+    case TI_VAL_UUID:       return TI_VAL_UUID_S;
+    case TI_VAL_TEMPLATE:   return TI_VAL_TEMPLATE_S;
+    case TI_VAL_FUTURE:     return TI_VAL_FUTURE_S;
+    case TI_VAL_MODULE:     return TI_VAL_MODULE_S;
+    }
+    assert(0);
+    return TI_VAL_NIL_S;
 }
 
 static inline int ti_val_to_client_pk(ti_val_t *val, ti_vp_t *vp, int deep, int flags)

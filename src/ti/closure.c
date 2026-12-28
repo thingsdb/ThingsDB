@@ -113,8 +113,12 @@ static cleri_node_t *closure__node_from_strn(
         goto fail1;
     }
 
+    ti_closure_statement_nd(node) = node->children->next->next->next->next
+        ? node->children->next->next->next->next
+        : node->children->next->next->next;
+
     /*  closure = Sequence('|', List(name, opt=True), '|', statement)  */
-    statement = node->children->next->next->next;
+    statement = ti_closure_statement_nd(node);
     ti_qbind_probe(syntax, statement);
 
     ncache = ti_ncache_create(query, syntax->immutable_n);
@@ -227,7 +231,8 @@ static vec16_t *closure__create_vars(ti_closure_t *closure)
     for (child = first; child; child = child->next->next)
     {
         ti_val_t *val = (ti_val_t *)ti_nil_get();
-        ti_name_t *name = ti_names_get(child->str, child->len);
+        cleri_node_t *namend = child->children;
+        ti_name_t *name = ti_names_get(namend->str, namend->len);
         if (!name)
             goto failed;
 
@@ -297,6 +302,78 @@ ti_closure_t *ti_closure_from_strn(
     }
 
     return closure;
+}
+
+static inline int closue__sig_check(ti_closure_t *closure, size_t n, ex_t *e)
+{
+    cleri_node_t *stmt = ti_closure_statement(closure);
+    size_t nn = (size_t)(stmt->str - closure->node->str);
+    if (nn != n)
+    {
+        cleri_node_t *end = ti_closure_hint_nd(closure->node);
+        if (!end)
+            end = closure->node->children->next->next;
+        nn = (size_t)(end->str - closure->node->str) + end->len;
+        ti_val_unsafe_drop((ti_val_t *) closure);
+        ex_set(e, EX_VALUE_ERROR,
+                "invalid signature; expected only parameters and return "
+                "type, e.g. `%.*s`", (int)nn, closure->node->str);
+    }
+    return e->nr;
+}
+
+ti_closure_t *ti_closure_from_sig(const char *str, size_t n, ex_t *e)
+{
+    ti_qbind_t syntax = {
+        .immutable_n = 0,
+        .flags = TI_QBIND_FLAG_COLLECTION|TI_QBIND_FLAG_THINGSDB,
+    };
+    ti_closure_t *closure;
+    char *sig;
+    if (asprintf(&sig, "%.*s0", (int) n, str) < 0)
+    {
+        ex_set_mem(e);
+        return NULL;
+    }
+    closure = ti_closure_from_strn(&syntax, sig, n+1, e);
+    free(sig);
+    if (closure && closue__sig_check(closure, n, e))
+    {
+        ti_val_unsafe_drop((ti_val_t *) closure);
+        return NULL;
+    }
+    return closure;
+}
+
+int ti_closure_set_sig(ti_closure_t **closure_addr, ti_raw_t *sig, ex_t *e)
+{
+    ti_closure_t *closure = *closure_addr;
+    ti_qbind_t syntax = {
+        .immutable_n = 0,
+        .flags = closure->flags,
+    };
+    cleri_node_t *stmt = ti_closure_statement(closure);
+
+    char *cstr;
+    int len = asprintf(&cstr, "%.*s%.*s",
+            (int) sig->n, (const char *)sig->data,
+            (int) stmt->len, stmt->str);
+    if (len < 0)
+    {
+        ex_set_mem(e);
+        return e->nr;
+    }
+    closure = ti_closure_from_strn(&syntax, cstr, (size_t)len, e);
+    free(cstr);
+    if (closure)
+    {
+        if (closue__sig_check(closure, sig->n, e))
+            return e->nr;
+
+        ti_val_unsafe_drop((ti_val_t *)(*closure_addr));
+        *closure_addr = closure;
+    }
+    return e->nr;
 }
 
 void ti_closure_destroy(ti_closure_t *closure)
@@ -902,4 +979,62 @@ _Bool ti_closure_arg_used(ti_closure_t *closure, size_t n)
         nd = nd->next->next;
 
     return langdef_hasprop(ti_closure_statement(closure), nd->str, nd->len);
+}
+
+int ti_closure_interface_params(
+        ti_closure_t *closure,
+        ti_raw_t *owner,  /* may be NULL */
+        msgpack_packer *pk)
+{
+    cleri_node_t *first, *child;
+    if (msgpack_pack_array(pk, closure->vars->n))
+        return -1;
+
+    first = closure->node       /* sequence */
+        ->children->next        /* list */
+        ->children;             /* first child */
+
+    for(child = first; child; child = child->next ? child->next->next : NULL)
+    {
+        cleri_node_t *namend = child->children;
+        if (msgpack_pack_map(pk, 2) ||
+            mp_pack_str(pk, "name") ||
+            mp_pack_strn(pk, namend->str, namend->len) ||
+            mp_pack_str(pk, "type"))
+            return -1;
+        if (namend->next)
+        {
+            size_t n;
+            char *hint = ti_fmt_hint(namend->next->children->next, &n);
+            if (!hint)
+                return -1;
+            int rc = mp_pack_strn(pk, hint, n);
+            free(hint);
+            if (rc)
+                return -1;
+        }
+        else if (owner && first == child)
+        {
+            if (mp_pack_strn(pk, owner->data, owner->n))
+                return -1;
+        } else if (mp_pack_str(pk, "any"))
+            return -1;
+    }
+    return 0;
+}
+
+int ti_closure_interface_returns(ti_closure_t *closure, msgpack_packer *pk)
+{
+    cleri_node_t *nd = ti_closure_hint_nd(closure->node);
+    if (nd)
+    {
+        size_t n;
+        char *hint = ti_fmt_hint_returns(nd, &n);
+        if (!hint)
+            return -1;
+        int rc = mp_pack_strn(pk, hint, n);
+        free(hint);
+        return rc;
+    }
+    return mp_pack_str(pk, "any");
 }

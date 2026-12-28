@@ -1,3 +1,17 @@
+# v1.16.0-alpha7
+
+* Fix allowing `nil` after using `?` in the `restrict(..)` function, issue #518.
+* Fix prevent `enum` with methods only, issue #519.
+* Added `signature` support for `module.josn` in the expose part, pr #520.
+* Max length for error messages reduced to `0x7ff` (2047), pr #520.
+* Added function `fut(..)` to replace `future(..)` _(marked as deprecadted)_, pr #520.
+* Update `task(..)` so calls with fewer than two args no longer produce a change, pr #520.
+* Added **type-hinting** introspection and override functions: (pr #520)
+  - `interface(..)`: https://docs.thingsdb.io/v1/collection-api/interface
+  - `interface(..)`: https://docs.thingsdb.io/v1/collection-api/interface
+  - `interface(..)`: https://docs.thingsdb.io/v1/collection-api/interface
+* Added **type-hinting** syntax updates, pr #520.
+
 # v1.15.6
 
 * Fix hiding module parameters directly after module installation, issue #517.

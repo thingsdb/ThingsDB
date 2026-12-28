@@ -2661,7 +2661,7 @@ class TestCollectionFunctions(TestBase):
         with self.assertRaisesRegex(
                 TypeError,
                 r'function `map_wrap` expects argument 1 to be of '
-                r'type `str` or `<anonymous>` but got type `nil` instead;'):
+                r'type `str` or `anonymous` but got type `nil` instead;'):
             await client.query('[].map_wrap(nil);')
 
         with self.assertRaisesRegex(
@@ -2762,7 +2762,8 @@ class TestCollectionFunctions(TestBase):
             [{"name": "Alice"}]
         )
         self.assertEqual(
-            await client.query('return [.p.id()].map_type("P", false), 1, NO_IDS;'),
+            await client.query(
+                'return [.p.id()].map_type("P", false), 1, NO_IDS;'),
             [{"name": "Alice"}]
         )
 
@@ -2785,7 +2786,8 @@ class TestCollectionFunctions(TestBase):
 
         # returns an empty list when all items fail
         self.assertEqual(
-            await client.query('[nil, 999999, {name: 123}].map_type("P", true)'),
+            await client.query(
+                '[nil, 999999, {name: 123}].map_type("P", true)'),
             []
         )
 
@@ -4522,7 +4524,7 @@ class TestCollectionFunctions(TestBase):
             },
             'parent_type': 'thing',
             'key': 'wr',
-            'key_type': '<W>'
+            'key_type': 'wrap'
         }])
 
         res = await client.query(r"""//ti
@@ -5445,7 +5447,7 @@ class TestCollectionFunctions(TestBase):
             y = x.wrap('A').dup();
             [type(y), y];
         ''')
-        self.assertEqual(res, ['<A>', {'name': 'iris'}])
+        self.assertEqual(res, ['wrap', {'name': 'iris'}])
 
         res = await client.query(r'''
             x = {};

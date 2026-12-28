@@ -348,17 +348,15 @@ int ti_mod_expose_info_to_vp(
             !!expose->load;
     size_t sz = !!(expose->doc && *expose->doc) +\
             !!defaults_n +\
-            !!expose->argmap +\
             !!expose->def +\
-            !!expose->closure;
-
+            1;  /* argmap or closure */
     if (mp_pack_strn(pk, key, n) ||
         msgpack_pack_map(pk, sz))
         return -1;
 
     if (expose->doc && *expose->doc && (
         mp_pack_str(pk, "doc") ||
-        mp_pack_str(pk, expose->doc)))
+        mp_pack_strn(pk, expose->doc, expose->doc_n)))
         return -1;
 
     if (defaults_n)
@@ -400,7 +398,7 @@ int ti_mod_expose_info_to_vp(
             mp_pack_strn(pk, expose->def->data, expose->def->n)))
         return -1;
 
-    if (expose->closure && (
+    if (!expose->argmap && (
             mp_pack_str(pk, "with_side_effects") ||
             mp_pack_bool(pk, expose->closure->flags & TI_CLOSURE_FLAG_WSE)))
         return -1;

@@ -24,6 +24,7 @@ class TestSimple(TestBase):
 
     @default_test_setup(num_nodes=3, seed=1, threshold_full_storage=10)
     async def async_run(self):
+        self.maxDiff = 1000
 
         await self.node0.init_and_run()
 
@@ -35,8 +36,9 @@ class TestSimple(TestBase):
         client.close()
         await client.wait_closed()
 
-    async def test_hello_world(self, client):
-        await client.query('"Hello world!"')
+    async def test_hello_world(self, client: Client):
+        q = client.query
+        await q('"Hello world!"')
 
 
 if __name__ == '__main__':

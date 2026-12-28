@@ -1838,3 +1838,115 @@ void ti_module_make_conf(ti_module_t *module)
 fail:
     msgpack_sbuffer_destroy(&buffer);
 }
+
+typedef struct
+{
+    ti_name_t *mname;
+    msgpack_packer *pk;
+} module__method_interface_t;
+
+
+int module__expose_interface(
+        const char *key,
+        size_t n,
+        ti_mod_expose_t *expose,
+        module__method_interface_t *w)
+{
+    _Bool wse = expose->closure->flags & TI_CLOSURE_FLAG_WSE;
+    msgpack_packer *pk = w->pk;
+    return -(
+        mp_pack_strn(pk, key, n) ||
+        msgpack_pack_map(pk, 5 + !!wse) ||
+
+        mp_pack_str(pk, "kind") ||
+        mp_pack_str(pk, "method") ||
+
+        mp_pack_str(pk, "name") ||
+        mp_pack_strn(pk, key, n) ||
+
+        mp_pack_str(pk, "owner") ||
+        mp_pack_strn(pk, w->mname->str, w->mname->n) ||
+
+        mp_pack_str(pk, "params") ||
+        ti_closure_interface_params(expose->closure, NULL, pk) ||
+
+        mp_pack_str(pk, "returns") ||
+        ti_closure_interface_returns(expose->closure, pk) ||
+
+        (wse && (
+            mp_pack_str(pk, "wse") ||
+            msgpack_pack_true(pk)
+        ))
+    );
+}
+
+int ti_module_interface(ti_module_t *module, msgpack_packer *pk)
+{
+    module__method_interface_t w = {
+        .mname = module->name,
+        .pk = pk,
+    };
+    static char namebuf[TI_NAME_MAX];
+    smap_t *smap = module->manifest.exposes;
+    return -(
+        msgpack_pack_map(pk, 3) ||
+
+        mp_pack_str(pk, "kind") ||
+        mp_pack_str(pk, "module") ||
+
+        mp_pack_str(pk, "name") ||
+        mp_pack_strn(pk, module->name->str, module->name->n) ||
+
+        mp_pack_str(pk, "methods") ||
+        msgpack_pack_map(pk, smap->n) ||
+        smap_items(smap, namebuf, (smap_item_cb)module__expose_interface, &w)
+    );
+}
+
+ti_raw_t *ti_module_iface(ti_module_t *module)
+{
+    ti_raw_t *raw;
+    msgpack_sbuffer buffer;
+    msgpack_packer pk;
+
+    mp_sbuffer_alloc_init(&buffer, sizeof(ti_raw_t), sizeof(ti_raw_t));
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    if (ti_module_interface(module, &pk))
+    {
+        msgpack_sbuffer_destroy(&buffer);
+        return NULL;
+    }
+
+    raw = (ti_raw_t *)buffer.data;
+    ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
+    return raw;
+}
+
+ti_raw_t *ti_module_iface_method(
+        ti_module_t *module,
+        ti_mod_expose_t *expose,
+        const char *key,
+        size_t n)
+{
+    ti_raw_t *raw;
+    msgpack_sbuffer buffer;
+    msgpack_packer pk;
+    module__method_interface_t w = {
+        .mname = module->name,
+        .pk = &pk,
+    };
+
+    mp_sbuffer_alloc_init(&buffer, sizeof(ti_raw_t), sizeof(ti_raw_t));
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    if (module__expose_interface(key, n, expose, &w))
+    {
+        msgpack_sbuffer_destroy(&buffer);
+        return NULL;
+    }
+
+    raw = (ti_raw_t *)buffer.data;
+    ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
+    return raw;
+}

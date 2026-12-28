@@ -26,6 +26,8 @@ ti_closure_t *ti_closure_from_strn(
         const char *str,
         size_t n,
         ex_t *e);
+ti_closure_t *ti_closure_from_sig(const char *str, size_t n, ex_t *e);
+int ti_closure_set_sig(ti_closure_t **closure_addr, ti_raw_t *sig, ex_t *e);
 void ti_closure_destroy(ti_closure_t *closure);
 int ti_closure_unbound(ti_closure_t *closure, ex_t *e);
 int ti_closure_to_client_pk(ti_closure_t *closure, msgpack_packer *pk);
@@ -85,6 +87,11 @@ int ti_closure_call_one_arg(
 ti_raw_t *ti_closure_doc(ti_closure_t *closure);
 ti_raw_t *ti_closure_def(ti_closure_t *closure);
 _Bool ti_closure_arg_used(ti_closure_t *closure, size_t n);
+int ti_closure_interface_params(
+        ti_closure_t *closure,
+        ti_raw_t *owner,  /* may be NULL */
+        msgpack_packer *pk);
+int ti_closure_interface_returns(ti_closure_t *closure, msgpack_packer *pk);
 
 static inline void ti_closure_vars_prop(
         ti_closure_t *closure,
@@ -102,10 +109,18 @@ static inline void ti_closure_vars_item(
     ti_closure_vars_nameval(closure, query, (ti_val_t *)item->key, item->val);
 }
 
+#define ti_closure_statement_nd(__nd) ((__nd)->children->next->next->data)
+
+static inline cleri_node_t * ti_closure_hint_nd(cleri_node_t *nd)
+{
+    cleri_node_t *ret = nd->children->next->next->next;
+    return ret->next ? ret : NULL;
+}
+
 static inline cleri_node_t *ti_closure_statement(ti_closure_t *closure)
 {
     /*  closure = Sequence('|', List(name, opt=True), '|', statement)  */
-    return closure->node->children->next->next->next;
+    return ti_closure_statement_nd(closure->node);
 }
 
 #endif  /* TI_CLOSURE_H_ */

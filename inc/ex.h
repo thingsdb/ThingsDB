@@ -19,7 +19,7 @@
 #define EX_BREAK_S \
     "break"
 
-#define EX_MAX_SZ 16383
+#define EX_MAX_SZ 2047
 
 #define EX_MIN_ERR -127
 #define EX_MAX_BUILD_IN_ERR -50

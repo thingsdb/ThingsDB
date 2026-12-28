@@ -36,9 +36,7 @@ struct ti_type_s
     uint64_t created_at;    /* UNIX time-stamp in seconds */
     uint64_t modified_at;   /* UNIX time-stamp in seconds */
     char *name;            /* name (null terminated) */
-    char *wname;           /* wrapped name (null terminated) */
     ti_raw_t *rname;       /* name as raw type */
-    ti_raw_t *rwname;      /* wrapped name as raw type */
     ti_name_t *idname;     /* use this as the id field */
     ti_types_t *types;
     ti_row_t *row;

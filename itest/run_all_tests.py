@@ -43,6 +43,7 @@ from test_tasks import TestTasks
 from test_template import TestTemplate
 from test_thingsdb_functions import TestThingsDBFunctions
 from test_type import TestType
+from test_type_hint import TestTypeHint
 from test_types import TestTypes
 from test_user_access import TestUserAccess
 from test_uuid import TestUuid
@@ -126,6 +127,7 @@ if __name__ == '__main__':
     run_test(TestTemplate(), hide_version=hide_version())
     run_test(TestThingsDBFunctions(), hide_version=hide_version())
     run_test(TestType(), hide_version=hide_version())
+    run_test(TestTypeHint(), hide_version=hide_version())
     run_test(TestTypes(), hide_version=hide_version())
     run_test(TestUserAccess(), hide_version=hide_version())
     run_test(TestUuid(), hide_version=hide_version())

@@ -179,10 +179,10 @@ class TestAutoConvert(TestBase):
                 ValueError,
                 r"mismatch in type `T`; conversion error for "
                 r"property `error`: error messages should not "
-                r"exceed 16383 characters, got 16384 characters"):
+                r"exceed 2047 characters, got 2048 characters"):
             await q("""//ti
                 T({error: msg});
-            """, msg='t'*16384)
+            """, msg='t'*2048)
 
         # --- Integer variants (int, uint, nint, pint, ranged int) ---
 

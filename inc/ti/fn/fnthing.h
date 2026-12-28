@@ -41,6 +41,4 @@ static int do__f_thing(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ex_set_mem(e);
 
     return e->nr;
-
-
 }

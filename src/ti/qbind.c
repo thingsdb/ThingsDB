@@ -90,6 +90,7 @@
 #include <ti/fn/fnfloat.h>
 #include <ti/fn/fnfloor.h>
 #include <ti/fn/fnformat.h>
+#include <ti/fn/fnfut.h>
 #include <ti/fn/fnfuture.h>
 #include <ti/fn/fnget.h>
 #include <ti/fn/fngrant.h>
@@ -110,6 +111,8 @@
 #include <ti/fn/fnimport.h>
 #include <ti/fn/fnindexof.h>
 #include <ti/fn/fnint.h>
+#include <ti/fn/fninterface.h>
+#include <ti/fn/fninterfaces.h>
 #include <ti/fn/fnisarray.h>
 #include <ti/fn/fnisascii.h>
 #include <ti/fn/fnisbool.h>
@@ -233,6 +236,7 @@
 #include <ti/fn/fnsetdefaultdeep.h>
 #include <ti/fn/fnsetenum.h>
 #include <ti/fn/fnsethistory.h>
+#include <ti/fn/fnsetinterface.h>
 #include <ti/fn/fnsetloglevel.h>
 #include <ti/fn/fnsetmoduleconf.h>
 #include <ti/fn/fnsetmodulescope.h>
@@ -322,11 +326,11 @@ static void qbind__statement(ti_qbind_t *qbind, cleri_node_t *nd);
  */
 enum
 {
-    TOTAL_KEYWORDS = 297,
+    TOTAL_KEYWORDS = 301,
     MIN_WORD_LENGTH = 2,
     MAX_WORD_LENGTH = 17,
-    MIN_HASH_VALUE = 54,
-    MAX_HASH_VALUE = 851
+    MIN_HASH_VALUE = 56,
+    MAX_HASH_VALUE = 814
 };
 
 /*
@@ -338,33 +342,32 @@ static inline unsigned int qbind__hash(
 {
     static unsigned short asso_values[] =
     {
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852,  26,  26,
-        23, 852,  27, 852,  26, 852,  24, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852,  23, 852,  28,  37, 109,
-        32,  25, 160, 254, 238,  23,  32,  94,  25,  33,
-        28,  30, 163,  45,  24,  23,  24,  77,  42, 253,
-        148, 109,  24, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852, 852, 852, 852, 852,
-        852, 852, 852, 852, 852, 852
-
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815,  27,  26,
+        24, 815,  24, 815,  24, 815,  24, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815,  24, 815,  29,  35, 100,
+        33,  26, 153,  90, 218,  24,  29, 207,  26,  34,
+        29,  31,  94,  29,  25,  24,  25,  39, 211, 199,
+        235, 206,  25, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815, 815, 815, 815, 815,
+        815, 815, 815, 815, 815, 815
     };
 
     register unsigned int hval = n;
@@ -446,6 +449,7 @@ typedef enum
                                    by itself */
     FN__FLAG_NSE        = 1<<8, /* set the nse flag */
     FN__FLAG_XNSE       = 1<<9, /* no change when nse flag is set*/
+    FN__FLAG_TASK       = 1<<10 /* check flag args */
 } qbind__fn_flag_t;
 
 typedef struct
@@ -591,6 +595,7 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="floor",             .fn=do__f_floor,                ROOT_NE},
     {.name="forbidden_err",     .fn=do__f_forbidden_err,        ROOT_NE},
     {.name="format",            .fn=do__f_format,               CHAIN_NE},
+    {.name="fut",               .fn=do__f_fut,                  ROOT_FUT},
     {.name="future",            .fn=do__f_future,               ROOT_FUT},
     {.name="get",               .fn=do__f_get,                  XCHAIN_NE},
     {.name="grant",             .fn=do__f_grant,                ROOT_TE},
@@ -611,6 +616,8 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="import",            .fn=do__f_import,               ROOT_CE},
     {.name="index_of",          .fn=do__f_index_of,             CHAIN_NE},
     {.name="int",               .fn=do__f_int,                  ROOT_NE},
+    {.name="interface" ,        .fn=do__f_interface,            ROOT_NE},
+    {.name="interfaces",        .fn=do__f_interfaces,           ROOT_NE},
     {.name="is_array",          .fn=do__f_is_array,             ROOT_NE},
     {.name="is_ascii",          .fn=do__f_is_ascii,             ROOT_NE},
     {.name="is_bool",           .fn=do__f_is_bool,              ROOT_NE},
@@ -739,6 +746,7 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="set_closure",       .fn=do__f_set_closure,          CHAIN_BE},
     {.name="set_default_deep",  .fn=do__f_set_default_deep,     ROOT_TE},
     {.name="set_enum",          .fn=do__f_set_enum,             ROOT_CE},
+    {.name="set_interface",     .fn=do__f_set_interface,        ROOT_BE},
     {.name="set_history",       .fn=do__f_set_history,          ROOT_TE},
     {.name="set_log_level",     .fn=do__f_set_log_level,        ROOT_NE},
     {.name="set_module_conf",   .fn=do__f_set_module_conf,      ROOT_TE},
@@ -761,7 +769,7 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="sum",               .fn=do__f_sum,                  CHAIN_NE},
     {.name="syntax_err",        .fn=do__f_syntax_err,           ROOT_NE},
     {.name="tan",               .fn=do__f_tan,                  ROOT_NE},
-    {.name="task",              .fn=do__f_task,                 ROOT_BE},
+    {.name="task",              .fn=do__f_task,                 ROOT_NE|FN__FLAG_TASK},
     {.name="tasks",             .fn=do__f_tasks,                ROOT_NE},
     {.name="template",          .fn=do__f_template,             ROOT_NE},
     {.name="test",              .fn=do__f_test,                 CHAIN_NE},
@@ -1070,6 +1078,9 @@ static void qbind__function(
         qbind__statement(q, child);  /* statement */
     }
 
+    if (nargs > 1 && (fmflags & FN__FLAG_TASK))
+        q->flags |= TI_QBIND_FLAG_WSE;
+
     q->flags |= ((fmflags & FN__FLAG_AS_ON_VAR) && 1) << TI_QBIND_BIT_ON_VAR;
 
     /* bind `nargs` to node->data */
@@ -1146,13 +1157,14 @@ static inline void qbind__closure(ti_qbind_t *qbind, cleri_node_t *nd)
 
     nd->data = ti_do_closure;
     nd->children->data = NULL;
+    ti_closure_statement_nd(nd) = nd->children->next->next->next->next
+        ? nd->children->next->next->next->next
+        : nd->children->next->next->next;
 
     qbind->flags &= ~(TI_QBIND_FLAG_FOR_LOOP|TI_QBIND_FLAG_WSE);
 
     /* investigate the statement, the rest can be skipped */
-    qbind__statement(
-            qbind,
-            nd->children->next->next->next);
+    qbind__statement(qbind, ti_closure_statement_nd(nd));
 
     closure_wse = (qbind->flags & TI_QBIND_FLAG_WSE) ? TI_CLOSURE_FLAG_WSE : 0;
     nd->children->next->data = (void *)closure_wse;

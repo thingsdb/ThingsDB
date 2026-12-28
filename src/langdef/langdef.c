@@ -5,7 +5,7 @@
  * should be used with the libcleri module.
  *
  * Source class: LangDef
- * Created at: 2026-10-09 12:56:03
+ * Created at: 2026-12-23 14:43:54
  */
 
 #include <langdef/langdef.h>
@@ -54,20 +54,195 @@ cleri_grammar_t *compile_langdef(void)
     );
     cleri_t *t_false = cleri_keyword(CLERI_GID_T_FALSE, "false", CLERI_CASE_SENSITIVE);
     cleri_t *t_float = cleri_regex(CLERI_GID_T_FLOAT, "^[-+]?(inf|nan|[0-9]*\\.[0-9]+(e[+-][0-9]+)?)(?![0-9A-Za-z_\\.])");
-    cleri_t *t_int = cleri_regex(CLERI_GID_T_INT, "^[-+]?((0b[01]+)|(0o[0-8]+)|(0x[0-9a-fA-F]+)|([0-9]+))(?![0-9A-Za-z_\\.])");
+    cleri_t *t_int = cleri_regex(CLERI_GID_T_INT, "^[-+]?((0b[01]+)|(0o[0-7]+)|(0x[0-9a-fA-F]+)|([0-9]+))(?![0-9A-Za-z_\\.])");
     cleri_t *t_nil = cleri_keyword(CLERI_GID_T_NIL, "nil", CLERI_CASE_SENSITIVE);
     cleri_t *t_regex = cleri_regex(CLERI_GID_T_REGEX, "^/((?:.(?!(?<![\\\\])/))*.?)/[a-z]*");
     cleri_t *t_string = cleri_regex(CLERI_GID_T_STRING, "^(((?:\'(?:[^\']*)\')+)|((?:\"(?:[^\"]*)\")+))");
     cleri_t *t_true = cleri_keyword(CLERI_GID_T_TRUE, "true", CLERI_CASE_SENSITIVE);
     cleri_t *name = cleri_regex(CLERI_GID_NAME, "^[A-Za-z_][0-9A-Za-z_]{0,254}(?![0-9A-Za-z_])");
-    cleri_t *var = cleri_regex(CLERI_GID_VAR, "^[A-Za-z_][0-9A-Za-z_]{0,254}(?![0-9A-Za-z_])");
-    cleri_t *chain = cleri_ref();
+    cleri_t *hint_opt_name = cleri_sequence(
+        CLERI_GID_HINT_OPT_NAME,
+        2,
+        name,
+        cleri_optional(CLERI_NONE, cleri_token(CLERI_NONE, "?"))
+    );
+    cleri_t *hint_mp = cleri_ref();
+    cleri_t *hint_mp_ti = cleri_sequence(
+        CLERI_GID_HINT_MP_TI,
+        3,
+        cleri_token(CLERI_NONE, "{"),
+        cleri_list(CLERI_NONE, cleri_sequence(
+            CLERI_NONE,
+            3,
+            hint_opt_name,
+            cleri_token(CLERI_NONE, ":"),
+            hint_mp
+        ), cleri_token(CLERI_NONE, ","), 0, 0, 1),
+        cleri_token(CLERI_NONE, "}")
+    );
+    cleri_t *hint_mp_arr = cleri_sequence(
+        CLERI_GID_HINT_MP_ARR,
+        3,
+        cleri_token(CLERI_NONE, "["),
+        cleri_list(CLERI_NONE, hint_mp, cleri_token(CLERI_NONE, ","), 0, 0, 1),
+        cleri_token(CLERI_NONE, "]")
+    );
+    cleri_t *hint_mp_list = cleri_sequence(
+        CLERI_GID_HINT_MP_LIST,
+        4,
+        cleri_keyword(CLERI_NONE, "list", CLERI_CASE_SENSITIVE),
+        cleri_token(CLERI_NONE, "<"),
+        hint_mp,
+        cleri_token(CLERI_NONE, ">")
+    );
+    cleri_t *hint_mp_thing = cleri_sequence(
+        CLERI_GID_HINT_MP_THING,
+        4,
+        cleri_keyword(CLERI_NONE, "thing", CLERI_CASE_SENSITIVE),
+        cleri_token(CLERI_NONE, "<"),
+        hint_mp,
+        cleri_token(CLERI_NONE, ">")
+    );
+    cleri_t *hint_mp_union = cleri_sequence(
+        CLERI_GID_HINT_MP_UNION,
+        3,
+        cleri_token(CLERI_NONE, "("),
+        cleri_list(CLERI_NONE, hint_mp, cleri_token(CLERI_NONE, "|"), 1, 0, 0),
+        cleri_token(CLERI_NONE, ")")
+    );
+    cleri_t *hint_mpdata = cleri_sequence(
+        CLERI_GID_HINT_MPDATA,
+        4,
+        cleri_keyword(CLERI_NONE, "mpdata", CLERI_CASE_SENSITIVE),
+        cleri_token(CLERI_NONE, "<"),
+        hint_mp,
+        cleri_token(CLERI_NONE, ">")
+    );
+    cleri_t *hint = cleri_ref();
+    cleri_t *hint_ti = cleri_sequence(
+        CLERI_GID_HINT_TI,
+        3,
+        cleri_token(CLERI_NONE, "{"),
+        cleri_list(CLERI_NONE, cleri_sequence(
+            CLERI_NONE,
+            3,
+            hint_opt_name,
+            cleri_token(CLERI_NONE, ":"),
+            hint
+        ), cleri_token(CLERI_NONE, ","), 0, 0, 1),
+        cleri_token(CLERI_NONE, "}")
+    );
+    cleri_t *hint_arr = cleri_sequence(
+        CLERI_GID_HINT_ARR,
+        3,
+        cleri_token(CLERI_NONE, "["),
+        cleri_list(CLERI_NONE, hint, cleri_token(CLERI_NONE, ","), 0, 0, 1),
+        cleri_token(CLERI_NONE, "]")
+    );
+    cleri_t *hint_set = cleri_sequence(
+        CLERI_GID_HINT_SET,
+        4,
+        cleri_keyword(CLERI_NONE, "set", CLERI_CASE_SENSITIVE),
+        cleri_token(CLERI_NONE, "<"),
+        hint,
+        cleri_token(CLERI_NONE, ">")
+    );
+    cleri_t *hint_list = cleri_sequence(
+        CLERI_GID_HINT_LIST,
+        4,
+        cleri_keyword(CLERI_NONE, "list", CLERI_CASE_SENSITIVE),
+        cleri_token(CLERI_NONE, "<"),
+        hint,
+        cleri_token(CLERI_NONE, ">")
+    );
+    cleri_t *hint_dict = cleri_sequence(
+        CLERI_GID_HINT_DICT,
+        6,
+        cleri_keyword(CLERI_NONE, "dict", CLERI_CASE_SENSITIVE),
+        cleri_token(CLERI_NONE, "<"),
+        cleri_choice(
+            CLERI_NONE,
+            CLERI_FIRST_MATCH,
+            4,
+            cleri_keyword(CLERI_NONE, "any", CLERI_CASE_SENSITIVE),
+            cleri_keyword(CLERI_NONE, "uuid", CLERI_CASE_SENSITIVE),
+            cleri_keyword(CLERI_NONE, "int", CLERI_CASE_SENSITIVE),
+            cleri_keyword(CLERI_NONE, "str", CLERI_CASE_SENSITIVE)
+        ),
+        cleri_token(CLERI_NONE, ":"),
+        hint,
+        cleri_token(CLERI_NONE, ">")
+    );
+    cleri_t *hint_wrap = cleri_sequence(
+        CLERI_GID_HINT_WRAP,
+        6,
+        cleri_keyword(CLERI_NONE, "wrap", CLERI_CASE_SENSITIVE),
+        cleri_token(CLERI_NONE, "<"),
+        cleri_choice(
+            CLERI_NONE,
+            CLERI_FIRST_MATCH,
+            2,
+            hint_ti,
+            name
+        ),
+        cleri_token(CLERI_NONE, ":"),
+        cleri_choice(
+            CLERI_NONE,
+            CLERI_FIRST_MATCH,
+            2,
+            hint_ti,
+            name
+        ),
+        cleri_token(CLERI_NONE, ">")
+    );
+    cleri_t *hint_future = cleri_sequence(
+        CLERI_GID_HINT_FUTURE,
+        4,
+        cleri_keyword(CLERI_NONE, "future", CLERI_CASE_SENSITIVE),
+        cleri_token(CLERI_NONE, "<"),
+        hint,
+        cleri_token(CLERI_NONE, ">")
+    );
+    cleri_t *hint_thing = cleri_sequence(
+        CLERI_GID_HINT_THING,
+        4,
+        cleri_keyword(CLERI_NONE, "thing", CLERI_CASE_SENSITIVE),
+        cleri_token(CLERI_NONE, "<"),
+        hint,
+        cleri_token(CLERI_NONE, ">")
+    );
+    cleri_t *hint_union = cleri_sequence(
+        CLERI_GID_HINT_UNION,
+        3,
+        cleri_token(CLERI_NONE, "("),
+        cleri_list(CLERI_NONE, hint, cleri_token(CLERI_NONE, "|"), 1, 0, 0),
+        cleri_token(CLERI_NONE, ")")
+    );
+    cleri_t *ret_hint = cleri_sequence(
+        CLERI_GID_RET_HINT,
+        2,
+        cleri_token(CLERI_NONE, "->"),
+        hint_union
+    );
+    cleri_t *var_hint = cleri_sequence(
+        CLERI_GID_VAR_HINT,
+        2,
+        cleri_token(CLERI_NONE, ":"),
+        hint
+    );
+    cleri_t *closure_vars = cleri_list(CLERI_GID_CLOSURE_VARS, cleri_sequence(
+        CLERI_NONE,
+        2,
+        name,
+        cleri_optional(CLERI_NONE, var_hint)
+    ), cleri_token(CLERI_NONE, ","), 0, 0, 1);
     cleri_t *closure = cleri_sequence(
         CLERI_GID_CLOSURE,
-        4,
+        5,
         x_closure,
-        cleri_list(CLERI_NONE, var, cleri_token(CLERI_NONE, ","), 0, 0, 1),
+        closure_vars,
         cleri_token(CLERI_NONE, "|"),
+        cleri_optional(CLERI_NONE, ret_hint),
         CLERI_THIS
     );
     cleri_t *t_ano = cleri_sequence(
@@ -182,7 +357,7 @@ cleri_grammar_t *compile_langdef(void)
     cleri_t *var_opt_more = cleri_sequence(
         CLERI_GID_VAR_OPT_MORE,
         2,
-        var,
+        name,
         cleri_optional(CLERI_NONE, cleri_choice(
             CLERI_NONE,
             CLERI_FIRST_MATCH,
@@ -207,6 +382,7 @@ cleri_grammar_t *compile_langdef(void)
             CLERI_THIS
         ))
     ), 0, 0);
+    cleri_t *chain = cleri_ref();
     cleri_t *block = cleri_sequence(
         CLERI_GID_BLOCK,
         3,
@@ -254,7 +430,7 @@ cleri_grammar_t *compile_langdef(void)
         7,
         k_for,
         cleri_token(CLERI_NONE, "("),
-        cleri_list(CLERI_NONE, var, cleri_token(CLERI_NONE, ","), 1, 0, 0),
+        cleri_list(CLERI_NONE, name, cleri_token(CLERI_NONE, ","), 1, 0, 0),
         k_in,
         CLERI_THIS,
         cleri_token(CLERI_NONE, ")"),
@@ -305,6 +481,37 @@ cleri_grammar_t *compile_langdef(void)
         operations
     );
     cleri_t *START = cleri_list(CLERI_GID_START, statement, cleri_repeat(CLERI_NONE, cleri_token(CLERI_NONE, ";"), 1, 0), 0, 0, 1);
+    cleri_ref_set(hint_mp, cleri_choice(
+        CLERI_GID_HINT_MP,
+        CLERI_FIRST_MATCH,
+        8,
+        hint_mp_list,
+        hint_mp_thing,
+        name,
+        hint_mp_union,
+        hint_mp_ti,
+        hint_mp_arr,
+        t_string,
+        t_int
+    ));
+    cleri_ref_set(hint, cleri_choice(
+        CLERI_GID_HINT,
+        CLERI_FIRST_MATCH,
+        13,
+        hint_list,
+        hint_dict,
+        hint_thing,
+        hint_set,
+        hint_future,
+        hint_wrap,
+        hint_mpdata,
+        name,
+        hint_union,
+        hint_ti,
+        hint_arr,
+        t_string,
+        t_int
+    ));
     cleri_ref_set(chain, cleri_sequence(
         CLERI_GID_CHAIN,
         4,

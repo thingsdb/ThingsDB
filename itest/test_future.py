@@ -32,12 +32,12 @@ class TestFuture(TestBase):
                 OperationError,
                 r'maximum future count on closure has been reached;'):
             await client.query(r'''
-                fut = || {
-                    future(nil, fut).then(|_, fut| {
-                        fut();
+                f = || {
+                    future(nil, f).then(|_, f| {
+                        f();
                     });
                 };
-                fut();
+                f();
             ''')
 
     async def test_future_var(self, client):
@@ -263,6 +263,92 @@ class TestFuture(TestBase):
                     t.name = 'Iris';
                 });
             """)
+
+    async def test_fut_basic_and_type(self, client):
+        q = client.query
+
+        self.assertEqual(await q("type(fut(|| 'OK'));"), 'future')
+        self.assertEqual(await q("fut(|| 'OK');"), 'OK')
+        self.assertEqual(
+            await q("fut(|a: int, b: int| a + b, [3, 4]);"),
+            7,
+        )
+
+    async def test_fut_nested_and_then(self, client):
+        q = client.query
+
+        res = await q(r"""//ti
+            fut(|| fut(|x: int| x * 2, [21]));
+        """)
+        self.assertEqual(res, 42)
+
+        res = await q(r"""//ti
+            payload = {ret: [], msg: 'ok'};
+            fut(|payload: {ret: list<str>, msg: str}| payload.ret.push(payload.msg), [payload]);
+            payload.ret;
+        """)
+        self.assertEqual(res, ['ok'])
+
+    async def test_fut_num_arguments(self, client):
+        q = client.query
+
+        # Missing closure
+        with self.assertRaisesRegex(
+                NumArgumentsError,
+                r'function `fut` requires at least 1 argument '
+                r'but 0 were given'):
+            await q('fut();')
+
+        # Too many arguments
+        with self.assertRaisesRegex(
+                NumArgumentsError,
+                r'function `fut` takes at most 2 arguments '
+                r'but 3 were given'):
+            await q('fut(|| nil, [1], [2]);')
+
+        # Closure expects args, none or wrong count provided
+        with self.assertRaisesRegex(
+                NumArgumentsError,
+                r'closure expects 2 arguments, but no list of '
+                r'arguments was provided'):
+            await q('fut(|a: int, b: int| a + b);')
+
+        with self.assertRaisesRegex(
+                TypeError,
+                r'`\+` not supported between `nil` and `nil`'):
+            await q('fut(|a: int, b: int| a + b, []);')
+
+    async def test_fut_wrong_types(self, client):
+        q = client.query
+
+        # First arg must be a closure
+        for expr in (
+            'fut(nil);',
+            'fut(123);',
+            'fut("fn");',
+            'fut([]);',
+            'fut({});',
+        ):
+            with self.subTest(expr=expr):
+                with self.assertRaisesRegex(
+                        TypeError,
+                        r'function `fut` expects argument 1 to be of '
+                        r'type `closure` but got type `\w+` instead;'):
+                    await q(expr)
+
+        # Second arg (when given) must be a list
+        for expr in (
+            'fut(|a: int| a, 1);',
+            'fut(|a: int| a, "a");',
+            'fut(|a: int| a, {});',
+            'fut(|a: int| a, nil);',
+        ):
+            with self.subTest(expr=expr):
+                with self.assertRaisesRegex(
+                        TypeError,
+                        r'function `fut` expects argument 2 to be of '
+                        r'type `list` or `tuple` but got type `\w+` instead'):
+                    await q(expr)
 
 
 if __name__ == '__main__':

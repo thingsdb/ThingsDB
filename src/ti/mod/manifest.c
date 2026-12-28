@@ -574,10 +574,10 @@ static int manifest__json_integer(void *data, long long i)
                 return manifest__set_err(ctx, manifest__err_alloc);
         return manifest__set_mode(ctx, MF__ROOT_MAP);
     case MF__SCHEMA:
-        if (i < TI_MANIFEST_SCHEMA_V1 || i > TI_MANIFEST_SCHEMA_V4)
+        if (i < TI_MANIFEST_SCHEMA_V1 || i > TI_MANIFEST_SCHEMA_V5)
             return manifest__set_err(
                     ctx,
-                    "expecting a `schema` version 1, 2, 3 or 4 "
+                    "expecting a `schema` version 1, 2, 3, 4 or 5 "
                     "in "TI_MANIFEST", not %lld; a newer version of "
                     "ThingsDB is most likely required to install this module",
                     i);
@@ -681,11 +681,11 @@ static int manifest__json_double(void *data, double d)
                 return manifest__set_err(ctx, manifest__err_alloc);
         return manifest__set_mode(ctx, MF__ROOT_MAP);
     case MF__SCHEMA:
-        if (!(d >= TI_MANIFEST_SCHEMA_V1 && d <= TI_MANIFEST_SCHEMA_V4) ||
+        if (!(d >= TI_MANIFEST_SCHEMA_V1 && d <= TI_MANIFEST_SCHEMA_V5) ||
             trunc(d) != d)
             return manifest__set_err(
                     ctx,
-                    "expecting a `schema` version 1, 2, 3 or 4 "
+                    "expecting a `schema` version 1, 2, 3, 4 or 5 "
                     "in "TI_MANIFEST", not %f; a newer version of "
                     "ThingsDB is most likely required to install this module",
                     d);

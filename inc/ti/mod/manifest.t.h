@@ -10,6 +10,7 @@
 #define TI_MANIFEST_SCHEMA_V2 2
 #define TI_MANIFEST_SCHEMA_V3 3
 #define TI_MANIFEST_SCHEMA_V4 4
+#define TI_MANIFEST_SCHEMA_V5 5
 
 typedef struct ti_mod_manifest_s ti_mod_manifest_t;
 

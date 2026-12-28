@@ -1978,6 +1978,27 @@ static const method_t typed_methods[] = {
 
 static const method_t wrap_methods[] = {
     {
+        .name = "copy",
+        .returns = "thing",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "dup",
+        .returns = "(thing | typed)",
+        .params = optional_deep_params,
+        .nparams = 1,
+        .wse = 0,
+    },
+    {
+        .name = "id",
+        .returns = "(int | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+    },
+    {
         .name = "unwrap",
         .returns = "(thing | typed)",
         .params = no_params,

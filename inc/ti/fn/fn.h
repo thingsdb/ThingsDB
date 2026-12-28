@@ -273,7 +273,6 @@ static inline int fn_arg_str_ano(
     return e->nr;
 }
 
-
 static inline int fn_arg_bytes(
         const char *name,
         const char *doc,
@@ -378,7 +377,6 @@ static inline int fn_arg_thing(
             name, argn, ti_val_str(val), doc);
     return e->nr;
 }
-
 
 static inline int fn_arg_closure(
         const char *name,

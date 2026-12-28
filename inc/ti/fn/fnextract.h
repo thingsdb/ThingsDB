@@ -31,7 +31,7 @@ static int do__f_extract(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         query->rval = NULL;
 
         if (ti_do_statement(query, nd->children, e) ||
-            fn_arg_str_slow("extract", DOC_DATETIME_EXTRACT, 1, query->rval, e))
+            fn_arg_str("extract", DOC_DATETIME_EXTRACT, 1, query->rval, e))
             return e->nr;
 
         key = (ti_raw_t *)query->rval;

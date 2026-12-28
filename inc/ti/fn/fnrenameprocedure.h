@@ -23,7 +23,7 @@ static int do__f_rename_procedure(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children->next->next, e) ||
-        fn_arg_str_slow(
+        fn_arg_str(
                 "rename_procedure",
                 DOC_RENAME_PROCEDURE,
                 2,

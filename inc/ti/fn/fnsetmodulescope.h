@@ -11,7 +11,7 @@ static int do__f_set_module_scope(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_not_thingsdb_scope("set_module_scope", query, e) ||
         fn_nargs("set_module_scope", DOC_SET_MODULE_SCOPE, 2, nargs, e) ||
         ti_do_statement(query, nd->children, e) ||
-        fn_arg_str_slow(
+        fn_arg_str(
                 "set_module_scope", DOC_SET_MODULE_SCOPE, 1, query->rval, e))
         return e->nr;
 

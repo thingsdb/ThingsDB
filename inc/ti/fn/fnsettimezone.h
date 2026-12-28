@@ -37,7 +37,7 @@ static int do__f_set_time_zone(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children->next->next, e) ||
-        fn_arg_str_slow("set_time_zone", DOC_SET_TIME_ZONE, 2, query->rval, e))
+        fn_arg_str("set_time_zone", DOC_SET_TIME_ZONE, 2, query->rval, e))
         return e->nr;
 
     str = (ti_raw_t *)query->rval;

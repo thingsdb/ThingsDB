@@ -11,7 +11,7 @@ static int do__f_set_module_conf(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_not_thingsdb_scope("set_module_conf", query, e) ||
         fn_nargs("set_module_conf", DOC_SET_MODULE_CONF, 2, nargs, e) ||
         ti_do_statement(query, nd->children, e) ||
-        fn_arg_str_slow(
+        fn_arg_str(
                 "set_module_conf", DOC_SET_MODULE_CONF, 1, query->rval, e))
         return e->nr;
 

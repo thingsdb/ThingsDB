@@ -13,7 +13,7 @@ static int do__f_del_user(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                     query->user, TI_AUTH_GRANT, e) ||
         fn_nargs("del_user", DOC_DEL_USER, 1, nargs, e) ||
         ti_do_statement(query, nd->children, e) ||
-        fn_arg_str_slow("del_user", DOC_DEL_USER, 1, query->rval, e))
+        fn_arg_str("del_user", DOC_DEL_USER, 1, query->rval, e))
         return e->nr;
 
     ruser = (ti_raw_t *)query->rval;

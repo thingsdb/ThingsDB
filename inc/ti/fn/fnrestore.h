@@ -65,7 +65,7 @@ static int do__f_restore(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                     query->user, TI_AUTH_MASK_FULL, e) ||
         fn_nargs_range("restore", DOC_RESTORE, 1, 2, nargs, e) ||
         ti_do_statement(query, nd->children, e) ||
-        fn_arg_str_slow("restore", DOC_RESTORE, 1, query->rval, e))
+        fn_arg_str("restore", DOC_RESTORE, 1, query->rval, e))
         return e->nr;
 
     rname = (ti_raw_t *)query->rval;

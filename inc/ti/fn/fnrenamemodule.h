@@ -10,7 +10,7 @@ static int do__f_rename_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_not_thingsdb_scope("rename_module", query, e) ||
         fn_nargs("rename_module", DOC_RENAME_MODULE, 2, nargs, e) ||
         ti_do_statement(query, nd->children, e) ||
-        fn_arg_str_slow("rename_module", DOC_RENAME_MODULE, 1, query->rval, e))
+        fn_arg_str("rename_module", DOC_RENAME_MODULE, 1, query->rval, e))
         return e->nr;
 
     module = ti_modules_by_raw((ti_raw_t *)query->rval);
@@ -21,7 +21,7 @@ static int do__f_rename_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     query->rval = NULL;
 
     if (ti_do_statement(query, nd->children->next->next, e) ||
-        fn_arg_str_slow("rename_module", DOC_RENAME_MODULE, 2, query->rval, e))
+        fn_arg_str("rename_module", DOC_RENAME_MODULE, 2, query->rval, e))
         return e->nr;
 
     nname = (ti_raw_t *)query->rval;

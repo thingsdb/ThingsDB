@@ -1123,7 +1123,7 @@ static void type__ren(
             query,
             nd->children->next->next->next->next->next->next,
             e) ||
-            fn_arg_str_slow(fnname, DOC_MOD_TYPE_REN, 4, query->rval, e))
+            fn_arg_str(fnname, DOC_MOD_TYPE_REN, 4, query->rval, e))
         return;
 
     rname = (ti_raw_t *)query->rval;
@@ -1763,7 +1763,7 @@ static int do__f_mod_type(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         fn_commit("mod_type", query, e) ||
         fn_nargs_min("mod_type", DOC_MOD_TYPE, 3, nargs, e) ||
         ti_do_statement(query, child, e) ||
-        fn_arg_str_slow("mod_type", DOC_MOD_TYPE, 1, query->rval, e))
+        fn_arg_str("mod_type", DOC_MOD_TYPE, 1, query->rval, e))
         return e->nr;
 
     type = ti_types_by_raw(query->collection->types, (ti_raw_t *)query->rval);

@@ -11,7 +11,7 @@ static int do__f_new_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_not_thingsdb_scope("new_module", query, e) ||
         fn_nargs("new_module", DOC_NEW_MODULE, 2, nargs, e) ||
         ti_do_statement(query, (child = nd->children), e) ||
-        fn_arg_str_slow("new_module", DOC_NEW_MODULE, 1, query->rval, e))
+        fn_arg_str("new_module", DOC_NEW_MODULE, 1, query->rval, e))
         return e->nr;
 
     name = (ti_raw_t *)query->rval;
@@ -25,7 +25,7 @@ static int do__f_new_module(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
 
     if (ti_do_statement(query, (child = child->next->next), e) ||
-        fn_arg_str_slow("new_module", DOC_NEW_MODULE, 2, query->rval, e))
+        fn_arg_str("new_module", DOC_NEW_MODULE, 2, query->rval, e))
         goto fail0;
 
     source = (ti_raw_t *)query->rval;

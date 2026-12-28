@@ -106,19 +106,19 @@ static int fn_call_try_n(
 #define fn_call_try(__name, __q, __nd, __e) \
     fn_call_try_n(__name, strlen(__name), __q, __nd, __e)
 
-int fn_arg_str_slow(
+int fn_arg_str_err(
         const char *name,
         const char *doc,
         int argn,
         ti_val_t *val,
         ex_t *e);
-int fn_arg_int_slow(
+int fn_arg_int_err(
         const char *name,
         const char *doc,
         int argn,
         ti_val_t *val,
         ex_t *e);
-int fn_arg_bool_slow(
+int fn_arg_bool_err(
         const char *name,
         const char *doc,
         int argn,
@@ -253,10 +253,7 @@ static inline int fn_arg_str(
         ex_t *e)
 {
     if (!ti_val_is_str(val))
-        ex_set(e, EX_TYPE_ERROR,
-            "function `%s` expects argument %d to be of "
-            "type `"TI_VAL_STR_S"` but got type `%s` instead%s",
-            name, argn, ti_val_str(val), doc);
+        return fn_arg_str_err(name, doc, argn, val, e);
     return e->nr;
 }
 
@@ -348,10 +345,7 @@ static inline int fn_arg_int(
         ex_t *e)
 {
     if (!ti_val_is_int(val))
-        ex_set(e, EX_TYPE_ERROR,
-            "function `%s` expects argument %d to be of "
-            "type `"TI_VAL_INT_S"` but got type `%s` instead%s",
-            name, argn, ti_val_str(val), doc);
+        return fn_arg_int_err(name, doc, argn, val, e);
     return e->nr;
 }
 
@@ -409,10 +403,7 @@ static inline int fn_arg_bool(
         ex_t *e)
 {
     if (!ti_val_is_bool(val))
-        ex_set(e, EX_TYPE_ERROR,
-            "function `%s` expects argument %d to be of "
-            "type `"TI_VAL_BOOL_S"` but got type `%s` instead%s",
-            name, argn, ti_val_str(val), doc);
+        return fn_arg_bool_err(name, doc, argn, val, e);
     return e->nr;
 }
 

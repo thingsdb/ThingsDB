@@ -13,7 +13,7 @@ static int do__f_whitelist_add(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         ti_access_check_err(ti.access_thingsdb, query->user, TI_AUTH_GRANT, e) ||
         fn_nargs_range("whitelist_add", DOC_WHITELIST_ADD, 2, 3, nargs, e) ||
         ti_do_statement(query, child, e) ||
-        fn_arg_str_slow("whitelist_add", DOC_WHITELIST_ADD, 1, query->rval, e))
+        fn_arg_str("whitelist_add", DOC_WHITELIST_ADD, 1, query->rval, e))
         return e->nr;
 
     raw = (ti_raw_t *)query->rval;
@@ -26,7 +26,7 @@ static int do__f_whitelist_add(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
     /* read whitelist */
     if (ti_do_statement(query, (child = child->next->next), e) ||
-        fn_arg_str_slow("whitelist_add", DOC_WHITELIST_ADD, 2, query->rval, e))
+        fn_arg_str("whitelist_add", DOC_WHITELIST_ADD, 2, query->rval, e))
         return e->nr;
 
     raw = (ti_raw_t *)query->rval;

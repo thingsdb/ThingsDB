@@ -665,7 +665,7 @@ static inline void ti_val_attach(
     return ti_val(val)->attach(val, parent, key);
 }
 
-static inline const char *ti_val_str(ti_val_t *val)
+static const char *ti_val_str(ti_val_t *val)
 {
     switch ((ti_val_enum) val->tp)
     {

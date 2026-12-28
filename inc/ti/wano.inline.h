@@ -10,11 +10,17 @@
 #include <ti/wano.t.h>
 #include <ti/wrap.h>
 
+
 static inline ti_raw_t *ti_wano_str(ti_wano_t *wano)
 {
-    return wano->thing->id
-        ? ti_str_from_fmt(TI_VAL_WRAP_S":%"PRIu64, wano->thing->id)
-        : ti_str_from_str(TI_VAL_WRAP_S":nil");
+    ti_thing_t *thing = wano->thing;
+    const char *tps = ti_thing_is_instance(thing)
+        ? thing->via.type->name
+        : TI_VAL_THING_S;
+
+    return thing->id
+        ? ti_str_from_fmt("<wrap %s:%"PRIu64" -> anonymous>", tps, thing->id)
+        : ti_str_from_fmt("<wrap %s:nil -> anonymous>", tps);
 }
 
 static inline int ti_wano_to_client_pk(

@@ -48,11 +48,16 @@ static inline int ti_wrap_to_store_pk(ti_wrap_t *wrap, msgpack_packer *pk)
 
 static inline ti_raw_t *ti_wrap_str(ti_wrap_t *wrap)
 {
-    ti_type_t *type = ti_wrap_maybe_type(wrap);
-    char *tpname = type ? type->name : TI_VAL_THING_S;
-    return wrap->thing->id
-        ? ti_str_from_fmt("<%s:%"PRIu64">", tpname, wrap->thing->id)
-        : ti_str_from_fmt("<%s:nil>", tpname);
+    ti_thing_t *thing = wrap->thing;
+    ti_type_t *tp_to = ti_wrap_maybe_type(wrap);
+    const char *tps = ti_thing_is_instance(thing)
+        ? thing->via.type->name
+        : TI_VAL_THING_S;
+    const char *tpt = tp_to ? tp_to->name : TI_VAL_THING_S;
+
+    return thing->id
+        ? ti_str_from_fmt("<wrap %s:%"PRIu64" -> %s>", tps, thing->id, tpt)
+        : ti_str_from_fmt("<wrap %s:nil -> %s>", tps, tpt);
 }
 
 #endif  /* TI_WRAP_INLINE_H_ */

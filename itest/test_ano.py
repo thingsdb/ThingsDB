@@ -234,7 +234,7 @@ class TestAno(TestBase):
         res = await q("""//ti
                 str({}.wrap(.a1));
                 """)
-        self.assertEqual(res, "wrap:nil")
+        self.assertEqual(res, "<wrap thing:nil -> anonymous>")
 
     async def test_after_mod(self, q, r):
         await q("""//ti

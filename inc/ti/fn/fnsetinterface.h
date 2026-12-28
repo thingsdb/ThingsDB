@@ -152,7 +152,7 @@ static int do__f_set_interface(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             }
         }
         ex_set(e, EX_LOOKUP_ERROR,
-            "interface `%.*s` not found",  // actually maybe a builtin exists so no interface for type or enum method exists?
+            "interface `%.*s` not found",
             (int) raw->n, (const char *) raw->data);
     }
     else

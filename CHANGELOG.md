@@ -1,4 +1,4 @@
-# v1.16.0-alpha9
+# v1.16.0-rc0
 
 * Fix allowing `nil` after using `?` in the `restrict(..)` function, issue #518.
 * Fix prevent `enum` with methods only, issue #519.
@@ -8,8 +8,8 @@
 * Update `task(..)` so calls with fewer than two args no longer produce a change, pr #520.
 * Added **type-hinting** introspection and override functions: (pr #520)
   - `interface(..)`: https://docs.thingsdb.io/v1/collection-api/interface
-  - `interface(..)`: https://docs.thingsdb.io/v1/collection-api/interface
-  - `interface(..)`: https://docs.thingsdb.io/v1/collection-api/interface
+  - `interfaces(..)`: https://docs.thingsdb.io/v1/collection-api/interfaces
+  - `set_interface(..)`: https://docs.thingsdb.io/v1/collection-api/set_interface
 * Added **type-hinting** syntax updates, pr #520.
 
 # v1.15.6

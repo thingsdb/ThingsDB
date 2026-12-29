@@ -204,6 +204,7 @@ set(SOURCES
     src/ti/row.c
     src/ti/rpkg.c
     src/ti/scope.c
+    src/ti/session.c
     src/ti/signals.c
     src/ti/spec.c
     src/ti/store.c

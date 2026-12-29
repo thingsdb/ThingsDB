@@ -102,6 +102,14 @@ ti_val_t *val__key_name;
 ti_val_t *val__key_type_name;
 ti_val_t *val__anonymous_name;
 
+/* sessions */
+ti_val_t *val__expiration;
+ti_val_t *val__data;
+ti_val_t *val__rooms;
+ti_val_t *val__refresh;
+ti_val_t *val__threshold;
+ti_val_t *val__extend_by;
+
 /* string */
 ti_val_t *val__sany;
 ti_val_t *val__snil;
@@ -946,6 +954,12 @@ int ti_val_init_common(void)
     val__hour_name = (ti_val_t *)ti_names_from_str_slow("hour");
     val__minute_name = (ti_val_t *)ti_names_from_str_slow("minute");
     val__second_name = (ti_val_t *)ti_names_from_str_slow("second");
+    val__expiration = (ti_val_t *)ti_names_from_str_slow("expiration");
+    val__data = (ti_val_t *)ti_names_from_str_slow("data");
+    val__rooms = (ti_val_t *)ti_names_from_str_slow("rooms");
+    val__refresh = (ti_val_t *)ti_names_from_str_slow("refresh");
+    val__threshold = (ti_val_t *)ti_names_from_str_slow("threshold");
+    val__extend_by = (ti_val_t *)ti_names_from_str_slow("extend_by");
     val__gmt_offset_name = (ti_val_t *)ti_names_from_str_slow("gmt_offset");
     val__module_name = (ti_val_t *)ti_names_from_str_slow("module");
     val__deep_name = (ti_val_t *)ti_names_from_str_slow("deep");
@@ -957,6 +971,7 @@ int ti_val_init_common(void)
     val__key_name = (ti_val_t *)ti_names_from_str_slow("key");
     val__key_type_name = (ti_val_t *)ti_names_from_str_slow("key_type");
     val__anonymous_name = (ti_val_t *)ti_names_from_str_slow("anonymous");
+
     val__re_email = (ti_val_t *)ti_regex_from_str("/^[a-zA-Z0-9.!#$%%&’*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\\.[a-zA-Z0-9-]+)*$/");
     val__re_url = (ti_val_t *)ti_regex_from_str("/^(https?|ftp):\\/\\/[-a-zA-Z0-9@:%%._\\+~#=]{1,256}\\b([-a-zA-Z0-9@:%%_\\+.~#?&//=]*)$/");
     val__re_tel = (ti_val_t *)ti_regex_from_str("/^[\\+]?(\\([0-9]{1,4}\\)[-\\s\\.]?){0,2}([0-9]{1,4}[-\\s]?){3,5}$/");
@@ -977,7 +992,9 @@ int ti_val_init_common(void)
         !val__data_name || !val__time_name || !val__re_email || !val__sdict ||
         !val__smodule || !val__re_url || !val__re_tel || !val__async_name ||
         !val__anonymous_name || !val__sano || !val__swrap || !val__suuid ||
-        !val__stemplate || !val__empty_template)
+        !val__stemplate || !val__empty_template || !val__expiration ||
+        !val__data || !val__rooms || val__refresh || !val__threshold ||
+        !val__extend_by)
     {
         return -1;
     }

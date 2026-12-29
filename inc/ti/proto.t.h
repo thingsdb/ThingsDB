@@ -22,6 +22,7 @@ typedef enum
     TI_PROTO_CLIENT_ROOM_LEAVE  =7,    /* {id:x}                           */
     TI_PROTO_CLIENT_ROOM_EMIT   =8,    /* {id:x, event:name, args:[...] }  */
     TI_PROTO_CLIENT_ROOM_DELETE =9,    /* {id:x }                          */
+    TI_PROTO_CLIENT_SESSION     =10,   /* {scope: str, session: bin}       */
 
     /*
      * 0x0001xxxx  16..31 client responses
@@ -47,7 +48,7 @@ typedef enum
     TI_PROTO_CLIENT_REQ_EMIT      =40,   /* [scope, room_id, event, ...args] */
     TI_PROTO_CLIENT_REQ_EMIT_PEER =41,   /* [scope, room_id, event, ...args] */
     TI_PROTO_CLIENT_REQ_USER_INFO =42,   /* empty */
-
+    TI_PROTO_CLIENT_REQ_SESSION   =43,   /* [scope, session] */
     /*
      * 64..127 modules range
      */

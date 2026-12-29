@@ -263,7 +263,7 @@ ti_raw_t *ti_method_iface(ti_method_t *method, ti_raw_t *owner)
     msgpack_sbuffer buffer;
     msgpack_packer pk;
 
-    mp_sbuffer_alloc_init(&buffer, sizeof(ti_raw_t), sizeof(ti_raw_t));
+    mp_sbuffer_alloc_init(&buffer, sizeof(ti_pkg_t), sizeof(ti_pkg_t));
     msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
 
     if (ti_method_interface(method, owner, &pk))

@@ -34,13 +34,14 @@ int ti_store_collections_store(const char *fn)
     for (vec_each(vec, ti_collection_t, collection))
     {
         if (
-            msgpack_pack_array(&pk, 6) ||
+            msgpack_pack_array(&pk, 7) ||
             mp_pack_strn(&pk, collection->guid.guid, sizeof(guid_t)) ||
             mp_pack_strn(&pk, collection->name->data, collection->name->n) ||
             msgpack_pack_uint64(&pk, collection->created_at) ||
             msgpack_pack_uint64(&pk, collection->id) ||
             msgpack_pack_uint64(&pk, collection->tz->index) ||
-            msgpack_pack_uint8(&pk, collection->deep)
+            msgpack_pack_uint8(&pk, collection->deep) ||
+            mp_pack_bin(&pk, collection->uuid, sizeof(uuid_t))
         ) goto fail;
     }
 
@@ -64,7 +65,7 @@ int ti_store_collections_restore(const char *fn)
     int rc = -1;
     size_t i;
     ssize_t n;
-    mp_obj_t obj, mp_guid, mp_name, mp_created, mp_deep, mp_tz, mp_id;
+    mp_obj_t obj, mp_guid, mp_name, mp_created, mp_deep, mp_tz, mp_id, mp_uuid;
     mp_unp_t up;
     guid_t guid;
     ti_collection_t *collection;
@@ -86,6 +87,7 @@ int ti_store_collections_restore(const char *fn)
 
     for (i = obj.via.sz; i--;)
     {
+        uuid_t uuid = {0};
         if (
             mp_next(&up, &obj) != MP_ARR || obj.via.sz < 3 ||
             mp_next(&up, &mp_guid) != MP_STR ||
@@ -101,7 +103,21 @@ int ti_store_collections_restore(const char *fn)
 
         switch(obj.via.sz)
         {
+        case 7:
+            if (mp_next(&up, &mp_id) != MP_U64 ||
+                mp_next(&up, &mp_tz) != MP_U64 ||
+                mp_next(&up, &mp_deep) != MP_U64 ||
+                mp_deep.via.u64 > TI_MAX_DEEP ||
+                mp_next(&up, &mp_uuid) != MP_BIN ||
+                sizeof(uuid_t) != mp_uuid.via.bin.n)
+                goto fail;
+            memcpy(&uuid, mp_uuid.via.bin.data, mp_uuid.via.bin.n);
+            tz = ti_tz_from_index(mp_tz.via.u64);
+            break;
         case 6:
+            /* TODO: (COMPAT) This check is for compatibility with ThingsDB
+             *       versions before v1.17.0
+             */
             if (mp_next(&up, &mp_id) != MP_U64 ||
                 mp_next(&up, &mp_tz) != MP_U64 ||
                 mp_next(&up, &mp_deep) != MP_U64 ||
@@ -157,12 +173,13 @@ int ti_store_collections_restore(const char *fn)
                 mp_created.via.u64,
                 tz,
                 mp_deep.via.u64);
+
         if (!collection || vec_push(&ti.collections->vec, collection))
             goto fail;  /* might leak a few bytes for the time zone */
 
+        memcpy(collection->uuid, uuid, sizeof(uuid_t));
     }
     goto done;
-
 
 done:
     rc = 0;

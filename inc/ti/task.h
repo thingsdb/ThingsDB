@@ -213,5 +213,7 @@ int ti_task_add_mod_type_row(
         ti_task_t *task,
         ti_type_t *type);
 int ti_task_add_mod_type_nro(ti_task_t *task, ti_field_t *field);
+int ti_task_add_enable_sessions(ti_task_t *task);
+int ti_task_add_set_on_session(ti_task_t *task, ti_closure_t *closure);
 
 #endif /* TI_TASK_H_ */

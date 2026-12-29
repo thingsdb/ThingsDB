@@ -64,6 +64,7 @@ struct ti_stream_s
                                     - ti_watch_t on client connections,
                                     - ti_syncer_t on node connections
                              */
+    vect_t *sessions;
 };
 
 struct ti_stream_req_s

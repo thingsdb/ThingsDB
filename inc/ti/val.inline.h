@@ -1153,6 +1153,36 @@ static inline ti_val_t *ti_val_borrow_second_name(void)
     return val__second_name;
 }
 
+static inline ti_val_t *ti_val_borrow_expiration_name(void)
+{
+    return val__expiration;
+}
+
+static inline ti_val_t *ti_val_borrow_data_name(void)
+{
+    return val__data;
+}
+
+static inline ti_val_t *ti_val_borrow_rooms_name(void)
+{
+    return val__rooms;
+}
+
+static inline ti_val_t *ti_val_borrow_refresh_name(void)
+{
+    return val__refresh;
+}
+
+static inline ti_val_t *ti_val_borrow_threshold_name(void)
+{
+    return val__threshold;
+}
+
+static inline ti_val_t *ti_val_borrow_extend_by_name(void)
+{
+    return val__extend_by;
+}
+
 static inline ti_val_t *ti_val_borrow_module_name(void)
 {
     return val__module_name;
@@ -1696,6 +1726,12 @@ static inline int ti_val_varr_insert(
 
     (void) vec_insert(&to->vec, *v, i);
     return e->nr;
+}
+
+static inline void ti_val_clear(ti_val_t **val_addr)
+{
+    ti_val_drop(*val_addr);
+    *val_addr = NULL;
 }
 
 #endif  /* TI_VAL_INLINE_H_ */

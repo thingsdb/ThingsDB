@@ -82,6 +82,7 @@ static void ti__stop(void);
  */
 int ti_create(void)
 {
+    ti_uuid_unset(&ti.uuid);
     ti.last_change_id = 0;
     ti.global_stored_change_id = 0;
     ti.flags = TI_FLAG_STARTING;
@@ -92,6 +93,7 @@ int ti_create(void)
     ti.store = NULL;
     ti.tasks = NULL;
     ti.commits = NULL;
+    ti.on_session_cb = NULL;
     ti.access_node = vec_new(0);
     ti.access_thingsdb = vec_new(0);
     ti.procedures = smap_create();
@@ -167,6 +169,7 @@ void ti_destroy(void)
     ti_collections_destroy();
     ti_users_destroy();
     ti_store_destroy();
+    ti_val_drop((ti_val_t *)ti.on_session_cb);
     ti_val_drop((ti_val_t *)ti.thing0);
     ti_val_drop((ti_val_t *)ti.room0);
 
@@ -429,15 +432,19 @@ int ti_unpack(uchar *data, size_t n)
              mp_t_deep,
              mp_n_deep,
              mp_t_tz,
-             mp_n_tz;
+             mp_n_tz,
+             mp_uuid;
     uint32_t node_id;
 
     mp_unp_init(&up, data, (size_t) n);
 
-    if (mp_next(&up, &obj) != MP_MAP || obj.via.sz != 6 ||
+    if (mp_next(&up, &obj) != MP_MAP || obj.via.sz != 7 ||
 
         mp_skip(&up) != MP_STR ||  /* schema */
         mp_skip(&up) != MP_U64 ||
+
+        mp_skip(&up) != MP_STR ||  /* uuid */
+        mp_next(&up, &mp_uuid) != MP_BIN || mp_uuid.via.bin.n != sizeof(uuid_t) ||
 
         mp_skip(&up) != MP_STR ||  /* deep */
         mp_next(&up, &obj) != MP_ARR || obj.via.sz != 2 ||
@@ -461,12 +468,24 @@ int ti_unpack(uchar *data, size_t n)
         ti_nodes_from_up(&up)
     ) {
         /*
-         * TODO (COMPAT) For compatibility with < v1.1.3 (schema 0)
+         * TODO (COMPAT) For compatibility with < v1.17.0 (schema 1)
          */
-        if (obj.via.sz != 4 ||
+        if (obj.tp != MP_MAP || obj.via.sz != 6 ||
 
             mp_skip(&up) != MP_STR ||  /* schema */
             mp_skip(&up) != MP_U64 ||
+
+            mp_skip(&up) != MP_STR ||  /* deep */
+            mp_next(&up, &obj) != MP_ARR || obj.via.sz != 2 ||
+
+            mp_next(&up, &mp_t_deep) != MP_U64 ||
+            mp_next(&up, &mp_n_deep) != MP_U64 ||
+
+            mp_skip(&up) != MP_STR ||  /* time zone */
+            mp_next(&up, &obj) != MP_ARR || obj.via.sz != 2 ||
+
+            mp_next(&up, &mp_t_tz) != MP_U64 ||
+            mp_next(&up, &mp_n_tz) != MP_U64 ||
 
             mp_skip(&up) != MP_STR ||  /* change_id */
             mp_next(&up, &mp_change_id) != MP_U64 ||
@@ -476,18 +495,40 @@ int ti_unpack(uchar *data, size_t n)
 
             mp_skip(&up) != MP_STR ||  /* nodes */
             ti_nodes_from_up(&up)
-        ) goto fail;
-        log_warning(
-                "migrating from schema 0; "
-                "set both @thingsdb and @node `deep` to 1; "
-                "set both @thingsdb and @node `time-zone` to UTC");
+        ) {
+            /*
+            * TODO (COMPAT) For compatibility with < v1.1.3 (schema 0)
+            */
+            if (obj.tp != MP_MAP || obj.via.sz != 4 ||
 
-        mp_t_deep.via.u64 = 1;
-        mp_n_deep.via.u64 = 1;
-        mp_t_tz.via.u64 = TI_TZ_UTC_INDEX;
-        mp_n_tz.via.u64 = TI_TZ_UTC_INDEX;
+                mp_skip(&up) != MP_STR ||  /* schema */
+                mp_skip(&up) != MP_U64 ||
 
+                mp_skip(&up) != MP_STR ||  /* change_id */
+                mp_next(&up, &mp_change_id) != MP_U64 ||
+
+                mp_skip(&up) != MP_STR ||  /* next_node_id */
+                mp_next(&up, &mp_next_node_id) != MP_U64 ||
+
+                mp_skip(&up) != MP_STR ||  /* nodes */
+                ti_nodes_from_up(&up)
+            ) goto fail;
+            log_warning(
+                    "migrating from schema 0; "
+                    "set both @thingsdb and @node `deep` to 1; "
+                    "set both @thingsdb and @node `time-zone` to UTC");
+
+            mp_t_deep.via.u64 = 1;
+            mp_n_deep.via.u64 = 1;
+            mp_t_tz.via.u64 = TI_TZ_UTC_INDEX;
+            mp_n_tz.via.u64 = TI_TZ_UTC_INDEX;
+        }
         ti_flag_set(TI_FLAG_TI_CHANGED);  /* bug #269 */
+    }
+    else
+    {
+        /* success */
+        memcpy(ti.uuid, mp_uuid.via.bin.data, mp_uuid.via.bin.n);
     }
 
     if (ti_read_node_id(&node_id))

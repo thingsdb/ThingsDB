@@ -27,6 +27,8 @@ static int do__f_new_collection(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (!collection)
         goto finish;
 
+    ti_uuid_set(&collection->uuid);
+
     task = ti_task_get_task(query->change, ti.thing0);
 
     if (!task || ti_task_add_new_collection(task, collection, query->user))

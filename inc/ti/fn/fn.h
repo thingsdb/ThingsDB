@@ -393,6 +393,22 @@ static inline int fn_arg_closure(
     return e->nr;
 }
 
+static inline int fn_arg_closure_nil(
+        const char *name,
+        const char *doc,
+        int argn,
+        ti_val_t *val,
+        ex_t *e)
+{
+    if (!ti_val_is_closure(val) && !ti_val_is_nil(val))
+        ex_set(e, EX_TYPE_ERROR,
+            "function `%s` expects argument %d to be of "
+            "type `"TI_VAL_CLOSURE_S"` or `"TI_VAL_NIL_S"` but "
+            "got type `%s` instead%s",
+            name, argn, ti_val_str(val), doc);
+    return e->nr;
+}
+
 static inline int fn_arg_bool(
         const char *name,
         const char *doc,
@@ -469,7 +485,7 @@ static inline int fn_arg_array(
     return e->nr;
 }
 
-static inline int fn_arg_array_or_nil(
+static inline int fn_arg_array_nil(
         const char *name,
         const char *doc,
         int argn,

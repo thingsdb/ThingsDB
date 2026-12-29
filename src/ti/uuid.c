@@ -11,28 +11,32 @@ ti_uuid_t *ti_uuid_new(void)
 {
     /* Returns a v7 uuid type; we might want to support other versions in
      * future */
-    struct timeval tv;
-    uint64_t ms;
     ti_uuid_t *uuid = malloc(sizeof(ti_uuid_t));
     if (!uuid)
         return NULL;
     uuid->ref = 1;
     uuid->tp = TI_VAL_UUID;
 
+    ti_uuid_set(&uuid->id);
+    return uuid;
+}
+
+void ti_uuid_set(uuid_t *uuid)
+{
+    struct timeval tv;
+    uint64_t ms;
     gettimeofday(&tv, NULL);
 
     ms = (uint64_t)tv.tv_sec * 1000 + (uint64_t)tv.tv_usec / 1000;
-    uuid->id[0] = (ms >> 40) & 0xFF;
-    uuid->id[1] = (ms >> 32) & 0xFF;
-    uuid->id[2] = (ms >> 24) & 0xFF;
-    uuid->id[3] = (ms >> 16) & 0xFF;
-    uuid->id[4] = (ms >> 8) & 0xFF;
-    uuid->id[5] = ms & 0xFF;
-    util_get_random(&uuid->id[6], 10);
-    uuid->id[6] = (uuid->id[6] & 0x0F) | 0x70;  /* 0111xxxx (Version: 7) */
-    uuid->id[8] = (uuid->id[8] & 0x3F) | 0x80;  /* 10xxxxxx (Leach-Salz RFC) */
-
-    return uuid;
+    (*uuid)[0] = (ms >> 40) & 0xFF;
+    (*uuid)[1] = (ms >> 32) & 0xFF;
+    (*uuid)[2] = (ms >> 24) & 0xFF;
+    (*uuid)[3] = (ms >> 16) & 0xFF;
+    (*uuid)[4] = (ms >> 8) & 0xFF;
+    (*uuid)[5] = ms & 0xFF;
+    util_get_random(&((*uuid)[6]), 10);
+    (*uuid)[6] = ((*uuid)[6] & 0x0F) | 0x70;  /* 0111xxxx (Version: 7) */
+    (*uuid)[8] = ((*uuid)[8] & 0x3F) | 0x80;  /* 10xxxxxx (Leach-Salz RFC) */
 }
 
 ti_uuid_t *ti_uuid_from_bytes(const void *bytes)

@@ -12,6 +12,7 @@
 #include <ex.h>
 
 ti_uuid_t *ti_uuid_new(void);
+void ti_uuid_set(uuid_t *uuid);
 ti_uuid_t *ti_uuid_from_bytes(const void *bytes);
 ti_uuid_t *ti_uuid_from_str(const char *str, size_t n, ex_t *e);
 void ti_uuid_to_raw(uuid_t uuid, char *raw);
@@ -33,5 +34,17 @@ static inline int ti_uuid_to_client_pk(uuid_t uuid, msgpack_packer *pk)
     ti_uuid_to_raw(uuid, raw);
     return mp_pack_strn(pk, raw, sizeof(raw));
 }
+
+static inline void ti_uuid_unset(uuid_t *uuid)
+{
+    memset(uuid, 0, sizeof(uuid_t));
+}
+
+static inline _Bool ti_uuid_is_set(uuid_t *uuid)
+{
+    static const uuid_t zero = {0};
+    return memcmp(uuid, zero, sizeof(uuid_t)) == 0;
+}
+
 
 #endif /* TI_UUID_H_ */

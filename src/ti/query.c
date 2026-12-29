@@ -1213,6 +1213,20 @@ static void query__mpdata(ti_query_t *query)
 
 static int query__response_pkg(ti_query_t *query, ex_t *e)
 {
+    if (ti_session_is_dirty(&query->session))
+    {
+        uuid_t *scope_uuid = query->collection
+                ? &query->collection->uuid
+                : &ti.uuid;
+        if (ti_session_pack(&query->session, scope_uuid, &query->user->uuid, e))
+        {
+            ex_set_mem(e);
+        }
+        else
+        {
+
+        }
+    }
     if (e->nr)
         goto pkg_err;
 
@@ -1717,3 +1731,14 @@ _Bool ti_query_thing_can_change_spec(ti_query_t *query, ti_thing_t *thing)
     return rc == 0;
 }
 
+int ti_query_ensure_session(ti_query_t *query, ex_t *e)
+{
+    ti_session_t *session = &
+    ti_closure_t *closure = ti_query_on_session_cb(query, e);
+    if (!closure)
+        return e->nr;
+
+
+
+
+}

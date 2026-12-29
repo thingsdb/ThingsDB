@@ -74,6 +74,8 @@ ti_collection_t *ti_collection_create(
     collection->vtasks = vec_new(4);
     collection->named_rooms = smap_create();
     collection->commits = NULL;
+    collection->on_session_cb = NULL;
+    ti_uuid_unset(&collection->uuid);
 
     memcpy(&collection->guid, guid, sizeof(guid_t));
 
@@ -106,6 +108,7 @@ void ti_collection_destroy(ti_collection_t *collection)
     queue_destroy(collection->ano_cache, (queue_destroy_cb) ti_val_drop);
     ti_val_drop((ti_val_t *)collection->name);
     ti_val_drop((ti_val_t *)collection->scope);
+    ti_val_drop((ti_val_t *)collection->on_session_cb);
     vec_destroy(collection->access, (vec_destroy_cb) ti_auth_destroy);
     vec_destroy(collection->vtasks, (vec_destroy_cb) ti_vtask_drop);
     vec_destroy(collection->commits, (vec_destroy_cb) ti_commit_destroy);

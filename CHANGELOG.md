@@ -1,3 +1,7 @@
+# v1.17.0-alpha0
+
+* Added session suppurt
+
 # v1.16.0-rc0
 
 * Fix allowing `nil` after using `?` in the `restrict(..)` function, issue #518.

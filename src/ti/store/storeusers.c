@@ -54,7 +54,7 @@ int ti_store_users_store(const char *fn)
 
     for (vec_each(ti.users, ti_user_t, user))
     {
-        if (msgpack_pack_array(&pk, 7) ||
+        if (msgpack_pack_array(&pk, 8) ||
             msgpack_pack_uint64(&pk, user->id) ||
             mp_pack_strn(&pk, user->name->data, user->name->n) ||
             (user->encpass
@@ -76,8 +76,10 @@ int ti_store_users_store(const char *fn)
         }
 
         if (store__whitelist(user->whitelists[TI_WHITELIST_ROOMS], &pk) ||
-            store__whitelist(user->whitelists[TI_WHITELIST_PROCEDURES], &pk))
+            store__whitelist(user->whitelists[TI_WHITELIST_PROCEDURES], &pk) ||
+            mp_pack_bin(&pk, user->uuid, sizeof(uuid_t)))
             goto fail;
+
     }
 
     log_debug("stored users to file: `%s`", fn);
@@ -125,7 +127,7 @@ int ti_store_users_restore(const char *fn)
     for (i = obj.via.sz; i--;)
     {
         /* TODO (COMPAT) Size 5 for compatibility with < 1.7.0 */
-        if (mp_next(&up, &arr) != MP_ARR || (arr.via.sz != 5 && arr.via.sz != 7) ||
+        if (mp_next(&up, &arr) != MP_ARR || (arr.via.sz < 5 && arr.via.sz > 8) ||
             mp_next(&up, &mp_id) != MP_U64 ||
             mp_next(&up, &mp_name) != MP_STR ||
             mp_next(&up, &mp_pass) <= MP_END ||
@@ -178,7 +180,7 @@ int ti_store_users_restore(const char *fn)
         }
 
         /* TODO (COMPAT) Size used to be 5 prior to v1.7.0 */
-        if (arr.via.sz == 7)
+        if (arr.via.sz >= 7)
         {
             int wid;
             for (wid = 0; wid < 2; wid++)
@@ -195,6 +197,15 @@ int ti_store_users_restore(const char *fn)
                             goto fail;
                         VEC_push(user->whitelists[wid], val);
                     }
+                }
+            }
+            /* TODO (COMPAT) Size used to be 7 prior to v1.17.0 */
+            if (arr.via.sz == 8)
+            {
+                if (mp_next(&up, &obj) == MP_BIN &&
+                    sizeof(uuid_t) == obj.via.bin.n)
+                {
+                    memcpy(user->uuid, obj.via.bin.data, obj.via.bin.n);
                 }
             }
         }

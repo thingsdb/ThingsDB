@@ -284,11 +284,12 @@ static int ttask__grant(mp_unp_t *up)
 static int ttask__new_collection(mp_unp_t *up)
 {
     ex_t e = {0};
-    mp_obj_t obj, mp_name, mp_user, mp_root, mp_nfid, mp_created;
+    uuid_t uuid = {0};
+    mp_obj_t obj, mp_name, mp_user, mp_root, mp_nfid, mp_created, mp_uuid;
     ti_user_t *user;
     ti_collection_t *collection;
 
-    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 5 ||
+    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 6 ||
         mp_skip(up) != MP_STR ||
         mp_next(up, &mp_name) != MP_STR ||
         mp_skip(up) != MP_STR ||
@@ -298,18 +299,11 @@ static int ttask__new_collection(mp_unp_t *up)
         mp_skip(up) != MP_STR ||
         mp_next(up, &mp_nfid) != MP_U64 ||
         mp_skip(up) != MP_STR ||
-        mp_next(up, &mp_created) != MP_U64)
+        mp_next(up, &mp_created) != MP_U64 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_uuid) != MP_BIN || mp_uuid.via.bin.n != sizeof(uuid_t))
     {
-        /*
-         * TODO (COMPAT): for compatibility with version before v1.5.0
-         *                In previous versions the root Id (the first next
-         *                free Id will be used for root) was equal to the
-         *                collection Id as all Id's were unique across all
-         *                existing collections; From version 1.5.0 this is
-         *                changed and Id's are now only unique within a
-         *                single collection.
-         */
-        if (obj.tp != MP_MAP || obj.via.sz != 4 ||
+        if (obj.tp != MP_MAP || obj.via.sz != 5 ||
             mp_skip(up) != MP_STR ||
             mp_next(up, &mp_name) != MP_STR ||
             mp_skip(up) != MP_STR ||
@@ -317,16 +311,41 @@ static int ttask__new_collection(mp_unp_t *up)
             mp_skip(up) != MP_STR ||
             mp_next(up, &mp_root) != MP_U64 ||
             mp_skip(up) != MP_STR ||
+            mp_next(up, &mp_nfid) != MP_U64 ||
+            mp_skip(up) != MP_STR ||
             mp_next(up, &mp_created) != MP_U64)
-
         {
-            log_critical("task `new_collection`: invalid format");
-            return -1;
-        }
-        mp_nfid.tp = mp_root.tp;
-        mp_nfid.via.u64 = mp_root.via.u64;
-    }
+            /*
+            * TODO (COMPAT): for compatibility with version before v1.5.0
+            *                In previous versions the root Id (the first next
+            *                free Id will be used for root) was equal to the
+            *                collection Id as all Id's were unique across all
+            *                existing collections; From version 1.5.0 this is
+            *                changed and Id's are now only unique within a
+            *                single collection.
+            */
+            if (obj.tp != MP_MAP || obj.via.sz != 4 ||
+                mp_skip(up) != MP_STR ||
+                mp_next(up, &mp_name) != MP_STR ||
+                mp_skip(up) != MP_STR ||
+                mp_next(up, &mp_user) != MP_U64 ||
+                mp_skip(up) != MP_STR ||
+                mp_next(up, &mp_root) != MP_U64 ||
+                mp_skip(up) != MP_STR ||
+                mp_next(up, &mp_created) != MP_U64)
 
+            {
+                log_critical("task `new_collection`: invalid format");
+                return -1;
+            }
+            mp_nfid.tp = mp_root.tp;
+            mp_nfid.via.u64 = mp_root.via.u64;
+        }
+    }
+    else
+    {
+        memcpy(uuid, mp_uuid.via.bin.data, sizeof(uuid_t));
+    }
     user = ti_users_get_by_id(mp_user.via.u64);
     if (!user)
     {
@@ -350,6 +369,7 @@ static int ttask__new_collection(mp_unp_t *up)
         return -1;
     }
 
+    memcpy(collection->uuid, uuid, sizeof(uuid_t));
     return 0;
 }
 
@@ -901,32 +921,50 @@ static int ttask__new_token(mp_unp_t *up)
 static int ttask__new_user(mp_unp_t *up)
 {
     ex_t e = {0};
-    mp_obj_t obj, mp_id, mp_name, mp_created;
+    uuid_t uuid = {0};
+    ti_user_t *user;
+    mp_obj_t obj, mp_id, mp_name, mp_created, mp_uuid;
 
-    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 3 ||
+    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 4 ||
         mp_skip(up) != MP_STR ||
         mp_next(up, &mp_id) != MP_U64 ||
         mp_skip(up) != MP_STR ||
         mp_next(up, &mp_name) != MP_STR ||
         mp_skip(up) != MP_STR ||
-        mp_next(up, &mp_created) != MP_U64)
+        mp_next(up, &mp_created) != MP_U64 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_uuid) != MP_BIN || mp_uuid.via.bin.n != sizeof(uuid_t))
     {
-        log_critical("task `new_user`: invalid format");
-        return -1;
+        if (obj.tp != MP_MAP || obj.via.sz != 3 ||
+            mp_skip(up) != MP_STR ||
+            mp_next(up, &mp_id) != MP_U64 ||
+            mp_skip(up) != MP_STR ||
+            mp_next(up, &mp_name) != MP_STR ||
+            mp_skip(up) != MP_STR ||
+            mp_next(up, &mp_created) != MP_U64)
+        {
+            log_critical("task `new_user`: invalid format");
+            return -1;
+        }
+    }
+    else
+    {
+        memcpy(uuid, mp_uuid.via.bin.data, sizeof(uuid_t));
     }
 
-    if (!ti_users_load_user(
+    if (!(user = ti_users_load_user(
             mp_id.via.u64,
             mp_name.via.str.data,
             mp_name.via.str.n,
             NULL,
             mp_created.via.u64,
-            &e))
+            &e)))
     {
         log_critical("task `new_user`: %s", e.msg);
         return -1;
     }
 
+    memcpy(user->uuid, uuid, sizeof(uuid_t));
     return 0;
 }
 

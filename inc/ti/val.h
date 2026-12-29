@@ -33,6 +33,14 @@ extern ti_val_t *val__key_name;
 extern ti_val_t *val__key_type_name;
 extern ti_val_t *val__anonymous_name;
 
+/* sessions */
+extern ti_val_t *val__expiration;
+extern ti_val_t *val__data;
+extern ti_val_t *val__rooms;
+extern ti_val_t *val__refresh;
+extern ti_val_t *val__threshold;
+extern ti_val_t *val__extend_by;
+
 /* string */
 extern ti_val_t *val__sany;
 extern ti_val_t *val__snil;

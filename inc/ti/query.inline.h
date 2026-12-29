@@ -128,5 +128,19 @@ static inline int ti_query_test_dict_operation(ti_query_t *query, ex_t *e)
     return e->nr;
 }
 
+static inline ti_closure_t *ti_query_on_session_cb(ti_query_t *query, ex_t *e)
+{
+    ti_closure_t *closure = query->collection
+            ? query->collection->on_session_cb
+            : ti.on_session_cb;
+
+    if (!closure)
+        ex_set(e, EX_OPERATION,
+            "no `on_session` closure callback is configured; "
+            "call `set_on_session(||nil)` once for a minimal callback "
+            "with a default session"DOC_SET_ON_SESSION);
+    return closure;
+}
+
 
 #endif  /* TI_QUERY_INLINE_H_ */

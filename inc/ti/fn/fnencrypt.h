@@ -4,7 +4,7 @@ static int do__f_encrypt(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
     const int nargs = fn_get_nargs(nd);
     ti_raw_t *raw, *key;
-    unsigned char * enc;
+    unsigned char *enc;
     size_t enc_n;
 
     if (!ti_val_is_bytes(query->rval))

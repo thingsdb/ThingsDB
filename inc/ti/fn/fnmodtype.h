@@ -1524,7 +1524,7 @@ static void type__row(
 
     if (fn_nargs(fnname, DOC_MOD_TYPE_ROW, 3, nargs, e) ||
         ti_do_statement(query, nd, e) ||
-        fn_arg_array_or_nil(fnname, DOC_MOD_TYPE_ROW, 3, query->rval, e))
+        fn_arg_array_nil(fnname, DOC_MOD_TYPE_ROW, 3, query->rval, e))
         return;
 
     if (ti_val_is_array(query->rval))

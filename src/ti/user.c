@@ -137,6 +137,7 @@ ti_user_t *ti_user_create(
     user->created_at = created_at;
     user->whitelists[TI_WHITELIST_ROOMS] = NULL;
     user->whitelists[TI_WHITELIST_PROCEDURES] = NULL;
+    ti_uuid_unset(&user->uuid);
 
     if (!user->name || (encrpass && !user->encpass) || !user->tokens)
     {

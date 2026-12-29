@@ -16,6 +16,7 @@ typedef int (*ti_query_vars_walk_cb)(void *data, void *arg);
 #include <ti/future.t.h>
 #include <ti/commit.h>
 #include <ti/qbind.t.h>
+#include <ti/session.h>
 #include <ti/stream.t.h>
 #include <ti/user.t.h>
 #include <ti/val.t.h>
@@ -100,6 +101,7 @@ struct ti_query_s
                                 */
     link_t futures;             /* place to store futures */
     util_time_t time;           /* time query duration */
+    ti_session_t session;
 };
 
 #endif /* TI_QUERY_T_H_ */

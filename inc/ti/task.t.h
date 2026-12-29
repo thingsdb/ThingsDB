@@ -101,6 +101,8 @@ typedef enum
     TI_TASK_DICT_CLEAR,                     /* 88  */
     TI_TASK_MOD_TYPE_ROW,                   /* 89  */
     TI_TASK_MOD_TYPE_NRO,                   /* 90  */
+    TI_TASK_ENABLE_SESSIONS,                /* 91  */
+    TI_TASK_SET_ON_SESSION,                 /* 92  */
 } ti_task_enum;
 
 typedef struct ti_task_s ti_task_t;

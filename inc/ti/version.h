@@ -5,7 +5,7 @@
 #define TI_VERSION_H_
 
 #define TI_VERSION_MAJOR 1
-#define TI_VERSION_MINOR 16
+#define TI_VERSION_MINOR 17
 #define TI_VERSION_PATCH 0
 
 /* The syntax version is used to test compatibility with functions
@@ -25,7 +25,7 @@
  *  "-rc0"
  *  ""
  */
-#define TI_VERSION_PRE_RELEASE "-rc0"
+#define TI_VERSION_PRE_RELEASE "-alpha0"
 
 #define TI_MAINTAINER \
     "Jeroen van der Heijden <jeroen@cesbit.com>"

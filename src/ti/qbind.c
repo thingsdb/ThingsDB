@@ -241,6 +241,7 @@
 #include <ti/fn/fnsetmoduleconf.h>
 #include <ti/fn/fnsetmodulescope.h>
 #include <ti/fn/fnsetname.h>
+#include <ti/fn/fnsetonsession.h>
 #include <ti/fn/fnsetowner.h>
 #include <ti/fn/fnsetpassword.h>
 #include <ti/fn/fnsettimezone.h>
@@ -699,6 +700,7 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="nse",               .fn=do__f_nse,                  XROOT_NSE},
     {.name="num_arguments_err", .fn=do__f_num_arguments_err,    ROOT_NE},
     {.name="of_type",           .fn=do__f_of_type,              CHAIN_NE},
+    {.name="on_session",        .fn=do__f_on_session,           ROOT_NE},
     {.name="one",               .fn=do__f_one,                  CHAIN_NE},
     {.name="operation_err",     .fn=do__f_operation_err,        ROOT_NE},
     {.name="overflow_err",      .fn=do__f_overflow_err,         ROOT_NE},
@@ -741,17 +743,22 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="round",             .fn=do__f_round,                ROOT_NE},
     {.name="run",               .fn=do__f_run,                  XROOT_NE},
     {.name="search",            .fn=do__f_search,               CHAIN_NE},
+    {.name="session",           .fn=do__f_session,              ROOT_NE},
+    {.name="session_pack",      .fn=do__f_session_pack,         ROOT_NE},
+    {.name="session_get",       .fn=do__f_session_get,          ROOT_NE},
+    {.name="session_set",       .fn=do__f_session_set,          ROOT_NE},
     {.name="set",               .fn=do__f_set,                  BOTH_CE_XXROOT},
     {.name="set_args",          .fn=do__f_set_args,             CHAIN_BE},
     {.name="set_closure",       .fn=do__f_set_closure,          CHAIN_BE},
     {.name="set_default_deep",  .fn=do__f_set_default_deep,     ROOT_TE},
     {.name="set_enum",          .fn=do__f_set_enum,             ROOT_CE},
-    {.name="set_interface",     .fn=do__f_set_interface,        ROOT_BE},
     {.name="set_history",       .fn=do__f_set_history,          ROOT_TE},
+    {.name="set_interface",     .fn=do__f_set_interface,        ROOT_BE},
     {.name="set_log_level",     .fn=do__f_set_log_level,        ROOT_NE},
     {.name="set_module_conf",   .fn=do__f_set_module_conf,      ROOT_TE},
     {.name="set_module_scope",  .fn=do__f_set_module_scope,     ROOT_TE},
     {.name="set_name",          .fn=do__f_set_name,             CHAIN_CE_X},
+    {.name="set_on_session",    .fn=do__f_set_on_session,       ROOT_BE},
     {.name="set_owner",         .fn=do__f_set_owner,            CHAIN_BE},
     {.name="set_password",      .fn=do__f_set_password,         ROOT_TE},
     {.name="set_time_zone",     .fn=do__f_set_time_zone,        ROOT_TE},

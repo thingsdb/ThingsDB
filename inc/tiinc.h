@@ -65,7 +65,7 @@
 /*
  * File name schema to check version info on created files.
  */
-#define TI_FN_SCHEMA 1
+#define TI_FN_SCHEMA 2
 
 /*
  * Export dump schema

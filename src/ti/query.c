@@ -38,6 +38,7 @@
 #include <ti/vset.h>
 #include <ti/vtask.h>
 #include <ti/vtask.inline.h>
+#include <ti/warn.h>
 #include <ti/whitelist.h>
 #include <ti/wrap.h>
 #include <util/strx.h>
@@ -1731,14 +1732,141 @@ _Bool ti_query_thing_can_change_spec(ti_query_t *query, ti_thing_t *thing)
     return rc == 0;
 }
 
+int ti_query_warn(ti_query_t *query, const void *str, size_t n)
+{
+    log_warning("Log (%.*s): %.*s",
+        query->user->name->n,
+        query->user->name->data,
+        (int) n,
+        str);
+
+    return (query->flags & TI_QUERY_FLAG_API) || query->via.stream == NULL
+            ? 0
+            : ti_stream_is_client(query->via.stream)
+            ? ti_warn_log_client(query->via.stream, str, n)
+            : ti_warn_log_fwd(query->via.stream, query->pkg_id, str, data->n);
+}
+
 int ti_query_ensure_session(ti_query_t *query, ex_t *e)
 {
-    ti_session_t *session = &
+    ti_session_t *session = &query->session;
+    if (ti_session_is_unpacked(session))
+        return 0;  /* already unpacked */
+
     ti_closure_t *closure = ti_query_on_session_cb(query, e);
     if (!closure)
         return e->nr;
 
+    if (query->flags & TI_QUERY_FLAG_API)
+    {
+        ex_set(e, EX_OPERATION,
+            "sessions are not supported over HTTP; use a socket connection");
+        return e->nr;
+    }
 
+    if (query->session.enc_n)
+    {
+        unsigned char *dec;
+        size_t dec_n;
+        uuid_t *scope_uuid = query->collection
+                ? &query->collection->uuid
+                : &ti.uuid;
+        uuid_t key[2];
+        memcpy(key[0], *scope_uuid, sizeof(uuid_t));
+        memcpy(key[1], query->user->uuid, sizeof(uuid_t));
 
+        rc = cryptx_decrypt(
+                session.enc, session.enc_n,
+                key, sizeof(key),
+                &dec, &dec_n);
 
+        if (rc == 0)
+        {
+            mp_unp_t up;
+            mp_obj_t mp_obj, mp_expire, mp_threshold, mp_extend_by, mp_rooms;
+            mp_unp_init(&up, mpdata->data, mpdata->n);
+            if (mp_next(&up, &mp_obj) == MP_ARR && mp_obj.via.sz == 5 &&
+                mp_next(&up, &mp_expiration) == MP_I64)
+            {
+                time_t now = util_now_tsec();
+                if (mp_expire.via.i64 >= now)
+                {
+                    mp_obj_t mp_data;
+                    if (mp_next(&up, &mp_threshold) == MP_U64 &&
+                        mp_next(&up, &mp_extend_by) == MP_U64 &&
+                        mp_next(&up, &mp_data) == MP_BIN &&
+                        mp_next(&up, &mp_rooms) == MP_BIN)
+                    {
+                        ti_raw_t *data = ti_mp_create(
+                                mp_data.via.bin.data,
+                                mp_data.via.n);
+                        if (data)
+                        {
+                            const char *rooms = NULL;
+                            if (mp_rooms.via.bin.n)
+                            {
+                                rooms = malloc(mp_rooms.via.bin.n);
+                                if (!rooms)
+                                {
+                                    ex_set_mem(e);
+                                    ti_val_unassign_drop((ti_val_t *) data);
+                                    return e->nr;
+                                }
+                                memcpy( rooms,
+                                        mp_rooms.via.bin.data,
+                                        mp_rooms.via.bin.n);
+                            }
+
+                            if (mp_extend_by.via.u64 &&
+                                mp_expire.via.i64 >=
+                                now - (time_t)mp_threshold.via.u64)
+                            {
+                                session->expiration = \
+                                        now + (time_t)mp_extend_by.via.u64;
+                                session->flags = (
+                                    TI_SESSION_FLAG_DIRTY |
+                                    TI_SESSION_FLAG_UNPACKED)
+                            }
+                            else
+                            {
+                                session->expiration = mp_expire.via.i64;
+                                session->flags = TI_SESSION_FLAG_UNPACKED;
+                            }
+                            ti_val_drop((ti_val_t *) session->data);
+                            session->data = data;
+                            session->refresh_threshold = mp_threshold.via.u64;
+                            session->refresh_extend_by = mp_extend_by.via.u64;
+                            free(session->rooms);
+                            session->rooms = rooms;
+                            session->rooms_n = mp_rooms.via.bin.n;
+
+                            return 0;
+                        }
+                        ex_set_mem(e);
+                        return e->nr;
+                    }
+                    ex_set(e, EX_BAD_DATA, "invalid session data");
+                    return e->nr;
+                }
+                #define MSG_EXPIRED "session expired"
+                (void) ti_query_warn(query, MSG_EXPIRED, strlen(MSG_EXPIRED));
+                goto new_session;
+            }
+            ex_set(e, EX_BAD_DATA, "invalid session data");
+            return e->nr;
+        }
+        else
+        {
+            if (rc == CRYPTX_ERROR_MEM)
+            {
+                ex_set_mem(e);
+                return e->nr;
+            }
+            ex_set(e, EX_BAD_DATA, "decryption failed: invalid data or key");
+            return e->nr;
+        }
+    }
+new_session:
+    ti_session_init(session);
+    return 0;
 }

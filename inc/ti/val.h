@@ -67,6 +67,7 @@ ti_val_t *ti_val_borrow_any_str(void);
 ti_val_t *ti_val_borrow_tar_gz_str(void);
 ti_val_t *ti_val_borrow_gs_str(void);
 ti_val_t *ti_val_empty_bin(void);
+ti_val_t *ti_val_mpdata_nil(void);
 ti_val_t *ti_val_wrapped_thing_str(void);
 ti_val_t *ti_val_utc_str(void);
 vec_t **ti_val_get_access(ti_val_t *val, ex_t *e, uint64_t *scope_id);

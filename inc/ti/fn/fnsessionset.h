@@ -53,19 +53,26 @@ static int do__session_set(
                     ti_val_str(val));
             return e->nr;
         }
-        if (((ti_raw_t *) val)->n > SESSION_MAX_DATA_BYTES)
+        ti_raw_t *raw = (ti_raw_t *)val;
+        if (raw->n > SESSION_MAX_DATA_BYTES)
         {
             ex_set(e, EX_MAX_QUOTA,
                 "session data exceeds maximum size (%zu bytes)",
                 (size_t) SESSION_MAX_DATA_BYTES);
             return e->nr;
         }
-
-        ti_val_drop((ti_val_t *) session->data);
-        session->expiration = (ti_raw_t *)val;
-        ti_incref(val);
+        if (raw->n)
+        {
+            ti_incref(raw);
+            ti_val_unsafe_drop((ti_val_t *) session->data);
+            session->data = raw;
+        }
+        else
+        {
+            ti_val_unsafe_drop((ti_val_t *) session->data);
+            session->data = (ti_raw_t *)ti_val_mpdata_nil();
+        }
         session->flags |= TI_SESSION_FLAG_DIRTY;
-
         return 0;
     }
 
@@ -180,6 +187,65 @@ static int do__session_set(
 
         session->refresh_threshold = (uint32_t)refresh_threshold;
         session->refresh_extend_by = (uint32_t)refresh_extend_by;
+        session->flags |= TI_SESSION_FLAG_DIRTY;
+        return 0;
+    }
+
+    if (key == (ti_raw_t *)ti_val_borrow_rooms_name())
+    {
+        if (!ti_val_is_array(val))
+        {
+            ex_set(e, EX_TYPE_ERROR,
+                    "session `rooms` must be of "
+                    "type `"TI_VAL_LIST_S"` or `"TI_VAL_TUPLE_S"` but "
+                    "got type `%s` instead"DOC_SESSION_SET,
+                    ti_val_str(val));
+            return e->nr;
+        }
+        vec_t *vec = VARR(val);
+        if (!vec->n)
+        {
+            free(session->rooms);
+            session->rooms = NULL;
+            session->rooms_n = 0;
+            session->flags |= TI_SESSION_FLAG_DIRTY;
+            return 0;
+        }
+        msgpack_sbuffer buffer;
+        msgpack_packer pk;
+        if (mp_sbuffer_alloc_init(&buffer, (vec->n*9)+5, 0))
+        {
+            ex_set_mem(e);
+            return e->nr;
+        }
+        msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+        msgpack_pack_array(&pk, vec->n);
+
+        for (vec_each(vec, ti_val_t, v))
+        {
+            if (!val_is_room(v))
+            {
+                msgpack_sbuffer_destroy(&buffer);
+                ex_set(e, EX_TYPE_ERROR,
+                    "session `rooms` elements must be of "
+                    "type `" TI_VAL_ROOM_S "`; "
+                    "got `%s` instead" DOC_SESSION_SET,
+                    ti_val_str(v));
+                return e->nr;
+            }
+            if (!((ti_room_t *) v)->id)
+            {
+                msgpack_sbuffer_destroy(&buffer);
+                ex_set(e, EX_TYPE_ERROR,
+                    "session `rooms` elements must have an ID" DOC_SESSION_SET);
+                return e->nr;
+            }
+            msgpack_pack_uint64(&pk, ((ti_room_t *) v)->id);
+        }
+
+        free(session->rooms);
+        session->rooms = buffer.data;
+        session->rooms_n = buffer.size;
         session->flags |= TI_SESSION_FLAG_DIRTY;
         return 0;
     }

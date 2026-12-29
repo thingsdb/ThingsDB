@@ -781,11 +781,6 @@ static inline void ti_val_unassign_drop(ti_val_t *val)
         ti_val_unassign_unsafe_drop(val);
 }
 
-static inline _Bool ti_val_is_arr(ti_val_t *val)
-{
-    return val->tp == TI_VAL_ARR;
-}
-
 static inline _Bool ti_val_is_bool(ti_val_t *val)
 {
     return val->tp == TI_VAL_BOOL;

@@ -47,6 +47,7 @@
 
 #define VAL__CMP(__s) ti_raw_eq_strn((*(ti_raw_t **) val), __s, strlen(__s))
 
+static ti_val_t *val__mpdate_nil;
 static ti_val_t *val__empty_bin;
 static ti_val_t *val__empty_str;
 static ti_val_t *val__empty_template;
@@ -105,10 +106,10 @@ ti_val_t *val__anonymous_name;
 /* sessions */
 ti_val_t *val__expiration;
 ti_val_t *val__data;
-ti_val_t *val__rooms;
 ti_val_t *val__refresh;
 ti_val_t *val__threshold;
 ti_val_t *val__extend_by;
+ti_val_t *val__rooms;
 
 /* string */
 ti_val_t *val__sany;
@@ -905,6 +906,7 @@ int ti_val_init_common(void)
 
     ti_qbind_reset(&syntax, TI_QBIND_FLAG_COLLECTION|TI_QBIND_FLAG_THINGSDB);
     val__empty_template =(ti_val_t *)ti_template_create(&syntax, "", 0, &e);
+    val__mpdate_nil = (ti_val_t *)ti_mp_create("\xc0", 1);  /* null */
     val__empty_bin = (ti_val_t *)ti_bin_create(NULL, 0);
     val__empty_str = (ti_val_t *)ti_str_from_str("");
     val__default_re = (ti_val_t *)ti_regex_from_strn("/.*/", 4, &e);
@@ -994,7 +996,7 @@ int ti_val_init_common(void)
         !val__anonymous_name || !val__sano || !val__swrap || !val__suuid ||
         !val__stemplate || !val__empty_template || !val__expiration ||
         !val__data || !val__rooms || val__refresh || !val__threshold ||
-        !val__extend_by)
+        !val__extend_by || !val__mpdate_nil)
     {
         return -1;
     }
@@ -1009,6 +1011,7 @@ void ti_val_drop_common(void)
     ti_val_drop(val__charset_str);
     ti_val_drop(val__default_closure);
     ti_val_drop(val__default_re);
+    ti_val_drop(val__mpdate_nil);
     ti_val_drop(val__empty_bin);
     ti_val_drop(val__empty_str);
     ti_val_drop(val__empty_template);
@@ -1132,6 +1135,12 @@ ti_val_t *ti_val_empty_bin(void)
 {
     ti_incref(val__empty_bin);
     return val__empty_bin;
+}
+
+ti_val_t *ti_val_mpdata_nil(void)
+{
+    ti_incref(val__mpdate_nil);
+    return val__mpdate_nil;
 }
 
 ti_val_t *ti_val_wrap_str(void)

@@ -4,7 +4,7 @@ static int do__f_decrypt(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
     const int nargs = fn_get_nargs(nd);
     ti_raw_t *raw, *key;
-    unsigned char * dec;
+    unsigned char *dec;
     size_t dec_n;
     int rc;
 

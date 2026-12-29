@@ -142,5 +142,4 @@ static inline ti_closure_t *ti_query_on_session_cb(ti_query_t *query, ex_t *e)
     return closure;
 }
 
-
 #endif  /* TI_QUERY_INLINE_H_ */

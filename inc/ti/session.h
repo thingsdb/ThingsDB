@@ -44,4 +44,9 @@ static inline _Bool ti_session_is_dirty(ti_session_t *session)
     return session && (session->flags & TI_SESSION_FLAG_DIRTY);
 }
 
+static inline _Bool ti_session_on_stream(ti_session_t *session)
+{
+    return session->flags & TI_SESSION_FLAG_ON_STREAM;
+}
+
 #endif /* TI_SESSION_H_ */

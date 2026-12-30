@@ -1210,10 +1210,32 @@ static void query__mpdata(ti_query_t *query)
     }
 }
 
-// static int query__handle_dirty_session(ti_query_t *query, ex_t *e)
-// {
+static int query__handle_dirty_session(ti_query_t *query, ex_t *e)
+{
+    assert(session);
+    assert(!(query->flags & TI_QUERY_FLAG_API));  /* never API */
 
-// }
+    ti_session_t *session = query->session;
+    ti_stream_t *stream = query->via.stream;
+
+    if (ti_stream_is_closed(stream))
+        return 0;
+
+    if (ti_stream_is_client(query->via.stream))
+    {
+        uuid_t *scope_uuid = query->collection
+                ? &query->collection->uuid;
+
+        if (!ti_session_on_stream(session))
+        {
+            if (ti_stream_set_session(query->via.stream, session))
+            {
+                ex_set_mem(e);
+                return e->nr;
+            }
+        }
+    }
+}
 
 static int query__response_pkg(ti_query_t *query, ex_t *e)
 {

@@ -130,6 +130,12 @@ static inline int ti_query_test_dict_operation(ti_query_t *query, ex_t *e)
 
 static inline ti_closure_t *ti_query_on_session_cb(ti_query_t *query, ex_t *e)
 {
+    if (query->flags & TI_QUERY_FLAG_API)
+    {
+        ex_set(e, EX_OPERATION,
+            "sessions are not supported over HTTP; use a socket connection");
+        return NULL;
+    }
     ti_closure_t *closure = query->collection
             ? query->collection->on_session_cb
             : ti.on_session_cb;

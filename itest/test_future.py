@@ -284,7 +284,10 @@ class TestFuture(TestBase):
 
         res = await q(r"""//ti
             payload = {ret: [], msg: 'ok'};
-            fut(|payload: {ret: list<str>, msg: str}| payload.ret.push(payload.msg), [payload]);
+            fut(|payload: {
+                ret: list<str>,
+                msg: str
+            } | payload.ret.push(payload.msg), [payload]);
             payload.ret;
         """)
         self.assertEqual(res, ['ok'])

@@ -265,6 +265,7 @@ static int do__f_session_set(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (fn_not_thingsdb_or_collection_scope("session_set", query, e) ||
         ti_query_ensure_session(query, e) ||
         fn_nargs("session_set", DOC_SESSION_SET, 1, nargs, e) ||
+        ti_do_statement(query, nd->children, e) ||
         fn_arg_thing("session_set", DOC_SESSION_SET, 1, query->rval, e))
         return e->nr;
 

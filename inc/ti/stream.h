@@ -9,9 +9,10 @@
 #include <ti/pkg.t.h>
 #include <ti/mpkg.h>
 #include <ti/rpkg.t.h>
-#include <ti/session.t.h>
+#include <ti/session.h>
 #include <ti/stream.t.h>
 #include <ti/user.t.h>
+#include <util/vec.h>
 #include <uv.h>
 
 ti_stream_t *ti_stream_create(ti_stream_enum tp, ti_stream_pkg_cb cb);
@@ -42,6 +43,12 @@ static inline _Bool ti_stream_is_client(ti_stream_t *stream)
             stream->tp == TI_STREAM_TCP_IN_CLIENT ||
             stream->tp == TI_STREAM_PIPE_IN_CLIENT ||
             stream->tp == TI_STREAM_WS_IN_CLIENT);
+}
+
+static inline void ti_stream_drop_sessions(ti_stream_t *stream)
+{
+    vec_destroy(stream->sessions, (vec_destroy_cb)ti_session_drop);
+    stream->sessions = NULL;
 }
 
 #endif /* TI_STREAM_H_ */

@@ -153,6 +153,9 @@ static void clients__on_auth(ti_stream_t *stream, ti_pkg_t *pkg)
         goto finish;
     }
 
+    /* drop session on auth */
+    ti_stream_drop_sessions(stream);
+
     user = mp_token.tp == MP_STR
             ? ti_users_auth_by_token(&mp_token, &e)
             : ti_users_auth(&mp_name, &mp_pass, &e);

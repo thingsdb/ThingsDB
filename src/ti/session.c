@@ -38,16 +38,20 @@ ti_session_t *ti_session_create(uint64_t scope_id)
 void ti_session_reset(ti_session_t *session)
 {
     ti_val_drop((ti_val_t *) session->data);
+    free(session->dec);
     free(session->rooms);
 
     session__set_defaults(session);
     session->flags |= TI_SESSION_FLAG_DIRTY;
+    session->dec = 0;
+    session->dec_n = 0;
 }
 
 void ti_session_destroy(ti_session_t *session)
 {
     ti_val_drop((ti_val_t *) session->data);
     free(session->rooms);
+    free(session->dec);
     free(session);
 }
 

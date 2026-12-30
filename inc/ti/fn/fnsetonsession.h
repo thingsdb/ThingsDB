@@ -99,6 +99,11 @@ static int do__f_set_on_session(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 "`on_session` closure callback must not accept parameters");
             return e->nr;
         }
+
+        closure = (ti_closure_t *)query->rval;
+        if (ti_closure_unbound(closure, e))
+            return e->nr;
+
         if (query->collection)
         {
             ti_collection_t *collection = query->collection;
@@ -109,10 +114,9 @@ static int do__f_set_on_session(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 return e->nr;
             }
             ti_val_drop((ti_val_t *) collection->on_session_cb);
-            closure = collection->on_session_cb = (ti_closure_t *)query->rval;
+            collection->on_session_cb = closure;
             goto set_nil;
         }
-
         task = ti_task_get_task(query->change, ti.thing0);
         if (!task)
         {
@@ -120,7 +124,7 @@ static int do__f_set_on_session(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             return e->nr;
         }
         ti_val_drop((ti_val_t *) &ti.on_session_cb);
-        closure = ti.on_session_cb = (ti_closure_t *)query->rval;
+        ti.on_session_cb = closure;
     }
 
 set_nil:

@@ -105,7 +105,7 @@ void ti_stream_close(ti_stream_t *stream)
     stream->n = 0; /* prevents quick looping allocation function */
     omap_destroy(stream->reqmap, (omap_destroy_cb) &ti_req_cancel);
     stream->reqmap = NULL;
-    vec_destroy(stream->sessions, (vec_destroy_cb)ti_session_drop);
+    ti_stream_drop_sessions(stream);
     ti_stream_drop(stream);
 }
 

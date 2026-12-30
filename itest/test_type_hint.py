@@ -353,6 +353,40 @@ class TestTypeHint(TestBase):
                 r'closure is expecting exactly one statement'):
             await q("set_interface('bad_sig', 'not a valid signature');")
 
+    async def test_set_wrap_interface(self, client: Client):
+        q = client.query
+        res = await q("""//ti
+            set_type('Bar', {});
+            set_type('Foo', {
+                a: || {},
+            });
+
+            set_interface('Foo.a', '|this| -> (list<wrap<any:Bar>>)');
+            interfaces({include_types: true});
+        """)
+        self.assertEqual(res['types'], {
+            'Bar': {
+                'fields': {},
+                'kind': 'type',
+                'methods': {},
+                'name': 'Bar'},
+            'Foo': {
+                'fields': {},
+                'kind': 'type',
+                'methods': {'a': {
+                    'kind': 'method',
+                    'name': 'a',
+                    'owner': 'Foo',
+                    'params': [{
+                        'name': 'this',
+                        'type': 'Foo'
+                    }],
+                    'returns': 'list<wrap<any:Bar>>'
+                }},
+                'name': 'Foo'
+            }
+        })
+
 
 if __name__ == '__main__':
     run_test(TestTypeHint())

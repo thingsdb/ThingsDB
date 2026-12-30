@@ -237,6 +237,17 @@ ti_collection_t *ti_collections_get_by_strn(const char *str, size_t n)
 }
 
 /* returns a weak reference */
+ti_collection_t *ti_collections_get_by_strne(const char *str, size_t n, ex_t *e)
+{
+    for (vec_each(collections->vec, ti_collection_t, collection))
+        if (ti_raw_eq_strn(collection->name, str, n))
+            return collection;
+    ex_set(e, EX_LOOKUP_ERROR, "collection `%.*s` not found", (int)n, str);
+    return NULL;
+}
+
+
+/* returns a weak reference */
 ti_collection_t *ti_collections_get_by_id(const uint64_t id)
 {
     for (vec_each(collections->vec, ti_collection_t, collection))
@@ -256,16 +267,10 @@ ti_collection_t *ti_collections_get_by_val(ti_val_t *val, ex_t *e)
     {
     case TI_VAL_NAME:
     case TI_VAL_STR:
-        collection = ti_collections_get_by_strn(
+        collection = ti_collections_get_by_strne(
                 (const char *)((ti_raw_t *)val)->data,
-                ((ti_raw_t *)val)->n);
-        if (!collection)
-            ex_set(
-                e,
-                EX_LOOKUP_ERROR,
-                "collection `%.*s` not found",
                 ((ti_raw_t *)val)->n,
-                (char *)((ti_raw_t *)val)->data);
+                e);
         break;
     case TI_VAL_INT:
         {

@@ -10,10 +10,38 @@
 #include <ti/session.t.h>
 #include <ti/uuid.t.h>
 
-int ti_session_pack(
-        ti_session_t *session,
+ti_session_t *ti_session_create(uint64_t scope_id);
+void ti_session_reset(ti_session_t *session);
+void ti_session_destroy(ti_session_t *session);
+ti_session_t *ti_session_from_dec(
+        uint64_t scope_id,
+        const void *dec,
+        size_t dec_n,
+        ex_t *e);
+ti_session_t *ti_session_from_enc(
+        uint64_t scope_id,
+        const void *enc,
+        size_t enc_n,
         uuid_t *scope_uuid,
         uuid_t *user_uuid,
         ex_t *e);
+int ti_session_pack(ti_session_t *session);
+int ti_session_enc(
+        ti_session_t *session,
+        unsigned char **out,
+        size_t *out_n,
+        uuid_t *scope_uuid,
+        uuid_t *user_uuid);
+
+static inline void ti_session_drop(ti_session_t *session)
+{
+    if (session && !--session->ref)
+        ti_session_destroy(session);
+}
+
+static inline _Bool ti_session_is_dirty(ti_session_t *session)
+{
+    return session && (session->flags & TI_SESSION_FLAG_DIRTY);
+}
 
 #endif /* TI_SESSION_H_ */

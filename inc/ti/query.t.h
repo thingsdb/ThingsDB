@@ -94,14 +94,14 @@ struct ti_query_s
     ti_change_t *change;        /* with reference, only when a change is
                                    required otherwise NULL
                                 */
-    ti_commit_t *commit;             /* NULL if no migration change */
+    ti_commit_t *commit;        /* NULL if no migration change */
     vec_t *immutable_cache;     /* ti_val_t, Only for immutable and collection
                                    independent variable and temporary used for
                                    procedures to populate the closure arguments
                                 */
     link_t futures;             /* place to store futures */
     util_time_t time;           /* time query duration */
-    ti_session_t session;
+    ti_session_t *session;      /* session or NULL */
 };
 
 #endif /* TI_QUERY_T_H_ */

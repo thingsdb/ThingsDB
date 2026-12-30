@@ -3696,6 +3696,41 @@ fail:
 }
 
 /*
+ * Returns 0 on success
+ */
+static int ctask__set_on_session(ti_thing_t *thing, mp_unp_t *up)
+{
+    ti_collection_t *collection = thing->collection;
+    ti_closure_t *closure = NULL;
+    ti_val_t *val;
+    ti_vup_t vup = {
+        .isclient = false,
+        .collection = collection,
+        .up = up,
+    };
+
+    val = ti_val_from_vup(&vup);
+    if (!val)
+    {
+        log_critical("task `set_on_session`: invalid format");
+        return -1;
+    }
+    if (ti_val_is_closure(val))
+        closure = (ti_closure_t *)val;
+    else if (ti_val_is_nil(val))
+        ti_val_unsafe_drop(val);
+    else
+    {
+        log_critical("task `set_on_session`: missing closure or nil");
+        return -1;
+    }
+
+    ti_val_drop((ti_val_t *) collection->on_session_cb);
+    collection->on_session_cb = closure;
+    return 0;
+}
+
+/*
  * Unpacker should be at point 'task': ...
  */
 int ti_ctask_run(ti_thing_t *thing, mp_unp_t *up)
@@ -3808,6 +3843,8 @@ int ti_ctask_run(ti_thing_t *thing, mp_unp_t *up)
     case TI_TASK_DICT_CLEAR:        return ctask__dict_clear(thing, up);
     case TI_TASK_MOD_TYPE_ROW:      return ctask__mod_type_row(thing, up);
     case TI_TASK_MOD_TYPE_NRO:      return ctask__mod_type_nro(thing, up);
+    case TI_TASK_ENABLE_SESSIONS:   break;
+    case TI_TASK_SET_ON_SESSION:    return ctask__set_on_session(thing, up);
     }
 
     log_critical("unknown collection task: %"PRIu64, mp_task.via.u64);

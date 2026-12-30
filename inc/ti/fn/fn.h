@@ -124,6 +124,7 @@ int fn_arg_bool_err(
         int argn,
         ti_val_t *val,
         ex_t *e);
+int fn_pack(ti_query_t *query, cleri_node_t *nd, ex_t *e);
 
 static inline int fn_get_nargs(cleri_node_t *nd)
 {

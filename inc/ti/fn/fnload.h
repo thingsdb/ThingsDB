@@ -2,8 +2,8 @@
 
 static int do__f_load(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
-    mp_unp_t up;
     const int nargs = fn_get_nargs(nd);
+    mp_unp_t up;
     ti_raw_t *mpdata;
     ti_val_t *val;
     ti_vup_t vup = {

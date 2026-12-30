@@ -851,7 +851,7 @@ int ti_collection_unpack(
         return e->nr;
     }
 
-    if (mp_schema.via.u64 != TI_EXPORT_SCHEMA_V1500)
+    if (mp_schema.via.u64 != TI_EXPORT_SCHEMA_V1700)
     {
         ex_set(e, EX_VALUE_ERROR,
                 "export with unknown schema `%"PRIu64"`",

@@ -4,17 +4,14 @@ typedef struct
 {
     ex_t *e;
     ti_session_t *session;
+    ti_collection_t *collection;  /* NULL when ti scope, just for checking */
 } session__walk_t;
-
-#define SESSION_MAX_DATA_BYTES (4U * 1024U * 1024U)  /* 4 MiB */
-#define SESSION_MAX_REFRESH_SEC (30LL * 24 * 3600)
 
 static int do__session_set(
         ti_raw_t *key,
         ti_val_t *val,
         session__walk_t *w)
 {
-    const unsigned int min_expiration_offset = 60;  /* one minute minimun */
     ex_t *e = w->e;
     ti_session_t *session = w->session;
 
@@ -97,11 +94,11 @@ static int do__session_set(
         }
         ti_thing_t *refresh = (ti_thing_t *)val;
         ti_val_t *threshold = ti_thing_val_weak_by_name(
-                thing,
-                (ti_name_t *)ti_val_borrow_threshold_name())
+                refresh,
+                (ti_name_t *)ti_val_borrow_threshold_name());
         ti_val_t *extend_by = ti_thing_val_weak_by_name(
-                thing,
-                (ti_name_t *)ti_val_borrow_extend_by_name())
+                refresh,
+                (ti_name_t *)ti_val_borrow_extend_by_name());
 
         if (!threshold)
         {
@@ -193,6 +190,12 @@ static int do__session_set(
 
     if (key == (ti_raw_t *)ti_val_borrow_rooms_name())
     {
+        if (!w->collection)
+        {
+            ex_set(e, EX_OPERATION,
+                "session rooms are only allowed in a `@collection` scope");
+            return e->nr;
+        }
         if (!ti_val_is_array(val))
         {
             ex_set(e, EX_TYPE_ERROR,
@@ -223,7 +226,7 @@ static int do__session_set(
 
         for (vec_each(vec, ti_val_t, v))
         {
-            if (!val_is_room(v))
+            if (!ti_val_is_room(v))
             {
                 msgpack_sbuffer_destroy(&buffer);
                 ex_set(e, EX_TYPE_ERROR,
@@ -244,7 +247,7 @@ static int do__session_set(
         }
 
         free(session->rooms);
-        session->rooms = buffer.data;
+        session->rooms = (unsigned char *)buffer.data;
         session->rooms_n = buffer.size;
         session->flags |= TI_SESSION_FLAG_DIRTY;
         return 0;
@@ -256,11 +259,9 @@ static int do__session_set(
     return e->nr;
 }
 
-
 static int do__f_session_set(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
     const int nargs = fn_get_nargs(nd);
-    ti_thing_t *options;
     if (fn_not_thingsdb_or_collection_scope("session_set", query, e) ||
         ti_query_ensure_session(query, e) ||
         fn_nargs("session_set", DOC_SESSION_SET, 1, nargs, e) ||
@@ -268,7 +269,8 @@ static int do__f_session_set(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     session__walk_t w = {
-            .session = &query->session,
+            .session = query->session,
+            .collection = query->collection,
             .e = e,
     };
     if (ti_thing_walk(
@@ -277,6 +279,6 @@ static int do__f_session_set(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         return e->nr;
 
     ti_val_unsafe_drop(query->rval);
-    query->rval = ti_nil_get();
+    query->rval = (ti_val_t *)ti_nil_get();
     return e->nr;
 }

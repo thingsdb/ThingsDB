@@ -14,6 +14,7 @@ const char *ti_proto_str(ti_proto_enum_t tp)
     case TI_PROTO_CLIENT_ROOM_LEAVE:        return "CLIENT_ROOM_LEAVE";
     case TI_PROTO_CLIENT_ROOM_EMIT:         return "CLIENT_ROOM_EMIT";
     case TI_PROTO_CLIENT_ROOM_DELETE:       return "CLIENT_ROOM_DELETE";
+    case TI_PROTO_CLIENT_SESSION:           return "CLIENT_SESSION";
 
     case TI_PROTO_CLIENT_RES_PONG:          return "CLIENT_RES_PONG";
     case TI_PROTO_CLIENT_RES_OK:            return "CLIENT_RES_OK";
@@ -31,6 +32,7 @@ const char *ti_proto_str(ti_proto_enum_t tp)
     case TI_PROTO_CLIENT_REQ_EMIT:          return "CLIENT_REQ_EMIT";
     case TI_PROTO_CLIENT_REQ_EMIT_PEER:     return "CLIENT_REQ_EMIT_PEER";
     case TI_PROTO_CLIENT_REQ_USER_INFO:     return "CLIENT_REQ_USER_INFO";
+    case TI_PROTO_CLIENT_REQ_SESSION:       return "CLIENT_REQ_SESSION";
 
     case TI_PROTO_MODULE_CONF:              return "MODULE_CONF";
     case TI_PROTO_MODULE_CONF_OK:           return "MODULE_CONF_OK";

@@ -134,11 +134,17 @@ static inline ti_closure_t *ti_query_on_session_cb(ti_query_t *query, ex_t *e)
             ? query->collection->on_session_cb
             : ti.on_session_cb;
 
-    if (!closure)
+    /* usually you can't have a closue without `uuid` set; however, we must
+     * check `ti_uuid_is_set` for when an export is loaded;
+     * (sessions might be disabled on this thingsdb) */
+    if (!closure || !ti_uuid_is_set(&ti.uuid))
+    {
         ex_set(e, EX_OPERATION,
             "no `on_session` closure callback is configured; "
             "call `set_on_session(||nil)` once for a minimal callback "
             "with a default session"DOC_SET_ON_SESSION);
+        return NULL;
+    }
     return closure;
 }
 

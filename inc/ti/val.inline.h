@@ -1058,11 +1058,6 @@ static inline _Bool ti_val_is_mut_locked(ti_val_t *val)
 /*
  * Names
  */
-static inline ti_val_t *ti_val_data_name(void)
-{
-    return ti_incref(val__data_name), val__data_name;
-}
-
 static inline ti_val_t *ti_val_time_name(void)
 {
     return ti_incref(val__time_name), val__time_name;
@@ -1176,6 +1171,36 @@ static inline ti_val_t *ti_val_borrow_threshold_name(void)
 static inline ti_val_t *ti_val_borrow_extend_by_name(void)
 {
     return val__extend_by;
+}
+
+static inline ti_val_t *ti_val_expiration_name(void)
+{
+    return ti_incref(val__expiration), val__expiration;
+}
+
+static inline ti_val_t *ti_val_data_name(void)
+{
+    return ti_incref(val__data), val__data;
+}
+
+static inline ti_val_t *ti_val_rooms_name(void)
+{
+    return ti_incref(val__rooms), val__rooms;
+}
+
+static inline ti_val_t *ti_val_refresh_name(void)
+{
+    return ti_incref(val__refresh), val__refresh;
+}
+
+static inline ti_val_t *ti_val_threshold_name(void)
+{
+    return ti_incref(val__threshold), val__threshold;
+}
+
+static inline ti_val_t *ti_val_extend_by_name(void)
+{
+    return ti_incref(val__extend_by), val__extend_by;
 }
 
 static inline ti_val_t *ti_val_borrow_module_name(void)

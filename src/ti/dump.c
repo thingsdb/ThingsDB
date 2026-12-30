@@ -368,6 +368,18 @@ static int dump__write_named_rooms(smap_t *named_rooms, msgpack_packer *pk)
     return smap_values(named_rooms, (smap_val_cb) dump__named_rooms_cb, pk);
 }
 
+static int dump__write_set_on_session(ti_closure_t *cb, msgpack_packer *pk)
+{
+    if (!cb)
+        return 0;
+    return -(
+        msgpack_pack_array(pk, 2) ||
+
+        msgpack_pack_uint8(pk, TI_TASK_SET_ON_SESSION) ||
+        ti_val_to_store_pk((ti_val_t *)cb, pk)
+    );
+}
+
 static size_t dump__count_tasks(ti_collection_t *collection)
 {
     size_t n = 1;  /* first is the root */
@@ -381,6 +393,7 @@ static size_t dump__count_tasks(ti_collection_t *collection)
     smap_values(collection->types->smap, (smap_val_cb) dump__type_count_cb, &n);
     n += collection->procedures->n;
     n += collection->named_rooms->n;
+    n += !!collection->on_session_cb;
     return n;
 }
 
@@ -403,7 +416,7 @@ ti_raw_t *ti_dump_collection(ti_collection_t *collection)
 
     msgpack_pack_array(&pk, 2 + n);
 
-    msgpack_pack_uint16(&pk, TI_EXPORT_SCHEMA_V1500);
+    msgpack_pack_uint16(&pk, TI_EXPORT_SCHEMA_V1700);
     mp_pack_str(&pk, TI_VERSION);
 
     (void) imap_walk(collection->things, (imap_cb) dump__mark_new, NULL);
@@ -417,7 +430,8 @@ ti_raw_t *ti_dump_collection(ti_collection_t *collection)
         dump__write_relations(collection->types, &pk) ||
         dump__write_rows(collection->types, &pk) ||
         dump__write_procedures(collection->procedures, &pk) ||
-        dump__write_named_rooms(collection->named_rooms, &pk))
+        dump__write_named_rooms(collection->named_rooms, &pk) ||
+        dump__write_set_on_session(collection->on_session_cb, &pk))
     {
         /* failed, free buffer and remove marks */
         free(buffer.data);

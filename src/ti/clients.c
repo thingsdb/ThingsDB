@@ -307,6 +307,8 @@ query:
         ti_query_parse(query, mp_query.via.str.data, mp_query.via.str.n, &e))
         goto finish;
 
+    query->session = ti_stream_get_session(stream, ti_query_scope_id(query));
+
     if (ti_query_wse(query))
     {
         assert(scope.tp != TI_SCOPE_NODE);
@@ -480,6 +482,14 @@ static void clients__on_user_info(ti_stream_t *stream, ti_pkg_t *pkg)
     if (clients__check(user, &e))
         goto on_error;
 
+    if (ti.node->status <= TI_NODE_STAT_SYNCHRONIZING)
+    {
+        ex_set(&e, EX_NODE_ERROR,
+                TI_NODE_ID" is not ready to handle user_info requests",
+                ti.node->id);
+        goto on_error;
+    }
+
     ti_raw_t *mpdata = (ti_raw_t *)ti_user_as_mpval(user);
     if (!mpdata)
     {
@@ -499,12 +509,116 @@ static void clients__on_user_info(ti_stream_t *stream, ti_pkg_t *pkg)
 
 on_error:
     ti_pkg_t *resp = ti_pkg_client_err(pkg->id, &e);
-    if (!resp)
+    if (!resp || ti_stream_write_pkg(stream, resp))
     {
+        free(resp);
         log_error(EX_MEMORY_S);
+    }
+}
+
+static void clients__on_session(ti_stream_t *stream, ti_pkg_t *pkg)
+{
+    ex_t e = {0};
+    ti_user_t *user = stream->via.user;
+    ti_pkg_t *resp;
+    ti_scope_t scope;
+    vec_t *access_;
+    uuid_t *scope_uuid;
+    ti_session_t *session;
+    ti_closure_t *on_ssession_cb;
+    mp_unp_t up;
+    mp_obj_t obj, mp_enc;
+    uint64_t scope_id;
+
+    if (clients__check(user, &e) || ti_scope_init_pkg(&scope, pkg, &e))
+        goto on_error;
+
+    if (ti.node->status <= TI_NODE_STAT_SYNCHRONIZING)
+    {
+        ex_set(&e, EX_NODE_ERROR,
+                TI_NODE_ID" is not ready to handle emit requests",
+                ti.node->id);
+        goto on_error;
+    }
+
+    switch (scope.tp)
+    {
+    case TI_SCOPE_THINGSDB:
+        access_ = ti.access_thingsdb;
+        scope_uuid = &ti.uuid;
+        scope_id = TI_SCOPE_THINGSDB;
+        on_ssession_cb = ti.on_session_cb;
+        break;
+    case TI_SCOPE_NODE:
+        ex_set(&e, EX_OPERATION, "invalid `session` scope");
+        goto on_error;
+    case TI_SCOPE_COLLECTION:
+    {
+        ti_collection_t *collection = ti_collections_get_by_strne(
+                scope.via.collection_name.name,
+                scope.via.collection_name.sz,
+                &e);
+        if (!collection)
+            goto on_error;
+        access_ = collection->access;
+        scope_uuid = &collection->uuid;
+        scope_id = collection->id;
+        on_ssession_cb = collection->on_session_cb;
+        break;
+    }
+    default:
+        assert(0);
         return;
     }
-    if (ti_stream_write_pkg(stream, resp))
+
+    if (ti_access_check_err(access_, user, 0, &e))
+        goto on_error;
+
+    if (!on_ssession_cb)
+    {
+        ex_set(&e, EX_OPERATION,
+            "no `on_session` closure callback is configured; "
+            "call `set_on_session(||nil)` once for a minimal callback "
+            "with a default session"DOC_SET_ON_SESSION);
+        goto on_error;
+    }
+
+    mp_unp_init(&up, pkg->data, pkg->n);
+
+    mp_next(&up, &obj);     /* array with at least size 1 */
+    mp_skip(&up);           /* scope */
+
+    if (obj.via.sz < 2 || mp_next(&up, &mp_enc) != MP_BIN || !mp_enc.via.bin.n)
+    {
+        ex_set(&e, EX_BAD_DATA, "missing `session` payload");
+        goto on_error;
+    }
+
+    session = ti_session_from_enc(
+            scope_id,
+            mp_enc.via.bin.data,
+            mp_enc.via.bin.n,
+            scope_uuid,
+            &user->uuid,
+            &e);
+
+    if (!session)
+        goto on_error;
+
+    if (!ti_stream_set_session(stream, session))
+    {
+        ex_set_mem(&e);
+        ti_session_drop(session);
+        goto on_error;
+    }
+
+    resp = ti_pkg_new(pkg->id, TI_PROTO_CLIENT_RES_OK, NULL, 0);
+    goto finish;
+
+on_error:
+    resp = ti_pkg_client_err(pkg->id, &e);
+finish:
+    if (!resp || ti_stream_write_pkg(stream, resp))
     {
         free(resp);
         log_error(EX_MEMORY_S);
@@ -565,6 +679,8 @@ static void clients__on_run(ti_stream_t *stream, ti_pkg_t *pkg)
     if (ti_access_check_err(access_, query->user, TI_AUTH_RUN, &e))
         goto finish;
 
+    query->session = ti_stream_get_session(stream, ti_query_scope_id(query));
+
     if (ti_query_wse(query))
     {
         if (ti_access_check_err(access_, query->user, TI_AUTH_CHANGE, &e) ||
@@ -622,6 +738,9 @@ void ti_clients_pkg_cb(ti_stream_t *stream, ti_pkg_t *pkg)
         break;
     case TI_PROTO_CLIENT_REQ_USER_INFO:
         clients__on_user_info(stream, pkg);
+        break;
+    case TI_PROTO_CLIENT_REQ_SESSION:
+        clients__on_session(stream, pkg);
         break;
     case _TI_PROTO_CLIENT_DEP_35:  /* deprecated watch request */
     case _TI_PROTO_CLIENT_DEP_36:  /* deprecated watch request */

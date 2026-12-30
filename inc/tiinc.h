@@ -71,6 +71,12 @@
  * Export dump schema
  */
 #define TI_EXPORT_SCHEMA_V1500 1500U
+#define TI_EXPORT_SCHEMA_V1700 1700U
+
+
+/* maximum session values */
+#define SESSION_MAX_DATA_BYTES (4U * 1024U * 1024U)  /* 4 MiB */
+#define SESSION_MAX_REFRESH_SEC (30LL * 24 * 3600)
 
 /*
  * If a system has a WORDSIZE of 64 bits, we can take advantage of storing

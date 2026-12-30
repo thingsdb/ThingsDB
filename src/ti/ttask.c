@@ -1807,6 +1807,114 @@ static int ttask__set_password(mp_unp_t *up)
     return 0;
 }
 
+/*
+ * Returns 0 on success
+ */
+static int ttask__enable_sessions(mp_unp_t *up)
+{
+    const size_t uuid_sz = sizeof(uuid_t);
+    mp_obj_t obj, mp_uuid, mp_id;
+
+    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 3 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_uuid) != MP_BIN || mp_uuid.via.bin.n != uuid_sz)
+    {
+        log_critical("task `enable_sessions`: invalid format");
+        return -1;
+    }
+
+    /* ThingsDB scope */
+    memcpy(ti.uuid, mp_uuid.via.bin.data, mp_uuid.via.bin.n);
+
+    /* Users */
+    if (mp_skip(up) != MP_STR ||
+        mp_next(up, &obj) != MP_MAP)
+    {
+        log_critical("task `enable_sessions`: invalid format");
+        return -1;
+    }
+
+    for (size_t i = obj.via.sz; i; i--)
+    {
+        ti_user_t *user;
+        if (mp_next(up, &mp_id) != MP_U64 ||
+            mp_next(up, &mp_uuid) != MP_BIN || mp_uuid.via.bin.n != uuid_sz)
+        {
+            log_critical("task `enable_sessions`: invalid format");
+            return -1;
+        }
+        user = ti_users_get_by_id(mp_id.via.u64);
+        if (!user)
+        {
+            log_critical("task `enable_sessions`: user not found");
+            continue;
+        }
+        memcpy(user->uuid, mp_uuid.via.bin.data, mp_uuid.via.bin.n);
+    }
+
+    /* Collections */
+    if (mp_skip(up) != MP_STR ||
+        mp_next(up, &obj) != MP_MAP)
+    {
+        log_critical("task `enable_sessions`: invalid format");
+        return -1;
+    }
+
+    for (size_t i = obj.via.sz; i; i--)
+    {
+        ti_collection_t *collection;
+        if (mp_next(up, &mp_id) != MP_U64 ||
+            mp_next(up, &mp_uuid) != MP_BIN || mp_uuid.via.bin.n != uuid_sz)
+        {
+            log_critical("task `enable_sessions`: invalid format");
+            return -1;
+        }
+        collection = ti_collections_get_by_id(mp_id.via.u64);
+        if (!collection)
+        {
+            log_critical("task `enable_sessions`: collection not found");
+            continue;
+        }
+        memcpy(collection->uuid, mp_uuid.via.bin.data, mp_uuid.via.bin.n);
+    }
+
+    return 0;
+}
+
+/*
+ * Returns 0 on success
+ */
+static int ttask__set_on_session(mp_unp_t *up)
+{
+    ti_closure_t *closure = NULL;
+    ti_val_t *val;
+    ti_vup_t vup = {
+        .isclient = false,
+        .collection = NULL,
+        .up = up,
+    };
+
+    val = ti_val_from_vup(&vup);
+    if (!val)
+    {
+        log_critical("task `set_on_session`: invalid format");
+        return -1;
+    }
+    if (ti_val_is_closure(val))
+        closure = (ti_closure_t *)val;
+    else if (ti_val_is_nil(val))
+        ti_val_unsafe_drop(val);
+    else
+    {
+        log_critical("task `set_on_session`: missing closure or nil");
+        return -1;
+    }
+
+    ti_val_drop((ti_val_t *) ti.on_session_cb);
+    ti.on_session_cb = closure;
+    return 0;
+}
+
 int ti_ttask_run(ti_change_t *change, mp_unp_t *up)
 {
     mp_obj_t obj, mp_task;
@@ -1917,6 +2025,8 @@ int ti_ttask_run(ti_change_t *change, mp_unp_t *up)
     case TI_TASK_DICT_CLEAR:        break;
     case TI_TASK_MOD_TYPE_ROW:      break;
     case TI_TASK_MOD_TYPE_NRO:      break;
+    case TI_TASK_ENABLE_SESSIONS:   return ttask__enable_sessions(up);
+    case TI_TASK_SET_ON_SESSION:    return ttask__set_on_session(up);
     }
 
     log_critical("unknown thingsdb task: %"PRIu64, mp_task.via.u64);

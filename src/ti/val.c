@@ -47,7 +47,7 @@
 
 #define VAL__CMP(__s) ti_raw_eq_strn((*(ti_raw_t **) val), __s, strlen(__s))
 
-static ti_val_t *val__mpdate_nil;
+static ti_val_t *val__mpdata_nil;
 static ti_val_t *val__empty_bin;
 static ti_val_t *val__empty_str;
 static ti_val_t *val__empty_template;
@@ -83,7 +83,6 @@ static ti_val_t *val__charset_str;
 
 /* name */
 ti_val_t *val__async_name;
-ti_val_t *val__data_name;
 ti_val_t *val__time_name;
 ti_val_t *val__year_name;
 ti_val_t *val__month_name;
@@ -906,7 +905,8 @@ int ti_val_init_common(void)
 
     ti_qbind_reset(&syntax, TI_QBIND_FLAG_COLLECTION|TI_QBIND_FLAG_THINGSDB);
     val__empty_template =(ti_val_t *)ti_template_create(&syntax, "", 0, &e);
-    val__mpdate_nil = (ti_val_t *)ti_mp_create("\xc0", 1);  /* null */
+    static const unsigned char mp_nil_data[] = { 0xc0 }; /* MessagePack nil */
+    val__mpdata_nil = (ti_val_t *) ti_mp_create(mp_nil_data, sizeof(mp_nil_data));
     val__empty_bin = (ti_val_t *)ti_bin_create(NULL, 0);
     val__empty_str = (ti_val_t *)ti_str_from_str("");
     val__default_re = (ti_val_t *)ti_regex_from_strn("/.*/", 4, &e);
@@ -948,7 +948,6 @@ int ti_val_init_common(void)
 
     /* names */
     val__async_name = (ti_val_t *)ti_names_from_str_slow("async");
-    val__data_name = (ti_val_t *)ti_names_from_str_slow("data");
     val__time_name = (ti_val_t *)ti_names_from_str_slow("time");
     val__year_name = (ti_val_t *)ti_names_from_str_slow("year");
     val__month_name = (ti_val_t *)ti_names_from_str_slow("month");
@@ -991,12 +990,12 @@ int ti_val_init_common(void)
         !val__module_name || !val__deep_name || !val__load_name ||
         !val__beautify_name || !val__parent_name || !val__parent_type_name ||
         !val__key_name || !val__key_type_name || !val__flags_name ||
-        !val__data_name || !val__time_name || !val__re_email || !val__sdict ||
+        !val__time_name || !val__re_email || !val__sdict ||
         !val__smodule || !val__re_url || !val__re_tel || !val__async_name ||
         !val__anonymous_name || !val__sano || !val__swrap || !val__suuid ||
         !val__stemplate || !val__empty_template || !val__expiration ||
-        !val__data || !val__rooms || val__refresh || !val__threshold ||
-        !val__extend_by || !val__mpdate_nil)
+        !val__data || !val__rooms || !val__refresh || !val__threshold ||
+        !val__extend_by || !val__mpdata_nil)
     {
         return -1;
     }
@@ -1011,7 +1010,7 @@ void ti_val_drop_common(void)
     ti_val_drop(val__charset_str);
     ti_val_drop(val__default_closure);
     ti_val_drop(val__default_re);
-    ti_val_drop(val__mpdate_nil);
+    ti_val_drop(val__mpdata_nil);
     ti_val_drop(val__empty_bin);
     ti_val_drop(val__empty_str);
     ti_val_drop(val__empty_template);
@@ -1139,8 +1138,8 @@ ti_val_t *ti_val_empty_bin(void)
 
 ti_val_t *ti_val_mpdata_nil(void)
 {
-    ti_incref(val__mpdate_nil);
-    return val__mpdate_nil;
+    ti_incref(val__mpdata_nil);
+    return val__mpdata_nil;
 }
 
 ti_val_t *ti_val_wrap_str(void)
@@ -1182,18 +1181,15 @@ vec_t **ti_val_get_access(ti_val_t *val, ex_t *e, uint64_t *scope_id)
         *scope_id = TI_SCOPE_NODE;
         return &ti.access_node;
     case TI_SCOPE_COLLECTION:
-        collection = ti_collections_get_by_strn(
+        collection = ti_collections_get_by_strne(
                 scope.via.collection_name.name,
-                scope.via.collection_name.sz);
+                scope.via.collection_name.sz,
+                e);
         if (collection)
         {
             *scope_id = collection->id;
             return &collection->access;
         }
-
-        ex_set(e, EX_LOOKUP_ERROR, "collection `%.*s` not found",
-                (int) scope.via.collection_name.sz,
-                scope.via.collection_name.name);
         return NULL;
     }
     assert(0);

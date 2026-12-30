@@ -298,7 +298,6 @@ stop:
     {
         rc = EXIT_FAILURE;
     }
-
     ti_destroy();
 
     /* cleanup global curl */

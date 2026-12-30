@@ -288,16 +288,12 @@ int ti_scope_id(ti_scope_t *scope, uint64_t *scope_id, ex_t *e)
         *scope_id = scope->tp;
         return e->nr;
     case TI_SCOPE_COLLECTION:
-        collection = ti_collections_get_by_strn(
+        collection = ti_collections_get_by_strne(
                 scope->via.collection_name.name,
-                scope->via.collection_name.sz);
+                scope->via.collection_name.sz,
+                e);
         if (collection)
             *scope_id = collection->id;
-        else
-            ex_set(e, EX_LOOKUP_ERROR, "collection `%.*s` not found",
-                (int) scope->via.collection_name.sz,
-                scope->via.collection_name.name);
-
         return e->nr;
     }
     assert(0);
@@ -306,8 +302,6 @@ int ti_scope_id(ti_scope_t *scope, uint64_t *scope_id, ex_t *e)
 
 ti_collection_t *ti_scope_get_collection(ti_scope_t *scope, ex_t *e)
 {
-    ti_collection_t *collection;
-
     switch (scope->tp)
     {
     case TI_SCOPE_THINGSDB:
@@ -315,15 +309,10 @@ ti_collection_t *ti_scope_get_collection(ti_scope_t *scope, ex_t *e)
         ex_set(e, EX_BAD_DATA, "expecting a `collection` scope");
         return NULL;
     case TI_SCOPE_COLLECTION:
-        collection = ti_collections_get_by_strn(
+        return ti_collections_get_by_strne(
                 scope->via.collection_name.name,
-                scope->via.collection_name.sz);
-        if (!collection)
-            ex_set(e, EX_LOOKUP_ERROR, "collection `%.*s` not found",
-                (int) scope->via.collection_name.sz,
-                scope->via.collection_name.name);
-
-        return collection;
+                scope->via.collection_name.sz,
+                e);
     }
     assert(0);
     return NULL;

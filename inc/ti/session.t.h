@@ -12,32 +12,26 @@ typedef struct ti_session_s ti_session_t;
 
 enum
 {
-    TI_SESSION_FLAG_DIRTY       = 1<<0,
-    TI_SESSION_FLAG_UNPACKED         = 1<<1,
-}
+    TI_SESSION_FLAG_DIRTY           = 1<<0,
+    TI_SESSION_FLAG_ON_STREAM       = 1<<1,
+};
 
 struct ti_session_s
 {
+    uint32_t ref;
     int flags;
+    uint64_t scope_id;
+
     time_t expiration;
     uint32_t refresh_threshold;
-    uint32_t refresh_extend_by;
-    ti_raw_t *data;     /* mpdata<any> */
-    const char *rooms;  /* mpdata<list<int>> or NULL */
-    size_t rooms_n;
+    uint32_t refresh_extend_by;     /* when 0, no auto-refresh */
+    ti_raw_t *data;                 /* mpdata<any> */
 
-    const char *enc;    /* encrypted session data or NULL */
-    size_t *enc_n;      /* length of enc */
-}
+    unsigned char *rooms;           /* mpdata<list<int>> or NULL */
+    size_t rooms_n;                 /* length of mpdata, not number of rooms */
 
-static inline ti_session_is_dirty(ti_session_t *session)
-{
-    return session->flags & TI_SESSION_FLAG_DIRTY;
-}
-
-static inline ti_session_is_unpacked(ti_session_t *session)
-{
-    return session->flags & TI_SESSION_FLAG_UNPACKED;
-}
+    unsigned char *dec;             /* cached payload */
+    size_t dec_n;                   /* length of enc */
+};
 
 #endif /* TI_SESSION_T_H_ */

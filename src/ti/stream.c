@@ -340,6 +340,49 @@ size_t ti_stream_client_connections(void)
     return stream__client_connections;
 }
 
+ti_session_t *ti_stream_get_session(ti_stream_t *stream, uint64_t scope_id)
+{
+    if (!stream->sessions)
+        return NULL;
+
+    for (vec_each(stream->sessions, ti_session_t, session))
+    {
+        if (session->scope_id == scope_id)
+        {
+            ti_incref(session);
+            return session;
+        }
+    }
+    return NULL;
+}
+
+/* steals a reference if set */
+int ti_stream_set_session(ti_stream_t *stream, ti_session_t *session)
+{
+    if (!stream->sessions)
+    {
+        if (vec_push_create(&stream->sessions, session))
+            return -1;
+        goto done;
+    }
+
+    for (vec_each_addr(stream->sessions, ti_session_t, session_addr))
+    {
+        if ((*session_addr)->scope_id == session->scope_id)
+        {
+            ti_session_drop(*session_addr);
+            *session_addr = session;
+            goto done;
+        }
+    }
+
+    if (vec_push(&stream->sessions, session))
+        return -1;
+done:
+    session->flags |= TI_SESSION_FLAG_ON_STREAM;
+    return 0;
+}
+
 static void stream__write_pkg_cb(ti_write_t *req, ex_enum status)
 {
     (void)(status);     /* errors are logged by ti__write_cb() */

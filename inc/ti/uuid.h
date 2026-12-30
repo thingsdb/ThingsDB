@@ -43,7 +43,7 @@ static inline void ti_uuid_unset(uuid_t *uuid)
 static inline _Bool ti_uuid_is_set(uuid_t *uuid)
 {
     static const uuid_t zero = {0};
-    return memcmp(uuid, zero, sizeof(uuid_t)) == 0;
+    return memcmp(uuid, zero, sizeof(uuid_t)) != 0;
 }
 
 

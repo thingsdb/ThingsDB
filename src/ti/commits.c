@@ -267,17 +267,12 @@ int ti_commits_history(
                 return e->nr;
             case TI_SCOPE_COLLECTION:
             {
-                ti_collection_t *collection = ti_collections_get_by_strn(
+                ti_collection_t *collection = ti_collections_get_by_strne(
                         scope.via.collection_name.name,
-                        scope.via.collection_name.sz);
+                        scope.via.collection_name.sz,
+                        e);
                 if (!collection)
-                {
-                    ex_set(e, EX_LOOKUP_ERROR,
-                        "collection `%.*s` not found",
-                        (int) scope.via.collection_name.sz,
-                        scope.via.collection_name.name);
                     return e->nr;
-                }
                 history->commits = &collection->commits;
                 history->access = &collection->access;
                 history->scope_id = collection->id;
@@ -332,15 +327,12 @@ vec_t **ti_commits_from_scope(ti_raw_t *scope, ex_t *e)
             return NULL;
         case TI_SCOPE_COLLECTION:
         {
-            ti_collection_t *collection = ti_collections_get_by_strn(
+            ti_collection_t *collection = ti_collections_get_by_strne(
                     scope_.via.collection_name.name,
-                    scope_.via.collection_name.sz);
+                    scope_.via.collection_name.sz,
+                    e);
             if (collection)
                 return &collection->commits;
-
-            ex_set(e, EX_LOOKUP_ERROR, "collection `%.*s` not found",
-                    (int) scope_.via.collection_name.sz,
-                    scope_.via.collection_name.name);
             return NULL;
         }
     }

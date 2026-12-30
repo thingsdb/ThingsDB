@@ -36,8 +36,8 @@ typedef void (*ti_stream_pkg_cb)(ti_stream_t *stream, ti_pkg_t *pkg);
 
 union ti_stream_via_u
 {
-    ti_user_t *user;       /* with reference */
-    ti_node_t *node;       /* with reference */
+    ti_user_t *user;        /* with reference */
+    ti_node_t *node;        /* with reference */
 };
 
 union ti_stream_with_u
@@ -59,12 +59,12 @@ struct ti_stream_s
     char *buf;
     char *name_;
     ti_stream_with_t with;
-    omap_t *reqmap;        /* ti_req_t waiting for response */
-    vec_t *listeners;      /* weak reference to
+    omap_t *reqmap;         /* ti_req_t waiting for response */
+    vec_t *listeners;       /* weak reference to
                                     - ti_watch_t on client connections,
                                     - ti_syncer_t on node connections
                              */
-    vect_t *sessions;
+    vec_t *sessions;        /* ti_session_t */
 };
 
 struct ti_stream_req_s

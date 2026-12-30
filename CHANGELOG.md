@@ -1,6 +1,12 @@
 # v1.17.0-alpha0
 
 * Added session suppurt
+  - `get_on_session()`
+  - `set_on_session(..)`
+  - `session()`
+  - `session_pack(..)`
+  - `session_get()`
+  - `session_set(..)`
 
 # v1.16.0-rc0
 

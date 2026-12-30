@@ -249,7 +249,8 @@ class TestTypeHint(TestBase):
         """)
         proc_info = await q("interface('greet');")
         self.assertEqual(proc_info['kind'], 'procedure')
-        self.assertEqual(proc_info['params'], [{'name': 'name', 'type': 'str'}])
+        self.assertEqual(proc_info['params'], [
+            {'name': 'name', 'type': 'str'}])
         self.assertEqual(proc_info['returns'], 'str')
         self.assertEqual(await q("greet('Iris');"), 'hi Iris')
 
@@ -263,7 +264,8 @@ class TestTypeHint(TestBase):
         """)
         type_info = await q("interfaces({include_types: true});")
         label_method = type_info['types']['Person']['methods']['label']
-        self.assertEqual(label_method['params'], [{'name': 'this', 'type': 'Person'}])
+        self.assertEqual(label_method['params'], [
+            {'name': 'this', 'type': 'Person'}])
         self.assertEqual(label_method['returns'], 'str')
         self.assertEqual(
             await q("Person{name: 'Iris'}.label();"),
@@ -280,7 +282,8 @@ class TestTypeHint(TestBase):
         """)
         enum_info = await q("interfaces({include_enums: true});")
         tag_method = enum_info['enums']['Color']['methods']['tag']
-        self.assertEqual(tag_method['params'], [{'name': 'm', 'type': 'Color'}])
+        self.assertEqual(tag_method['params'], [
+            {'name': 'm', 'type': 'Color'}])
         self.assertEqual(tag_method['returns'], 'str')
         self.assertEqual(await q("Color{RED}.tag();"), 'RED')
 
@@ -385,6 +388,24 @@ class TestTypeHint(TestBase):
                 }},
                 'name': 'Foo'
             }
+        })
+
+    async def test_wpo_interface(self, client: Client):
+        q = client.query
+        res = await q("""//ti
+        set_type('_Foo', {
+            a: [{
+                a: 'int',
+            }],
+        }, WPO);
+
+        interfaces({include_wpo_types: true});
+        """)
+        self.assertEqual(res['wpo_types'],  {'_Foo': {
+            'fields': {'a': '(list | nil)'},
+            'kind': 'wpo_type',
+            'methods': {},
+            'name': '_Foo'}
         })
 
 

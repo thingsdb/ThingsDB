@@ -4254,9 +4254,8 @@ int ti_field_interface(ti_field_t *field, msgpack_packer *pk)
     case TI_SPEC_ENUM:          return nillable
                                     ? mp_pack_str(pk, "(enum | nil)")
                                     : mp_pack_str(pk, "enum");
-    case TI_SPEC_TYPE:
-    case TI_SPEC_ARR_TYPE:
-        assert(0);  /* not possible for wrap-only */
+    case TI_SPEC_TYPE:          return mp_pack_str(pk, "(thing | nil)");
+    case TI_SPEC_ARR_TYPE:      return mp_pack_str(pk, "(list | nil)");
     }
 
     ti_enum_t *enu = ti_enums_by_id(collection->enums, spec & TI_ENUM_ID_MASK);

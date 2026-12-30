@@ -8,7 +8,7 @@
   - `session_get()`
   - `session_set(..)`
 
-# v1.16.0-rc1
+# v1.16.0-rc2
 
 * Fix allowing `nil` after using `?` in the `restrict(..)` function, issue #518.
 * Fix prevent `enum` with methods only, issue #519.

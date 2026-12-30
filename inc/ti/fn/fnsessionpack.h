@@ -22,12 +22,12 @@ static int do__f_session_pack(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     if (raw->n)
     {
         ti_incref(raw);
-        ti_val_unsafe_drop((ti_val_t *) session->data);
+        ti_val_drop((ti_val_t *) session->data);
         session->data = raw;
     }
     else
     {
-        ti_val_unsafe_drop((ti_val_t *) session->data);
+        ti_val_drop((ti_val_t *) session->data);
         session->data = (ti_raw_t *)ti_val_mpdata_nil();
     }
     session->flags |= TI_SESSION_FLAG_DIRTY;

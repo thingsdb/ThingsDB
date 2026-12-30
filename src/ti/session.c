@@ -14,7 +14,7 @@
 static inline void session__set_defaults(ti_session_t *session)
 {
     session->data = (ti_raw_t *)ti_val_mpdata_nil();
-    session->expiration = util_now_usec() + TI_SESSION_REFRESH_EXTEND_BY;
+    session->expiration = util_now_tsec() + TI_SESSION_REFRESH_EXTEND_BY;
     session->refresh_threshold = TI_SESSION_REFRESH_THRESHOLD;
     session->refresh_extend_by = TI_SESSION_REFRESH_EXTEND_BY;
     session->rooms = NULL;
@@ -65,7 +65,7 @@ ti_session_t *ti_session_from_dec(
     mp_obj_t mp_obj, mp_expire, mp_threshold, mp_extend_by, mp_rooms;
     mp_unp_init(&up, dec, dec_n);
     if (mp_next(&up, &mp_obj) != MP_ARR || mp_obj.via.sz != 5 ||
-        mp_next(&up, &mp_expire) != MP_I64)
+        mp_next(&up, &mp_expire) != MP_U64)
     {
         ex_set(e, EX_BAD_DATA, "invalid session data");
         return NULL;
@@ -187,7 +187,7 @@ int ti_session_pack(ti_session_t *session)
 
     msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
     msgpack_pack_array(&pk, 5);
-    msgpack_pack_int64(&pk, session->expiration);
+    msgpack_pack_uint64(&pk, session->expiration);
     msgpack_pack_uint32(&pk, session->refresh_threshold);
     msgpack_pack_uint32(&pk, session->refresh_extend_by);
     mp_pack_bin(&pk, session->data->data, session->data->n);

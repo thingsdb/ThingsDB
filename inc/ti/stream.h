@@ -29,6 +29,7 @@ int ti_stream_write_pkg(ti_stream_t *stream, ti_pkg_t *pkg);
 int ti_stream_write_mpkg(ti_stream_t *stream, ti_mpkg_t *mpkg);
 int ti_stream_write_rpkg(ti_stream_t *stream, ti_rpkg_t *rpkg);
 size_t ti_stream_client_connections(void);
+void ti_stream_auto_refresh_sessions(ti_stream_t *stream);
 ti_session_t *ti_stream_get_session(ti_stream_t *stream, uint64_t scope_id);
 int ti_stream_set_session(ti_stream_t *stream, ti_session_t *session);
 

@@ -608,7 +608,7 @@ static void clients__on_session(ti_stream_t *stream, ti_pkg_t *pkg)
     if (!session)
         goto on_error;
 
-    if (!ti_stream_set_session(stream, session))
+    if (ti_stream_set_session(stream, session))
     {
         ex_set_mem(&e);
         ti_session_drop(session);
@@ -716,15 +716,18 @@ void ti_clients_pkg_cb(ti_stream_t *stream, ti_pkg_t *pkg)
     switch (pkg->tp)
     {
     case TI_PROTO_CLIENT_REQ_PING:
+        ti_stream_auto_refresh_sessions(stream);
         clients__on_ping(stream, pkg);
         break;
     case TI_PROTO_CLIENT_REQ_AUTH:
         clients__on_auth(stream, pkg);
         break;
     case TI_PROTO_CLIENT_REQ_QUERY:
+        ti_stream_auto_refresh_sessions(stream);
         clients__on_query(stream, pkg);
         break;
     case TI_PROTO_CLIENT_REQ_RUN:
+        ti_stream_auto_refresh_sessions(stream);
         clients__on_run(stream, pkg);
         break;
     case TI_PROTO_CLIENT_REQ_JOIN:

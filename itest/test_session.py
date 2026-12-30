@@ -99,7 +99,7 @@ class TestSession(TestBase):
         res = await q("""//ti
             set_on_session(|| {
                 payload = {
-                    x: 42,
+                    x: 43,
                 };
                 session_set({
                     data: pack(payload)
@@ -110,7 +110,7 @@ class TestSession(TestBase):
         res = await q("""//ti
             session().x;
         """)
-        self.assertEqual(res, 42)
+        self.assertEqual(res, 43)
 
 
 if __name__ == '__main__':

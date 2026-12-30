@@ -714,8 +714,10 @@ ti_pkg_t *ti_collection_join_rooms(
             break;
         }
 
-        if (room &&
-            ti_whitelist_check(whitelist, room->name) == 0 &&
+        if (room && (
+                ti_whitelist_check(whitelist, room->name) == 0 ||
+                ti_stream_check_room(stream, collection->id, room->id) == 0
+            ) &&
             ti_room_join(room, stream) == 0)
             msgpack_pack_uint64(&pk, room->id);
         else

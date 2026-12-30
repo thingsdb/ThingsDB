@@ -341,6 +341,35 @@ size_t ti_stream_client_connections(void)
     return stream__client_connections;
 }
 
+void ti_stream_auto_refresh_sessions(ti_stream_t *stream)
+{
+    if (!stream->sessions)
+        return;
+    time_t now = util_now_tsec();
+    for (vec_each(stream->sessions, ti_session_t, session))
+        if (session->refresh_extend_by &&
+            session->expiration > now &&
+            session->expiration - session->refresh_threshold < now)
+            session->expiration = now + session->refresh_extend_by;
+}
+
+int ti_stream_check_room(
+        ti_stream_t *stream,
+        uint64_t scope_id,
+        uint64_t room_id)
+{
+    if (!stream->sessions)
+        return -1;
+    for (vec_each(stream->sessions, ti_session_t, session))
+    {
+        if (session->scope_id == scope_id && session->rooms)
+        {
+            
+        }
+    }
+    return -1;
+}
+
 ti_session_t *ti_stream_get_session(ti_stream_t *stream, uint64_t scope_id)
 {
     if (!stream->sessions)

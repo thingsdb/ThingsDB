@@ -1268,6 +1268,7 @@ static int query__handle_client_dirty_session(ti_query_t *query, ex_t *e)
         free(pkg);
         return -1;
     }
+    session->flags &= ~TI_SESSION_FLAG_DIRTY;
     return 0;
 }
 
@@ -1819,6 +1820,7 @@ int ti_query_ensure_session(ti_query_t *query, ex_t *e)
 /* calls on_session if needed, for session() and session_get() */
 int ti_query_check_session(ti_query_t *query, ex_t *e)
 {
+    assert(!query->rval);
     if (!query->session)
     {
         ti_closure_t *on_session_cb = ti_query_on_session_cb(query, e);
@@ -1834,10 +1836,14 @@ int ti_query_check_session(ti_query_t *query, ex_t *e)
         }
 
         /* call on_session */
-        return ti_closure_call(on_session_cb, query, NULL, e);
+        if (ti_closure_call(on_session_cb, query, NULL, e))
+            return e->nr;
+        ti_val_unsafe_drop(query->rval);
+        query->rval = NULL;
+        return 0;
     }
 
-    if (query->session->expiration > util_now_tsec())
+    if (query->session->expiration < util_now_tsec())
     {
         ti_closure_t *on_session_cb = ti_query_on_session_cb(query, e);
         if (!on_session_cb)
@@ -1851,8 +1857,12 @@ int ti_query_check_session(ti_query_t *query, ex_t *e)
         ti_session_reset(query->session);
 
         /* call on_session */
-        return ti_closure_call(on_session_cb, query, NULL, e);
-    }
+        if (ti_closure_call(on_session_cb, query, NULL, e))
+            return e->nr;
+        ti_val_unsafe_drop(query->rval);
+        query->rval = NULL;
+        return 0;
 
+    }
     return 0;
 }

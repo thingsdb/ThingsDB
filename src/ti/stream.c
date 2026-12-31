@@ -341,6 +341,47 @@ size_t ti_stream_client_connections(void)
     return stream__client_connections;
 }
 
+int ti_stream_write_session(ti_stream_t *stream, ti_session_t *session)
+{
+    unsigned char *enc;
+    size_t enc_n;
+    msgpack_packer pk;
+    msgpack_sbuffer buffer;
+    ti_pkg_t *pkg;
+    uuid_t *user_uuid = &stream->via.user->uuid;
+    ti_raw_t *scope = session->scope_name;
+
+    if (ti_session_enc(session, &enc, &enc_n, user_uuid))
+    {
+        ex_set_mem(e);
+        return e->nr;
+    }
+
+    if (mp_sbuffer_alloc_init(&buffer, enc_n+scope->n+16, sizeof(ti_pkg_t)))
+    {
+        free(enc);
+        return -1;
+    }
+
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    (void) msgpack_pack_array(&pk, 2);
+    (void) mp_pack_strn(&pk, scope->data, scope->n);
+    (void) mp_pack_bin(&pk, enc, enc_n);
+    free(enc);
+
+    pkg = (ti_pkg_t *)buffer.data;
+    pkg_init(pkg, TI_PROTO_EV_ID, TI_PROTO_CLIENT_SESSION, buffer.size);
+
+    if (ti_stream_write_pkg(stream, pkg))
+    {
+        free(pkg);
+        return -1;
+    }
+    session->flags &= ~TI_SESSION_FLAG_DIRTY;
+    return 0;
+}
+
 void ti_stream_auto_refresh_sessions(ti_stream_t *stream)
 {
     if (!stream->sessions)
@@ -350,7 +391,9 @@ void ti_stream_auto_refresh_sessions(ti_stream_t *stream)
         if (session->refresh_extend_by &&
             session->expiration > now &&
             session->expiration - session->refresh_threshold < now)
+        {
             session->expiration = now + session->refresh_extend_by;
+        }
 }
 
 int ti_stream_check_room(
@@ -362,9 +405,23 @@ int ti_stream_check_room(
         return -1;
     for (vec_each(stream->sessions, ti_session_t, session))
     {
-        if (session->scope_id == scope_id && session->rooms)
+        if (session->scope_id == scope_id &&
+            session->rooms &&
+            session->rooms_n)
         {
-            
+            mp_unp_t up;
+            mp_obj_t obj, mp_id;
+            mp_unp_init(&up, session->rooms, session->rooms_n);
+            if (mp_next(&up, obj) == MP_ARR)
+            {
+                for (size_t i = obj.via.sz; i; i--)
+                {
+                    if (mp_next(&up, &mp_id) != MP_U64)
+                        break;
+                    if (mp_id.via.u64 == room_id)
+                        return 0;
+                }
+            }
         }
     }
     return -1;

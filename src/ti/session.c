@@ -21,7 +21,10 @@ static inline void session__set_defaults(ti_session_t *session)
     session->rooms_n = 0;
 }
 
-ti_session_t *ti_session_create(uint64_t scope_id)
+ti_session_t *ti_session_create(
+        uint64_t scope_id,
+        ti_raw_t *scope_name,
+        uuid_t *scope_uuid)
 {
     ti_session_t *session = malloc(sizeof(ti_session_t));
     if (!session)
@@ -31,7 +34,10 @@ ti_session_t *ti_session_create(uint64_t scope_id)
     session->scope_id = scope_id;
     session->dec = NULL;
     session->dec_n = 0;
+    session->scope_name = scope_name;
+    memcpy(session->scope_uuid, *scope_uuid, sizeof(uuid_t))
     session__set_defaults(session);
+    ti_incref(scope_name);
     return session;
 }
 
@@ -49,7 +55,8 @@ void ti_session_reset(ti_session_t *session)
 
 void ti_session_destroy(ti_session_t *session)
 {
-    ti_val_drop((ti_val_t *) session->data);
+    ti_val_unsafe_drop((ti_val_t *) session->data);
+    ti_val_unsafe_drop((ti_val_t *) session->scope_name);
     free(session->rooms);
     free(session->dec);
     free(session);
@@ -57,6 +64,9 @@ void ti_session_destroy(ti_session_t *session)
 
 ti_session_t *ti_session_from_dec(
         uint64_t scope_id,
+        ti_raw_t *scope_name,
+        uuid_t *scope_uuid,
+        ti_raw_t *scope,  /* may be NULL */
         const void *dec,
         size_t dec_n,
         ex_t *e)
@@ -122,6 +132,7 @@ ti_session_t *ti_session_from_dec(
     session->refresh_extend_by = mp_extend_by.via.u64;
     session->rooms = rooms;
     session->rooms_n = mp_rooms.via.bin.n;
+    memcpy(session->scope_uuid, *scope_uuid, sizeof(uuid_t))
 
     /* this function should not take ownership of dec; dec might be from
      * package data and not allocated; */
@@ -137,10 +148,11 @@ fail0:
 
 ti_session_t *ti_session_from_enc(
         uint64_t scope_id,
-        const void *enc,
-        size_t enc_n,
+        ti_raw_t *scope_name,
         uuid_t *scope_uuid,
         uuid_t *user_uuid,
+        const void *enc,
+        size_t enc_n,
         ex_t *e)
 {
     unsigned char *dec;
@@ -148,6 +160,7 @@ ti_session_t *ti_session_from_enc(
     uuid_t key[2];
     memcpy(key[0], *scope_uuid, sizeof(uuid_t));
     memcpy(key[1], *user_uuid, sizeof(uuid_t));
+    ti_session_t *session;
 
     int rc = cryptx_decrypt(
             enc, enc_n,
@@ -164,7 +177,8 @@ ti_session_t *ti_session_from_enc(
         return NULL;
     }
 
-    ti_session_t *session = ti_session_from_dec(scope_id, dec, dec_n, e);
+    session = \
+        ti_session_from_dec(scope_id, scope_name, scope_uuid, dec, dec_n, e);
     if (!session)
     {
         free(dec);
@@ -206,11 +220,10 @@ int ti_session_enc(
         ti_session_t *session,
         unsigned char **out,
         size_t *out_n,
-        uuid_t *scope_uuid,
         uuid_t *user_uuid)
 {
     uuid_t key[2];
-    memcpy(key[0], *scope_uuid, sizeof(uuid_t));
+    memcpy(key[0], session->scope_uuid, sizeof(uuid_t));
     memcpy(key[1], *user_uuid, sizeof(uuid_t));
 
     return -(

@@ -105,6 +105,7 @@ struct ti_s
     ti_backups_t *backups;
     ti_tasks_t *tasks;
     ti_closure_t *on_session_cb;
+    ti_raw_t *scope;            /* @thingsdb */
     vec_t *users;               /* ti_user_t */
     vec_t *access_node;         /* ti_auth_t */
     vec_t *access_thingsdb;     /* ti_auth_t */

@@ -73,6 +73,16 @@ static inline uint64_t ti_query_scope_id(ti_query_t *query)
             : TI_SCOPE_NODE;
 }
 
+static inline uuid_t *ti_query_scope_uuid(ti_query_t *query)
+{
+    return query->collection ? &query->collection->uuid : &ti.uuid;
+}
+
+static inline ti_raw_t *ti_query_scope_weak_name(ti_query_t *query)
+{
+    return query->collection ? query->collection->scope : ti.scope_name;
+}
+
 static inline vec_t **ti_query_commits(ti_query_t *query)
 {
     return query->collection

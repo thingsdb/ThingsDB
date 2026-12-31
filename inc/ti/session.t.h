@@ -21,6 +21,8 @@ struct ti_session_s
     uint32_t ref;
     int flags;
     uint64_t scope_id;
+    uuid_t scope_uuid;
+    ti_raw_t *scope_name;           /* NULL for */
 
     time_t expiration;
     uint32_t refresh_threshold;

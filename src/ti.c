@@ -103,6 +103,7 @@ int ti_create(void)
     ti.compat2 = compile_compat2();
     ti.thing0 = ti_thing_o_create(0, 0, NULL);
     ti.room0 = ti_room_create(0, NULL);
+    ti.scope = ti_str_create("@thingsdb", strlen("@thingsdb"));
     if (    clock_gettime(TI_CLOCK_MONOTONIC, &ti.boottime) ||
             ti_counters_create() ||
             ti_tasks_create() ||
@@ -125,7 +126,8 @@ int ti_create(void)
             !ti.procedures ||
             !ti.langdef ||
             !ti.compat1 ||
-            !ti.compat2)
+            !ti.compat2 ||
+            !ti.scope)
     {
         /* ti_stop() is never called */
         ti_destroy();
@@ -172,6 +174,7 @@ void ti_destroy(void)
     ti_val_drop((ti_val_t *)ti.on_session_cb);
     ti_val_drop((ti_val_t *)ti.thing0);
     ti_val_drop((ti_val_t *)ti.room0);
+    ti_val_drop((ti_val_t *)ti.scope);
 
     vec_destroy(ti.access_node, (vec_destroy_cb) ti_auth_destroy);
     vec_destroy(ti.access_thingsdb, (vec_destroy_cb) ti_auth_destroy);

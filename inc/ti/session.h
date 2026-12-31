@@ -10,27 +10,31 @@
 #include <ti/session.t.h>
 #include <ti/uuid.t.h>
 
-ti_session_t *ti_session_create(uint64_t scope_id);
+ti_session_t *ti_session_create(
+        uint64_t scope_id,
+        ti_raw_t *scope_name,
+        uuid_t *scope_uuid);
 void ti_session_reset(ti_session_t *session);
 void ti_session_destroy(ti_session_t *session);
 ti_session_t *ti_session_from_dec(
         uint64_t scope_id,
+        uuid_t *scope_uuid,
         const void *dec,
         size_t dec_n,
         ex_t *e);
 ti_session_t *ti_session_from_enc(
         uint64_t scope_id,
-        const void *enc,
-        size_t enc_n,
+        ti_raw_t *scope_name,
         uuid_t *scope_uuid,
         uuid_t *user_uuid,
+        const void *enc,
+        size_t enc_n,
         ex_t *e);
 int ti_session_pack(ti_session_t *session);
 int ti_session_enc(
         ti_session_t *session,
         unsigned char **out,
         size_t *out_n,
-        uuid_t *scope_uuid,
         uuid_t *user_uuid);
 
 static inline void ti_session_drop(ti_session_t *session)

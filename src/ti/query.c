@@ -1214,21 +1214,12 @@ static int query__handle_client_dirty_session(ti_query_t *query, ex_t *e)
 {
     assert(query->session);
     assert(!(query->flags & TI_QUERY_FLAG_API));  /* never API */
-    unsigned char *enc;
-    size_t enc_n;
-    msgpack_packer pk;
-    msgpack_sbuffer buffer;
-    ti_pkg_t *pkg;
     ti_session_t *session = query->session;
     ti_stream_t *stream = query->via.stream;
-    ti_collection_t *collection = query->collection;
-    uuid_t *scope_uuid = collection ? &collection->uuid : &ti.uuid;
-    uuid_t *user_uuid = &query->user->uuid;
-    size_t n = collection ? collection->scope->n : strlen("@thingsdb");
 
     if (!ti_session_on_stream(session))
     {
-        if (ti_stream_set_session(query->via.stream, session))
+        if (ti_stream_set_session(stream, session))
         {
             ex_set_mem(e);
             return e->nr;
@@ -1236,40 +1227,10 @@ static int query__handle_client_dirty_session(ti_query_t *query, ex_t *e)
         ti_incref(session);
     }
 
-    if (ti_session_enc(session, &enc, &enc_n, scope_uuid, user_uuid))
-    {
-        ex_set_mem(e);
-        return e->nr;
-    }
+    if (ti_stream_write_session(stream, session))
+        ex_set(e, EX_WRITE_UV, "failed to write session to stream");
 
-    if (mp_sbuffer_alloc_init(&buffer, enc_n + n + 16, sizeof(ti_pkg_t)))
-    {
-        free(enc);
-        return -1;
-    }
-
-    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
-
-    (void) msgpack_pack_array(&pk, 2);
-
-    if (collection)
-        (void) mp_pack_strn(&pk, collection->scope->data, collection->scope->n);
-    else
-        (void) mp_pack_str(&pk, "@thingsdb");
-
-    (void) mp_pack_bin(&pk, enc, enc_n);
-    free(enc);
-
-    pkg = (ti_pkg_t *)buffer.data;
-    pkg_init(pkg, TI_PROTO_EV_ID, TI_PROTO_CLIENT_SESSION, buffer.size);
-
-    if (ti_stream_write_pkg(stream, pkg))
-    {
-        free(pkg);
-        return -1;
-    }
-    session->flags &= ~TI_SESSION_FLAG_DIRTY;
-    return 0;
+    return e->nr;
 }
 
 static int query__response_pkg(ti_query_t *query, ex_t *e)
@@ -1810,7 +1771,10 @@ int ti_query_ensure_session(ti_query_t *query, ex_t *e)
         if (!ti_query_on_session_cb(query, e))
             return e->nr;
 
-        query->session = ti_session_create(ti_query_scope_id(query));
+        query->session = ti_session_create(
+                ti_query_scope_id(query),
+                ti_query_scope_weak_name(query),
+                ti_query_scope_uuid(query));
         if (!query->session)
             ex_set_mem(e);
     }
@@ -1828,7 +1792,10 @@ int ti_query_check_session(ti_query_t *query, ex_t *e)
             return e->nr;
 
         /* create session with initial values (not on stream) */
-        query->session = ti_session_create(ti_query_scope_id(query));
+        query->session = ti_session_create(
+                ti_query_scope_id(query),
+                ti_query_scope_weak_name(query),
+                ti_query_scope_uuid(query));
         if (!query->session)
         {
             ex_set_mem(e);

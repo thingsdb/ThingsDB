@@ -527,6 +527,7 @@ static void clients__on_session(ti_stream_t *stream, ti_pkg_t *pkg)
     ti_scope_t scope;
     vec_t *access_;
     uuid_t *scope_uuid;
+    ti_raw_t *scope_name;
     ti_session_t *session;
     ti_closure_t *on_ssession_cb;
     mp_unp_t up;
@@ -548,8 +549,9 @@ static void clients__on_session(ti_stream_t *stream, ti_pkg_t *pkg)
     {
     case TI_SCOPE_THINGSDB:
         access_ = ti.access_thingsdb;
-        scope_uuid = &ti.uuid;
         scope_id = TI_SCOPE_THINGSDB;
+        scope_name = ti.scope;
+        scope_uuid = &ti.uuid;
         on_ssession_cb = ti.on_session_cb;
         break;
     case TI_SCOPE_NODE:
@@ -564,8 +566,9 @@ static void clients__on_session(ti_stream_t *stream, ti_pkg_t *pkg)
         if (!collection)
             goto on_error;
         access_ = collection->access;
-        scope_uuid = &collection->uuid;
         scope_id = collection->id;
+        scope_name = collection->scope;
+        scope_uuid = &collection->uuid;
         on_ssession_cb = collection->on_session_cb;
         break;
     }
@@ -599,10 +602,11 @@ static void clients__on_session(ti_stream_t *stream, ti_pkg_t *pkg)
 
     session = ti_session_from_enc(
             scope_id,
-            mp_enc.via.bin.data,
-            mp_enc.via.bin.n,
+            scope_name,
             scope_uuid,
             &user->uuid,
+            mp_enc.via.bin.data,
+            mp_enc.via.bin.n,
             &e);
 
     if (!session)

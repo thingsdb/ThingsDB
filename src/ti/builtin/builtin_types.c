@@ -961,7 +961,7 @@ static const param_t set_map_wrap_params[] = {
 };
 static const param_t set_remove_params[] = {
     { "callback_or_thing", "(closure | thing | typed)", .optional=0, .variadic=0 },
-    { "things", "(T | thing | typed)", .optional=1, .variadic=1 },
+    { "things_or_limit", "(T | thing | typed | int)", .optional=1, .variadic=1 },
 };
 static const param_t set_reduce_params[] = {
     { "callback", "closure", .optional=0, .variadic=0 },

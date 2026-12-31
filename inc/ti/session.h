@@ -18,6 +18,7 @@ void ti_session_reset(ti_session_t *session);
 void ti_session_destroy(ti_session_t *session);
 ti_session_t *ti_session_from_dec(
         uint64_t scope_id,
+        ti_raw_t *scope_name,
         uuid_t *scope_uuid,
         const void *dec,
         size_t dec_n,

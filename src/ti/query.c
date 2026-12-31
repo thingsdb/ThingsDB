@@ -1233,6 +1233,29 @@ static int query__handle_client_dirty_session(ti_query_t *query, ex_t *e)
     return e->nr;
 }
 
+static int query__handle_node_dirty_session(ti_query_t *query, ex_t *e)
+{
+    assert(query->session);
+    assert(!(query->flags & TI_QUERY_FLAG_API));  /* never API */
+    ti_session_t *session = query->session;
+    ti_stream_t *stream = query->via.stream;
+
+    if (!ti_session_on_stream(session))
+    {
+        if (ti_stream_set_session(stream, session))
+        {
+            ex_set_mem(e);
+            return e->nr;
+        }
+        ti_incref(session);
+    }
+
+    if (ti_stream_write_session(stream, session))
+        ex_set(e, EX_WRITE_UV, "failed to write session to stream");
+
+    return e->nr;
+}
+
 static int query__response_pkg(ti_query_t *query, ex_t *e)
 {
     if (ti_session_is_dirty(query->session))
@@ -1242,6 +1265,8 @@ static int query__response_pkg(ti_query_t *query, ex_t *e)
         {
             if (ti_stream_is_client(stream))
                 (void) query__handle_client_dirty_session(query, e);
+            else
+                (void) query__handle_node_dirty_session(query, e);
         }
     }
     if (e->nr)

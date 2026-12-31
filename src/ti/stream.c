@@ -352,10 +352,7 @@ int ti_stream_write_session(ti_stream_t *stream, ti_session_t *session)
     ti_raw_t *scope = session->scope_name;
 
     if (ti_session_enc(session, &enc, &enc_n, user_uuid))
-    {
-        ex_set_mem(e);
-        return e->nr;
-    }
+        return -1;
 
     if (mp_sbuffer_alloc_init(&buffer, enc_n+scope->n+16, sizeof(ti_pkg_t)))
     {
@@ -388,12 +385,18 @@ void ti_stream_auto_refresh_sessions(ti_stream_t *stream)
         return;
     time_t now = util_now_tsec();
     for (vec_each(stream->sessions, ti_session_t, session))
+    {
         if (session->refresh_extend_by &&
             session->expiration > now &&
             session->expiration - session->refresh_threshold < now)
         {
             session->expiration = now + session->refresh_extend_by;
+            if (ti_stream_write_session(stream, session))
+                log_error(
+                    "failed to write session to stream (%s)",
+                    ti_stream_name(stream));
         }
+    }
 }
 
 int ti_stream_check_room(
@@ -412,7 +415,7 @@ int ti_stream_check_room(
             mp_unp_t up;
             mp_obj_t obj, mp_id;
             mp_unp_init(&up, session->rooms, session->rooms_n);
-            if (mp_next(&up, obj) == MP_ARR)
+            if (mp_next(&up, &obj) == MP_ARR)
             {
                 for (size_t i = obj.via.sz; i; i--)
                 {
@@ -441,6 +444,21 @@ ti_session_t *ti_stream_get_session(ti_stream_t *stream, uint64_t scope_id)
         }
     }
     return NULL;
+}
+
+void ti_stream_del_session(ti_stream_t *stream, uint64_t scope_id)
+{
+    if (!stream->sessions)
+        return;
+    size_t idx = 0;
+    for (vec_each(stream->sessions, ti_session_t, session), idx++)
+    {
+        if (session->scope_id == scope_id)
+        {
+            ti_session_drop(vec_swap_remove(stream->sessions, idx));
+            return;
+        }
+    }
 }
 
 /* steals a reference if set */

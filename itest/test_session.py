@@ -31,6 +31,9 @@ class TestSession(TestBase):
         client: Client = await get_client(self.node0,
                                   session_fn='/tmp/ti-session.mp')
 
+
+        await self.node1.join_until_ready(client)
+
         client.set_default_scope('//stuff')
 
         with self.assertRaisesRegex(

@@ -48,7 +48,7 @@ typedef enum
     TI_PROTO_CLIENT_REQ_EMIT      =40,   /* [scope, room_id, event, ...args] */
     TI_PROTO_CLIENT_REQ_EMIT_PEER =41,   /* [scope, room_id, event, ...args] */
     TI_PROTO_CLIENT_REQ_USER_INFO =42,   /* empty */
-    TI_PROTO_CLIENT_REQ_SESSION   =43,   /* [scope, session] */
+    TI_PROTO_CLIENT_REQ_SESSION   =43,   /* [scope, session/nil]             */
     /*
      * 64..127 modules range
      */
@@ -74,6 +74,7 @@ typedef enum
     TI_PROTO_NODE_ROOM_EMIT         =136,   /* {id:.., args: [..]} */
     TI_PROTO_NODE_FWD_WARN          =137,
     TI_PROTO_NODE_FWD_TASK          =138,   /* [scope_id, task_id] */
+    TI_PROTO_NODE_FWD_SESSION       =139,   /* [scope_id, session_dec] */
     /*
      * 160..191 node requests
      */

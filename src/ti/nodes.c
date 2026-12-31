@@ -534,7 +534,7 @@ static void nodes__on_req_query(ti_stream_t *stream, ti_pkg_t *pkg)
     ti_query_t *query = NULL;
     ti_node_t *other_node = stream->via.node;
     ti_node_t *this_node = ti.node;
-    mp_obj_t obj, mp_user_id, mp_orig, mp_query;
+    mp_obj_t obj, mp_user_id, mp_orig, mp_query, mp_session;
     ti_scope_t scope;
 
     if (!other_node)
@@ -555,9 +555,10 @@ static void nodes__on_req_query(ti_stream_t *stream, ti_pkg_t *pkg)
 
     mp_unp_init(&up, pkg->data, pkg->n);
 
-    if (mp_next(&up, &obj) != MP_ARR || obj.via.sz != 2 ||
+    if (mp_next(&up, &obj) != MP_ARR || obj.via.sz < 2 || obj.via.sz > 3 ||
         mp_next(&up, &mp_user_id) != MP_U64 ||
-        mp_next(&up, &mp_orig) != MP_BIN)
+        mp_next(&up, &mp_orig) != MP_BIN || (
+            obj.via.sz == 3 && mp_next(&up, &mp_session) != MP_BIN))
     {
         ex_set(&e, EX_BAD_DATA,
                 "invalid query request from "TI_NODE_ID" to "TI_NODE_ID,
@@ -624,6 +625,19 @@ static void nodes__on_req_query(ti_stream_t *stream, ti_pkg_t *pkg)
     if (ti_access_check_err(access_, query->user, TI_AUTH_QUERY, &e) ||
         ti_query_parse(query, mp_query.via.str.data, mp_query.via.str.n, &e))
         goto finish;
+
+    if (obj.via.sz == 3)
+    {
+        query->session = ti_session_from_dec(
+                ti_query_scope_id(query),
+                ti_query_scope_weak_name(query),
+                ti_query_scope_uuid(query),
+                mp_session.via.bin.data,
+                mp_session.via.bin.n,
+                &e);
+        if (!query->session)
+            goto finish;
+    }
 
     if (ti_query_wse(query))
     {
@@ -1227,6 +1241,96 @@ static void nodes__on_fwd_task(ti_stream_t *stream, ti_pkg_t *pkg)
             "failed to start task with ID %"PRIu64
             "; this task is most likely removed",
             mp_id.via.u64);
+}
+
+static void nodes__on_fwd_session(ti_stream_t *stream, ti_pkg_t *pkg)
+{
+    ex_t *e = {0};
+    ti_req_t *req = omap_get(stream->reqmap, pkg->id);
+    ti_stream_t *cl_stream;
+    mp_unp_t up;
+    ti_node_t *other_node = stream->via.node;
+    ti_node_t *this_node = ti.node;
+    mp_obj_t obj, mp_scope_id, mp_bin;
+    ti_session_t *session;
+
+    if (!other_node)
+    {
+        LOG_UNAUTHORIZED_NODE
+        return;
+    }
+
+    if (!req)
+    {
+        log_warning(
+                "received a session from `%s` on package id %u "
+                "but the corresponding request is found "
+                "(most likely the request has timed out)",
+                ti_stream_name(stream), pkg->id);
+        return;
+    }
+    cl_stream = ((ti_fwd_t *)req->data)->stream;
+
+    if (ti_api_check(req->data))
+        return;
+
+    mp_unp_init(&up, pkg->data, pkg->n);
+
+    if (mp_next(&up, &obj) != MP_ARR || obj.via.sz != 2 ||
+        mp_next(&up, &mp_scope_id) != MP_U64 ||
+        mp_next(&up, &mp_bin) != MP_BIN || !mp_bin.via.bin.n)
+    {
+        LOG_INVALID
+        return;
+    }
+
+    if (mp_scope_id.via.u64 == TI_SCOPE_THINGSDB)
+    {
+        session = ti_session_from_dec(
+                TI_SCOPE_THINGSDB,
+                ti.scope,
+                &ti.uuid,
+                mp_bin.via.bin.data,
+                mp_bin.via.bin.n,
+                &e);
+        if (!session)
+        {
+            LOG_INVALID
+            return;
+        }
+    }
+    else
+    {
+        ti_collection_t *collection = \
+                ti_collections_get_by_id(mp_scope_id.via.u64);
+        if (!collection)
+        {
+            LOG_INVALID
+            return;
+        }
+
+        session = ti_session_from_dec(
+                TI_SCOPE_THINGSDB,
+                ti.scope,
+                &ti.uuid,
+                mp_bin.via.bin.data,
+                mp_bin.via.bin.n,
+                &e);
+        if (!session)
+        {
+            LOG_INVALID
+            return;
+        }
+    }
+
+    if (ti_stream_set_session(cl_stream, session))
+    {
+        ti_session_drop(session);
+        LOG_INVALID
+        return;
+    }
+
+    (void) ti_stream_write_session(cl_stream, session);
 }
 
 static const char *nodes__get_status_fn(void)
@@ -1863,6 +1967,9 @@ void ti_nodes_pkg_cb(ti_stream_t *stream, ti_pkg_t *pkg)
         break;
     case TI_PROTO_NODE_FWD_TASK:
         nodes__on_fwd_task(stream, pkg);
+        break;
+    case TI_PROTO_NODE_FWD_SESSION:
+        nodes__on_fwd_session(stream, pkg);
         break;
     case TI_PROTO_NODE_REQ_QUERY:
         nodes__on_req_query(stream, pkg);

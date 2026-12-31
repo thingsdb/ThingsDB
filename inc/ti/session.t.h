@@ -7,6 +7,7 @@
 #include <time.h>
 #include <inttypes.h>
 #include <ti/raw.t.h>
+#include <ti/uuid.t.h>
 
 typedef struct ti_session_s ti_session_t;
 

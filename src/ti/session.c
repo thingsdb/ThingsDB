@@ -35,7 +35,7 @@ ti_session_t *ti_session_create(
     session->dec = NULL;
     session->dec_n = 0;
     session->scope_name = scope_name;
-    memcpy(session->scope_uuid, *scope_uuid, sizeof(uuid_t))
+    memcpy(session->scope_uuid, *scope_uuid, sizeof(uuid_t));
     session__set_defaults(session);
     ti_incref(scope_name);
     return session;
@@ -66,7 +66,6 @@ ti_session_t *ti_session_from_dec(
         uint64_t scope_id,
         ti_raw_t *scope_name,
         uuid_t *scope_uuid,
-        ti_raw_t *scope,  /* may be NULL */
         const void *dec,
         size_t dec_n,
         ex_t *e)
@@ -132,8 +131,9 @@ ti_session_t *ti_session_from_dec(
     session->refresh_extend_by = mp_extend_by.via.u64;
     session->rooms = rooms;
     session->rooms_n = mp_rooms.via.bin.n;
-    memcpy(session->scope_uuid, *scope_uuid, sizeof(uuid_t))
-
+    session->scope_name = scope_name;
+    memcpy(session->scope_uuid, *scope_uuid, sizeof(uuid_t));
+    ti_incref(scope_name);
     /* this function should not take ownership of dec; dec might be from
      * package data and not allocated; */
     session->dec = NULL;

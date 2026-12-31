@@ -71,6 +71,7 @@ static int clients__fwd(
         ti_node_t *to_node,
         ti_stream_t *src_stream,
         ti_pkg_t *orig_pkg,
+        ti_scope_t *scope,
         ti_proto_enum_t proto)
 {
     msgpack_packer pk;
@@ -78,19 +79,55 @@ static int clients__fwd(
 
     ti_fwd_t *fwd;
     ti_pkg_t *pkg_req = NULL;
+    unsigned char *session_dec = NULL;
+    size_t session_decn = 0;
 
     fwd = ti_fwd_create(orig_pkg->id, src_stream);
     if (!fwd)
         goto fail0;
 
-    if (mp_sbuffer_alloc_init(&buffer, orig_pkg->n + 48, sizeof(ti_pkg_t)))
+    if (src_stream->sessions)
+    {
+        ti_session_t *session;
+        switch (scope->tp)
+        {
+        case TI_SCOPE_COLLECTION:
+            {
+                ti_collection_t *collection = ti_collections_get_by_strn(
+                        scope->via.collection_name.name,
+                        scope->via.collection_name.sz);
+                session = collection
+                        ? ti_stream_get_session(src_stream, collection->id)
+                        : NULL;
+            }
+            break;
+        case TI_SCOPE_THINGSDB:
+            session = ti_stream_get_session(src_stream, TI_SCOPE_THINGSDB);
+            break;
+        case TI_SCOPE_NODE:
+        default:
+            session = NULL;
+            break;
+        }
+        if (session && (session->dec || ti_session_pack(session) == 0))
+        {
+            session_dec = session->dec;
+            session_decn = session->dec_n;
+        }
+    }
+
+    const size_t n = orig_pkg->n + session_decn + 53;
+    if (mp_sbuffer_alloc_init(&buffer, n, sizeof(ti_pkg_t)))
         goto fail1;
+
     msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
 
     /* some extra size for setting the raw size + user_id */
-    msgpack_pack_array(&pk, 2);
+    msgpack_pack_array(&pk, 2 + !!session_dec);
     msgpack_pack_uint64(&pk, src_stream->via.user->id);
     mp_pack_bin(&pk, orig_pkg->data, orig_pkg->n);
+    if (session_dec)
+        mp_pack_bin(&pk, session_dec, session_decn);
 
     pkg_req = (ti_pkg_t *)buffer.data;
     pkg_init(pkg_req, 0, proto, buffer.size);
@@ -242,7 +279,7 @@ static void clients__on_query(ti_stream_t *stream, ti_pkg_t *pkg)
             goto finish;
         }
 
-        if (clients__fwd(other_node, stream, pkg, TI_PROTO_NODE_REQ_QUERY))
+        if (clients__fwd(other_node, stream, pkg, &scope, TI_PROTO_NODE_REQ_QUERY))
         {
             ex_set_internal(&e);
             goto finish;
@@ -263,7 +300,7 @@ static void clients__on_query(ti_stream_t *stream, ti_pkg_t *pkg)
             goto finish;
         }
 
-        if (clients__fwd(other_node, stream, pkg, TI_PROTO_NODE_REQ_QUERY))
+        if (clients__fwd(other_node, stream, pkg, &scope, TI_PROTO_NODE_REQ_QUERY))
         {
             ex_set_internal(&e);
             goto finish;
@@ -580,43 +617,52 @@ static void clients__on_session(ti_stream_t *stream, ti_pkg_t *pkg)
     if (ti_access_check_err(access_, user, 0, &e))
         goto on_error;
 
-    if (!on_ssession_cb)
-    {
-        ex_set(&e, EX_OPERATION,
-            "no `on_session` closure callback is configured; "
-            "call `set_on_session(||nil)` once for a minimal callback "
-            "with a default session"DOC_SET_ON_SESSION);
-        goto on_error;
-    }
-
     mp_unp_init(&up, pkg->data, pkg->n);
 
     mp_next(&up, &obj);     /* array with at least size 1 */
     mp_skip(&up);           /* scope */
 
-    if (obj.via.sz < 2 || mp_next(&up, &mp_enc) != MP_BIN || !mp_enc.via.bin.n)
+    if (obj.via.sz < 2 || (
+        mp_next(&up, &mp_enc) != MP_NIL && (
+            mp_enc.tp != MP_BIN || !mp_enc.via.bin.n)))
     {
-        ex_set(&e, EX_BAD_DATA, "missing `session` payload");
+        ex_set(&e, EX_BAD_DATA, "missing `session` (or nil) payload");
         goto on_error;
     }
 
-    session = ti_session_from_enc(
-            scope_id,
-            scope_name,
-            scope_uuid,
-            &user->uuid,
-            mp_enc.via.bin.data,
-            mp_enc.via.bin.n,
-            &e);
-
-    if (!session)
-        goto on_error;
-
-    if (ti_stream_set_session(stream, session))
+    if (mp_enc.tp == MP_NIL)
     {
-        ex_set_mem(&e);
-        ti_session_drop(session);
-        goto on_error;
+        ti_stream_del_session(stream, scope_id);
+    }
+    else
+    {
+        if (!on_ssession_cb)
+        {
+            ex_set(&e, EX_OPERATION,
+                "no `on_session` closure callback is configured; "
+                "call `set_on_session(||nil)` once for a minimal callback "
+                "with a default session"DOC_SET_ON_SESSION);
+            goto on_error;
+        }
+
+        session = ti_session_from_enc(
+                scope_id,
+                scope_name,
+                scope_uuid,
+                &user->uuid,
+                mp_enc.via.bin.data,
+                mp_enc.via.bin.n,
+                &e);
+
+        if (!session)
+            goto on_error;
+
+        if (ti_stream_set_session(stream, session))
+        {
+            ex_set_mem(&e);
+            ti_session_drop(session);
+            goto on_error;
+        }
     }
 
     resp = ti_pkg_new(pkg->id, TI_PROTO_CLIENT_RES_OK, NULL, 0);
@@ -655,7 +701,7 @@ static void clients__on_run(ti_stream_t *stream, ti_pkg_t *pkg)
             goto finish;
         }
 
-        if (clients__fwd(other_node, stream, pkg, TI_PROTO_NODE_REQ_RUN))
+        if (clients__fwd(other_node, stream, pkg, &scope, TI_PROTO_NODE_REQ_RUN))
         {
             ex_set_internal(&e);
             goto finish;

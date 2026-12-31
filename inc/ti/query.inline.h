@@ -80,7 +80,7 @@ static inline uuid_t *ti_query_scope_uuid(ti_query_t *query)
 
 static inline ti_raw_t *ti_query_scope_weak_name(ti_query_t *query)
 {
-    return query->collection ? query->collection->scope : ti.scope_name;
+    return query->collection ? query->collection->scope : ti.scope;
 }
 
 static inline vec_t **ti_query_commits(ti_query_t *query)

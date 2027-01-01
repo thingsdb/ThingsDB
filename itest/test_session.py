@@ -33,7 +33,7 @@ class TestSession(TestBase):
                 self.node0,
                 sessions_fn='/tmp/ti-test-sessions.mp')
 
-        # await self.node1.join_until_ready(client)
+        await self.node1.join_until_ready(client)
 
         client.set_default_scope('//stuff')
 
@@ -85,7 +85,7 @@ class TestSession(TestBase):
                 NumArgumentsError,
                 r'function `session_set` takes 1 argument but 0 were given;'):
             await q("""//ti
-                session_set();
+                session_set()!;
             """)
         with self.assertRaisesRegex(
                 OperationError,
@@ -185,8 +185,8 @@ class TestSession(TestBase):
                 session_set({expiration: nil});
             """)
 
-        # Both in @thingsdb and @collection scope, we must be able to s
-        # et what we gat
+        # Both in @thingsdb and @collection scope, we must be able to
+        # set what we get
         await q("""//ti
             session_set(session_get());
         """, scope='/t')
@@ -249,11 +249,11 @@ class TestSession(TestBase):
         """)
         self.assertIsNone(res)
         res = await q("""//ti
-            session().x;
+            session()!.x;
         """)
         self.assertEqual(res, 43)
 
-    async def _test_restore_after_shutdown(self, client: Client):
+    async def test_restore_after_shutdown(self, client: Client):
         q = client.query
         await q("""//ti
             set_on_session(||nil);
@@ -284,7 +284,7 @@ class TestSession(TestBase):
         res = await cl.query("""//ti
             session_set({
                 rooms: [.ev]
-            });
+            })!;
         """)
         self.assertIsNone(res)
 

@@ -37,6 +37,7 @@ from test_room import TestRoom
 from test_room_wss import TestRoomWSS
 from test_row import TestRow
 from test_scopes import TestScopes
+from test_session import TestSession
 from test_statements import TestStatements
 from test_syntax import TestSyntax
 from test_tasks import TestTasks
@@ -121,6 +122,7 @@ if __name__ == '__main__':
     run_test(TestRoomWSS(), hide_version=hide_version())
     run_test(TestRow(), hide_version=hide_version())
     run_test(TestScopes(), hide_version=hide_version())
+    run_test(TestSession(), hide_version=hide_version())
     run_test(TestStatements(), hide_version=hide_version())
     run_test(TestSyntax(), hide_version=hide_version())
     run_test(TestTasks(), hide_version=hide_version())

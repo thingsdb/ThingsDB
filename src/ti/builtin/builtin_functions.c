@@ -43,11 +43,11 @@ static const param_t err_params[] = {
  */
 enum
 {
-    F_TOTAL_KEYWORDS = 197,
+    F_TOTAL_KEYWORDS = 203,
     F_MIN_WORD_LENGTH = 3,
     F_MAX_WORD_LENGTH = 17,
-    F_MIN_HASH_VALUE = 10,
-    F_MAX_HASH_VALUE = 463
+    F_MIN_HASH_VALUE = 4,
+    F_MAX_HASH_VALUE = 509
 };
 
 static const fn_t *builtins__f_map[F_MAX_HASH_VALUE+1];
@@ -58,32 +58,32 @@ static inline unsigned int builtins__f_hash(
 {
     static unsigned short asso_values[] =
     {
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464,   4,   3,
-        2, 464,   3, 464,   2, 464,   4, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464,   2, 464,   3,  95,  54,
-        17,   3,  77, 174,  68,   2,  19,  69,  44,   2,
-        6,  16,  39,  18,   2,   2,   4,  14, 109, 127,
-        77, 114,  40, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464, 464, 464, 464, 464,
-        464, 464, 464, 464, 464, 464
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510,   0,   0,
+        0, 510,   2, 510,   1, 510,   3, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510,   0, 510,  10, 124,  82,
+        22,   2,  73, 191, 103,   0,   0,  34,  55,  16,
+        7,   4,  47,  10,   0,   0,   1,   8,   8, 185,
+        95, 106,   9, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
+        510, 510, 510, 510, 510, 510
     };
 
     register unsigned int hval = n;
@@ -358,6 +358,26 @@ static const param_t fn_set_enum_params[] = {
 static const param_t fn_set_interface_params[] = {
     { "interface", "str", .optional=0, .variadic=0 },
     { "signature", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_session_pack_params[] = {
+    { "data", "any", .optional=0, .variadic=0 },
+};
+static const param_t fn_session_set_params[] = {
+    { "session",
+      "{"
+          "expiration?: (datetime | timeval), "
+          "data?: mpdata, "
+          "refresh?: (nil | {"
+              "threshold: int, "
+              "extend_by: int"
+          "}), "
+          "rooms?: list<room>"
+      "}",
+      .optional=0, .variadic=0
+    },
+};
+static const param_t fn_set_on_session_params[] = {
+    { "on_session_cb", "(closure | nil)", .optional=0, .variadic=0 },
 };
 static const param_t fn_set_type_params[] = {
     { "type", "str", .optional=0, .variadic=0 },
@@ -840,6 +860,14 @@ static const fn_t builtin_fns[] = {
         .nparams = 2,
         .wse = 0,
         .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    {
+        .f_name = "get_on_session",
+        .returns = "(closure | nil)",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
     },
     {
         .f_name = "has_enum",
@@ -1604,6 +1632,54 @@ static const fn_t builtin_fns[] = {
         .returns = "nil",
         .params = fn_set_interface_params,
         .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "session",
+        .returns = "any",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "session_get",
+        .returns = "{"
+            "expiration: datetime, "
+            "data: mpdata, "
+            "refresh: (nil | {"
+                "threshold: int, "
+                "extend_by: int"
+            "}), "
+            "rooms: list<room>"
+        "}",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "session_pack",
+        .returns = "nil",
+        .params = fn_session_pack_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "session_set",
+        .returns = "nil",
+        .params = fn_session_set_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "set_on_session",
+        .returns = "nil",
+        .params = fn_set_on_session_params,
+        .nparams = 1,
         .wse = 1,
         .scopes = TI_BUILTIN_SCOPE_THINGSDB | TI_BUILTIN_SCOPE_COLLECTION,
     },

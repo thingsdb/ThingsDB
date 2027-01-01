@@ -28,8 +28,9 @@ class TestSession(TestBase):
 
         await self.node0.init_and_run()
 
-        client: Client = await get_client(self.node0,
-                                  session_fn='/tmp/ti-session.mp')
+        client: Client = await get_client(
+                self.node0,
+                sessions_fn='/tmp/ti-test-sessions.mp')
 
 
         await self.node1.join_until_ready(client)

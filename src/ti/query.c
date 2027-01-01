@@ -1239,20 +1239,37 @@ static int query__handle_node_dirty_session(ti_query_t *query, ex_t *e)
     assert(!(query->flags & TI_QUERY_FLAG_API));  /* never API */
     ti_session_t *session = query->session;
     ti_stream_t *stream = query->via.stream;
+    msgpack_packer pk;
+    msgpack_sbuffer buffer;
+    ti_pkg_t *pkg;
+    uint64_t scope_id = ti_query_scope_id(query);
 
-    if (!ti_session_on_stream(session))
+    if (ti_session_pack(session))
     {
-        if (ti_stream_set_session(stream, session))
-        {
-            ex_set_mem(e);
-            return e->nr;
-        }
-        ti_incref(session);
+        ex_set_mem(e);
+        return e->nr;
     }
 
-    if (ti_stream_write_session(stream, session))
-        ex_set(e, EX_WRITE_UV, "failed to write session to stream");
+    if (mp_sbuffer_alloc_init(&buffer, session->dec_n + 30, sizeof(ti_pkg_t)))
+    {
+        ex_set_mem(e);
+        return e->nr;
+    }
 
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    (void) msgpack_pack_array(&pk, 2);
+    (void) msgpack_pack_uint64(&pk, scope_id);
+    (void) mp_pack_bin(&pk, session->dec, session->dec_n);
+
+    pkg = (ti_pkg_t *)buffer.data;
+    pkg_init(pkg, query->pkg_id, TI_PROTO_NODE_FWD_SESSION, buffer.size);
+
+    if (ti_stream_write_pkg(stream, pkg))
+    {
+        free(pkg);
+        ex_set(e, EX_WRITE_UV, "failed to write session data to node stream");
+    }
     return e->nr;
 }
 

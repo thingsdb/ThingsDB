@@ -1245,12 +1245,11 @@ static void nodes__on_fwd_task(ti_stream_t *stream, ti_pkg_t *pkg)
 
 static void nodes__on_fwd_session(ti_stream_t *stream, ti_pkg_t *pkg)
 {
-    ex_t *e = {0};
+    ex_t e = {0};
     ti_req_t *req = omap_get(stream->reqmap, pkg->id);
     ti_stream_t *cl_stream;
     mp_unp_t up;
     ti_node_t *other_node = stream->via.node;
-    ti_node_t *this_node = ti.node;
     mp_obj_t obj, mp_scope_id, mp_bin;
     ti_session_t *session;
 
@@ -1310,9 +1309,9 @@ static void nodes__on_fwd_session(ti_stream_t *stream, ti_pkg_t *pkg)
         }
 
         session = ti_session_from_dec(
-                TI_SCOPE_THINGSDB,
-                ti.scope,
-                &ti.uuid,
+                collection->id,
+                collection->scope,
+                &collection->uuid,
                 mp_bin.via.bin.data,
                 mp_bin.via.bin.n,
                 &e);

@@ -438,6 +438,12 @@ int ti_unpack(uchar *data, size_t n)
              mp_n_tz,
              mp_uuid;
     uint32_t node_id;
+    ti_val_t *val;
+    ti_vup_t vup = {
+        .isclient = false,
+        .collection = NULL,
+        .up = &up,
+    };
 
     mp_unp_init(&up, data, (size_t) n);
 
@@ -448,6 +454,9 @@ int ti_unpack(uchar *data, size_t n)
 
         mp_skip(&up) != MP_STR ||  /* uuid */
         mp_next(&up, &mp_uuid) != MP_BIN || mp_uuid.via.bin.n != sizeof(uuid_t) ||
+
+        mp_skip(&up) != MP_STR ||  /* on_session_cb */
+        !(val = ti_val_from_vup(&vup)) ||
 
         mp_skip(&up) != MP_STR ||  /* deep */
         mp_next(&up, &obj) != MP_ARR || obj.via.sz != 2 ||
@@ -532,6 +541,14 @@ int ti_unpack(uchar *data, size_t n)
     {
         /* success */
         memcpy(ti.uuid, mp_uuid.via.bin.data, mp_uuid.via.bin.n);
+        ti_val_drop((ti_val_t *) ti.on_session_cb);
+        if (!ti_val_is_closure(val))
+        {
+            ti.on_session_cb = NULL;
+            ti_val_unsafe_drop(val);
+        }
+        else
+            ti.on_session_cb = (ti_closure_t *)val;
     }
 
     if (ti_read_node_id(&node_id))
@@ -1158,6 +1175,45 @@ int ti_this_node_to_pk(msgpack_packer *pk)
         /* 44 */
         mp_pack_str(pk, "ano_cache_size") ||
         msgpack_pack_uint32(pk, ti.cfg->ano_cache_size)
+    );
+}
+
+int ti_to_pk(msgpack_packer *pk)
+{
+    ti_val_t *on_session_cb = ti.on_session_cb
+        ? (ti_val_t *)ti.on_session_cb
+        : (ti_val_t *)ti_nil_weak_get();
+
+    return -(
+        msgpack_pack_map(pk, 7) ||
+
+        mp_pack_str(pk, "schema") ||
+        msgpack_pack_uint8(pk, TI_FN_SCHEMA) ||
+
+        mp_pack_str(pk, "uuid") ||
+        mp_pack_bin(pk, ti.uuid, sizeof(uuid_t)) ||
+
+        mp_pack_str(pk, "on_sessions_cb") ||
+        ti_val_to_store_pk(on_session_cb, pk) ||
+
+        mp_pack_str(pk, "deep") ||
+        msgpack_pack_array(pk, 2) ||
+        msgpack_pack_uint8(pk, ti.t_deep) ||
+        msgpack_pack_uint8(pk, ti.n_deep) ||
+
+        mp_pack_str(pk, "tz") ||
+        msgpack_pack_array(pk, 2) ||
+        msgpack_pack_uint64(pk, ti.t_tz->index) ||
+        msgpack_pack_uint64(pk, ti.n_tz->index) ||
+
+        mp_pack_str(pk, "change_id") ||
+        msgpack_pack_uint64(pk, ti.last_change_id) ||
+
+        mp_pack_str(pk, "next_node_id") ||
+        msgpack_pack_uint64(pk, ti.nodes->next_id) ||
+
+        mp_pack_str(pk, "nodes") ||
+        ti_nodes_to_pk(pk)
     );
 }
 

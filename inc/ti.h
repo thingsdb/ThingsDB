@@ -75,10 +75,10 @@ void ti_set_and_broadcast_node_status(ti_node_status_t status);
 void ti_set_and_broadcast_node_zone(uint8_t zone);
 void ti_broadcast_node_info(void);
 int ti_this_node_to_pk(msgpack_packer *pk);
+int ti_to_pk(msgpack_packer *pk);
 ti_val_t *ti_this_node_as_mpval(void);
 static inline uint64_t ti_next_free_id(void);
 static inline int ti_sleep(int ms);
-static inline int ti_to_pk(msgpack_packer *pk);
 
 struct ti_s
 {
@@ -163,37 +163,6 @@ static inline int ti_sleep(int ms)
             : nanosleep((const struct timespec[]){{0, ms * 1000000L}}, NULL);
 }
 
-static inline int ti_to_pk(msgpack_packer *pk)
-{
-    return -(
-        msgpack_pack_map(pk, 7) ||
-
-        mp_pack_str(pk, "schema") ||
-        msgpack_pack_uint8(pk, TI_FN_SCHEMA) ||
-
-        mp_pack_str(pk, "uuid") ||
-        mp_pack_bin(pk, ti.uuid, sizeof(uuid_t)) ||
-
-        mp_pack_str(pk, "deep") ||
-        msgpack_pack_array(pk, 2) ||
-        msgpack_pack_uint8(pk, ti.t_deep) ||
-        msgpack_pack_uint8(pk, ti.n_deep) ||
-
-        mp_pack_str(pk, "tz") ||
-        msgpack_pack_array(pk, 2) ||
-        msgpack_pack_uint64(pk, ti.t_tz->index) ||
-        msgpack_pack_uint64(pk, ti.n_tz->index) ||
-
-        mp_pack_str(pk, "change_id") ||
-        msgpack_pack_uint64(pk, ti.last_change_id) ||
-
-        mp_pack_str(pk, "next_node_id") ||
-        msgpack_pack_uint64(pk, ti.nodes->next_id) ||
-
-        mp_pack_str(pk, "nodes") ||
-        ti_nodes_to_pk(pk)
-    );
-}
 
 static inline void ti_update_next_free_id(uint64_t id)
 {

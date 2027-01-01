@@ -5,9 +5,11 @@
 #include <string.h>
 #include <ti.h>
 #include <ti/collection.h>
-#include <ti/tz.h>
+#include <ti/nil.h>
 #include <ti/raw.inline.h>
+#include <ti/val.inline.h>
 #include <ti/store/storecollections.h>
+#include <ti/tz.h>
 #include <util/fx.h>
 #include <util/mpack.h>
 #include <util/vec.h>
@@ -33,15 +35,19 @@ int ti_store_collections_store(const char *fn)
 
     for (vec_each(vec, ti_collection_t, collection))
     {
+        ti_val_t *on_session_cb = collection->on_session_cb
+            ? (ti_val_t *)collection->on_session_cb
+            : (ti_val_t *)ti_nil_weak_get();
         if (
-            msgpack_pack_array(&pk, 7) ||
+            msgpack_pack_array(&pk, 8) ||
             mp_pack_strn(&pk, collection->guid.guid, sizeof(guid_t)) ||
             mp_pack_strn(&pk, collection->name->data, collection->name->n) ||
             msgpack_pack_uint64(&pk, collection->created_at) ||
             msgpack_pack_uint64(&pk, collection->id) ||
             msgpack_pack_uint64(&pk, collection->tz->index) ||
             msgpack_pack_uint8(&pk, collection->deep) ||
-            mp_pack_bin(&pk, collection->uuid, sizeof(uuid_t))
+            mp_pack_bin(&pk, collection->uuid, sizeof(uuid_t)) ||
+            ti_val_to_store_pk(on_session_cb, &pk)
         ) goto fail;
     }
 
@@ -71,6 +77,11 @@ int ti_store_collections_restore(const char *fn)
     ti_collection_t *collection;
     ti_tz_t *tz;
     uchar *data = fx_read(fn, &n);
+    ti_vup_t vup = {
+        .isclient = false,
+        .collection = (void *)1,  /* non-NULL sentinel for closure unpack */
+        .up = &up,
+    };
     if (!data)
         return -1;
 
@@ -88,6 +99,8 @@ int ti_store_collections_restore(const char *fn)
     for (i = obj.via.sz; i--;)
     {
         uuid_t uuid = {0};
+        ti_closure_t *on_session_cb = NULL;
+
         if (
             mp_next(&up, &obj) != MP_ARR || obj.via.sz < 3 ||
             mp_next(&up, &mp_guid) != MP_STR ||
@@ -103,16 +116,24 @@ int ti_store_collections_restore(const char *fn)
 
         switch(obj.via.sz)
         {
-        case 7:
-            if (mp_next(&up, &mp_id) != MP_U64 ||
-                mp_next(&up, &mp_tz) != MP_U64 ||
-                mp_next(&up, &mp_deep) != MP_U64 ||
-                mp_deep.via.u64 > TI_MAX_DEEP ||
-                mp_next(&up, &mp_uuid) != MP_BIN ||
-                sizeof(uuid_t) != mp_uuid.via.bin.n)
-                goto fail;
-            memcpy(&uuid, mp_uuid.via.bin.data, mp_uuid.via.bin.n);
-            tz = ti_tz_from_index(mp_tz.via.u64);
+        case 8:
+            {
+                ti_val_t *val;
+                if (mp_next(&up, &mp_id) != MP_U64 ||
+                    mp_next(&up, &mp_tz) != MP_U64 ||
+                    mp_next(&up, &mp_deep) != MP_U64 ||
+                    mp_deep.via.u64 > TI_MAX_DEEP ||
+                    mp_next(&up, &mp_uuid) != MP_BIN ||
+                    sizeof(uuid_t) != mp_uuid.via.bin.n ||
+                    !(val = ti_val_from_vup(&vup)))
+                    goto fail;
+                memcpy(&uuid, mp_uuid.via.bin.data, mp_uuid.via.bin.n);
+                tz = ti_tz_from_index(mp_tz.via.u64);
+                if (ti_val_is_closure(val))
+                    on_session_cb = (ti_closure_t *)val;
+                else
+                    ti_val_unassign_drop(val);
+            }
             break;
         case 6:
             /* TODO: (COMPAT) This check is for compatibility with ThingsDB
@@ -175,9 +196,11 @@ int ti_store_collections_restore(const char *fn)
                 mp_deep.via.u64);
 
         if (!collection || vec_push(&ti.collections->vec, collection))
-            goto fail;  /* might leak a few bytes for the time zone */
+            goto fail;  /* might leak a few bytes for the
+                           on_session_cb and time zone */
 
         memcpy(collection->uuid, uuid, sizeof(uuid_t));
+        collection->on_session_cb = on_session_cb;
     }
     goto done;
 

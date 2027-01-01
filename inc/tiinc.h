@@ -72,6 +72,7 @@
  */
 #define TI_EXPORT_SCHEMA_V1500 1500U
 #define TI_EXPORT_SCHEMA_V1700 1700U
+#define TI_EXPORT_SCHEMA_V1800 1800U
 
 
 /* maximum session values */

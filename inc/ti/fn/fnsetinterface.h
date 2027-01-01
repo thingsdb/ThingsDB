@@ -3,6 +3,29 @@
 #include <string.h>
 #include <stdbool.h>
 
+static int set_interface__func(
+        ti_query_t *query,
+        ti_procedure_t *func,
+        ex_t *e)
+{
+    ti_task_t *task = ti_task_get_task(query->change, query->collection->root);
+    ti_raw_t *sig = (ti_raw_t *)query->rval;
+    if (!task)
+    {
+        ex_set_mem(e);
+        return e->nr;
+    }
+    if (ti_val_try_lock((ti_val_t *)func->closure, e))
+        return e->nr;
+    if (ti_closure_set_sig(&func->closure, sig, e))
+        goto fail;
+    if (ti_task_add_iface_func(task, func, sig))
+        ex_set_mem(e);
+fail:
+    ti_val_unlock((ti_val_t *)func->closure, true);
+    return e->nr;
+}
+
 static int set_interface__procedure(
         ti_query_t *query,
         ti_procedure_t *procedure,
@@ -11,6 +34,7 @@ static int set_interface__procedure(
     ti_task_t *task = ti_task_get_task(
             query->change,
             query->collection ? query->collection->root : ti.thing0);
+    ti_raw_t *sig = (ti_raw_t *)query->rval;
     if (!task)
     {
         ex_set_mem(e);
@@ -18,9 +42,9 @@ static int set_interface__procedure(
     }
     if (ti_val_try_lock((ti_val_t *)procedure->closure, e))
         return e->nr;
-    if (ti_closure_set_sig(&procedure->closure, (ti_raw_t *)query->rval, e))
+    if (ti_closure_set_sig(&procedure->closure, sig, e))
         goto fail;
-    if (ti_task_add_mod_procedure(task, procedure))
+    if (ti_task_add_iface_procedure(task, procedure, sig))
         ex_set_mem(e);
 fail:
     ti_val_unlock((ti_val_t *)procedure->closure, true);
@@ -157,6 +181,19 @@ static int do__f_set_interface(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     else
     {
+        if (query->collection)
+        {
+            smap_t *funcs = query->collection->funcs;
+            ti_procedure_t *func = ti_procedures_by_strn(
+                    funcs,
+                    target.base,
+                    target.base_n);
+            if (func)
+            {
+                (void) set_interface__func(query, func, e);
+                goto done;
+            }
+        }
         smap_t *procedures = ti_query_procedures(query);
         ti_procedure_t *procedure = ti_procedures_by_strn(
                 procedures,

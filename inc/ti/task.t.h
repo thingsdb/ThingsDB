@@ -103,6 +103,12 @@ typedef enum
     TI_TASK_MOD_TYPE_NRO,                   /* 90  */
     TI_TASK_ENABLE_SESSIONS,                /* 91  */
     TI_TASK_SET_ON_SESSION,                 /* 92  */
+    TI_TASK_IFACE_PROCEDURE,                /* 93  */
+    TI_TASK_NEW_FUNC,                       /* 94  */
+    TI_TASK_DEL_FUNC,                       /* 95  */
+    TI_TASK_MOD_FUNC,                       /* 96  */
+    TI_TASK_RENAME_FUNC,                    /* 97  */
+    TI_TASK_IFACE_FUNC,                     /* 98  */
 } ti_task_enum;
 
 typedef struct ti_task_s ti_task_t;

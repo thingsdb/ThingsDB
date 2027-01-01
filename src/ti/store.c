@@ -269,6 +269,9 @@ int ti_store_store(void)
                 ti_store_named_rooms_store(
                         collection->named_rooms,
                         store_collection->named_rooms_fn) ||
+                ti_store_funcs_store(
+                        collection->funcs,
+                        store_collection->funcs_fn) ||
                 ti_store_procedures_store(
                         collection->procedures,
                         store_collection->procedures_fn) ||
@@ -437,6 +440,10 @@ int ti_store_restore(void)
                         store_collection->gcprops_fn) ||
                 ti_store_named_rooms_restore(
                         store_collection->named_rooms_fn,
+                        collection) ||
+                ti_store_procedures_restore(
+                        collection->funcs,
+                        store_collection->funcs_fn,
                         collection) ||
                 ti_store_procedures_restore(
                         collection->procedures,

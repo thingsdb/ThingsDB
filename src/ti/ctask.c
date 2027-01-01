@@ -2475,6 +2475,45 @@ static int ctask__del_procedure(ti_thing_t *thing, mp_unp_t *up)
 
 /*
  * Returns 0 on success
+ * - for example: 'name'
+ */
+static int ctask__del_func(ti_thing_t *thing, mp_unp_t *up)
+{
+    ti_collection_t *collection = thing->collection;
+    ti_procedure_t *func;
+    mp_obj_t mp_name;
+
+    if (mp_next(up, &mp_name) != MP_STR)
+    {
+        log_critical(
+                "task `del_func` in "TI_COLLECTION_ID": "
+                "missing func name",
+                collection->id);
+        return -1;
+    }
+
+    func = ti_procedures_by_strn(
+            collection->func,
+            mp_name.via.str.data,
+            mp_name.via.str.n);
+
+    if (!func)
+    {
+        log_critical(
+                "task `del_func` cannot find `%.*s` in "TI_COLLECTION_ID,
+                mp_name.via.str.n, mp_name.via.str.data,
+                collection->id);
+        return -1;
+    }
+
+    (void) ti_procedures_pop(collection->funcs, func);
+
+    ti_procedure_destroy(func);
+    return 0;  /* success */
+}
+
+/*
+ * Returns 0 on success
  * - for example: '{name: closure}'
  */
 static int ctask__new_procedure(ti_thing_t *thing, mp_unp_t *up)
@@ -2541,6 +2580,70 @@ failed:
  * Returns 0 on success
  * - for example: '{name: closure}'
  */
+static int ctask__new_func(ti_thing_t *thing, mp_unp_t *up)
+{
+    int rc;
+    mp_obj_t obj, mp_name, mp_created;
+    ti_collection_t *collection = thing->collection;
+    ti_procedure_t *func;
+    ti_closure_t *closure;
+    ti_vup_t vup = {
+            .isclient = false,
+            .collection = collection,
+            .up = up,
+    };
+
+    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 3 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_name) != MP_STR ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_created) != MP_U64 ||
+        mp_skip(up) != MP_STR)
+    {
+        log_critical(
+                "task `new_func` for "TI_COLLECTION_ID": "
+                "missing map or name",
+                collection->id);
+        return -1;
+    }
+
+    closure = (ti_closure_t *)ti_val_from_vup(&vup);
+    func = NULL;
+
+    if (!closure || !ti_val_is_closure((ti_val_t *)closure) ||
+        !(func = ti_procedure_create(
+                mp_name.via.str.data,
+                mp_name.via.str.n,
+                closure,
+                mp_created.via.u64)))
+        goto failed;
+
+    rc = ti_procedures_add(collection->funcs, func);
+    if (rc == 0)
+    {
+        ti_decref(closure);
+        return 0;  /* success */
+    }
+
+    if (rc < 0)
+        log_critical(EX_MEMORY_S);
+    else
+        log_critical(
+                "task `new_func` for "TI_COLLECTION_ID": "
+                "func `%s` already exists",
+                collection->id,
+                func->name->str);
+
+failed:
+    ti_procedure_destroy(func);
+    ti_val_drop((ti_val_t *)closure);
+    return -1;
+}
+
+/*
+ * Returns 0 on success
+ * - for example: '{name: closure}'
+ */
 static int ctask__mod_procedure(ti_thing_t *thing, mp_unp_t *up)
 {
     mp_obj_t obj, mp_name, mp_created;
@@ -2593,6 +2696,144 @@ static int ctask__mod_procedure(ti_thing_t *thing, mp_unp_t *up)
 
     ti_procedure_mod(procedure, closure, mp_created.via.u64);
     return 0;
+}
+
+/*
+ * Returns 0 on success
+ * - for example: '{name: closure}'
+ */
+static int ctask__mod_func(ti_thing_t *thing, mp_unp_t *up)
+{
+    mp_obj_t obj, mp_name, mp_created;
+    ti_collection_t *collection = thing->collection;
+    ti_procedure_t *func;
+    ti_closure_t *closure;
+    ti_vup_t vup = {
+            .isclient = false,
+            .collection = collection,
+            .up = up,
+    };
+
+    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 3 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_name) != MP_STR ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_created) != MP_U64 ||
+        mp_skip(up) != MP_STR)
+    {
+        log_critical(
+                "task `mod_func` for "TI_COLLECTION_ID": "
+                "missing map or name",
+                collection->id);
+        return -1;
+    }
+
+    func = ti_procedures_by_strn(
+            collection->funcs,
+            mp_name.via.str.data,
+            mp_name.via.str.n);
+
+    if (!func)
+    {
+        log_critical(
+                "task `mod_func` cannot find `%.*s` in "TI_COLLECTION_ID,
+                mp_name.via.str.n, mp_name.via.str.data,
+                collection->id);
+        return -1;
+    }
+
+    closure = (ti_closure_t *)ti_val_from_vup(&vup);
+    if (!closure || !ti_val_is_closure((ti_val_t *)closure))
+    {
+        log_critical(
+                "task `mod_func` invalid closure in "TI_COLLECTION_ID,
+                collection->id);
+        ti_val_drop((ti_val_t *)closure);
+        return -1;
+    }
+
+    ti_procedure_mod(func, closure, mp_created.via.u64);
+    return 0;
+}
+
+/*
+ * Returns 0 on success
+ * - for example: {'old':name, 'name':name}
+ */
+static int ctask__rename_procedure(ti_thing_t *thing, mp_unp_t *up)
+{
+    ti_collection_t *collection = thing->collection;
+    ti_procedure_t *procedure;
+    mp_obj_t obj, mp_old, mp_name;
+
+    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 2 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_old) != MP_STR ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_name) != MP_STR)
+    {
+        log_critical("task `rename_procedure`: invalid format");
+        return -1;
+    }
+
+    procedure = ti_procedures_by_strn(
+            thing->collection->procedures,
+            mp_old.via.str.data,
+            mp_old.via.str.n);
+
+    if (!procedure)
+    {
+        log_critical(
+                "task `rename_procedure` cannot find `%.*s`",
+                mp_old.via.str.n, mp_old.via.str.data);
+        return -1;
+    }
+
+    return ti_procedures_rename(
+            collection->procedures,
+            procedure,
+            mp_name.via.str.data,
+            mp_name.via.str.n);
+}
+
+/*
+ * Returns 0 on success
+ * - for example: {'old':name, 'name':name}
+ */
+static int ctask__rename_func(ti_thing_t *thing, mp_unp_t *up)
+{
+    ti_collection_t *collection = thing->collection;
+    ti_procedure_t *func;
+    mp_obj_t obj, mp_old, mp_name;
+
+    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 2 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_old) != MP_STR ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_name) != MP_STR)
+    {
+        log_critical("task `rename_func`: invalid format");
+        return -1;
+    }
+
+    func = ti_procedures_by_strn(
+            thing->collection->funcs,
+            mp_old.via.str.data,
+            mp_old.via.str.n);
+
+    if (!func)
+    {
+        log_critical(
+                "task `rename_func` cannot find `%.*s`",
+                mp_old.via.str.n, mp_old.via.str.data);
+        return -1;
+    }
+
+    return ti_procedures_rename(
+            collection->funcs,
+            func,
+            mp_name.via.str.data,
+            mp_name.via.str.n);
 }
 
 /*
@@ -3141,46 +3382,6 @@ static int ctask__rename_enum(ti_thing_t *thing, mp_unp_t *up)
 
     ti_val_drop((ti_val_t *)rname);
     return rc;
-}
-
-/*
- * Returns 0 on success
- * - for example: {'old':name, 'name':name}
- */
-static int ctask__rename_procedure(ti_thing_t *thing, mp_unp_t *up)
-{
-    ti_collection_t *collection = thing->collection;
-    ti_procedure_t *procedure;
-    mp_obj_t obj, mp_old, mp_name;
-
-    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 2 ||
-        mp_skip(up) != MP_STR ||
-        mp_next(up, &mp_old) != MP_STR ||
-        mp_skip(up) != MP_STR ||
-        mp_next(up, &mp_name) != MP_STR)
-    {
-        log_critical("task `rename_procedure`: invalid format");
-        return -1;
-    }
-
-    procedure = ti_procedures_by_strn(
-            thing->collection->procedures,
-            mp_old.via.str.data,
-            mp_old.via.str.n);
-
-    if (!procedure)
-    {
-        log_critical(
-                "task `rename_procedure` cannot find `%.*s`",
-                mp_old.via.str.n, mp_old.via.str.data);
-        return -1;
-    }
-
-    return ti_procedures_rename(
-            collection->procedures,
-            procedure,
-            mp_name.via.str.data,
-            mp_name.via.str.n);
 }
 
 /*

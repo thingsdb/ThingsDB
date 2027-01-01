@@ -344,6 +344,13 @@ static inline ti_prop_t *do__get_var_e(
     return prop;
 }
 
+static inline ti_procedure_t *do__get_func(
+        ti_query_t *query,
+        cleri_node_t *nd)
+{
+    return smap_getn(query->collection, nd->str, nd->len);
+}
+
 static inline ti_procedure_t *do__get_procedure(
         ti_query_t *query,
         cleri_node_t *nd)
@@ -540,6 +547,21 @@ static int do__function_call(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                     fname->len);
         if (enum_)
             return do__get_enum_member(enum_, query, args, e);
+    }
+
+    /*
+     * If a collection scope, lets try if the function exists
+     */
+    if (query->collection)
+    {
+        ti_procedure_t *func = do__get_func(query, fname);
+        if (func)
+        {
+            query->rval = (ti_val_t *)func->closure;
+            ti_incref(query->rval);
+
+            return fn_call(query, args, e);
+        }
     }
 
     /*
@@ -1685,6 +1707,16 @@ static inline int do__var(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 
         if (!module)
         {
+            if (flags & TI_QBIND_FLAG_COLLECTION)
+            {
+                ti_procedure_t *func = do__get_func(query, nd);
+                if (func)
+                {
+                    query->rval = (ti_val_t *)func->closure;
+                    ti_incref(query->rval);
+                    return 0;
+                }
+            }
             if (flags & (TI_QBIND_FLAG_THINGSDB|TI_QBIND_FLAG_COLLECTION))
             {
                 ti_procedure_t *procedure = do__get_procedure(query, nd);

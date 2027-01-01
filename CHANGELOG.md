@@ -1,12 +1,21 @@
 # v1.17.0-alpha0
 
-* Added session suppurt
+* Added session support:
   - `get_on_session()`
   - `set_on_session(..)`
   - `session()`
   - `session_pack(..)`
   - `session_get()`
   - `session_set(..)`
+* Added func support:
+  - `del_func(..)`
+  - `func_doc(..)`
+  - `func_info(..)`
+  - `funcs_info(..)`
+  - `has_func(..)`
+  - `mod_func(..)`
+  - `new_func(..)`
+  - `rename_func(..)`
 
 # v1.16.0-rc2
 

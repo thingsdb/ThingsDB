@@ -169,6 +169,22 @@ static int do__f_interface(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (raw)
             goto exit;
 
+        if (collection)
+        {
+            smap_t *funcs = collection->funcs;
+            ti_procedure_t *func = ti_procedures_by_strn(
+                    funcs,
+                    target.base,
+                    target.base_n);
+            if (func)
+            {
+                raw = ti_procedure_iface(func, "func");
+                if (!raw)
+                    ex_set_mem(e);
+                goto exit;
+            }
+        }
+
         smap_t *procedures = collection
                 ? collection->procedures
                 : ti.procedures;
@@ -178,7 +194,7 @@ static int do__f_interface(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                 target.base_n);
         if (procedure)
         {
-            raw = ti_procedure_iface(procedure);
+            raw = ti_procedure_iface(procedure, "procedure");
             if (!raw)
                 ex_set_mem(e);
             goto exit;

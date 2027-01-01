@@ -748,6 +748,20 @@ static int export__write_members(ti_fmt_t *fmt, ti_enums_t *enums)
     );
 }
 
+static int export__func_cb(ti_procedure_t *func, ti_fmt_t *fmt)
+{
+    return -(
+        buf_append_str(&fmt->buf, "new_func('") ||
+        buf_append(
+                &fmt->buf,
+                func->name->str,
+                func->name->n) ||
+        buf_append_str(&fmt->buf, "', ") ||
+        ti_fmt_nd(fmt, func->closure->node) ||
+        buf_append_str(&fmt->buf, ");\n")
+    );
+}
+
 static int export__procedure_cb(ti_procedure_t *procedure, ti_fmt_t *fmt)
 {
     return -(
@@ -759,6 +773,14 @@ static int export__procedure_cb(ti_procedure_t *procedure, ti_fmt_t *fmt)
         buf_append_str(&fmt->buf, "', ") ||
         ti_fmt_nd(fmt, procedure->closure->node) ||
         buf_append_str(&fmt->buf, ");\n")
+    );
+}
+
+static int export__write_funcs(ti_fmt_t *fmt, smap_t *funcs)
+{
+    return -(
+        smap_values(funcs, (smap_val_cb) export__func_cb, fmt) ||
+        buf_write(&fmt->buf, '\n')
     );
 }
 
@@ -797,6 +819,7 @@ static int export__collection(ti_fmt_t *fmt, ti_collection_t *collection)
         export__write_enums(fmt, collection->enums) ||
         export__write_types(fmt, collection->types) ||
         export__write_members(fmt, collection->enums) ||
+        export__write_funcs(fmt, collection->funcs) ||
         export__write_procedures(fmt, collection->procedures) ||
         export__write_to_type(fmt, collection) ||
         buf_append_str(&fmt->buf, "\n'DONE';\n")

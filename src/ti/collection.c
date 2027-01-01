@@ -62,6 +62,7 @@ ti_collection_t *ti_collection_create(
     collection->rooms = imap_create();
     collection->gc = queue_new(20);
     collection->access = vec_new(1);
+    collection->funcs = smap_create();
     collection->procedures = smap_create();
     collection->ano_types = smap_create();
     collection->ano_cache = queue_new(ti.cfg->ano_cache_size);
@@ -83,7 +84,7 @@ ti_collection_t *ti_collection_create(
         !collection->access || !collection->procedures || !collection->lock ||
         !collection->types || !collection->enums || !collection->futures ||
         !collection->rooms || !collection->named_rooms ||
-        !collection->scope || !collection->ano_types ||
+        !collection->scope || !collection->ano_types || !collection->funcs ||
         !collection->ano_cache || uv_mutex_init(collection->lock))
     {
         ti_collection_drop(collection);
@@ -112,6 +113,7 @@ void ti_collection_destroy(ti_collection_t *collection)
     vec_destroy(collection->access, (vec_destroy_cb) ti_auth_destroy);
     vec_destroy(collection->vtasks, (vec_destroy_cb) ti_vtask_drop);
     vec_destroy(collection->commits, (vec_destroy_cb) ti_commit_destroy);
+    smap_destroy(collection->funcs, (smap_destroy_cb) ti_procedure_destroy);
     smap_destroy(collection->procedures, (smap_destroy_cb) ti_procedure_destroy);
     smap_destroy(collection->named_rooms, NULL);
     smap_destroy(collection->ano_types, NULL);
@@ -261,6 +263,9 @@ int ti_collection_check_empty(ti_collection_t *collection, ex_t *e)
     else if (collection->enums->imap->n)
         ex_set(e, EX_OPERATION,
             "%s collection `%.*s` contains enumerators", pf, TCCENM);
+    else if (collection->funcs->n)
+        ex_set(e, EX_OPERATION,
+            "%s collection `%.*s` contains functions", pf, TCCENM);
     else if (collection->procedures->n)
         ex_set(e, EX_OPERATION,
             "%s collection `%.*s` contains procedures", pf, TCCENM);

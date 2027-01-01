@@ -152,14 +152,17 @@ ti_val_t *ti_procedure_as_mpval(
     return (ti_val_t *)raw;
 }
 
-int ti_procedure_interface(ti_procedure_t *procedure, msgpack_packer *pk)
+int ti_procedure_interface(
+        ti_procedure_t *procedure,
+        const char *kind,
+        msgpack_packer *pk)
 {
     _Bool wse = procedure->closure->flags & TI_CLOSURE_FLAG_WSE;
     return -(
         msgpack_pack_map(pk, 4 + !!wse) ||
 
         mp_pack_str(pk, "kind") ||
-        mp_pack_str(pk, "procedure") ||
+        mp_pack_str(pk, kind) ||
 
         mp_pack_str(pk, "name") ||
         mp_pack_strn(pk, procedure->name->str, procedure->name->n) ||
@@ -177,7 +180,7 @@ int ti_procedure_interface(ti_procedure_t *procedure, msgpack_packer *pk)
     );
 }
 
-ti_raw_t *ti_procedure_iface(ti_procedure_t *procedure)
+ti_raw_t *ti_procedure_iface(ti_procedure_t *procedure, const char *kind)
 {
     ti_raw_t *raw;
     msgpack_sbuffer buffer;
@@ -186,7 +189,7 @@ ti_raw_t *ti_procedure_iface(ti_procedure_t *procedure)
     mp_sbuffer_alloc_init(&buffer, sizeof(ti_raw_t), sizeof(ti_raw_t));
     msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
 
-    if (ti_procedure_interface(procedure, &pk))
+    if (ti_procedure_interface(procedure, kind, &pk))
     {
         msgpack_sbuffer_destroy(&buffer);
         return NULL;
@@ -196,3 +199,4 @@ ti_raw_t *ti_procedure_iface(ti_procedure_t *procedure)
     ti_raw_init(raw, TI_VAL_MPDATA, buffer.size);
     return raw;
 }
+

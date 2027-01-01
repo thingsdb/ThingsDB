@@ -396,7 +396,6 @@ int ti_query_unp_run(
     mp_next(&up, &obj);     /* array with at least size 1 */
     mp_skip(&up);           /* scope */
 
-
     if (obj.via.sz < 2 || mp_next(&up, &mp_procedure) != MP_STR)
     {
         ex_set(e, EX_TYPE_ERROR,

@@ -19,6 +19,9 @@ char *ti_store_collection_get_path(const char *path, uint64_t collection_id);
 char *ti_store_collection_access_fn(
         const char *path,
         uint64_t collection_id);
+char *ti_store_collection_funcs_fn(
+        const char *path,
+        uint64_t collection_id);
 char *ti_store_collection_procedures_fn(
         const char *path,
         uint64_t collection_id);
@@ -62,6 +65,7 @@ struct ti_store_collection_s
     char *commits_fn;
     char *names_fn;
     char *named_rooms_fn;
+    char *funcs_fn;
     char *procedures_fn;
     char *tasks_fn;
     char *things_fn;

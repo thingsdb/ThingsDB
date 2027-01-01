@@ -200,6 +200,25 @@ static int dump__type_count_cb(ti_type_t *type, size_t *n)
     return 0;
 }
 
+static int dump__func_cb(ti_procedure_t *func, msgpack_packer *pk)
+{
+    return (
+        msgpack_pack_array(pk, 2) ||
+
+        msgpack_pack_uint8(pk, TI_TASK_NEW_FUNC) ||
+        msgpack_pack_map(pk, 3) ||
+
+        dump__key(pk, "name") ||
+        mp_pack_strn(pk, func->name->str, func->name->n) ||
+
+        dump__key(pk, "created_at") ||
+        msgpack_pack_uint64(pk, func->created_at) ||
+
+        dump__key(pk, "closure") ||
+        ti_closure_to_store_pk(func->closure, pk)
+    );
+}
+
 static int dump__procedure_cb(ti_procedure_t *procedure, msgpack_packer *pk)
 {
     return (
@@ -358,6 +377,11 @@ static int dump__write_rows(ti_types_t *types, msgpack_packer *pk)
     return smap_values(types->smap, (smap_val_cb) dump__row_cb, pk);
 }
 
+static int dump__write_funcs(smap_t *funcs, msgpack_packer *pk)
+{
+    return smap_values(funcs, (smap_val_cb) dump__func_cb, pk);
+}
+
 static int dump__write_procedures(smap_t *procedures, msgpack_packer *pk)
 {
     return smap_values(procedures, (smap_val_cb) dump__procedure_cb, pk);
@@ -391,6 +415,7 @@ static size_t dump__count_tasks(ti_collection_t *collection)
 
     n += collection->types->smap->n * 2;
     smap_values(collection->types->smap, (smap_val_cb) dump__type_count_cb, &n);
+    n += collection->funcs->n;
     n += collection->procedures->n;
     n += collection->named_rooms->n;
     n += !!collection->on_session_cb;
@@ -416,7 +441,7 @@ ti_raw_t *ti_dump_collection(ti_collection_t *collection)
 
     msgpack_pack_array(&pk, 2 + n);
 
-    msgpack_pack_uint16(&pk, TI_EXPORT_SCHEMA_V1700);
+    msgpack_pack_uint16(&pk, TI_EXPORT_SCHEMA_V1800);
     mp_pack_str(&pk, TI_VERSION);
 
     (void) imap_walk(collection->things, (imap_cb) dump__mark_new, NULL);
@@ -429,6 +454,7 @@ ti_raw_t *ti_dump_collection(ti_collection_t *collection)
         dump__write_tasks_args(collection->vtasks, &pk) ||
         dump__write_relations(collection->types, &pk) ||
         dump__write_rows(collection->types, &pk) ||
+        dump__write_funcs(collection->funcs, &pk) ||
         dump__write_procedures(collection->procedures, &pk) ||
         dump__write_named_rooms(collection->named_rooms, &pk) ||
         dump__write_set_on_session(collection->on_session_cb, &pk))

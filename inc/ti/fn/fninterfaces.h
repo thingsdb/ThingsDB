@@ -8,6 +8,7 @@ typedef struct
     _Bool include_wpo_types;
     _Bool include_wpo_names;
     _Bool include_enums;
+    _Bool include_funcs;
     _Bool include_procedures;
     _Bool include_modules;
     ex_t *e;
@@ -52,6 +53,11 @@ static int interfaces__option(
     {
         dst = &w->include_enums;
         opt = "include_enums";
+    }
+    else if (ti_raw_eq_strn(key, "include_funcs", 18))
+    {
+        dst = &w->include_funcs;
+        opt = "include_funcs";
     }
     else if (ti_raw_eq_strn(key, "include_procedures", 18))
     {
@@ -139,11 +145,19 @@ static int interfaces__enum(ti_enum_t *enum_, msgpack_packer *pk)
     );
 }
 
+static int interfaces__func(ti_procedure_t *func, msgpack_packer *pk)
+{
+    return -(
+        mp_pack_strn(pk, func->name->str, func->name->n) ||
+        ti_procedure_interface(func, "func", pk)
+    );
+}
+
 static int interfaces__procedure(ti_procedure_t *procedure, msgpack_packer *pk)
 {
     return -(
         mp_pack_strn(pk, procedure->name->str, procedure->name->n) ||
-        ti_procedure_interface(procedure, pk)
+        ti_procedure_interface(procedure, "procedure", pk)
     );
 }
 
@@ -178,6 +192,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         .include_wpo_types = false,
         .include_wpo_names = false,
         .include_enums = false,
+        .include_funcs = false,
         .include_procedures = false,
         .include_modules = false,
         .include_builtins = false,
@@ -215,6 +230,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         o.include_wpo_types = false;
         o.include_wpo_names = false;
         o.include_enums = false;
+        o.include_funcs = false;
     }
     else if (!collection)
     {
@@ -224,6 +240,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         o.include_wpo_types = false;
         o.include_wpo_names = false;
         o.include_enums = false;
+        o.include_funcs = false;
         o.include_procedures = false;
     }
 
@@ -233,6 +250,7 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         o.include_wpo_types +
         o.include_wpo_names +
         o.include_enums +
+        o.include_funcs +
         o.include_procedures +
         o.include_modules +
         o.include_builtins
@@ -339,6 +357,18 @@ static int do__f_interfaces(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         if (mp_pack_str(&pk, "enums") ||
             msgpack_pack_map(&pk, smap->n) ||
             smap_values(smap, (smap_val_cb) interfaces__enum, &pk))
+            goto mem_error;
+    }
+
+    /*****************************************
+     * Pack Funcs
+     *****************************************/
+    if (o.include_funcs)
+    {
+        smap_t *smap = collection->funcs;
+        if (mp_pack_str(&pk, "funcs") ||
+            msgpack_pack_map(&pk, smap->n) ||
+            smap_values(smap, (smap_val_cb) interfaces__func, &pk))
             goto mem_error;
     }
 

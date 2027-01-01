@@ -2493,7 +2493,7 @@ static int ctask__del_func(ti_thing_t *thing, mp_unp_t *up)
     }
 
     func = ti_procedures_by_strn(
-            collection->func,
+            collection->funcs,
             mp_name.via.str.data,
             mp_name.via.str.n);
 
@@ -3932,6 +3932,102 @@ static int ctask__set_on_session(ti_thing_t *thing, mp_unp_t *up)
 }
 
 /*
+ * Returns 0 on success
+ */
+static int ctask__iface_procedure(ti_thing_t *thing, mp_unp_t *up)
+{
+    ti_collection_t *collection = thing->collection;
+    ex_t e = {0};
+    ti_procedure_t *procedure;
+    mp_obj_t obj, mp_name, mp_sig;
+
+    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 2 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_name) != MP_STR ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_sig) != MP_STR)
+    {
+        log_critical("task `iface_procedure`: invalid format");
+        return -1;
+    }
+
+    procedure = ti_procedures_by_strn(
+            collection->procedures,
+            mp_name.via.str.data,
+            mp_name.via.str.n);
+
+    if (!procedure)
+    {
+        log_critical(
+                "task `iface_procedure` cannot find `%.*s`",
+                mp_name.via.str.n,
+                mp_name.via.str.data);
+        return -1;
+    }
+
+    if (ti_closure_set_sig(
+            &procedure->closure,
+            mp_sig.via.str.data,
+            mp_sig.via.str.n,
+            &e))
+    {
+        log_critical(
+                "task `iface_procedure` failed to set signature: %s",
+                e.msg);
+        return -1;
+    }
+    return 0;
+}
+
+/*
+ * Returns 0 on success
+ */
+static int ctask__iface_func(ti_thing_t *thing, mp_unp_t *up)
+{
+    ti_collection_t *collection = thing->collection;
+    ex_t e = {0};
+    ti_procedure_t *func;
+    mp_obj_t obj, mp_name, mp_sig;
+
+    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 2 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_name) != MP_STR ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_sig) != MP_STR)
+    {
+        log_critical("task `iface_func`: invalid format");
+        return -1;
+    }
+
+    func = ti_procedures_by_strn(
+            collection->funcs,
+            mp_name.via.str.data,
+            mp_name.via.str.n);
+
+    if (!func)
+    {
+        log_critical(
+                "task `iface_func` cannot find `%.*s`",
+                mp_name.via.str.n,
+                mp_name.via.str.data);
+        return -1;
+    }
+
+    if (ti_closure_set_sig(
+            &func->closure,
+            mp_sig.via.str.data,
+            mp_sig.via.str.n,
+            &e))
+    {
+        log_critical(
+                "task `iface_func` failed to set signature: %s",
+                e.msg);
+        return -1;
+    }
+    return 0;
+}
+
+/*
  * Unpacker should be at point 'task': ...
  */
 int ti_ctask_run(ti_thing_t *thing, mp_unp_t *up)
@@ -4046,6 +4142,13 @@ int ti_ctask_run(ti_thing_t *thing, mp_unp_t *up)
     case TI_TASK_MOD_TYPE_NRO:      return ctask__mod_type_nro(thing, up);
     case TI_TASK_ENABLE_SESSIONS:   break;
     case TI_TASK_SET_ON_SESSION:    return ctask__set_on_session(thing, up);
+    case TI_TASK_IFACE_PROCEDURE:   return ctask__iface_procedure(thing, up);
+    case TI_TASK_NEW_FUNC:          return ctask__new_func(thing, up);
+    case TI_TASK_DEL_FUNC:          return ctask__del_func(thing, up);
+    case TI_TASK_MOD_FUNC:          return ctask__mod_func(thing, up);
+    case TI_TASK_RENAME_FUNC:       return ctask__rename_func(thing, up);
+    case TI_TASK_IFACE_FUNC:        return ctask__iface_func(thing, up);
+
     }
 
     log_critical("unknown collection task: %"PRIu64, mp_task.via.u64);

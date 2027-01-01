@@ -1366,7 +1366,7 @@ int ti_task_add_iface_procedure(
         ti_procedure_t *procedure,
         ti_raw_t *sig)
 {
-    size_t alloc = procedure->name->n + sig->name->n + 48;
+    size_t alloc = procedure->name->n + sig->n + 48;
     ti_data_t *data;
     msgpack_packer pk;
     msgpack_sbuffer buffer;
@@ -1398,10 +1398,6 @@ int ti_task_add_iface_procedure(
 fail_data:
     free(data);
     return -1;
-
-fail_pack:
-    msgpack_sbuffer_destroy(&buffer);
-    return -1;
 }
 
 int ti_task_add_iface_func(
@@ -1409,7 +1405,7 @@ int ti_task_add_iface_func(
         ti_procedure_t *func,
         ti_raw_t *sig)
 {
-    size_t alloc = func->name->n + sig->name->n + 48;
+    size_t alloc = func->name->n + sig->n + 48;
     ti_data_t *data;
     msgpack_packer pk;
     msgpack_sbuffer buffer;
@@ -1440,10 +1436,6 @@ int ti_task_add_iface_func(
 
 fail_data:
     free(data);
-    return -1;
-
-fail_pack:
-    msgpack_sbuffer_destroy(&buffer);
     return -1;
 }
 

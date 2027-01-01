@@ -52,6 +52,7 @@
 #include <ti/fn/fndelcollection.h>
 #include <ti/fn/fndelenum.h>
 #include <ti/fn/fndelexpired.h>
+#include <ti/fn/fndelfunc.h>
 #include <ti/fn/fndelhistory.h>
 #include <ti/fn/fndelmodule.h>
 #include <ti/fn/fndelnode.h>
@@ -90,6 +91,9 @@
 #include <ti/fn/fnfloat.h>
 #include <ti/fn/fnfloor.h>
 #include <ti/fn/fnformat.h>
+#include <ti/fn/fnfuncdoc.h>
+#include <ti/fn/fnfuncinfo.h>
+#include <ti/fn/fnfuncsinfo.h>
 #include <ti/fn/fnfut.h>
 #include <ti/fn/fnfuture.h>
 #include <ti/fn/fnget.h>
@@ -99,6 +103,7 @@
 #include <ti/fn/fnhasbackup.h>
 #include <ti/fn/fnhascollection.h>
 #include <ti/fn/fnhasenum.h>
+#include <ti/fn/fnhasfunc.h>
 #include <ti/fn/fnhasmodule.h>
 #include <ti/fn/fnhasnode.h>
 #include <ti/fn/fnhasprocedure.h>
@@ -170,6 +175,7 @@
 #include <ti/fn/fnmax.h>
 #include <ti/fn/fnmin.h>
 #include <ti/fn/fnmodenum.h>
+#include <ti/fn/fnmodfunc.h>
 #include <ti/fn/fnmodprocedure.h>
 #include <ti/fn/fnmodtype.h>
 #include <ti/fn/fnmoduleinfo.h>
@@ -180,6 +186,7 @@
 #include <ti/fn/fnnew.h>
 #include <ti/fn/fnnewbackup.h>
 #include <ti/fn/fnnewcollection.h>
+#include <ti/fn/fnnewfunc.h>
 #include <ti/fn/fnnewmodule.h>
 #include <ti/fn/fnnewnode.h>
 #include <ti/fn/fnnewprocedure.h>
@@ -213,6 +220,7 @@
 #include <ti/fn/fnren.h>
 #include <ti/fn/fnrenamecollection.h>
 #include <ti/fn/fnrenameenum.h>
+#include <ti/fn/fnrenamefunc.h>
 #include <ti/fn/fnrenamemodule.h>
 #include <ti/fn/fnrenameprocedure.h>
 #include <ti/fn/fnrenametype.h>
@@ -332,11 +340,11 @@ static void qbind__statement(ti_qbind_t *qbind, cleri_node_t *nd);
  */
 enum
 {
-    TOTAL_KEYWORDS = 307,
+    TOTAL_KEYWORDS = 315,
     MIN_WORD_LENGTH = 2,
     MAX_WORD_LENGTH = 17,
-    MIN_HASH_VALUE = 14,
-    MAX_HASH_VALUE = 906
+    MIN_HASH_VALUE = 46,
+    MAX_HASH_VALUE = 931
 };
 
 /*
@@ -348,32 +356,32 @@ static inline unsigned int qbind__hash(
 {
     static unsigned short asso_values[] =
     {
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907,   4,   3,
-        6, 907,   7, 907,   6, 907,   3, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907,   3, 907,  12,  71,  89,
-        30,   5, 180, 366, 271,   3,   7, 207,  22,  38,
-        12,  23, 167,   4,   4,   3,   4,  61, 293, 242,
-        299, 156,  39, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907, 907, 907, 907, 907,
-        907, 907, 907, 907, 907, 907
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932,  23,  22,
+        21, 932,  21, 932,  20, 932,  22, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932,  20, 932,  27,  85,  48,
+        34,  22, 180, 269, 306,  20,  29, 168,  31,  55,
+        26,  23, 159,  31,  21,  20,  21,  61, 270,  97,
+        394, 147,  31, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932, 932, 932, 932, 932,
+        932, 932, 932, 932, 932, 932
     };
 
     register unsigned int hval = n;
@@ -563,6 +571,7 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="del_collection",    .fn=do__f_del_collection,       ROOT_TE},
     {.name="del_enum",          .fn=do__f_del_enum,             ROOT_CE},
     {.name="del_expired",       .fn=do__f_del_expired,          ROOT_TE},
+    {.name="del_func",          .fn=do__f_del_func,             ROOT_CE},
     {.name="del_history",       .fn=do__f_del_history,          ROOT_TE},
     {.name="del_module",        .fn=do__f_del_module,           ROOT_TE},
     {.name="del_node",          .fn=do__f_del_node,             ROOT_TE},
@@ -601,6 +610,9 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="floor",             .fn=do__f_floor,                ROOT_NE},
     {.name="forbidden_err",     .fn=do__f_forbidden_err,        ROOT_NE},
     {.name="format",            .fn=do__f_format,               CHAIN_NE},
+    {.name="func_doc",          .fn=do__f_func_doc,             ROOT_NE},
+    {.name="func_info",         .fn=do__f_func_info,            ROOT_NE},
+    {.name="funcs_info",        .fn=do__f_funcs_info,           ROOT_NE},
     {.name="fut",               .fn=do__f_fut,                  ROOT_FUT},
     {.name="future",            .fn=do__f_future,               ROOT_FUT},
     {.name="get",               .fn=do__f_get,                  XCHAIN_NE},
@@ -610,6 +622,7 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="has_backup",        .fn=do__f_has_backup,           ROOT_NE},
     {.name="has_collection",    .fn=do__f_has_collection,       ROOT_NE},
     {.name="has_enum",          .fn=do__f_has_enum,             ROOT_NE},
+    {.name="has_func",          .fn=do__f_has_func,             ROOT_NE},
     {.name="has_module",        .fn=do__f_has_module,           ROOT_NE},
     {.name="has_node",          .fn=do__f_has_node,             ROOT_NE},
     {.name="has_procedure",     .fn=do__f_has_procedure,        ROOT_NE},
@@ -683,6 +696,7 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="max_quota_err",     .fn=do__f_max_quota_err,        ROOT_NE},
     {.name="min",               .fn=do__f_min,                  CHAIN_NE},
     {.name="mod_enum",          .fn=do__f_mod_enum,             ROOT_CE},
+    {.name="mod_func",          .fn=do__f_mod_func,             ROOT_CE},
     {.name="mod_procedure",     .fn=do__f_mod_procedure,        ROOT_BE},
     {.name="mod_type",          .fn=do__f_mod_type,             ROOT_CE},
     {.name="module_info",       .fn=do__f_module_info,          ROOT_NE},
@@ -693,6 +707,7 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="new",               .fn=do__f_new,                  ROOT_NE},
     {.name="new_backup",        .fn=do__f_new_backup,           ROOT_NE},
     {.name="new_collection",    .fn=do__f_new_collection,       ROOT_TE},
+    {.name="new_func",          .fn=do__f_new_func,             ROOT_CE},
     {.name="new_module",        .fn=do__f_new_module,           ROOT_TE},
     {.name="new_node",          .fn=do__f_new_node,             ROOT_TE},
     {.name="new_procedure",     .fn=do__f_new_procedure,        ROOT_BE},
@@ -730,6 +745,7 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="ren",               .fn=do__f_ren,                  CHAIN_CE_X},
     {.name="rename_collection", .fn=do__f_rename_collection,    ROOT_TE},
     {.name="rename_enum",       .fn=do__f_rename_enum,          ROOT_CE},
+    {.name="rename_func",       .fn=do__f_rename_func,          ROOT_CE},
     {.name="rename_module",     .fn=do__f_rename_module,        ROOT_TE},
     {.name="rename_procedure",  .fn=do__f_rename_procedure,     ROOT_BE},
     {.name="rename_type",       .fn=do__f_rename_type,          ROOT_CE},
@@ -749,8 +765,8 @@ qbind__fmap_t qbind__fn_mapping[TOTAL_KEYWORDS] = {
     {.name="run",               .fn=do__f_run,                  XROOT_NE},
     {.name="search",            .fn=do__f_search,               CHAIN_NE},
     {.name="session",           .fn=do__f_session,              ROOT_NE},
-    {.name="session_pack",      .fn=do__f_session_pack,         ROOT_NE},
     {.name="session_get",       .fn=do__f_session_get,          ROOT_NE},
+    {.name="session_pack",      .fn=do__f_session_pack,         ROOT_NE},
     {.name="session_set",       .fn=do__f_session_set,          ROOT_NE},
     {.name="set",               .fn=do__f_set,                  BOTH_CE_XXROOT},
     {.name="set_args",          .fn=do__f_set_args,             CHAIN_BE},

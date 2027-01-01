@@ -17,7 +17,11 @@ static int set_interface__func(
     }
     if (ti_val_try_lock((ti_val_t *)func->closure, e))
         return e->nr;
-    if (ti_closure_set_sig(&func->closure, sig, e))
+    if (ti_closure_set_sig(
+            &func->closure,
+            (const char *)sig->data,
+            sig->n,
+            e))
         goto fail;
     if (ti_task_add_iface_func(task, func, sig))
         ex_set_mem(e);
@@ -42,7 +46,11 @@ static int set_interface__procedure(
     }
     if (ti_val_try_lock((ti_val_t *)procedure->closure, e))
         return e->nr;
-    if (ti_closure_set_sig(&procedure->closure, sig, e))
+    if (ti_closure_set_sig(
+            &procedure->closure,
+            (const char *)sig->data,
+            sig->n,
+            e))
         goto fail;
     if (ti_task_add_iface_procedure(task, procedure, sig))
         ex_set_mem(e);
@@ -58,6 +66,7 @@ static int set_interface__type_method(
         ex_t *e)
 {
     ti_task_t *task = ti_task_get_task(query->change, query->collection->root);
+    ti_raw_t *sig = (ti_raw_t *)query->rval;
     if (!task)
     {
         ex_set_mem(e);
@@ -65,7 +74,11 @@ static int set_interface__type_method(
     }
     if (ti_type_try_lock(type, e))
         return e->nr;
-    if (ti_closure_set_sig(&method->closure, (ti_raw_t *)query->rval, e))
+    if (ti_closure_set_sig(
+            &method->closure,
+            (const char *)sig->data,
+            sig->n,
+            e))
         goto fail;
     if (ti_task_add_mod_type_mod_method(task, type, method))
         ex_set_mem(e);
@@ -82,6 +95,7 @@ static int set_interface__enum_method(
         ex_t *e)
 {
     ti_task_t *task = ti_task_get_task(query->change, query->collection->root);
+    ti_raw_t *sig = (ti_raw_t *)query->rval;
     if (!task)
     {
         ex_set_mem(e);
@@ -89,7 +103,11 @@ static int set_interface__enum_method(
     }
     if (ti_enum_try_lock(enu, e))
         return e->nr;
-    if (ti_closure_set_sig(&method->closure, (ti_raw_t *)query->rval, e))
+    if (ti_closure_set_sig(
+            &method->closure,
+            (const char *)sig->data,
+            sig->n,
+            e))
         goto fail;
     if (ti_task_add_mod_enum_mod(task, enu, name, (ti_val_t *)method->closure))
         ex_set_mem(e);

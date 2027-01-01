@@ -269,7 +269,7 @@ int ti_store_store(void)
                 ti_store_named_rooms_store(
                         collection->named_rooms,
                         store_collection->named_rooms_fn) ||
-                ti_store_funcs_store(
+                ti_store_procedures_store(
                         collection->funcs,
                         store_collection->funcs_fn) ||
                 ti_store_procedures_store(

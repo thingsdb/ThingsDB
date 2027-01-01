@@ -348,7 +348,7 @@ static inline ti_procedure_t *do__get_func(
         ti_query_t *query,
         cleri_node_t *nd)
 {
-    return smap_getn(query->collection, nd->str, nd->len);
+    return smap_getn(query->collection->funcs, nd->str, nd->len);
 }
 
 static inline ti_procedure_t *do__get_procedure(

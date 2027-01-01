@@ -345,7 +345,11 @@ ti_closure_t *ti_closure_from_sig(const char *str, size_t n, ex_t *e)
     return closure;
 }
 
-int ti_closure_set_sig(ti_closure_t **closure_addr, ti_raw_t *sig, ex_t *e)
+int ti_closure_set_sig(
+        ti_closure_t **closure_addr,
+        const char *sig,
+        size_t n,
+        ex_t *e)
 {
     ti_closure_t *closure = *closure_addr;
     ti_qbind_t syntax = {
@@ -356,7 +360,7 @@ int ti_closure_set_sig(ti_closure_t **closure_addr, ti_raw_t *sig, ex_t *e)
 
     char *cstr;
     int len = asprintf(&cstr, "%.*s%.*s",
-            (int) sig->n, (const char *)sig->data,
+            (int) n, sig,
             (int) stmt->len, stmt->str);
     if (len < 0)
     {
@@ -367,7 +371,7 @@ int ti_closure_set_sig(ti_closure_t **closure_addr, ti_raw_t *sig, ex_t *e)
     free(cstr);
     if (closure)
     {
-        if (closue__sig_check(closure, sig->n, e))
+        if (closue__sig_check(closure, n, e))
             return e->nr;
 
         ti_val_unsafe_drop((ti_val_t *)(*closure_addr));

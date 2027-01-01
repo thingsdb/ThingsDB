@@ -1918,6 +1918,53 @@ static int ttask__set_on_session(mp_unp_t *up)
     return 0;
 }
 
+/*
+ * Returns 0 on success
+ */
+static int ttask__iface_procedure(mp_unp_t *up)
+{
+    ex_t e = {0};
+    ti_procedure_t *procedure;
+    mp_obj_t obj, mp_name, mp_sig;
+
+    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 2 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_name) != MP_STR ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_sig) != MP_STR)
+    {
+        log_critical("task `iface_procedure`: invalid format");
+        return -1;
+    }
+
+    procedure = ti_procedures_by_strn(
+            ti.procedures,
+            mp_name.via.str.data,
+            mp_name.via.str.n);
+
+    if (!procedure)
+    {
+        log_critical(
+                "task `iface_procedure` cannot find `%.*s`",
+                mp_name.via.str.n,
+                mp_name.via.str.data);
+        return -1;
+    }
+
+    if (ti_closure_set_sig(
+            &procedure->closure,
+            mp_sig.via.str.data,
+            mp_sig.via.str.n,
+            &e))
+    {
+        log_critical(
+                "task `iface_procedure` failed to set signature: %s",
+                e.msg);
+        return -1;
+    }
+    return 0;
+}
+
 int ti_ttask_run(ti_change_t *change, mp_unp_t *up)
 {
     mp_obj_t obj, mp_task;
@@ -2030,6 +2077,12 @@ int ti_ttask_run(ti_change_t *change, mp_unp_t *up)
     case TI_TASK_MOD_TYPE_NRO:      break;
     case TI_TASK_ENABLE_SESSIONS:   return ttask__enable_sessions(up);
     case TI_TASK_SET_ON_SESSION:    return ttask__set_on_session(up);
+    case TI_TASK_IFACE_PROCEDURE:   return ttask__iface_procedure(up);
+    case TI_TASK_NEW_FUNC:          break;
+    case TI_TASK_DEL_FUNC:          break;
+    case TI_TASK_MOD_FUNC:          break;
+    case TI_TASK_RENAME_FUNC:       break;
+    case TI_TASK_IFACE_FUNC:        break;
     }
 
     log_critical("unknown thingsdb task: %"PRIu64, mp_task.via.u64);

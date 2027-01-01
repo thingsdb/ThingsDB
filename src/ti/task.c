@@ -572,6 +572,36 @@ fail_data:
     return -1;
 }
 
+int ti_task_add_del_func(ti_task_t *task, ti_raw_t *name)
+{
+    size_t alloc = 64 + name->n;
+    ti_data_t *data;
+    msgpack_packer pk;
+    msgpack_sbuffer buffer;
+
+    if (mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t)))
+        return -1;
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    msgpack_pack_array(&pk, 2);
+
+    msgpack_pack_uint8(&pk, TI_TASK_DEL_FUNC);
+    mp_pack_strn(&pk, name->data, name->n);
+
+    data = (ti_data_t *)buffer.data;
+    ti_data_init(data, buffer.size);
+
+    if (vec_push(&task->list, data))
+        goto fail_data;
+
+    task__upd_approx_sz(task, data);
+    return 0;
+
+fail_data:
+    free(data);
+    return -1;
+}
+
 int ti_task_add_del_procedure(ti_task_t *task, ti_raw_t *name)
 {
     size_t alloc = 64 + name->n;
@@ -1243,9 +1273,9 @@ fail_pack:
     return -1;
 }
 
-int ti_task_add_iface_procedure(ti_task_t *task, ti_procedure_t *procedure)
+int ti_task_add_new_func(ti_task_t *task, ti_procedure_t *func)
 {
-    size_t alloc = procedure->closure->node->len + procedure->name->n + 64;
+    size_t alloc = func->closure->node->len + func->name->n + 64;
     ti_data_t *data;
     msgpack_packer pk;
     msgpack_sbuffer buffer;
@@ -1256,18 +1286,148 @@ int ti_task_add_iface_procedure(ti_task_t *task, ti_procedure_t *procedure)
 
     msgpack_pack_array(&pk, 2);
 
-    msgpack_pack_uint8(&pk, TI_TASK_MOD_PROCEDURE);
+    msgpack_pack_uint8(&pk, TI_TASK_NEW_FUNC);
     msgpack_pack_map(&pk, 3);
+
+    mp_pack_str(&pk, "name");
+    mp_pack_strn(&pk, func->name->str, func->name->n);
+
+    mp_pack_str(&pk, "created_at");
+    msgpack_pack_uint64(&pk, func->created_at);
+
+    mp_pack_str(&pk, "closure");
+    if (ti_closure_to_store_pk(func->closure, &pk))
+        goto fail_pack;
+
+    data = (ti_data_t *)buffer.data;
+    ti_data_init(data, buffer.size);
+
+    if (vec_push(&task->list, data))
+        goto fail_data;
+
+    task__upd_approx_sz(task, data);
+    return 0;
+
+fail_data:
+    free(data);
+    return -1;
+
+fail_pack:
+    msgpack_sbuffer_destroy(&buffer);
+    return -1;
+}
+
+int ti_task_add_mod_func(ti_task_t *task, ti_procedure_t *func)
+{
+    size_t alloc = func->closure->node->len + func->name->n + 64;
+    ti_data_t *data;
+    msgpack_packer pk;
+    msgpack_sbuffer buffer;
+
+    if (mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t)))
+        return -1;
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    msgpack_pack_array(&pk, 2);
+
+    msgpack_pack_uint8(&pk, TI_TASK_MOD_FUNC);
+    msgpack_pack_map(&pk, 3);
+
+    mp_pack_str(&pk, "name");
+    mp_pack_strn(&pk, func->name->str, func->name->n);
+
+    mp_pack_str(&pk, "created_at");
+    msgpack_pack_uint64(&pk, func->created_at);
+
+    mp_pack_str(&pk, "closure");
+    if (ti_closure_to_store_pk(func->closure, &pk))
+        goto fail_pack;
+
+    data = (ti_data_t *)buffer.data;
+    ti_data_init(data, buffer.size);
+
+    if (vec_push(&task->list, data))
+        goto fail_data;
+
+    task__upd_approx_sz(task, data);
+    return 0;
+
+fail_data:
+    free(data);
+    return -1;
+
+fail_pack:
+    msgpack_sbuffer_destroy(&buffer);
+    return -1;
+}
+
+int ti_task_add_iface_procedure(
+        ti_task_t *task,
+        ti_procedure_t *procedure,
+        ti_raw_t *sig)
+{
+    size_t alloc = procedure->name->n + sig->name->n + 48;
+    ti_data_t *data;
+    msgpack_packer pk;
+    msgpack_sbuffer buffer;
+
+    if (mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t)))
+        return -1;
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    msgpack_pack_array(&pk, 2);
+
+    msgpack_pack_uint8(&pk, TI_TASK_IFACE_PROCEDURE);
+    msgpack_pack_map(&pk, 2);
 
     mp_pack_str(&pk, "name");
     mp_pack_strn(&pk, procedure->name->str, procedure->name->n);
 
-    mp_pack_str(&pk, "created_at");
-    msgpack_pack_uint64(&pk, procedure->created_at);
+    mp_pack_str(&pk, "sig");
+    mp_pack_strn(&pk, sig->data, sig->n);
 
-    mp_pack_str(&pk, "closure");
-    if (ti_closure_to_store_pk(procedure->closure, &pk))
-        goto fail_pack;
+    data = (ti_data_t *)buffer.data;
+    ti_data_init(data, buffer.size);
+
+    if (vec_push(&task->list, data))
+        goto fail_data;
+
+    task__upd_approx_sz(task, data);
+    return 0;
+
+fail_data:
+    free(data);
+    return -1;
+
+fail_pack:
+    msgpack_sbuffer_destroy(&buffer);
+    return -1;
+}
+
+int ti_task_add_iface_func(
+        ti_task_t *task,
+        ti_procedure_t *func,
+        ti_raw_t *sig)
+{
+    size_t alloc = func->name->n + sig->name->n + 48;
+    ti_data_t *data;
+    msgpack_packer pk;
+    msgpack_sbuffer buffer;
+
+    if (mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t)))
+        return -1;
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    msgpack_pack_array(&pk, 2);
+
+    msgpack_pack_uint8(&pk, TI_TASK_IFACE_FUNC);
+    msgpack_pack_map(&pk, 2);
+
+    mp_pack_str(&pk, "name");
+    mp_pack_strn(&pk, func->name->str, func->name->n);
+
+    mp_pack_str(&pk, "sig");
+    mp_pack_strn(&pk, sig->data, sig->n);
 
     data = (ti_data_t *)buffer.data;
     ti_data_init(data, buffer.size);
@@ -2415,6 +2575,45 @@ int ti_task_add_rename_procedure(
 
     mp_pack_str(&pk, "old");
     mp_pack_strn(&pk, procedure->name->str, procedure->name->n);
+
+    mp_pack_str(&pk, "name");
+    mp_pack_strn(&pk, nname->data, nname->n);
+
+    data = (ti_data_t *)buffer.data;
+    ti_data_init(data, buffer.size);
+
+    if (vec_push(&task->list, data))
+        goto fail_data;
+
+    task__upd_approx_sz(task, data);
+    return 0;
+
+fail_data:
+    free(data);
+    return -1;
+}
+
+int ti_task_add_rename_func(
+        ti_task_t *task,
+        ti_procedure_t *func,
+        ti_raw_t *nname)
+{
+    size_t alloc = 64 + func->name->n + nname->n;
+    ti_data_t *data;
+    msgpack_packer pk;
+    msgpack_sbuffer buffer;
+
+    if (mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t)))
+        return -1;
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    msgpack_pack_array(&pk, 2);
+
+    msgpack_pack_uint8(&pk, TI_TASK_RENAME_FUNC);
+    msgpack_pack_map(&pk, 2);
+
+    mp_pack_str(&pk, "old");
+    mp_pack_strn(&pk, func->name->str, func->name->n);
 
     mp_pack_str(&pk, "name");
     mp_pack_strn(&pk, nname->data, nname->n);

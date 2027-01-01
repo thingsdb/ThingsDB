@@ -43,6 +43,7 @@ int ti_task_add_ren(ti_task_t *task, ti_raw_t *oname, ti_raw_t *nname);
 int ti_task_add_del_collection(ti_task_t *task, uint64_t collection_id);
 int ti_task_add_del_expired(ti_task_t *task, uint64_t after_ts);
 int ti_task_add_del_procedure(ti_task_t *task, ti_raw_t *name);
+int ti_task_add_del_func(ti_task_t *task, ti_raw_t *name);
 int ti_task_add_del_token(ti_task_t *task, ti_token_key_t *key);
 int ti_task_add_del_type(ti_task_t *task, ti_type_t *type);
 int ti_task_add_del_user(ti_task_t *task, ti_user_t *user);
@@ -70,6 +71,16 @@ int ti_task_add_room_set_name(ti_task_t *task, ti_room_t *room);
 int ti_task_add_new_node(ti_task_t *task, ti_node_t *node);
 int ti_task_add_new_procedure(ti_task_t *task, ti_procedure_t *procedure);
 int ti_task_add_mod_procedure(ti_task_t *task, ti_procedure_t *procedure);
+int ti_task_add_new_func(ti_task_t *task, ti_procedure_t *func);
+int ti_task_add_mod_func(ti_task_t *task, ti_procedure_t *func);
+int ti_task_add_iface_procedure(
+        ti_task_t *task,
+        ti_procedure_t *procedure,
+        ti_raw_t *sig);
+int ti_task_add_iface_func(
+        ti_task_t *task,
+        ti_procedure_t *func,
+        ti_raw_t *sig);
 int ti_task_add_vtask_new(ti_task_t *task, ti_vtask_t *vtask);
 int ti_task_add_vtask_del(ti_task_t *task, ti_vtask_t *vtask);
 int ti_task_add_vtask_cancel(ti_task_t *task, ti_vtask_t *vtask);
@@ -133,6 +144,10 @@ int ti_task_add_set_default_deep(
 int ti_task_add_rename_procedure(
         ti_task_t *task,
         ti_procedure_t *procedure,
+        ti_raw_t *nname);
+int ti_task_add_rename_func(
+        ti_task_t *task,
+        ti_procedure_t *func,
         ti_raw_t *nname);
 int ti_task_add_rename_module(
         ti_task_t *task,

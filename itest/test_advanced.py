@@ -1572,7 +1572,7 @@ class TestAdvanced(TestBase):
         self.assertEqual(res, '|| x[0] += 1')  # formatted closure
 
     async def test_export(self, client):
-        self.maxDiff = 1800
+        self.maxDiff = 1900
         script = r"""
 try(commit('Source: collection `stuff`'));
 
@@ -1664,6 +1664,12 @@ mod_enum('Obj', 'mod', 'B', {
   ]),
 });
 
+
+new_func('more', |a, b| {
+  .answers.push(a * b);
+  .answers[-1];
+});
+new_func('multiply', |a, b| a * b);
 
 new_procedure('more', |a, b| {
   .answers.push(a * b);
@@ -2957,6 +2963,7 @@ mod_enum('E', 'mod', 'A', {
     },
   },
 });
+
 
 
 

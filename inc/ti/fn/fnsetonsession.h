@@ -21,7 +21,7 @@ static int session__enable(ti_query_t *query, ex_t *e)
         ex_set_mem(e);
         return e->nr;
     }
-
+    ti_flag_set(TI_FLAG_TI_CHANGED);
     return e->nr;
 }
 
@@ -82,6 +82,7 @@ static int do__f_set_on_session(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
         ti_val_unsafe_drop((ti_val_t *) &ti.on_session_cb);
         closure = ti.on_session_cb = NULL;
+        ti_flag_set(TI_FLAG_TI_CHANGED);
         goto done;
     }
     else
@@ -125,6 +126,7 @@ static int do__f_set_on_session(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
         ti_val_drop((ti_val_t *) &ti.on_session_cb);
         ti.on_session_cb = closure;
+        ti_flag_set(TI_FLAG_TI_CHANGED);
     }
 
 set_nil:

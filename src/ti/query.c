@@ -1859,7 +1859,7 @@ int ti_query_check_session(ti_query_t *query, ex_t *e)
             return e->nr;
 
         /* send log to the client */
-        #define MSG_EXPIRED "session expired"
+        #define MSG_EXPIRED "session expired; creating a new session"
         (void) ti_query_warn(query, MSG_EXPIRED, sizeof(MSG_EXPIRED) - 1);
 
         /* reset session with initial values */
@@ -1871,7 +1871,6 @@ int ti_query_check_session(ti_query_t *query, ex_t *e)
         ti_val_unsafe_drop(query->rval);
         query->rval = NULL;
         return 0;
-
     }
     return 0;
 }

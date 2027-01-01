@@ -1878,6 +1878,7 @@ static int ttask__enable_sessions(mp_unp_t *up)
         memcpy(collection->uuid, mp_uuid.via.bin.data, mp_uuid.via.bin.n);
     }
 
+    ti_flag_set(TI_FLAG_TI_CHANGED);
     return 0;
 }
 
@@ -1912,6 +1913,8 @@ static int ttask__set_on_session(mp_unp_t *up)
 
     ti_val_drop((ti_val_t *) ti.on_session_cb);
     ti.on_session_cb = closure;
+
+    ti_flag_set(TI_FLAG_TI_CHANGED);
     return 0;
 }
 

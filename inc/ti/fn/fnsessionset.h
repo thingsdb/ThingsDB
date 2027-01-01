@@ -87,8 +87,9 @@ static int do__session_set(
         if (!ti_val_is_thing(val))
         {
             ex_set(e, EX_TYPE_ERROR,
-                    "session `refresh` must be of type `"TI_VAL_THING_S"` but "
-                    "got type `%s` instead"DOC_SESSION_SET,
+                    "session `refresh` must be of type `"TI_VAL_THING_S"` or "
+                    "`"TI_VAL_NIL_S"` but got type `%s` instead"
+                    DOC_SESSION_SET,
                     ti_val_str(val));
             return e->nr;
         }
@@ -124,7 +125,7 @@ static int do__session_set(
         if (!ti_val_is_int(extend_by))
         {
             ex_set(e, EX_TYPE_ERROR,
-                    "session `refresh.threshold` must be of "
+                    "session `refresh.extend_by` must be of "
                     "type `"TI_VAL_INT_S"` but "
                     "got type `%s` instead"DOC_SESSION_SET,
                     ti_val_str(extend_by));
@@ -142,7 +143,7 @@ static int do__session_set(
         if (!ti_val_is_int(extend_by))
         {
             ex_set(e, EX_TYPE_ERROR,
-                    "session `refresh.threshold` must be of "
+                    "session `refresh.extend_by` must be of "
                     "type `"TI_VAL_INT_S"` but "
                     "got type `%s` instead"DOC_SESSION_SET,
                     ti_val_str(extend_by));

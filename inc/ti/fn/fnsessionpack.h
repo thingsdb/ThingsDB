@@ -4,7 +4,7 @@ static int do__f_session_pack(ti_query_t *query, cleri_node_t *nd, ex_t *e)
 {
     const int nargs = fn_get_nargs(nd);
     if (fn_not_thingsdb_or_collection_scope("session_pack", query, e) ||
-        ti_query_ensure_session(query, e) ||
+        ti_query_check_session(query, e) ||
         fn_nargs("session_pack", DOC_SESSION_PACK, 1, nargs, e) ||
         fn_pack(query, nd, e))
         return e->nr;

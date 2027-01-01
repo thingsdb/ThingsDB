@@ -43,11 +43,11 @@ static const param_t err_params[] = {
  */
 enum
 {
-    F_TOTAL_KEYWORDS = 203,
+    F_TOTAL_KEYWORDS = 211,
     F_MIN_WORD_LENGTH = 3,
     F_MAX_WORD_LENGTH = 17,
-    F_MIN_HASH_VALUE = 4,
-    F_MAX_HASH_VALUE = 509
+    F_MIN_HASH_VALUE = 31,
+    F_MAX_HASH_VALUE = 545
 };
 
 static const fn_t *builtins__f_map[F_MAX_HASH_VALUE+1];
@@ -58,32 +58,32 @@ static inline unsigned int builtins__f_hash(
 {
     static unsigned short asso_values[] =
     {
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510,   0,   0,
-        0, 510,   2, 510,   1, 510,   3, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510,   0, 510,  10, 124,  82,
-        22,   2,  73, 191, 103,   0,   0,  34,  55,  16,
-        7,   4,  47,  10,   0,   0,   1,   8,   8, 185,
-        95, 106,   9, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510, 510, 510, 510, 510,
-        510, 510, 510, 510, 510, 510
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546,   9,   9,
+        11, 546,   9, 546,   9, 546,  10, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546,   9, 546,  13,  69,  74,
+        30,  10,  57, 231, 102,   9,  15,  39,  48,  12,
+        13,   9,  69,  11,   9,   9,  11,  14,  51, 194,
+        56,  37,  74, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546, 546, 546, 546, 546,
+        546, 546, 546, 546, 546, 546
     };
 
     register unsigned int hval = n;
@@ -428,6 +428,31 @@ static const param_t fn_uuid_params[] = {
 static const param_t fn_wse_params[] = {
     { "statement", "any", .optional=1, .variadic=0 },
 };
+/* ---------- Func API ---------------------------------------------- */
+static const param_t fn_del_func_params[] = {
+    { "func", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_has_func_params[] = {
+    { "func", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_mod_func_params[] = {
+    { "func", "str", .optional=0, .variadic=0 },
+    { "closure", "closure", .optional=0, .variadic=0 },
+};
+static const param_t fn_new_func_params[] = {
+    { "name", "str", .optional=0, .variadic=0 },
+    { "closure", "closure", .optional=0, .variadic=0 },
+};
+static const param_t fn_func_doc_params[] = {
+    { "func", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_func_info_params[] = {
+    { "func", "str", .optional=0, .variadic=0 },
+};
+static const param_t fn_rename_func_params[] = {
+    { "func", "str", .optional=0, .variadic=0 },
+    { "new_name", "str", .optional=0, .variadic=0 },
+};
 /* ---------- Procedures API ---------------------------------------------- */
 static const param_t fn_del_procedure_params[] = {
     { "procedure", "str", .optional=0, .variadic=0 },
@@ -457,6 +482,7 @@ static const param_t fn_run_params[] = {
     { "procedure", "str", .optional=0, .variadic=0 },
     { "args", "any", .optional=1, .variadic=1 },
 };
+/* ---------- ThingsDB API ---------------------------------------------- */
 static const param_t fn_collection_info_params[] = {
     { "collection", "str", .optional=0, .variadic=0 },
 };
@@ -1866,6 +1892,87 @@ static const fn_t builtin_fns[] = {
         .nparams = 1,
         .wse = 1,
         .scopes = TI_BUILTIN_SCOPE_ALL,
+    },
+    /*----------------------------------------------------------------------
+     *  Func API
+     * --------------------------------------------------------------------- */
+    {
+        .f_name = "del_func",
+        .returns = "nil",
+        .params = fn_del_func_params,
+        .nparams = 1,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "has_func",
+        .returns = "bool",
+        .params = fn_has_func_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "mod_func",
+        .returns = "nil",
+        .params = fn_mod_func_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "new_func",
+        .returns = "str",
+        .params = fn_new_func_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "func_doc",
+        .returns = "str",
+        .params = fn_func_doc_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "func_info",
+        .returns = "mpdata<{"
+            "arguments: list<str>, "
+            "created_at: int, "
+            "definition: str, "
+            "doc: str, "
+            "name: str, "
+            "with_side_effects: bool"
+        "}>",
+        .params = fn_func_info_params,
+        .nparams = 1,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "funcs_info",
+        .returns = "list<mpdata<{"
+            "arguments: list<str>, "
+            "created_at: int, "
+            "definition: str, "
+            "doc: str, "
+            "name: str, "
+            "with_side_effects: bool"
+        "}>>",
+        .params = no_params,
+        .nparams = 0,
+        .wse = 0,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
+    },
+    {
+        .f_name = "rename_func",
+        .returns = "nil",
+        .params = fn_rename_func_params,
+        .nparams = 2,
+        .wse = 1,
+        .scopes = TI_BUILTIN_SCOPE_COLLECTION,
     },
     /*----------------------------------------------------------------------
      *  Procedures API

@@ -1439,6 +1439,92 @@ fail_data:
     return -1;
 }
 
+int ti_task_add_iface_enum(
+        ti_task_t *task,
+        ti_enum_t *enum_,
+        ti_name_t *name,
+        ti_raw_t *sig)
+{
+    size_t alloc = name->n + sig->n + 64;
+    ti_data_t *data;
+    msgpack_packer pk;
+    msgpack_sbuffer buffer;
+
+    if (mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t)))
+        return -1;
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    msgpack_pack_array(&pk, 2);
+
+    msgpack_pack_uint8(&pk, TI_TASK_IFACE_ENUM);
+    msgpack_pack_map(&pk, 3);
+
+    mp_pack_str(&pk, "enum_id");
+    msgpack_pack_uint16(&pk, enum_->enum_id);
+
+    mp_pack_str(&pk, "name");
+    mp_pack_strn(&pk, name->str, name->n);
+
+    mp_pack_str(&pk, "sig");
+    mp_pack_strn(&pk, sig->data, sig->n);
+
+    data = (ti_data_t *)buffer.data;
+    ti_data_init(data, buffer.size);
+
+    if (vec_push(&task->list, data))
+        goto fail_data;
+
+    task__upd_approx_sz(task, data);
+    return 0;
+
+fail_data:
+    free(data);
+    return -1;
+}
+
+int ti_task_add_iface_type(
+        ti_task_t *task,
+        ti_type_t *type,
+        ti_name_t *name,
+        ti_raw_t *sig)
+{
+    size_t alloc = name->n + sig->n + 64;
+    ti_data_t *data;
+    msgpack_packer pk;
+    msgpack_sbuffer buffer;
+
+    if (mp_sbuffer_alloc_init(&buffer, alloc, sizeof(ti_data_t)))
+        return -1;
+    msgpack_packer_init(&pk, &buffer, msgpack_sbuffer_write);
+
+    msgpack_pack_array(&pk, 2);
+
+    msgpack_pack_uint8(&pk, TI_TASK_IFACE_TYPE);
+    msgpack_pack_map(&pk, 3);
+
+    mp_pack_str(&pk, "type_id");
+    msgpack_pack_uint16(&pk, type->type_id);
+
+    mp_pack_str(&pk, "name");
+    mp_pack_strn(&pk, name->str, name->n);
+
+    mp_pack_str(&pk, "sig");
+    mp_pack_strn(&pk, sig->data, sig->n);
+
+    data = (ti_data_t *)buffer.data;
+    ti_data_init(data, buffer.size);
+
+    if (vec_push(&task->list, data))
+        goto fail_data;
+
+    task__upd_approx_sz(task, data);
+    return 0;
+
+fail_data:
+    free(data);
+    return -1;
+}
+
 int ti_task_add_vtask_new(ti_task_t *task, ti_vtask_t *vtask)
 {
     size_t alloc = 1024;

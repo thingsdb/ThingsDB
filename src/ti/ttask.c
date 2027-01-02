@@ -2084,6 +2084,9 @@ int ti_ttask_run(ti_change_t *change, mp_unp_t *up)
     case TI_TASK_MOD_FUNC:          break;
     case TI_TASK_RENAME_FUNC:       break;
     case TI_TASK_IFACE_FUNC:        break;
+    case TI_TASK_IFACE_TYPE:        break;
+    case TI_TASK_IFACE_ENUM:        break;
+
     }
 
     log_critical("unknown thingsdb task: %"PRIu64, mp_task.via.u64);

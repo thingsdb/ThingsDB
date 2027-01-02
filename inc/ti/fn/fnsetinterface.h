@@ -65,6 +65,7 @@ static int set_interface__type_method(
         ti_query_t *query,
         ti_type_t *type,
         ti_method_t *method,
+        ti_name_t *name,
         ex_t *e)
 {
     ti_task_t *task = ti_task_get_task(query->change, query->collection->root);
@@ -83,7 +84,7 @@ static int set_interface__type_method(
             e))
         goto fail;
     ti_method_clear_def(method);
-    if (ti_task_add_mod_type_mod_method(task, type, method))
+    if (ti_task_add_iface_type(task, type, name, sig))
         ex_set_mem(e);
 fail:
     ti_type_unlock(type, true /* lock is set for sure */);
@@ -113,7 +114,7 @@ static int set_interface__enum_method(
             e))
         goto fail;
     ti_method_clear_def(method);
-    if (ti_task_add_mod_enum_mod(task, enu, name, (ti_val_t *)method->closure))
+    if (ti_task_add_iface_enum(task, enu, name, sig))
         ex_set_mem(e);
 fail:
     ti_enum_unlock(enu, true /* lock is set for sure */);
@@ -179,7 +180,7 @@ static int do__f_set_interface(ti_query_t *query, cleri_node_t *nd, ex_t *e)
             ti_name_t *name = ti_names_weak_get_strn(target.member, target.member_n);
             if (name && (method = ti_type_get_method(type, name)))
             {
-                (void) set_interface__type_method(query, type, method, e);
+                (void) set_interface__type_method(query, type, method, name, e);
                 goto done;
             }
         }

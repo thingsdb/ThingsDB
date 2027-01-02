@@ -4030,6 +4030,138 @@ static int ctask__iface_func(ti_thing_t *thing, mp_unp_t *up)
 }
 
 /*
+ * Returns 0 on success
+ */
+static int ctask__iface_type(ti_thing_t *thing, mp_unp_t *up)
+{
+    ex_t e = {0};
+    ti_collection_t *collection = thing->collection;
+    ti_method_t *method;
+    ti_name_t *name;
+    ti_type_t *type;
+    mp_obj_t obj, mp_id, mp_name, mp_sig;
+
+    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 3 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_id) != MP_U64 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_name) != MP_STR ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_sig) != MP_STR)
+    {
+        log_critical("task `iface_type`: invalid format");
+        return -1;
+    }
+
+    type = ti_types_by_id(collection->types, mp_id.via.u64);
+    if (!type)
+    {
+        log_critical(
+                "task `iface_type` for "TI_COLLECTION_ID" is invalid; "
+                "type with id %"PRIu64" not found",
+                collection->id, mp_id.via.u64);
+        return -1;
+    }
+
+    name = ti_names_get(mp_name.via.str.data, mp_name.via.str.n);
+    if (!name)
+    {
+        log_critical(EX_MEMORY_S);
+        return -1;
+    }
+
+    method = ti_type_get_method(type, name);
+    if (!method)
+    {
+        log_critical(
+                "task `iface_type` for "TI_COLLECTION_ID" is invalid; "
+                "method not found for type with id %"PRIu64"",
+                collection->id, mp_id.via.u64);
+        return -1;
+    }
+
+    if (ti_closure_set_sig(
+            &method->closure,
+            mp_sig.via.str.data,
+            mp_sig.via.str.n,
+            &e))
+    {
+        log_critical(
+                "task `iface_type` failed to set signature: %s",
+                e.msg);
+        return -1;
+    }
+    ti_method_clear_def(method);
+    return 0;
+}
+
+/*
+ * Returns 0 on success
+ */
+static int ctask__iface_enum(ti_thing_t *thing, mp_unp_t *up)
+{
+    ex_t e = {0};
+    ti_collection_t *collection = thing->collection;
+    ti_method_t *method;
+    ti_name_t *name;
+    ti_enum_t *enu;
+    mp_obj_t obj, mp_id, mp_name, mp_sig;
+
+    if (mp_next(up, &obj) != MP_MAP || obj.via.sz != 3 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_id) != MP_U64 ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_name) != MP_STR ||
+        mp_skip(up) != MP_STR ||
+        mp_next(up, &mp_sig) != MP_STR)
+    {
+        log_critical("task `iface_type`: invalid format");
+        return -1;
+    }
+
+    enu = ti_enums_by_id(collection->enums, mp_id.via.u64);
+    if (!enu)
+    {
+        log_critical(
+                "task `iface_enum` for "TI_COLLECTION_ID" is invalid; "
+                "enum with id %"PRIu64" not found",
+                collection->id, mp_id.via.u64);
+        return -1;
+    }
+
+    name = ti_names_get(mp_name.via.str.data, mp_name.via.str.n);
+    if (!name)
+    {
+        log_critical(EX_MEMORY_S);
+        return -1;
+    }
+
+    method = ti_enum_get_method(enu, name);
+    if (!method)
+    {
+        log_critical(
+                "task `iface_enum` for "TI_COLLECTION_ID" is invalid; "
+                "method not found for enum with id %"PRIu64"",
+                collection->id, mp_id.via.u64);
+        return -1;
+    }
+
+    if (ti_closure_set_sig(
+            &method->closure,
+            mp_sig.via.str.data,
+            mp_sig.via.str.n,
+            &e))
+    {
+        log_critical(
+                "task `iface_enum` failed to set signature: %s",
+                e.msg);
+        return -1;
+    }
+    ti_method_clear_def(method);
+    return 0;
+}
+
+/*
  * Unpacker should be at point 'task': ...
  */
 int ti_ctask_run(ti_thing_t *thing, mp_unp_t *up)
@@ -4150,7 +4282,8 @@ int ti_ctask_run(ti_thing_t *thing, mp_unp_t *up)
     case TI_TASK_MOD_FUNC:          return ctask__mod_func(thing, up);
     case TI_TASK_RENAME_FUNC:       return ctask__rename_func(thing, up);
     case TI_TASK_IFACE_FUNC:        return ctask__iface_func(thing, up);
-
+    case TI_TASK_IFACE_TYPE:        return ctask__iface_type(thing, up);
+    case TI_TASK_IFACE_ENUM:        return ctask__iface_enum(thing, up);
     }
 
     log_critical("unknown collection task: %"PRIu64, mp_task.via.u64);

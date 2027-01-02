@@ -81,6 +81,16 @@ int ti_task_add_iface_func(
         ti_task_t *task,
         ti_procedure_t *func,
         ti_raw_t *sig);
+int ti_task_add_iface_enum(
+        ti_task_t *task,
+        ti_enum_t *enum_,
+        ti_name_t *name,
+        ti_raw_t *sig);
+int ti_task_add_iface_type(
+        ti_task_t *task,
+        ti_type_t *type,
+        ti_name_t *name,
+        ti_raw_t *sig);
 int ti_task_add_vtask_new(ti_task_t *task, ti_vtask_t *vtask);
 int ti_task_add_vtask_del(ti_task_t *task, ti_vtask_t *vtask);
 int ti_task_add_vtask_cancel(ti_task_t *task, ti_vtask_t *vtask);

@@ -109,6 +109,8 @@ typedef enum
     TI_TASK_MOD_FUNC,                       /* 96  */
     TI_TASK_RENAME_FUNC,                    /* 97  */
     TI_TASK_IFACE_FUNC,                     /* 98  */
+    TI_TASK_IFACE_TYPE,                     /* 99  */
+    TI_TASK_IFACE_ENUM,                     /* 100 */
 } ti_task_enum;
 
 typedef struct ti_task_s ti_task_t;

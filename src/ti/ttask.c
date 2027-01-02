@@ -1962,6 +1962,7 @@ static int ttask__iface_procedure(mp_unp_t *up)
                 e.msg);
         return -1;
     }
+    ti_procedure_clear_def(procedure);
     return 0;
 }
 

@@ -3976,6 +3976,7 @@ static int ctask__iface_procedure(ti_thing_t *thing, mp_unp_t *up)
                 e.msg);
         return -1;
     }
+    ti_procedure_clear_def(procedure);
     return 0;
 }
 
@@ -4024,6 +4025,7 @@ static int ctask__iface_func(ti_thing_t *thing, mp_unp_t *up)
                 e.msg);
         return -1;
     }
+    ti_procedure_clear_def(func);
     return 0;
 }
 

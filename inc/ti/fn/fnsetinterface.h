@@ -23,6 +23,7 @@ static int set_interface__func(
             sig->n,
             e))
         goto fail;
+    ti_procedure_clear_def(func);
     if (ti_task_add_iface_func(task, func, sig))
         ex_set_mem(e);
 fail:
@@ -52,6 +53,7 @@ static int set_interface__procedure(
             sig->n,
             e))
         goto fail;
+    ti_procedure_clear_def(procedure);
     if (ti_task_add_iface_procedure(task, procedure, sig))
         ex_set_mem(e);
 fail:
@@ -80,6 +82,7 @@ static int set_interface__type_method(
             sig->n,
             e))
         goto fail;
+    ti_method_clear_def(method);
     if (ti_task_add_mod_type_mod_method(task, type, method))
         ex_set_mem(e);
 fail:
@@ -109,6 +112,7 @@ static int set_interface__enum_method(
             sig->n,
             e))
         goto fail;
+    ti_method_clear_def(method);
     if (ti_task_add_mod_enum_mod(task, enu, name, (ti_val_t *)method->closure))
         ex_set_mem(e);
 fail:
@@ -224,7 +228,7 @@ static int do__f_set_interface(ti_query_t *query, cleri_node_t *nd, ex_t *e)
         }
 
         ex_set(e, EX_LOOKUP_ERROR,
-                "interface `%.*s` not found",  // no procedure exists
+                "interface `%.*s` not found",  // no func or procedure exists
                 (int) raw->n, (const char *) raw->data);
     }
 

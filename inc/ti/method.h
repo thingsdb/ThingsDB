@@ -14,6 +14,7 @@
 #include <ti/query.t.h>
 #include <ti/raw.t.h>
 #include <ti/type.t.h>
+#include <ti/val.inline.h>
 
 ti_method_t *ti_method_create(ti_name_t *name, ti_closure_t *closure);
 void ti_method_destroy(ti_method_t *method);
@@ -49,5 +50,11 @@ int ti_method_interface(
         ti_raw_t *owner,
         msgpack_packer *pk);
 ti_raw_t *ti_method_iface(ti_method_t *method, ti_raw_t *owner);
+
+static inline void ti_method_clear_def(ti_method_t *method)
+{
+    ti_val_drop((ti_val_t *)method->def);
+    method->def = NULL;
+}
 
 #endif  /* TI_METHOD_H_ */

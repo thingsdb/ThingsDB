@@ -15,6 +15,7 @@ typedef struct ti_procedure_s ti_procedure_t;
 #include <ti/raw.h>
 #include <ti/closure.h>
 #include <ti/val.h>
+#include <ti/val.inline.h>
 
 ti_procedure_t *ti_procedure_create(
         const char *str,
@@ -47,6 +48,12 @@ struct ti_procedure_s
     ti_raw_t *def;             /* formatted definition, may be NULL */
     ti_closure_t *closure;     /* closure */
 };
+
+static inline void ti_procedure_clear_def(ti_procedure_t *procedure)
+{
+    ti_val_drop((ti_val_t *)procedure->def);
+    procedure->def = NULL;
+}
 
 
 #endif /* TI_PROCEDURE_H_ */

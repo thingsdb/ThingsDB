@@ -279,6 +279,7 @@ mod_type('Collection', 'row', [
 
 
 
+
 'DONE';
 """.lstrip().replace('  ', '\t'))
 

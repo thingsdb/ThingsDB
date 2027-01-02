@@ -574,14 +574,6 @@ static void clients__on_session(ti_stream_t *stream, ti_pkg_t *pkg)
     if (clients__check(user, &e) || ti_scope_init_pkg(&scope, pkg, &e))
         goto on_error;
 
-    if (ti.node->status <= TI_NODE_STAT_SYNCHRONIZING)
-    {
-        ex_set(&e, EX_NODE_ERROR,
-                TI_NODE_ID" is not ready to handle emit requests",
-                ti.node->id);
-        goto on_error;
-    }
-
     switch (scope.tp)
     {
     case TI_SCOPE_THINGSDB:
@@ -669,6 +661,16 @@ static void clients__on_session(ti_stream_t *stream, ti_pkg_t *pkg)
     goto finish;
 
 on_error:
+    /* if we hit an error, it might be that we're still synchronizing;
+     * rather than failing early, we only check now because it most likely
+     * works even without being fully synchronized */
+    if (ti.node->status <= TI_NODE_STAT_SYNCHRONIZING)
+    {
+        ex_clear(&e);
+        ex_set(&e, EX_NODE_ERROR,
+                TI_NODE_ID" is not ready to handle emit requests",
+                ti.node->id);
+    }
     resp = ti_pkg_client_err(pkg->id, &e);
 finish:
     if (!resp || ti_stream_write_pkg(stream, resp))

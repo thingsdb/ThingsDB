@@ -204,6 +204,12 @@ static int do__f_set_interface(ti_query_t *query, cleri_node_t *nd, ex_t *e)
     }
     else
     {
+        smap_t *procedures = ti_query_procedures(query);
+        ti_procedure_t *procedure = ti_procedures_by_strn(
+                procedures,
+                target.base,
+                target.base_n);
+
         if (query->collection)
         {
             smap_t *funcs = query->collection->funcs;
@@ -211,17 +217,23 @@ static int do__f_set_interface(ti_query_t *query, cleri_node_t *nd, ex_t *e)
                     funcs,
                     target.base,
                     target.base_n);
+            if (func && procedure)
+            {
+                ex_set(e, EX_LOOKUP_ERROR,
+                    "both a procedure and a function named `%.*s` exist; "
+                    "disambiguate instead of relying on set_interfaces"
+                    DOC_MOD_FUNC""DOC_MOD_PROCEDURE,
+                    (int) target.base_n, (const char *) target.base);
+                goto fail0;
+            }
+
             if (func)
             {
                 (void) set_interface__func(query, func, e);
                 goto done;
             }
         }
-        smap_t *procedures = ti_query_procedures(query);
-        ti_procedure_t *procedure = ti_procedures_by_strn(
-                procedures,
-                target.base,
-                target.base_n);
+
         if (procedure)
         {
             (void) set_interface__procedure(query, procedure, e);

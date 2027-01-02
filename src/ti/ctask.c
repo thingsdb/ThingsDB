@@ -4063,10 +4063,13 @@ static int ctask__iface_type(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    name = ti_names_get(mp_name.via.str.data, mp_name.via.str.n);
+    name = ti_names_weak_get_strn(mp_name.via.str.data, mp_name.via.str.n);
     if (!name)
     {
-        log_critical(EX_MEMORY_S);
+        log_critical(
+                "task `iface_type` for "TI_COLLECTION_ID" is invalid; "
+                "method not found for type with id %"PRIu64"",
+                collection->id, mp_id.via.u64);
         return -1;
     }
 
@@ -4129,10 +4132,13 @@ static int ctask__iface_enum(ti_thing_t *thing, mp_unp_t *up)
         return -1;
     }
 
-    name = ti_names_get(mp_name.via.str.data, mp_name.via.str.n);
+    name = ti_names_weak_get_strn(mp_name.via.str.data, mp_name.via.str.n);
     if (!name)
     {
-        log_critical(EX_MEMORY_S);
+        log_critical(
+                "task `iface_enum` for "TI_COLLECTION_ID" is invalid; "
+                "method not found for enum with id %"PRIu64"",
+                collection->id, mp_id.via.u64);
         return -1;
     }
 
